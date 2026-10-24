@@ -38,6 +38,24 @@ Score a saved run (coverage, gave-up round, decision):
 python -m src.score runs/<run_id>.json
 ```
 
+## Dashboard (Friction Report)
+
+Rebuild the dashboard data from every saved run, then serve the folder and open http://localhost:8000:
+
+```bash
+python -m src.report
+```
+
+```bash
+python -m http.server 8000 -d dashboard
+```
+
+Two views:
+- **Run report**: banner, verdict, disqualification log, information density, rule table (every quote marked verified or not), content brief, transcript, run details.
+- **Compare vendors**: the latest run for each vendor against the same rulebook, side by side.
+
+The content brief has one recommended fix per unmet rule, written from a fixed template and the rule's evidence standard. Each starts as "Draft, needs marketer approval." The reviewer clicks Approve, Reject, or Edit, with an optional note. Decisions are saved in that browser only; **Export review_log.json** downloads them, and the exported file goes in the evidence folder as the human-review record.
+
 ## Tests
 
 ```bash

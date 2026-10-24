@@ -7,7 +7,19 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="app"><p>No runs loaded yet.</p></main>
+  <header class="top">
+    <div class="top-inner">
+      <h1>Friction Report</h1>
+      <nav class="tabs" aria-label="Views">
+        <a href="#report" id="tab-report">Run report</a>
+        <a href="#compare" id="tab-compare">Compare vendors</a>
+      </nav>
+      <label class="picker">Run
+        <select id="run-select" aria-label="Choose a run"></select>
+      </label>
+    </div>
+  </header>
+  <main id="app" tabindex="-1"><p class="muted">Loading runs…</p></main>
   <script src="app.js"></script>
 </body>
 </html>

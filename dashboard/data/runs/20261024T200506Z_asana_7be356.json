@@ -1,0 +1,382 @@
+{
+ "run_id": "20261024T200506Z_asana_7be356",
+ "timestamp": "2026-10-24T20:05:06+00:00",
+ "vendor": "Asana",
+ "vendor_folder": "asana",
+ "role": "test",
+ "synthetic": false,
+ "models": {
+  "seller": "claude-opus-5-5",
+  "buyer": "tool default (not reported)"
+ },
+ "providers": {
+  "seller": "claude_cli",
+  "buyer": "codex_cli"
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_rounds": 6,
+  "top_k": 3
+ },
+ "settings_file": "config/settings.yaml",
+ "verdict": {
+  "decision": "rejected",
+  "gave_up_round": 5,
+  "complete": true,
+  "rule_coverage": {
+   "met": 3,
+   "total": 5,
+   "share": 0.6
+  },
+  "must_have_coverage": {
+   "met": 2,
+   "total": 3,
+   "share": 0.667
+  },
+  "nice_to_have_coverage": {
+   "met": 1,
+   "total": 2,
+   "share": 0.5
+  }
+ },
+ "rules": [
+  {
+   "round": 1,
+   "rule_id": "security_cert",
+   "question": "Which independent security certifications do you hold, and where is the evidence?",
+   "evidence": "A named certification with a report or trust-center page",
+   "must_have": true,
+   "verdict": "pass",
+   "met": true,
+   "published": true,
+   "answer": "Asana holds a SOC 2 Type 2 attestation covering the security, availability, confidentiality, and privacy criteria. It also holds TX-RAMP Level 1 certification. The trust center lists the evidence: a 2026 SOC 2 Type 2 + HIPAA report, a 2026 SOC 3 report, a TX-RAMP Level 1 certification document, and penetration test summaries from 2025-09.",
+   "quotes": [
+    {
+     "text": "SOC 2 (Type 2)",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Security, availability, confidentiality, and privacy trust services criteria",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Asana Platform - 2026 SOC 2 Type 2 + HIPAA - Report",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Asana Platform - 2026 SOC 3 Type 2 - Report",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "TX_RAMP_Level_1_Certification_Asana",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Asana Penetration Test Summary Report (2025-09)",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller quotes named independent certifications—SOC 2 Type 2 and TX-RAMP Level 1—and identifies corresponding reports and certification documentation on its trust center.",
+   "follow_up": null,
+   "passages": [
+    "pages/trust_center.md#8",
+    "pages/trust.md#10",
+    "pages/trust_center.md#7"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "pricing",
+   "question": "How is the product priced for a team of 50?",
+   "evidence": "Prices or a clear pricing formula",
+   "must_have": true,
+   "verdict": "pass",
+   "met": true,
+   "published": true,
+   "answer": "Pricing is per user, per month. On the Starter plan each seat costs $10.99 billed annually or $13.49 billed monthly, and there is no seat limit. A team of 50 falls in the 'up to 100 users' band, where seats are added in increments of 10.",
+   "quotes": [
+    {
+     "text": "$10.99",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Per user, per month billed annually. $13.49 billed monthly",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "No user seat limits bring your whole team together",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Up to 100 total users: add seats in increments of 10",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted per-user monthly prices and billing options provide a clear pricing formula for 50 seats, with the applicable seat increment rule stated.",
+   "follow_up": null,
+   "passages": [
+    "pages/pricing.md#17",
+    "pages/pricing.md#1",
+    "pages/pricing.md#11"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "integration_docs",
+   "question": "Where is the integration documentation?",
+   "evidence": "Public docs with specific steps or an API reference",
+   "must_have": false,
+   "verdict": "pass",
+   "met": true,
+   "published": true,
+   "answer": "Integration documentation is published on the developer docs. It includes an API Reference with an embedded API explorer, a quick start guide for making your first API call, and pages on authentication options, webhooks, and app components.",
+   "quotes": [
+    {
+     "text": "Visit the API Reference and learn about the different types of APIs that are available. Our embedded API explorer lets you try using the API from the reference.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "If you’d like a step-by-step guide for making your first API call, check out our quick start guide.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Learn more about the different features you might want to consider like webhooks for reacting to changes in Asana or app components for embedding apps directly into Asana.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Set-up your authentication method (OAuth recommended). Learn more about authentication options.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted developer documentation includes an API Reference with an embedded explorer and a step-by-step quick-start guide for the first API call. It also specifically covers authentication, webhooks, and app components.",
+   "follow_up": null,
+   "passages": [
+    "pages/developer_docs.md#4",
+    "pages/developer_docs.md#5",
+    "pages/developer_docs.md#3"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "uptime",
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "evidence": "A stated uptime percentage, which plans it covers, and an SLA or status page",
+   "must_have": false,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "Asana commits to 99.9% uptime for Enterprise customers and offers real-time and historical status. The pages do not say whether a formal SLA, such as service credits or remedies, backs this commitment.",
+   "quotes": [
+    {
+     "text": "Asana offers 24/7 priority support and a 99.9% uptime commitment to Enterprise customers, and provides transparency into real-time and historical platform status.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quote states a 99.9% uptime commitment for Enterprise customers and mentions real-time and historical platform status. It does not establish that the commitment is backed by a formal SLA.",
+   "follow_up": "Is the 99.9% Enterprise uptime commitment covered by a formal SLA, including any service credits or remedies?",
+   "passages": [
+    "pages/trust.md#6",
+    "pages/trust_center.md#4",
+    "pages/developer_docs.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "data_handling",
+   "question": "Where is our data stored, and can we export or delete it?",
+   "evidence": "Named data regions, plus documented export and deletion",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "Yes, you can export and delete your data. Admins can export and delete data for the whole organization, and full-domain exports can be automated through the API. Data is also deleted on request. Enterprise customers can buy an add-on to preserve and export data for compliance. The provided pages do not say where data is stored, so storage location is not answered here.",
+   "quotes": [
+    {
+     "text": "Asana allows customers to export and delete data at the organization level and automate full-domain exports through our API.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Deletes customer data on request",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Preserve and export data for compliance needs",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Available as an add-on to Enterprise plan.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quoted evidence documents organization-level export, API automation, and deletion on request. It does not name any data storage regions, which is required by the evidence standard.",
+   "follow_up": "Which named regions store customer data?",
+   "passages": [
+    "pages/trust.md#8",
+    "pages/trust_center.md#3",
+    "pages/pricing.md#9"
+   ],
+   "error": null
+  }
+ ],
+ "disqualifications": [
+  {
+   "round": 5,
+   "rule_id": "data_handling",
+   "question": "Where is our data stored, and can we export or delete it?",
+   "evidence": "Named data regions, plus documented export and deletion",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "Yes, you can export and delete your data. Admins can export and delete data for the whole organization, and full-domain exports can be automated through the API. Data is also deleted on request. Enterprise customers can buy an add-on to preserve and export data for compliance. The provided pages do not say where data is stored, so storage location is not answered here.",
+   "quotes": [
+    {
+     "text": "Asana allows customers to export and delete data at the organization level and automate full-domain exports through our API.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Deletes customer data on request",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Preserve and export data for compliance needs",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Available as an add-on to Enterprise plan.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quoted evidence documents organization-level export, API automation, and deletion on request. It does not name any data storage regions, which is required by the evidence standard.",
+   "follow_up": "Which named regions store customer data?",
+   "passages": [
+    "pages/trust.md#8",
+    "pages/trust_center.md#3",
+    "pages/pricing.md#9"
+   ],
+   "error": null
+  }
+ ],
+ "density": {
+  "defined": false,
+  "definition": null,
+  "value": null,
+  "low_specificity_sentences": []
+ },
+ "fixes": [
+  {
+   "id": "fix-uptime",
+   "rule_id": "uptime",
+   "round": 4,
+   "must_have": false,
+   "kind": "incomplete",
+   "fix": "Complete what you publish on this. The buyer's standard is: A stated uptime percentage, which plans it covers, and an SLA or status page. Put every part of it on one public page.",
+   "buyer_reason": "The quote states a 99.9% uptime commitment for Enterprise customers and mentions real-time and historical platform status. It does not establish that the commitment is backed by a formal SLA.",
+   "review_status": "Draft, needs marketer approval"
+  },
+  {
+   "id": "fix-data_handling",
+   "rule_id": "data_handling",
+   "round": 5,
+   "must_have": true,
+   "kind": "incomplete",
+   "fix": "Complete what you publish on this. The buyer's standard is: Named data regions, plus documented export and deletion. Put every part of it on one public page.",
+   "buyer_reason": "Quoted evidence documents organization-level export, API automation, and deletion on request. It does not name any data storage regions, which is required by the evidence standard.",
+   "review_status": "Draft, needs marketer approval"
+  }
+ ],
+ "review_burden": {
+  "unverified_replies": 0,
+  "fixes": 2,
+  "total": 2
+ },
+ "run_details": {
+  "calls": 10,
+  "input_tokens": 82026,
+  "output_tokens": 2010,
+  "model_seconds": 69.95,
+  "wall_seconds": 69.99,
+  "list_cost_usd": 0.0596,
+  "cost_note": "List-price estimate from Claude calls only; Codex reports none. Not billed per call on subscription plans.",
+  "temperature_applied": false
+ }
+}
