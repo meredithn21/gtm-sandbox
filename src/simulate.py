@@ -1,12 +1,7 @@
 """The round loop: buyer asks, seller answers from retrieved passages, buyer judges.
 
 One round per rule, up to max_rounds. Every rule runs even after a must-have fails.
-
-Decision rule, in code and not left to the model: a must-have is met only if the buyer
-says "pass" AND the quote checker verified at least one of the seller's quotes. The
-buyer shortlists only if every must-have is met; the first round where a must-have
-is not met is the round the buyer gave up. "partial" counts as not met, so the
-gave-up round agrees with the shortlist rule (the guide names only fail and unverified).
+The decision rule and the gave-up round are computed in code by score.py, not by a model.
 
 Usage:  python -m src.simulate asana [--settings config/settings.yaml]
 """
@@ -25,14 +20,10 @@ import yaml
 from src.agents import BUYER_SYSTEM, SELLER_SYSTEM, buyer_prompt, parse_buyer, parse_seller, run_agent, seller_prompt
 from src.ingest import load_passages
 from src.retrieve import Retriever
+from src.score import score_run
 from src.verify import check_reply
 
 ROOT = Path(__file__).resolve().parent.parent
-
-
-def must_have_met(round_: dict) -> bool:
-    check = round_["quote_check"]
-    return round_["verdict"] == "pass" and check is not None and check["verified_count"] > 0
 
 
 def simulate(vendor: str, settings_path: Path) -> dict:
@@ -72,8 +63,7 @@ def simulate(vendor: str, settings_path: Path) -> dict:
             "buyer_pass_overruled": verdict == "pass" and quote_check["verified_count"] == 0,
         })
 
-    complete = all(r["verdict"] is not None for r in rounds)
-    gave_up_round = next((r["round"] for r in rounds if r["must_have"] and not must_have_met(r)), None)
+    scores = score_run({"rounds": rounds}, loaded["pages"])
     checks = [r["quote_check"] for r in rounds if r["quote_check"]]
     calls = [c for r in rounds for agent in (r["seller"], r["buyer"]) if agent for c in agent["calls"]]
 
@@ -88,9 +78,9 @@ def simulate(vendor: str, settings_path: Path) -> dict:
         "settings": settings,
         "rules": rules,
         "rounds": rounds,
-        "complete": complete,
-        "gave_up_round": gave_up_round,
-        "decision": "shortlisted" if complete and gave_up_round is None else "rejected",
+        "complete": scores["complete"],
+        "gave_up_round": scores["gave_up_round"],
+        "decision": scores["decision"],
         "quote_checks": {
             "quotes": sum(len(c["quotes"]) for c in checks),
             "verified": sum(c["verified_count"] for c in checks),
@@ -98,7 +88,7 @@ def simulate(vendor: str, settings_path: Path) -> dict:
             "partially_supported_replies": [c["rule_id"] for c in checks if c["status"] == "partially_supported"],
             "buyer_passes_overruled": [r["rule_id"] for r in rounds if r["buyer_pass_overruled"]],
         },
-        "scores": None,        # step 10: score.py
+        "scores": scores,
         "fixes": [],           # step 12: report.py, each with a review status
         "totals": {
             "calls": len(calls),
@@ -125,6 +115,9 @@ def print_summary(run: dict, path: Path) -> None:
     t, q = run["totals"], run["quote_checks"]
     print(f"\nQuotes verified: {q['verified']}/{q['quotes']}   "
           f"Unsupported replies: {', '.join(q['unsupported_replies']) or 'none'}")
+    s = run["scores"]
+    print(f"Rule coverage: {s['rule_coverage']['met']}/{s['rule_coverage']['total']}   "
+          f"Must-haves: {s['must_have_coverage']['met']}/{s['must_have_coverage']['total']}")
     print(f"Gave up at round: {run['gave_up_round'] or '-'}   "
           f"Decision: {run['decision']}   Complete: {run['complete']}")
     print(f"{t['calls']} model calls, {t['input_tokens']:,} tokens in / {t['output_tokens']:,} out, "

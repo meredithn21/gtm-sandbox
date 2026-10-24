@@ -10,4 +10,5 @@
 - **"Partial" on a must-have ends the evaluation.** The guide's decision rule shortlists only if every must-have passes, but defines the gave-up round as the first fail or unverified. We count partial as not passing so the two agree. The team should confirm this.
 - **The quote checker confirms the words are on the page, not that they support the claim.** A real quote can be used to back an answer it doesn't support (for example, quoting "Has a status page" as proof of an SLA). Judging relevance is the buyer agent's job, and it can be wrong.
 - **Quote matching ignores case, extra whitespace, and curly vs. straight quotes and dashes.** Nothing looser: a quote with one changed word, or spliced with "...", fails.
-- **Run files from before the quote checker** (20261024T193546Z) have `preliminary_decision` and no `quote_check` per round.
+- **Run files from before the quote checker** (20261024T193546Z) have `preliminary_decision`, no `quote_check` per round, and no scores. `python -m src.score` fills in the quote check when scoring them.
+- **Information density is not scored yet.** `score.py` has a slot for it; Interviewer 2 defines it first. It will be a heuristic we define (countable specifics per 100 words), not a validated measure.

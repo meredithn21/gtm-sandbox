@@ -32,6 +32,12 @@ Recheck the quotes in a saved run:
 python -m src.verify runs/<run_id>.json
 ```
 
+Score a saved run (coverage, gave-up round, decision):
+
+```bash
+python -m src.score runs/<run_id>.json
+```
+
 ## Tests
 
 ```bash
