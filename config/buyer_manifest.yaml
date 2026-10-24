@@ -12,3 +12,11 @@ rules:
     question: "Where is the integration documentation?"
     must_have: false
     evidence: "Public docs with specific steps or an API reference"
+  - id: uptime
+    question: "What uptime do you commit to, and is it backed by an SLA?"
+    must_have: false
+    evidence: "A stated uptime percentage, which plans it covers, and an SLA or status page"
+  - id: data_handling
+    question: "Where is our data stored, and can we export or delete it?"
+    must_have: true
+    evidence: "Named data regions, plus documented export and deletion"

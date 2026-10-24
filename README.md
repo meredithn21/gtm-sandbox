@@ -25,7 +25,7 @@ python -m src.llm
 
 ## Data status
 
-No vendors added yet. See `docs/data_decision_table.md`.
+One real vendor so far (Asana, collected 2026-10-24). See `docs/data_decision_table.md`.
 
 ## Known limits
 
