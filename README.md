@@ -18,9 +18,17 @@ Check both models answer:
 python -m src.llm
 ```
 
+## Run one simulation
+
+```bash
+python -m src.simulate asana
+```
+
+Runs one round per rule (buyer asks, seller answers from the top 3 passages, buyer judges), prints a summary, and saves the full run to `runs/`.
+
 ## Configuration
 
-- `config/settings.yaml`: which tool plays buyer and seller, rounds, repeats
+- `config/settings.yaml`: which tool plays buyer and seller, rounds, passages per question, repeats
 - `config/buyer_manifest.yaml`: the buyer rulebook (placeholder rules for now)
 
 ## Data status

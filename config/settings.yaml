@@ -9,4 +9,5 @@ seller:
 
 temperature: 0.0   # applied by the API providers only; the CLIs don't expose it
 max_rounds: 6
+top_k: 3          # passages the seller sees per question
 repeats: 3         # every test case runs at least this many times

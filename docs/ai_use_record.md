@@ -7,3 +7,6 @@
 ## Prompts used, what the AI wrote, what we changed
 | Date | Tool | Prompt / task | What the AI produced | What we changed |
 |---|---|---|---|---|
+| 2026-10-24 | Claude Code (desktop app) | Set up the repo skeleton and `src/llm.py` calling the Claude Code and Codex CLIs | Folder layout, starter files, `call_llm()` for both CLIs | Chose CLIs over APIs to avoid buying credits; checked with one test call per provider |
+| 2026-10-24 | Claude Code (desktop app) | Collect Asana's public pages as text for the first test vendor | Four page files plus `vendor.json`; left out status, privacy and apps pages with reasons | Cut duplicate plan cards and the comparison table from pricing; checked FAQ questions were kept |
+| 2026-10-24 | Claude Code (desktop app) | Build the round loop (guide steps 6-7): ingest, retrieve, agents, simulate | Section-based passages, BM25 search, buyer/seller prompts with strict JSON parsing and one retry, run file and summary | Searched with question + evidence after the question alone missed pricing and docs; counted partial must-haves as giving up; ran Asana twice (same verdicts both times) and checked all quotes appear on their pages |
