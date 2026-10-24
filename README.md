@@ -24,7 +24,21 @@ python -m src.llm
 python -m src.simulate asana
 ```
 
-Runs one round per rule (buyer asks, seller answers from the top 3 passages, buyer judges), prints a summary, and saves the full run to `runs/`.
+Runs one round per rule (buyer asks, seller answers from the top 3 passages, buyer judges), prints a summary, and saves the full run to `runs/`. Every seller quote is checked against its cited page in code, and a must-have counts only if the buyer passes it and at least one quote is verified.
+
+Recheck the quotes in a saved run:
+
+```bash
+python -m src.verify runs/<run_id>.json
+```
+
+## Tests
+
+```bash
+python -m unittest discover tests
+```
+
+Includes fabricated quotes the checker must catch, and the harmful-error case end to end: a seller invents a certification, a fooled buyer passes it, and the vendor must still be rejected. These tests make no model calls.
 
 ## Configuration
 
