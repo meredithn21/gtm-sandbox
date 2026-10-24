@@ -1,0 +1,27 @@
+{
+  "name": "Teamwork.com",
+  "synthetic": false,
+  "date_collected": "2026-10-24",
+  "role": "test",
+  "competitor_of": "Asana",
+  "collection_method": "Fetched with curl (no JavaScript); visible text extracted from the HTML with tools/html_to_text.py. Scripts, navigation, headers, and footers removed. Cookie-banner lines removed.",
+  "pages": {
+    "pricing.md": {
+      "url": "https://www.teamwork.com/pricing/",
+      "notes": "Kept plan cards, included-in-every-plan, add-ons, and FAQ. Dropped the long plan comparison table. Prices appear as '&9 .99' and '&24 .99' because the currency symbol is filled in by JavaScript; kept as served."
+    },
+    "security.md": {
+      "url": "https://www.teamwork.com/security/",
+      "notes": "Full page. States uptime as a goal ('Our goal is to maintain an uptime of over 99.9%'), not a commitment."
+    },
+    "developer_docs.md": {
+      "url": "https://apidocs.teamwork.com/",
+      "notes": "Full page. A hub of links; the guides themselves are on other pages."
+    }
+  },
+  "excluded": {
+    "https://www.teamwork.com/trust/": "Returns 404.",
+    "https://status.teamwork.com/": "Incident status only; the uptime claim is on the security page.",
+    "https://www.teamwork.com/developers/": "Developer portal overlaps with the API docs hub."
+  }
+}

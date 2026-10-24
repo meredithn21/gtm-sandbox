@@ -38,7 +38,16 @@ def load_vendor(vendor: str) -> dict:
 
 
 def split_page(source: str, text: str) -> list[Passage]:
-    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+    paragraphs = []
+    for para in (p.strip() for p in text.split("\n\n")):
+        if not para:
+            continue
+        # Text copied from a browser often separates lines with single newlines, so a
+        # whole list can arrive as one paragraph. Split oversized ones at line breaks.
+        if len(para.split()) > MAX_WORDS:
+            paragraphs.extend(line.strip() for line in para.split("\n") if line.strip())
+        else:
+            paragraphs.append(para)
 
     sections: list[list[str]] = []
     for para in paragraphs:

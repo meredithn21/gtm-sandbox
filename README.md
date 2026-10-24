@@ -53,7 +53,15 @@ Includes fabricated quotes the checker must catch, and the harmful-error case en
 
 ## Data status
 
-One real vendor so far (Asana, collected 2026-10-24). See `docs/data_decision_table.md`.
+Five real vendors, all public pages collected 2026-10-24. Each folder's `vendor.json` records URLs, collection method, and what was cut.
+
+| Vendor | Role |
+|---|---|
+| Asana | Test (the client in the product story) |
+| Teamwork.com, Smartsheet, Adobe Workfront | Test (Asana's competitors, same rulebook) |
+| monday.com | Practice: used only to tune the keyword baseline, never in scored tests |
+
+See `docs/data_decision_table.md`.
 
 ## Known limits
 
