@@ -4,22 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Friction Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="top">
     <div class="top-inner">
-      <h1>Friction Report</h1>
+      <button type="button" id="history-btn" class="logo" aria-label="Run history"><span aria-hidden="true"></span></button>
+      <span class="brand">Friction Report</span>
       <nav class="tabs" aria-label="Views">
         <a href="#report" id="tab-report">Run report</a>
+        <a href="#evidence" id="tab-evidence">Evidence</a>
         <a href="#compare" id="tab-compare">Compare vendors</a>
       </nav>
-      <label class="picker">Run
-        <select id="run-select" aria-label="Choose a run"></select>
-      </label>
+      <span class="sim-chip">Simulated · text only</span>
     </div>
   </header>
   <main id="app" tabindex="-1"><p class="muted">Loading runs…</p></main>
+  <script src="helpers.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
