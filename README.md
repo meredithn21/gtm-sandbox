@@ -38,6 +38,30 @@ Score a saved run (coverage, gave-up round, decision):
 python -m src.score runs/<run_id>.json
 ```
 
+## Test runs and the test table
+
+Show the plan and its size (no model calls):
+
+```bash
+python -m src.run_tests
+```
+
+Run it. Each case is about 10 model calls; the full plan (4 test vendors x 2 setups x 3 repeats) is 24 cases:
+
+```bash
+python -m src.run_tests --yes
+```
+
+Smaller runs: `--vendors asana teamwork`, `--setups different_providers`, `--repeats 1`. Each batch goes in `results/<batch_id>/`: `test_table.csv` (Input | Expected result | Observed result | Baseline result | Consequence | Revision, plus cost, seconds, review items), `metrics.json` (task success, accuracy, false passes and fails, stability, cost, latency, review burden), and `runs.json`. The Revision column is for the team to fill in.
+
+After hand labels or the baseline change, redo a batch's table without new model calls:
+
+```bash
+python -m src.run_tests --rebuild results/<batch_id>
+```
+
+Expected results come from `data/gold_labels.csv` (vendor column = folder name) through the same decision rule as the sandbox. The keyword baseline appears once `check_vendor` exists in `src/baseline.py`; its docstring describes the interface. Setups live in `config/test_settings/`; practice vendors are never included.
+
 ## Dashboard (Friction Report)
 
 Rebuild the dashboard data from every saved run, then serve the folder and open http://localhost:8000:

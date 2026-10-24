@@ -17,3 +17,5 @@
 - **Long lists are split at line breaks.** Paragraphs over 160 words are cut into lines before grouping, so a long certification list can be split across passages and its product heading may land in a different passage from some of its items.
 - **Recommended fixes are generic by design.** Three fixed templates filled with the rule's evidence text, so no model invents advice. They can be wrong when the miss was ours: Asana's data-handling fix asks it to publish data regions it already publishes (our search missed them). The marketer's review step is there to catch this.
 - **Review decisions live in one browser** until exported. Clearing browser data loses unexported decisions.
+- **Accuracy maps sandbox verdicts onto the labels' scale.** "Unverified" and a buyer pass overruled by the quote checker both count as "fail". The keyword baseline can only say pass or fail, so it can never match a "partial" label; that is a property of the baseline, not a scoring error.
+- **Stability is all-or-nothing per rule.** A (vendor, setup, rule) group counts as stable only if every repeat gave the same verdict.

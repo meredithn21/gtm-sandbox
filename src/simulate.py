@@ -134,9 +134,13 @@ def main() -> None:
 
     print(f"Simulating {args.vendor} ...")
     run = simulate(args.vendor, Path(args.settings).resolve())
-    path = ROOT / "runs" / f"{run['run_id']}.json"
+    print_summary(run, save_run(run))
+
+
+def save_run(run: dict, runs_dir: Path = ROOT / "runs") -> Path:
+    path = runs_dir / f"{run['run_id']}.json"
     path.write_text(json.dumps(run, indent=2, ensure_ascii=False))
-    print_summary(run, path)
+    return path
 
 
 if __name__ == "__main__":
