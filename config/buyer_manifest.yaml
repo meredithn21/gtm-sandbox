@@ -1,0 +1,14 @@
+buyer_profile: "Example only - replace with interview findings"
+rules:
+  - id: security_cert
+    question: "Which independent security certifications do you hold, and where is the evidence?"
+    must_have: true
+    evidence: "A named certification with a report or trust-center page"
+  - id: pricing
+    question: "How is the product priced for a team of 50?"
+    must_have: true
+    evidence: "Prices or a clear pricing formula"
+  - id: integration_docs
+    question: "Where is the integration documentation?"
+    must_have: false
+    evidence: "Public docs with specific steps or an API reference"

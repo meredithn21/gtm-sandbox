@@ -1,0 +1,32 @@
+# AI-to-AI GTM Sandbox
+
+A text-only simulator: a seller agent answers a buyer agent's rulebook questions from one vendor's public pages, code checks every quote, scoring is deterministic, and a static dashboard shows the Friction Report.
+
+## Setup
+
+Needs Python 3.11+, plus the Claude Code and Codex CLIs installed and signed in (subscription plans; no API keys yet).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Check both models answer:
+
+```bash
+python -m src.llm
+```
+
+## Configuration
+
+- `config/settings.yaml`: which tool plays buyer and seller, rounds, repeats
+- `config/buyer_manifest.yaml`: the buyer rulebook (placeholder rules for now)
+
+## Data status
+
+No vendors added yet. See `docs/data_decision_table.md`.
+
+## Known limits
+
+See `docs/limitations.md`.
