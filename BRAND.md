@@ -223,6 +223,7 @@ Rules:
 - **Secondary button:** White fill, 1px `--vt-line-strong` border, Ink label.
 - **Link:** Deep Teal on light, Bright Mint on dark, underline on hover. A link is never green.
 - **Card:** White, 1px `--vt-line` border, 16px radius. Panels on Paper use Mist or `--vt-cloud` for contrast.
+- **Navigation band:** Vettro Teal, pinned under the logo, Ink text (Manrope 600 15/20; 700 for the current page with a 3px Ink underline). On phones a Menu button on the band opens a white dropdown.
 - **Verdict container:** the Verdict and Ranking boxes sit in one Mist panel with a 2px Deep Teal outline, 24px radius.
 - **Page ground:** Paper. Dark sections: Midnight Ink with a 16 to 24px radius.
 - **Reading tip:** a Mist rectangle, 12 px radius, with an info icon, one short sentence and a 44 px dismiss button. It never hides by itself: it stays until the user dismisses it, and the choice is remembered in `localStorage`. Offer a way to bring it back.

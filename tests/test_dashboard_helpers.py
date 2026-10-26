@@ -125,6 +125,10 @@ class DashboardHelpers(unittest.TestCase):
         self.assertEqual([r["rule_id"] for r in groups["must"]], ["data_handling", "security_cert", "pricing"])
         self.assertIsNone(groups["deciding"])
 
+    def test_page_name_hides_the_file_path(self):
+        self.assertEqual(run_js('D.pageName("pages/trust_center.md")'), "Trust Center page")
+        self.assertEqual(run_js('D.pageName("pages/pricing.md#3")'), "Pricing page")
+
     def test_gate_order_and_labels(self):
         self.assertEqual(run_js("D.GROUP_LABELS"), {"must": "Required", "nice": "Preferred"})
         rules = [{"rule_id": x} for x in ["security_cert", "pricing", "integration_docs", "uptime", "data_handling", "other"]]

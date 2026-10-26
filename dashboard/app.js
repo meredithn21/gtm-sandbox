@@ -3,12 +3,18 @@
 // Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
 const {
-  GROUP_LABELS, byGateOrder, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
+  GROUP_LABELS, GATE_ORDER, byGateOrder, pageName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
   SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
-const VIEWS = ["report", "history", "about"];
+// The first view is the default route. "sample" and "history" have no header link: one is reached from Home, the other from the run switcher.
+const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", "about"];
+const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", report: "Friction Findings · Vettro", methods: "Methods · Vettro",
+  sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About · Vettro" };
+// Placeholder prices: change them here and every price and button on the site follows.
+const PRICES = { oneTime: "$1", monthly: "$1" };
+const SAMPLE_PDF = "sample/vettro-sample-friction-report-asana.pdf";
 const RECENT_RUNS = 5;  // runs listed in the run switcher; "All Runs" opens Run History
 
 let INDEX = null;
@@ -126,7 +132,7 @@ function verdictPanel(r, animate) {
   <section class="panel verdict-panel" aria-labelledby="h-hero">
     <p class="label panel-label">Verdict</p>
     <div class="dark-box verdict${animate ? " vt-reveal" : ""}" style="--i:0">
-      <h1 id="h-hero" class="headline" tabindex="-1">${verdictWord(v.decision)}</h1>
+      <h2 id="h-hero" class="headline" tabindex="-1">${verdictWord(v.decision)}</h2>
       <p class="lede">${esc(s.sentence)}</p>
       <button type="button" class="see-why" aria-expanded="false" aria-controls="why-text">See Why ${icon("caret")}</button>
       <div id="why-text" class="why-text" hidden><p>${esc(decidingSentence(r))}</p></div>
@@ -365,26 +371,24 @@ function density(r) {
   const body = d.defined
     ? `<p class="big">${esc(d.value)}</p><p class="muted">${esc(d.definition)}</p>
        ${d.low_specificity_sentences.length ? `<ul class="plain">${d.low_specificity_sentences.map((s) => `<li><mark>${esc(s)}</mark></li>`).join("")}</ul>` : ""}`
-    : `<p class="muted">Not defined yet. Interviewer 2 sets the definition; it will be a heuristic we define, not a validated measure.</p>`;
+    : "";
+  if (!body) return "";  // not defined yet, so nothing to show
   return `<section class="card dashed" aria-labelledby="h-density"><h2 id="h-density">Information Density</h2>${body}</section>`;
 }
 
 function runDetails(r) {
   const d = r.run_details;
   const source = r.synthetic ? "Synthetic data, marked as such." : "Real public pages collected for this run.";
-  const practice = r.role === "practice" ? " Practice vendor: used to tune the keyword baseline, never scored." : "";
+  const practice = r.role === "practice" ? " Practice vendor: never ranked." : "";
   return `
   <details class="card run-details">
     <summary><h2 id="h-details">Run Details</h2>${icon("caret")}</summary>
     <p class="muted">${source}${practice}</p>
     <dl class="details">
-      <div><dt>Seller</dt><dd>${esc(r.models.seller)} via ${esc(r.providers.seller)}</dd></div>
-      <div><dt>Buyer</dt><dd>${esc(r.models.buyer)} via ${esc(r.providers.buyer)}</dd></div>
       <div><dt>Model Calls</dt><dd>${d.calls}</dd></div>
       <div><dt>Tokens</dt><dd>${d.input_tokens.toLocaleString()} in · ${d.output_tokens.toLocaleString()} out</dd></div>
       <div><dt>Time</dt><dd>${d.wall_seconds} s</dd></div>
-      <div><dt>Estimated Cost</dt><dd>${d.list_cost_usd === null ? "—" : `$${d.list_cost_usd}`}<span class="muted small block">${esc(d.cost_note)}</span></dd></div>
-      <div><dt>Run ID</dt><dd class="mono">${esc(r.run_id)}</dd></div>
+      <div><dt>Estimated Cost</dt><dd>${d.list_cost_usd === null ? "—" : `$${d.list_cost_usd}`}</dd></div>
     </dl>
   </details>`;
 }
@@ -529,7 +533,10 @@ function renderReport(r) {
           <a class="button button-secondary" href="#sec-fix" data-jump="sec-fix">Customize Report</a>
         </div>
       </aside>
-      ${contextBlock(r, animate)}
+      <div class="report-top">
+        <h1>Friction Findings</h1>
+        ${contextBlock(r, animate)}
+      </div>
       <div class="panels" id="sec-verdict">${verdictPanel(r, animate)}${rankPanel(r, animate)}</div>
       ${groupedRules(r, animate)}
       ${whatToFix(r)}
@@ -645,7 +652,7 @@ function planDocument(r, mine, generated, opts = {}) {
       <header class="pd-head">
         <img class="pd-logo" src="brand/logo-light.svg" alt="Vettro" width="144">
         <h1>${heading}</h1>
-        <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}<br><span class="mono">${esc(r.run_id)}</span></p>
+        <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}</p>
       </header>
       ${pdfRuleGroups(r)}
       <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} required met · ${v.rule_coverage.met} of ${v.rule_coverage.total} rules met</p>
@@ -706,7 +713,7 @@ function quoteItems(rule) {
     <li class="${q.verified ? "ok" : "bad"}">
       <span class="q-icon" role="img" aria-label="${q.verified ? "Verified on the cited page" : "Not verified"}">${icon(q.verified ? "check" : "x")}</span>
       <span class="q-text mono">“${esc(q.text)}”${q.verified ? "" : `<span class="q-why">Not verified: ${esc(q.reason)}</span>`}</span>
-      <span class="q-source mono">${esc(q.source)}</span>
+      <span class="q-source">${esc(pageName(q.source))}</span>
     </li>`).join("")}</ul>`;
 }
 
@@ -759,7 +766,6 @@ function renderHistory() {
       <div class="h-main">
         <div class="h-title"><strong>${esc(run.vendor)}</strong>${viewing ? `<span class="tag tag-accent">Viewing Now</span>` : ""}</div>
         <div class="muted small">${esc(when(run.timestamp))}</div>
-        <div class="mono small muted">${esc(run.run_id)}</div>
       </div>
       ${verdictChip(run.decision)}
       <dl class="h-stats">
@@ -814,7 +820,7 @@ function competitionSection() {
   <section class="competition-section" id="sec-competition" aria-labelledby="h-competition">
     <div class="page-head">
       <h2 id="h-competition">Competition</h2>
-      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then required gates met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is the practice vendor for tuning the keyword baseline and is never ranked.</p>
+      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then required gates met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is a practice vendor and is never ranked.</p>
     </div>
     <div class="card"><div class="scroll-frame"><div class="scroll"><table class="compare">
       <thead>
@@ -824,6 +830,258 @@ function competitionSection() {
       <tbody>${body}</tbody>
     </table></div></div></div>
   </section>`;
+}
+
+// ---------- Home ----------
+
+const getStartedButton = (label, secondary = false) =>
+  `<a class="button${secondary ? " button-secondary" : ""}" href="#get-started">${esc(label)}</a>`;
+const leadList = (items) => `<ul class="lead-list">${items.map(([lead, text]) => `<li><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>`;
+
+function planCard(name, price, unit, rows, button) {
+  return `
+      <article class="card plan-card">
+        <h3>${esc(name)}</h3>
+        <p class="plan-price"><span class="plan-amount">${esc(price)}</span> <span class="muted">${esc(unit)}</span></p>
+        <dl class="plan-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        ${getStartedButton(button)}
+      </article>`;
+}
+
+const FAQ = [
+  ["Is this what a real buyer's agent would decide?", "No. The report is a simulation based on the text of your public pages. It shows whether the proof an agent would look for is there, not what any specific buyer concluded."],
+  ["What does it look at?", "Your public website only. A gate counts as met when the evidence is on a public page, in plain text."],
+  ["Who writes the recommended fixes?", "They come from the rulebook as fixed text. A model does not write them, so the advice stays consistent from report to report."],
+  ["What if we disagree with a finding?", "Every finding links to the quote behind it. You can skip any step and record a reason."],
+  ["Can I share the results with my team?", "Yes. Build your plan from the steps you accept and export it as a PDF. Your plan decisions are saved in your browser only."],
+  ["Which should I choose?", "Choose the one-time report if you want a baseline. Choose unlimited reporting if you plan to fix the gaps and confirm they're closed."],
+];
+
+function renderHome() {
+  app.innerHTML = `
+    <div class="page home">
+      <section class="hero" aria-labelledby="h-home">
+        <h1 id="h-home">An AI agent is already shortlisting your category. Make sure it picks you.</h1>
+        <p class="hero-sub">Software buyers now send AI agents to screen vendors before anyone talks to sales, and never make it into your funnel. Vettro's Friction Report shows whether your public website gives that agent enough proof to put you on the shortlist, and exactly what to fix if it doesn't.</p>
+        <div class="hero-actions">
+          <a class="button" href="#methods">Our Methods</a>
+          <a class="button button-secondary" href="#sample">Sample Report</a>
+        </div>
+        <p class="hero-note">Every finding is tied to a quote from your own public pages.</p>
+      </section>
+
+      <section class="page-sec" aria-labelledby="h-gap">
+        <h2 id="h-gap">The Shortlist Is Being Built Without You</h2>
+        <p class="sub">Your pipeline reports show the deals you were considered for. They can't show the ones you were never considered for.</p>
+        <p>When a buyer's AI agent screens vendors, it reads public pages: pricing, security, documentation, trust centers. If it can't find proof for something the buyer requires, it doesn't ask. It moves on to the next vendor. No form fill, no demo request, nothing for your team to follow up on.</p>
+        <p>That gap between what your product does and what your website proves is <strong>friction</strong>. Vettro measures it.</p>
+      </section>
+
+      <section class="page-sec" aria-labelledby="h-tells">
+        <h2 id="h-tells">What Vettro's Friction Report Tells You</h2>
+        <p class="sub">One page, built to be read in a few minutes and forwarded to the people who can act on it.</p>
+        <ul class="tile-grid">${[
+          ["A clear verdict.", "Passes or Not Met, with the single rule that decided it, so you know the first thing to fix."],
+          ["Five gates, grouped by what matters.", "Three Required and two Preferred. A vendor passes only when it clears every Required gate."],
+          ["Evidence you can check.", "Every finding links to a quote taken from your own public pages, and each quote is verified against the page it cites."],
+          ["Fixes, not just scores.", "For each Required gate that falls short, up to three specific action steps. Review the suggested steps and decide what to add to your action plan."],
+          ["Your rank against competitors.", "See how your public proof compares with the vendors you're actually up against."],
+          ["A plan you can hand off.", "Export your decisions as a PDF for your web, product, and security teams."],
+        ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
+      </section>
+
+      <section class="page-sec" aria-labelledby="h-how">
+        <h2 id="h-how">How It Works</h2>
+        <ol class="how-steps">${[
+          ["Vettro reads your site the way any buyer's agent does.", "We simulate an AI buyer reviewing your public, text-based pages."],
+          ["Vettro checks what it finds against a fixed rulebook.", "Five gates, the same for every vendor, so results are comparable and repeatable."],
+          ["You get the verdict, the proof, and the fixes.", "Review the report, build your plan, and send it to the people who can change the pages."],
+        ].map(([lead, text], i) => `<li class="card how-step"><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
+      </section>
+
+      <section class="page-sec" aria-labelledby="h-defend">
+        <h2 id="h-defend">Findings You Can Defend in a Meeting</h2>
+        <p class="sub">AI-generated analysis is easy to doubt. The Friction Report is designed so you don't have to take our word for it.</p>
+        <ul class="tile-grid tile-grid-2">${[
+          ["Every quote is checked.", "Each quote is verified against the page it cites, and the report shows the count (for example, 19 of 19)."],
+          ["Fixes come from a rulebook, not a large language model.", "Recommended steps are fixed text, so the same gap always gets the same advice."],
+          ["Interpretation is labeled.", "Where a model adds a note, the report marks it as model text and keeps it apart from the evidence."],
+          ["We say what the report is.", "Results are marked as simulated and text-only, so nobody mistakes them for a live buyer's decision."],
+        ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
+      </section>
+
+      <section class="page-sec" aria-labelledby="h-plans">
+        <h2 id="h-plans">Start With One Report, or Keep Checking</h2>
+        <p class="sub">Get a single report to see where you stand today. Or subscribe, fix what you find, and re-run until the gaps close.</p>
+        <div class="plans">
+          ${planCard("One-Time Friction Report", PRICES.oneTime, "one time", [
+            ["Best For", "Seeing where you stand today."],
+            ["What You Get", "One full report: verdict, five gates, verified evidence, fixes, and a plan PDF."],
+            ["Re-Run After You Fix", "Not included."],
+          ], `Get My Report: ${PRICES.oneTime}`)}
+          ${planCard("Unlimited Reporting", PRICES.monthly, "per month", [
+            ["Best For", "Fixing, re-running, and tracking progress."],
+            ["What You Get", "Everything in the one-time report, run as often as you like."],
+            ["Re-Run After You Fix", "Unlimited."],
+          ], `Start Unlimited: ${PRICES.monthly}/month`)}
+        </div>
+      </section>
+
+      <section class="page-sec" aria-labelledby="h-faq">
+        <h2 id="h-faq">Questions a CMO Will Ask</h2>
+        <div class="card faq">${FAQ.map(([q, a]) => `
+          <details class="faq-item">
+            <summary><span>${esc(q)}</span>${icon("caret")}</summary>
+            <p>${esc(a)}</p>
+          </details>`).join("")}
+        </div>
+      </section>
+
+      <section class="hero closing" aria-labelledby="h-close">
+        <h2 id="h-close">See What the Agent Can't Find.</h2>
+        <p class="hero-sub">You can't see the shortlists you're left off. With Vettro you can see why. Get your Friction Report and know which gap to close first.</p>
+        <div class="hero-actions">
+          ${getStartedButton(`Get My Friction Report: ${PRICES.oneTime}`)}
+          ${getStartedButton(`Start Unlimited Reporting: ${PRICES.monthly}/month`, true)}
+        </div>
+      </section>
+    </div>`;
+}
+
+// ---------- Get Started (blank for now) ----------
+
+function renderGetStarted() {
+  app.innerHTML = `<div class="page"><h1>Get Started</h1></div>`;
+}
+
+// ---------- Sample report: the current Asana report as a PDF; reached only from Home ----------
+
+function renderSample() {
+  app.innerHTML = `
+    <div class="page sample">
+      <div class="page-title-row">
+        <h1>Sample Report</h1>
+        <a class="button button-secondary" href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the PDF</a>
+      </div>
+      <p class="sub">A Friction Report for Asana, from a simulated, text-only run.</p>
+      <object class="sample-pdf card" data="${SAMPLE_PDF}" type="application/pdf" aria-label="Sample Friction Report for Asana (PDF)">
+        <p>Your browser can't show the PDF here. <a href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the sample report</a>.</p>
+      </object>
+    </div>`;
+}
+
+// ---------- Methods: the gates and how they're rated; checked against config/buyer_manifest.yaml ----------
+
+const GATE_COPY = {
+  data_handling: {
+    question: "Can a buyer tell what happens to their data?",
+    looks: [
+      "The regions or countries where customer data is stored, named in plain text on a public page.",
+      "How customers export their data, and in which formats.",
+      "How and when customer data is deleted, including on request and after cancellation.",
+    ],
+    short: "They document export and deletion but never say where the data lives. An agent can't assume a region, so the gate stays unmet.",
+  },
+  security_cert: {
+    question: "Is there independent proof that the vendor is secure?",
+    looks: [
+      "Each independent certification named in plain text, such as SOC 2 Type 2 or ISO 27001.",
+      "Where buyers can get the audit report, such as a trust-center page or a request form.",
+    ],
+    short: "They say \"enterprise-grade security\" without naming a certification, or they name one but never say where a buyer can get the report.",
+  },
+  pricing: {
+    question: "Can a buyer work out what it will cost?",
+    looks: [
+      "A published price per user or per seat, with the currency.",
+      "Billing terms next to the price: monthly or annual, and any minimum commitment.",
+      "Which plan fits a team of 50, including any seat limits or volume pricing.",
+    ],
+    short: "Pricing is \"contact sales\", or the plan details are published but a buyer can't tell what a team of 50 would pay.",
+  },
+  integration_docs: {
+    question: "Can a technical buyer see how this fits their stack?",
+    looks: ["Public documentation with specific, step-by-step instructions, or an API reference."],
+    short: "Documentation sits behind a login, or it names an API without specific steps for using it.",
+  },
+  uptime: {
+    question: "Will the product be available when the buyer needs it?",
+    looks: [
+      "A stated uptime percentage.",
+      "Which plans the commitment covers.",
+      "A service-level agreement (SLA) or a status page that backs it up.",
+    ],
+    short: "They state a percentage but don't say which plans it covers, or nothing backs it up with an SLA or a status page.",
+  },
+};
+
+function gateCard(id) {
+  const g = GATE_COPY[id];
+  return `
+        <article class="rule-card gate-card">
+          <h4>${esc(ruleName(id))}</h4>
+          <div><span class="label">The Question</span><p>${esc(g.question)}</p></div>
+          <div><span class="label">What the Agent Looks For</span><ul class="gate-looks">${g.looks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          <div><span class="label">Where Vendors Fall Short</span><p>${esc(g.short)}</p></div>
+        </article>`;
+}
+
+function methodsGroup(kind, intro) {
+  const ids = GATE_ORDER[kind];
+  return `
+      <section class="page-sec" aria-labelledby="m-${kind}">
+        <h2 id="m-${kind}">${GROUP_LABELS[kind]} Gates</h2>
+        <p class="sub">${esc(intro)}</p>
+        <div class="group group-${kind} methods-group">
+          <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${ids.length} gates</span></div>
+          <div class="methods-cards" style="--n:${ids.length}">${ids.map(gateCard).join("")}</div>
+        </div>
+      </section>`;
+}
+
+function renderMethods() {
+  app.innerHTML = `
+    <div class="page methods">
+      <h1>Methods</h1>
+
+      <section class="page-sec" aria-labelledby="m-how">
+        <h2 id="m-how">How the Gates Work</h2>
+        <p class="sub">A buyer's AI agent can only shortlist what it can verify. Vettro checks five things it looks for, called gates, and asks one question of each: does your public website prove it?</p>
+        <ul class="tile-grid tile-grid-2">${[
+          ["The same five gates for every vendor.", "That keeps results comparable between vendors and between runs."],
+          ["Three Required, two Preferred.", "A vendor passes only when it clears every Required gate. Preferred gates add detail and break ties in the ranking."],
+          ["Proof must be on a public page.", "If the evidence isn't published where an agent can read it, the gate doesn't count, however good the product is."],
+          ["Every finding quotes your own site.", "Each quote is checked against the page it cites, and the report shows whether it was verified."],
+        ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
+      </section>
+
+      ${methodsGroup("must", "Miss any one of these and the verdict is Not Met.")}
+      ${methodsGroup("nice", "These don't decide the verdict on their own. They show how much proof you offer beyond the basics, and they separate vendors who both pass the Required gates.")}
+
+      <section class="page-sec" aria-labelledby="m-ratings">
+        <h2 id="m-ratings">What the Ratings Mean</h2>
+        <p class="sub">Partial is not a pass. Each gate has an evidence standard. A gate is Met only when the buyer agent finds the whole standard and at least one supporting quote is verified on the page it cites.</p>
+        <div class="card"><div class="scroll"><table class="ratings">
+          <thead><tr><th scope="col">Rating</th><th scope="col">What It Means</th><th scope="col">Effect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The whole evidence standard was found on a public page, backed by at least one verified quote.</td><td>Counts toward the verdict and the ranking.</td></tr>
+            <tr><th scope="row">${chip("partial", "half", "Partial")}</th><td>Some of the evidence was found, and at least part of the standard is missing.</td><td>Does not count. For a Required gate, the report names what's missing.</td></tr>
+            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>The evidence wasn't found, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
+          </tbody>
+        </table></div></div>
+        <p>A vendor passes only when all three Required gates are Met. When it doesn't, the verdict is Not Met and the report names the deciding rule, the first gate to fix.</p>
+        <p>When a Required gate falls short, the report lists one step for each missing part, up to three. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
+      </section>
+
+      <section class="page-sec" aria-labelledby="m-limits">
+        <h2 id="m-limits">What the Report Can and Can't Tell You</h2>
+        ${leadList([
+          ["It's a simulation.", "Reports are marked simulated and text-only. They show whether the proof exists on your public pages, not what a particular buyer decided."],
+          ["It reads public text.", "The agent works from the text of your public pages. A gate counts only when the proof is written there in plain words."],
+          ["Model notes are labeled.", "Each gate may carry a short buyer's note written by a model. It sits apart from the quoted evidence and is marked as model text."],
+        ])}
+      </section>
+    </div>`;
 }
 
 // ---------- About Vettro (placeholder) ----------
@@ -854,8 +1112,13 @@ function renderAbout() {
 
 function setNav(view) {
   const runPath = encodeURIComponent(currentRunId || "");
-  homeLink.href = `#report/${runPath}`;
-  document.getElementById("tab-about").setAttribute("aria-current", view === "about" ? "page" : "false");
+  document.getElementById("nav-report").href = `#report/${runPath}`;
+  const active = view === "history" ? "report" : view;  // Run History belongs to Friction Findings
+  document.querySelectorAll("#site-menu a[data-nav]").forEach((a) =>
+    a.dataset.nav === active ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.title = PAGE_TITLES[view] || "Vettro";
+  // The run picker belongs to the report pages only.
+  document.querySelector(".runbar").hidden = !(view === "report" || view === "history");
   const run = INDEX.runs.find((x) => x.run_id === currentRunId);
   document.getElementById("switch-label").textContent = run ? `${run.vendor} · ${shortDate(run.timestamp)}` : "No runs yet";
 }
@@ -912,6 +1175,62 @@ function setupMenu(button, menu, fill) {
   document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap") || !button.parentElement.contains(e.target)) close(false); });
 }
 
+// ---------- Site menu: the header list on wide screens, a menu under the teal band on phones ----------
+
+const PHONE = window.matchMedia("(max-width: 767px)");
+function setupSiteMenu() {
+  const toggle = document.getElementById("nav-toggle");
+  const list = document.getElementById("site-menu");
+  let opener = null;
+  const isOpen = () => document.body.classList.contains("nav-open");
+  const close = (refocus) => {
+    if (!isOpen()) return;
+    document.body.classList.remove("nav-open");
+    toggle.setAttribute("aria-expanded", "false");
+    if (PHONE.matches) homeLink.setAttribute("aria-expanded", "false");
+    if (refocus && opener) opener.focus();
+    opener = null;
+  };
+  const open = (from) => {
+    opener = from;
+    document.body.classList.add("nav-open");
+    toggle.setAttribute("aria-expanded", "true");
+    homeLink.setAttribute("aria-expanded", "true");
+    (list.querySelector('[aria-current="page"]') || list.querySelector("a")).focus();
+  };
+  // On phones the logo opens the menu (Home is in it); on wider screens it is a plain link to Home.
+  const phoneLogo = () => {
+    if (PHONE.matches) {
+      homeLink.setAttribute("aria-controls", "site-menu");
+      homeLink.setAttribute("aria-expanded", String(isOpen()));
+      homeLink.setAttribute("aria-label", "Vettro: open the menu");
+    } else {
+      ["aria-controls", "aria-expanded", "aria-label"].forEach((a) => homeLink.removeAttribute(a));
+      close(false);
+    }
+  };
+  toggle.addEventListener("click", () => (isOpen() ? close(true) : open(toggle)));
+  homeLink.addEventListener("click", (e) => {
+    if (!PHONE.matches) return;
+    e.preventDefault();
+    isOpen() ? close(true) : open(homeLink);
+  });
+  list.addEventListener("click", (e) => { if (e.target.closest("a")) close(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { e.preventDefault(); close(true); } });
+  document.addEventListener("click", (e) => {
+    if (isOpen() && !list.contains(e.target) && !toggle.contains(e.target) && !homeLink.contains(e.target)) close(false);
+  });
+  // Some browsers skip media-query change events when the window is resized, so resize checks too.
+  let wasPhone = PHONE.matches;
+  const onWidth = () => {
+    if (!PHONE.matches) close(false);  // the menu only exists on phones
+    if (PHONE.matches !== wasPhone) { wasPhone = PHONE.matches; phoneLogo(); }
+  };
+  PHONE.addEventListener("change", onWidth);
+  window.addEventListener("resize", onWidth);
+  phoneLogo();
+}
+
 // Eye-scan loader (BRAND.md section 9): nothing for the first 300 ms; once shown, it stays at least 600 ms.
 async function withLoader(promise, label) {
   let shownAt = 0;
@@ -946,6 +1265,10 @@ async function render() {
   if (spy && route.view !== "report") { spy.disconnect(); spy = null; window.removeEventListener("scroll", spyAtBottom); }
   if (route.view === "history") return renderHistory();
   if (route.view === "about") return renderAbout();
+  if (route.view === "home") return renderHome();
+  if (route.view === "get-started") return renderGetStarted();
+  if (route.view === "methods") return renderMethods();
+  if (route.view === "sample") return renderSample();
   if (!currentRunId) {
     app.innerHTML = `<p class="muted">No runs yet. Run <code>python -m src.simulate &lt;vendor&gt;</code>, then <code>python -m src.report</code>.</p>`;
     return;
@@ -983,6 +1306,7 @@ async function init() {
   }
   currentRunId = INDEX.runs[0]?.run_id || null;  // newest first
   setupMenu(switchBtn, document.getElementById("run-menu"), runMenuItems);
+  setupSiteMenu();
   window.addEventListener("hashchange", () => {
     animateNow = true;
     window.scrollTo(0, 0);
