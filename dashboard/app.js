@@ -1,15 +1,15 @@
 // Reads saved runs from data/ and renders the Friction Report, a Vettro feature. No build step, no framework.
-// Review decisions are kept in this browser (localStorage) and exported as review_log.json.
+// Review decisions are kept in this browser (localStorage).
 // Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
 const {
-  ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
+  titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
   SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors,
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
 const VIEWS = ["report", "evidence", "compare", "history", "about"];
-const RECENT_RUNS = 5;  // runs listed in the header's run switcher; "All runs" opens Run history
+const RECENT_RUNS = 5;  // runs listed in the run switcher; "All Runs" opens Run History
 
 let INDEX = null;
 let animateNow = true;  // reveal motion plays once per page visit, not on every re-render after a decision
@@ -47,8 +47,8 @@ function statusChip(rule) {
 }
 const verdictChip = (decision) => decision === "shortlisted"
   ? chip("met", "check", verdictLabel(decision)) : chip("not-met", "x", verdictLabel(decision));
-const typeTag = (mustHave) => `<span class="tag">${mustHave ? "Must-have" : "Nice-to-have"}</span>`;
-const decidingFlag = `<span class="tag tag-fail">${icon("flag")}Deciding factor</span>`;
+const typeTag = (mustHave) => `<span class="tag">${mustHave ? "Must-Have" : "Nice-to-Have"}</span>`;
+const decidingFlag = `<span class="tag tag-fail">${icon("flag")}Deciding Factor</span>`;
 
 // Browser storage can be missing or blocked (private windows, cleared data), so every access is guarded.
 function loadReviews() {
@@ -91,7 +91,7 @@ function showStrip(r, animate) {
     <div class="strip-inner${animate ? " vt-reveal" : ""}" style="--i:2">
       <span>${esc(r.vendor)} · ${esc(longWhen(r.timestamp))} · ${r.rules.length} rules checked (${must} must-have, ${r.rules.length - must} nice-to-have)</span>
       <span class="strip-sep" aria-hidden="true"></span>
-      <span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · text only</span>
+      <span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · Text Only</span>
     </div>`;
   strip.hidden = false;
 }
@@ -102,8 +102,8 @@ function rankPanel(r, animate) {
   const rank = rankVendors(INDEX);
   const me = rank.ranked ? rank.entries.find((e) => e.folder === r.vendor_folder) : null;
   let big, line;
-  if (!rank.ranked) { big = "Not ranked"; line = "Run at least 2 vendors to compare."; }
-  else if (!me) { big = "Not ranked"; line = `${esc(r.vendor)}'s latest run is incomplete or a practice run.`; }
+  if (!rank.ranked) { big = "Not Ranked"; line = "Run at least 2 vendors to compare."; }
+  else if (!me) { big = "Not Ranked"; line = `${esc(r.vendor)}'s latest run is incomplete or a practice run.`; }
   else {
     big = `${me.tied ? "Tied " : ""}${ordinal(me.rank)}`;
     line = `of ${rank.total} vendors${me.run_id === r.run_id ? "" : `, based on ${esc(r.vendor)}'s latest run`}`;
@@ -115,7 +115,7 @@ function rankPanel(r, animate) {
       <p class="rank-num">${big}</p>
       <p class="rank-of">${line}</p>
       <p class="rank-how">Ranked by must-haves met, then rules met. Ties share a rank.</p>
-      ${me ? `<a class="dark-link" href="#compare">See the comparison →</a>` : ""}
+      ${me ? `<a class="dark-link" href="#compare">See the Comparison →</a>` : ""}
     </div>
   </section>`;
 }
@@ -128,26 +128,25 @@ function verdictPanel(r, animate) {
   <section class="panel verdict-panel" aria-labelledby="h-hero">
     <p class="label panel-label">Verdict</p>
     <div class="dark-box verdict${animate ? " vt-reveal" : ""}" style="--i:0">
-      <h1 id="h-hero" class="headline" tabindex="-1">${verdictLabel(v.decision)}</h1>
-      <span class="vt-dark verdict-chip">${chip(s.chip.key, s.chip.key === "met" ? "check" : "x", s.chip.label)}</span>
+      <h1 id="h-hero" class="headline" tabindex="-1">${verdictWord(v.decision)}</h1>
       <p class="lede">${esc(s.sentence)}</p>
-      <button type="button" class="see-why" aria-expanded="false" aria-controls="why-text">See why ${icon("caret")}</button>
+      <button type="button" class="see-why" aria-expanded="false" aria-controls="why-text">See Why ${icon("caret")}</button>
       <div id="why-text" class="why-text" hidden><p>${esc(decidingSentence(r))}</p></div>
       <ul class="scoreboard">
-        <li><span class="num">${v.must_have_coverage.met} of ${v.must_have_coverage.total}</span><span class="lbl">must-haves met</span></li>
-        <li><span class="num">${v.rule_coverage.met} of ${v.rule_coverage.total}</span><span class="lbl">rules met</span></li>
-        <li><span class="num">${q.verified}/${q.total}</span><span class="lbl">quotes verified</span></li>
+        <li><span class="num">${v.must_have_coverage.met} of ${v.must_have_coverage.total}</span><span class="lbl">Must-Haves Met</span></li>
+        <li><span class="num">${v.rule_coverage.met} of ${v.rule_coverage.total}</span><span class="lbl">Rules Met</span></li>
+        <li><span class="num">${q.verified}/${q.total}</span><span class="lbl">Quotes Verified</span></li>
       </ul>
     </div>
   </section>`;
 }
 
-const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Requirements"], ["sec-fix", "Insights"], ["sec-details", "Run details"]];
+const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Requirements"], ["sec-fix", "Insights"], ["sec-transcript", "Transcript"], ["sec-details", "Run Details"]];
 // "On this page": a left pane on desktop, a compact row under the verdict on narrow screens.
 function sectionIndex() {
   return `
   <nav class="section-index" aria-label="On this page">
-    <p class="label toc-label">On this page</p>
+    <p class="label toc-label">On This Page</p>
     <ul>${SECTIONS.map(([id, label]) => `<li><a href="#${id}" data-jump="${id}">${label}</a></li>`).join("")}</ul>
   </nav>`;
 }
@@ -207,8 +206,8 @@ function groupedRules(r, animate) {
     <h2 id="h-rules">Requirements</h2>
     <p class="sub">A vendor passes only when it meets every must-have.</p>
     <div class="groups${animate ? " animate-groups" : ""}" style="--cols:${cols}">
-      ${groupBox("must", "Must-haves", g.must, g.mustMet, r, g.deciding, 2, animate)}
-      ${groupBox("nice", "Nice-to-haves", g.nice, g.niceMet, r, g.deciding, 3, animate)}
+      ${groupBox("must", "Must-Haves", g.must, g.mustMet, r, g.deciding, 2, animate)}
+      ${groupBox("nice", "Nice-to-Haves", g.nice, g.niceMet, r, g.deciding, 3, animate)}
     </div>
     <p class="next"><a class="text-link" href="#evidence/${encodeURIComponent(r.run_id)}">Next: Evidence →</a></p>
   </section>`;
@@ -233,18 +232,18 @@ function ruleCardItems(r, animate = false) {
 
 function decisionChip(entry) {
   const d = stepDecision(entry);
-  if (d.status === "In plan") return `${chip("plan", "check", "Added to plan")}`;
+  if (d.status === "In plan") return `${chip("plan", "check", "Added to Plan")}`;
   if (d.status === "Skipped") {
     return chip("skipped", "skip", `Skipped · ${SKIP_REASONS[d.skip_reason]}`);
   }
-  return chip("neutral", "circle", "To review");
+  return chip("neutral", "circle", "To Review");
 }
 
 function decisionButtons(entry) {
   const d = stepDecision(entry);
-  if (d.status === "In plan") return `<button type="button" data-act="unplan" class="primary">Added to plan · Remove</button>`;
+  if (d.status === "In plan") return `<button type="button" data-act="unplan" class="primary">Added to Plan · Remove</button>`;
   if (d.status === "Skipped") return `<button type="button" data-act="restore">Restore</button>`;
-  return `<button type="button" data-act="plan" class="primary">Add to plan</button>
+  return `<button type="button" data-act="plan" class="primary">Add to Plan</button>
           <button type="button" data-act="skip" aria-expanded="false">Skip</button>`;
 }
 
@@ -252,12 +251,12 @@ function decisionButtons(entry) {
 function skipRow(s) {
   return `
           <div class="skip-row" hidden role="group" aria-label="Skip this step">
-            <span class="skip-label">Skip because:</span>
+            <span class="skip-label">Skip Because:</span>
             ${Object.entries(SKIP_REASONS).map(([key, label]) =>
               `<button type="button" class="reason" data-act="pick-reason" data-reason="${key}" aria-pressed="false"><span class="pressed-ico">${icon("check")}</span>${esc(label)}</button>`).join("")}
-            <label class="note">Note (optional)<input type="text" value="${esc(s.note || "")}"></label>
+            <label class="note">Note (Optional)<input type="text" value="${esc(s.note || "")}"></label>
             <div class="skip-confirm">
-              <button type="button" class="primary" data-act="confirm-skip" aria-disabled="true">Skip step</button>
+              <button type="button" class="primary" data-act="confirm-skip" aria-disabled="true">Skip Step</button>
               <button type="button" class="link-btn" data-act="cancel-skip">Cancel</button>
             </div>
           </div>`;
@@ -270,7 +269,7 @@ function stepItem(step, n, s) {
         <span class="step-num" aria-hidden="true">${n}</span>
         <div class="step-body">
           <div class="step-head">
-            ${step.part_name ? `<span class="label">Missing: ${esc(step.part_name)}</span>` : `<span class="label">Not quotable yet</span>`}
+            ${step.part_name ? `<span class="label">Missing: ${esc(titleCase(step.part_name))}</span>` : `<span class="label">Not Quotable Yet</span>`}
             ${decisionChip(s)}
           </div>
           <p class="fix-text">${esc(text)}</p>
@@ -290,8 +289,8 @@ function planButton(r, mine, where) {
   const generated = mine._meta?.plan_generated_at;
   return `
     <div class="plan-gen">
-      <button type="button" class="primary gen-plan" aria-disabled="${can.ok ? "false" : "true"}" aria-describedby="${id}">Generate plan PDF</button>
-      <span class="muted small" id="${id}">${can.ok ? "In the print dialog, choose Save as PDF." : esc(can.reason)}</span>
+      <button type="button" class="primary gen-plan" aria-disabled="${can.ok ? "false" : "true"}" aria-describedby="${id}">Generate Plan PDF</button>
+      <span class="small ${can.ok ? "muted" : "plan-alert"}" id="${id}">${can.ok ? "In the print dialog, choose Save as PDF." : esc(can.reason)}</span>
       ${generated ? `<span class="muted small block plan-last">Last plan generated ${esc(when(generated))}.</span>` : ""}
     </div>`;
 }
@@ -307,20 +306,20 @@ function whatToFix(r) {
     <li class="fix gate">
       <div class="fix-head">
         <h3>${esc(ruleName(g.rule_id))}</h3>
-        <span class="tag tag-fail">Must-have · fix first</span>
+        <span class="tag tag-fail">Must-Have · Fix First</span>
         <span class="muted small">${count.decided} of ${count.total} decided</span>
         ${statusChip(row(g.rule_id))}
       </div>
       <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, mine[st.id] || {})).join("")}</ol>
-      <details class="why"><summary>Why the buyer flagged it</summary><p><span class="label">Buyer's note (model text)</span> ${esc(g.buyer_reason || "—")}</p></details>
+      <details class="why"><summary>Why the Buyer Flagged It</summary><p><span class="label">Buyer's Note (Model Text)</span> ${esc(g.buyer_reason || "—")}</p></details>
     </li>`;
   }).join("");
   const done = gates.filter((g) => !g.steps.length).map((g) => {
     const note = g.verdict === null ? "No verdict: an agent error, so re-run this gate" : "No steps needed";
-    return `<li><span>${esc(ruleName(g.rule_id))} <span class="muted small">· Must-have</span></span><span class="done-note">${statusChip(row(g.rule_id))}<span class="muted small">${note}</span></span></li>`;
+    return `<li><span>${esc(ruleName(g.rule_id))} <span class="muted small">· Must-Have</span></span><span class="done-note">${statusChip(row(g.rule_id))}<span class="muted small">${note}</span></span></li>`;
   }).join("");
   const nice = r.rules.filter((x) => !x.must_have).map((x) =>
-    `<li><span>${esc(ruleName(x.rule_id))} <span class="muted small">· Nice-to-have</span></span><span class="done-note">${statusChip(x)}<span class="muted small">Status only</span></span></li>`).join("");
+    `<li><span>${esc(ruleName(x.rule_id))} <span class="muted small">· Nice-to-Have</span></span><span class="done-note">${statusChip(x)}<span class="muted small">Status only</span></span></li>`).join("");
   return `
   <section class="card" id="sec-fix" aria-labelledby="h-fix">
     <h2 id="h-fix">Insights</h2>
@@ -328,7 +327,7 @@ function whatToFix(r) {
     ${blocks ? `<ul class="fixes">${blocks}</ul>` : `<p class="muted">Nothing to fix: every must-have gate was met.</p>`}
     ${done || nice ? `<ul class="plain gate-list">${done}${nice}</ul>` : ""}
     ${planArea(r, mine)}
-    ${exportBar()}
+    <p class="muted small save-note" id="save-note">Decisions are saved in this browser only.</p>
   </section>`;
 }
 
@@ -338,7 +337,7 @@ function density(r) {
     ? `<p class="big">${esc(d.value)}</p><p class="muted">${esc(d.definition)}</p>
        ${d.low_specificity_sentences.length ? `<ul class="plain">${d.low_specificity_sentences.map((s) => `<li><mark>${esc(s)}</mark></li>`).join("")}</ul>` : ""}`
     : `<p class="muted">Not defined yet. Interviewer 2 sets the definition; it will be a heuristic we define, not a validated measure.</p>`;
-  return `<section class="card dashed" aria-labelledby="h-density"><h2 id="h-density">Information density</h2>${body}</section>`;
+  return `<section class="card dashed" aria-labelledby="h-density"><h2 id="h-density">Information Density</h2>${body}</section>`;
 }
 
 function runDetails(r) {
@@ -347,27 +346,20 @@ function runDetails(r) {
   const practice = r.role === "practice" ? " Practice vendor: used to tune the keyword baseline, never scored." : "";
   return `
   <details class="card run-details">
-    <summary><h2 id="h-details">Run details</h2>${icon("caret")}</summary>
+    <summary><h2 id="h-details">Run Details</h2>${icon("caret")}</summary>
     <p class="muted">${source}${practice}</p>
     <dl class="details">
       <div><dt>Seller</dt><dd>${esc(r.models.seller)} via ${esc(r.providers.seller)}</dd></div>
       <div><dt>Buyer</dt><dd>${esc(r.models.buyer)} via ${esc(r.providers.buyer)}</dd></div>
-      <div><dt>Model calls</dt><dd>${d.calls}</dd></div>
+      <div><dt>Model Calls</dt><dd>${d.calls}</dd></div>
       <div><dt>Tokens</dt><dd>${d.input_tokens.toLocaleString()} in · ${d.output_tokens.toLocaleString()} out</dd></div>
       <div><dt>Time</dt><dd>${d.wall_seconds} s</dd></div>
-      <div><dt>Estimated cost</dt><dd>${d.list_cost_usd === null ? "—" : `$${d.list_cost_usd}`}<span class="muted small block">${esc(d.cost_note)}</span></dd></div>
-      <div><dt>Run id</dt><dd class="mono">${esc(r.run_id)}</dd></div>
+      <div><dt>Estimated Cost</dt><dd>${d.list_cost_usd === null ? "—" : `$${d.list_cost_usd}`}<span class="muted small block">${esc(d.cost_note)}</span></dd></div>
+      <div><dt>Run ID</dt><dd class="mono">${esc(r.run_id)}</dd></div>
     </dl>
   </details>`;
 }
 
-function exportBar() {
-  return `
-  <div class="export-bar">
-    <button type="button" id="export" class="primary">Export review_log.json</button>
-    <span class="muted small" id="save-note">Decisions are saved in this browser only. Export them to keep a record.</span>
-  </div>`;
-}
 
 const live = document.getElementById("live");
 function announce(message) {
@@ -392,7 +384,7 @@ async function record(r, stepId, change, message) {
   announce(`${message} ${p.decided} of ${p.total} ${p.total === 1 ? "step" : "steps"} decided.`);
   const saveNote = document.getElementById("save-note");
   if (saveNote) {
-    saveNote.textContent = ok ? "Saved in this browser. Export to keep a record." : "This browser won't save decisions. Export before leaving the page.";
+    saveNote.textContent = ok ? "Saved in this browser." : "This browser won't save decisions, so they'll be lost when you leave the page.";
   }
   const again = app.querySelector(`[data-step="${CSS.escape(stepId)}"] button[data-act]`);
   (again || app).focus({ preventScroll: true });
@@ -437,10 +429,9 @@ function wireSteps(r) {
     if (btn.getAttribute("aria-disabled") === "true") return;
     generatePlan(r);
   }));
-  const exportBtn = document.getElementById("export");
-  if (exportBtn) exportBtn.addEventListener("click", () => exportLog(r, loadReviews()[r.run_id] || {}));
 }
 
+// review_log.json export. Not wired to any button since the export button was removed; kept for a later decision.
 function exportLog(r, mine) {
   const model = planModel(r, mine);
   const log = {
@@ -483,7 +474,8 @@ function renderReport(r) {
       <div class="panels" id="sec-verdict">${rankPanel(r, animate)}${verdictPanel(r, animate)}</div>
       ${groupedRules(r, animate)}
       ${whatToFix(r)}
-      <section class="details-section" id="sec-details" aria-label="Run details">${density(r)}${runDetails(r)}</section>
+      ${transcriptSection(r)}
+      <section class="details-section" id="sec-details" aria-label="Run Details">${density(r)}${runDetails(r)}</section>
     </div>`;
   animateNow = false;
   wireSectionIndex();
@@ -494,6 +486,27 @@ function renderReport(r) {
     document.getElementById("why-text").hidden = !open;
   });
   wireSteps(r);
+}
+
+// ---------- Transcript (on the Overview, under Insights; moved from the Evidence page) ----------
+
+function transcriptSection(r) {
+  const transcript = r.rules.map((x) => `
+    <details class="t-row">
+      <summary><span>${esc(ruleName(x.rule_id))}</span>${statusChip(x)}</summary>
+      <dl>
+        <dt>Buyer Asked</dt><dd>${esc(x.question)}</dd>
+        <dt>Seller Answered</dt><dd>${x.published === false ? "<em>Not published.</em> " : ""}${esc(x.answer || x.error || "")}</dd>
+        <dt>Buyer's Judgment (Model Text)</dt><dd>${esc(x.verdict || "no verdict")}: ${esc(x.buyer_reason || "")}</dd>
+        ${x.follow_up ? `<dt>Buyer's Follow-Up (Model Text)</dt><dd>${esc(x.follow_up)}</dd>` : ""}
+        <dt>Passages the Seller Saw</dt><dd class="mono small">${esc(x.passages.join(", "))}</dd>
+      </dl>
+    </details>`).join("");
+  return `
+  <section class="card" id="sec-transcript" aria-labelledby="h-transcript">
+    <h2 id="h-transcript">Transcript</h2>
+    ${transcript}
+  </section>`;
 }
 
 // ---------- Plan area (inside Insights): steps in the plan, skipped steps, the plan PDF ----------
@@ -528,7 +541,7 @@ function planArea(r, mine) {
   return `
     <section class="plan-area" aria-labelledby="h-plan">
       <div class="plan-area-head">
-        <h3 id="h-plan">Your plan</h3>
+        <h3 id="h-plan">Your Plan</h3>
         <span class="badge" aria-label="${n} ${n === 1 ? "step" : "steps"} added to the plan">${n}</span>
         ${p.total ? `<span class="muted small">${p.decided} of ${p.total} ${p.total === 1 ? "step" : "steps"} decided</span>` : ""}
       </div>
@@ -552,7 +565,7 @@ function planDocument(r, mine, generated) {
   const gates = model.inPlan.map((g) => `
     <section class="pd-gate">
       <div class="pd-gate-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div>
-      ${g.buyer_reason ? `<p class="pd-reason"><span class="label">Buyer's note (model text)</span>${esc(g.buyer_reason)}</p>` : ""}
+      ${g.buyer_reason ? `<p class="pd-reason"><span class="label">Buyer's Note (Model Text)</span>${esc(g.buyer_reason)}</p>` : ""}
       <ol class="pd-steps">${g.steps.map((s) => `
         <li><p>${esc(s.text)}</p>${s.note ? `<p class="pd-note">Reviewer's note: ${esc(s.note)}</p>` : ""}</li>`).join("")}</ol>
     </section>`).join("");
@@ -563,12 +576,12 @@ function planDocument(r, mine, generated) {
     <article class="pd">
       <header class="pd-head">
         <img class="pd-logo" src="brand/logo-light.svg" alt="Vettro" width="144">
-        <h1>Improvement plan</h1>
+        <h1>Improvement Plan</h1>
         <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}<br><span class="mono">${esc(r.run_id)}</span></p>
       </header>
       <div class="pd-rules" style="grid-template-columns: repeat(${r.rules.length}, minmax(0, 1fr))">${ruleCardItems(r)}</div>
       <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} must-haves met</p>
-      <h2>Steps in the plan</h2>
+      <h2>Steps in the Plan</h2>
       ${gates || `<p>No steps were added.</p>`}
       <h2>Skipped</h2>
       ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p>No steps were skipped.</p>`}
@@ -589,7 +602,7 @@ async function generatePlan(r) {
   root.innerHTML = planDocument(r, mine, generated);
   await Promise.all([document.fonts.ready, ...[...root.querySelectorAll("img")].map((img) => img.decode().catch(() => {}))]);
   const title = document.title;
-  document.title = `Vettro improvement plan, ${r.vendor}, ${isoDate(r.timestamp)}`;
+  document.title = `Vettro Improvement Plan, ${r.vendor}, ${isoDate(r.timestamp)}`;
   document.body.classList.add("printing-plan");
   window.addEventListener("afterprint", () => {
     document.title = title;
@@ -633,34 +646,19 @@ function renderEvidence(r) {
       </summary>
       <div class="ev-body">
         ${quoteItems(x)}
-        ${x.buyer_reason ? `<p class="buyer-note${isDeciding ? " pull" : ""}"><span class="label">Buyer's note (model text)</span> ${esc(x.buyer_reason)}</p>` : ""}
+        ${x.buyer_reason ? `<p class="buyer-note${isDeciding ? " pull" : ""}"><span class="label">Buyer's Note (Model Text)</span> ${esc(x.buyer_reason)}</p>` : ""}
       </div>
     </details>`;
   }).join("");
-  const transcript = r.rules.map((x) => `
-    <details class="t-row">
-      <summary><span>${esc(ruleName(x.rule_id))}</span>${statusChip(x)}</summary>
-      <dl>
-        <dt>Buyer asked</dt><dd>${esc(x.question)}</dd>
-        <dt>Seller answered</dt><dd>${x.published === false ? "<em>Not published.</em> " : ""}${esc(x.answer || x.error || "")}</dd>
-        <dt>Buyer's judgment (model text)</dt><dd>${esc(x.verdict || "no verdict")}: ${esc(x.buyer_reason || "")}</dd>
-        ${x.follow_up ? `<dt>Buyer's follow-up (model text)</dt><dd>${esc(x.follow_up)}</dd>` : ""}
-        <dt>Passages the seller saw</dt><dd class="mono small">${esc(x.passages.join(", "))}</dd>
-      </dl>
-    </details>`).join("");
   const allOk = q.total > 0 && q.verified === q.total;
   app.innerHTML = `
     <div class="stack">
       <header class="page-head">
         <h1>Evidence</h1>
         <p class="sub">${esc(r.vendor)} · ${esc(when(r.timestamp))}. Every quote below was checked against the page it cites.</p>
-        ${chip(allOk ? "met" : "partial", allOk ? "check" : "half", `${q.verified} of ${q.total} quotes verified`)}
+        ${chip(allOk ? "met" : "partial", allOk ? "check" : "half", `${q.verified} of ${q.total} Quotes Verified`)}
       </header>
       ${cards}
-      <section class="card" aria-labelledby="h-transcript">
-        <h2 id="h-transcript">Transcript</h2>
-        ${transcript}
-      </section>
     </div>`;
 }
 
@@ -673,23 +671,23 @@ function renderHistory() {
     return `
     <li class="h-row${viewing ? " viewing" : ""}">
       <div class="h-main">
-        <div class="h-title"><strong>${esc(run.vendor)}</strong>${viewing ? `<span class="tag tag-accent">Viewing now</span>` : ""}</div>
+        <div class="h-title"><strong>${esc(run.vendor)}</strong>${viewing ? `<span class="tag tag-accent">Viewing Now</span>` : ""}</div>
         <div class="muted small">${esc(when(run.timestamp))}</div>
         <div class="mono small muted">${esc(run.run_id)}</div>
       </div>
       ${verdictChip(run.decision)}
       <dl class="h-stats">
-        <div><dt>Must-haves met</dt><dd>${c.mustMet}/${c.mustTotal}</dd></div>
-        <div><dt>Rules met</dt><dd>${c.met}/${c.total}</dd></div>
+        <div><dt>Must-Haves Met</dt><dd>${c.mustMet}/${c.mustTotal}</dd></div>
+        <div><dt>Rules Met</dt><dd>${c.met}/${c.total}</dd></div>
       </dl>
-      <a class="button" href="#report/${encodeURIComponent(run.run_id)}" aria-label="Open report for ${esc(run.vendor)}, ${esc(when(run.timestamp))}">Open report</a>
+      <a class="button" href="#report/${encodeURIComponent(run.run_id)}" aria-label="Open report for ${esc(run.vendor)}, ${esc(when(run.timestamp))}">Open Report</a>
     </li>`;
   }).join("");
   app.innerHTML = `
     <div class="stack">
       <header class="page-head">
-        <h1>Run history</h1>
-        <span class="chip chip-neutral">${INDEX.runs.length} ${INDEX.runs.length === 1 ? "run" : "runs"}</span>
+        <h1>Run History</h1>
+        <span class="chip chip-neutral">${INDEX.runs.length} ${INDEX.runs.length === 1 ? "Run" : "Runs"}</span>
       </header>
       <section class="card">
         ${rows ? `<ul class="history">${rows}</ul>` : `<p class="muted">No runs yet.</p>`}
@@ -737,12 +735,12 @@ function renderAbout() {
         <h1>About Vettro</h1>
       </header>
       <section class="card" aria-labelledby="h-pitch">
-        <span class="label">The pitch</span>
-        <h2 id="h-pitch" class="sr-only">Elevator pitch</h2>
+        <span class="label">The Pitch</span>
+        <h2 id="h-pitch" class="sr-only">Elevator Pitch</h2>
         <p class="pull">Software buyers increasingly have an AI agent screen vendors without your sales team ever knowing about it, and our Friction Report shows you whether your public website gives that agent enough proof to shortlist you, and how you rank against your competition, with practical ideas to improve. With Vettro, ensure your product is the obvious choice to an agentic buyer.</p>
       </section>
       <section class="card" aria-labelledby="h-team">
-        <h2 id="h-team">Who built it</h2>
+        <h2 id="h-team">Who Built It</h2>
         <dl class="details">
           <div><dt>Group</dt><dd>Graduate Group 4</dd></div>
           <div><dt>Class</dt><dd>AI Applications in Marketing Strategy</dd></div>
@@ -775,10 +773,10 @@ function runMenuItems() {
     return `
     <li role="none"><a role="menuitem" href="#report/${encodeURIComponent(run.run_id)}"${viewing ? ' aria-current="true"' : ""}>
       <span class="menu-run"><strong>${esc(run.vendor)}</strong><span class="muted small">${esc(when(run.timestamp))}</span></span>
-      <span class="menu-run-status">${viewing ? `<span class="tag tag-accent">Viewing now</span>` : ""}${verdictChip(run.decision)}</span>
+      <span class="menu-run-status">${viewing ? `<span class="tag tag-accent">Viewing Now</span>` : ""}${verdictChip(run.decision)}</span>
     </a></li>`;
   }).join("");
-  return `${recent}<li role="none" class="menu-sep"><a role="menuitem" href="#history">All runs</a></li>`;
+  return `${recent}<li role="none" class="menu-sep"><a role="menuitem" href="#history">All Runs</a></li>`;
 }
 
 // A menu button: Enter, Space or ArrowDown opens; arrows, Home and End move; Escape closes and returns focus.

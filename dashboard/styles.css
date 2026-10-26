@@ -35,7 +35,7 @@ code, .mono { font-family: var(--vt-font-mono); font-size: 13px; line-height: 21
 :root { --subbar-h: 61px; }
 .top { background: var(--vt-white); border-bottom: 1px solid var(--vt-line); }
 .top-inner {
-  max-width: 1200px; min-height: 104px; margin: 0 auto; padding: 28px 16px 20px;
+  max-width: 1200px; min-height: 104px; margin: 0 auto; padding: 20px 16px 16px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
 .lockup {
@@ -90,7 +90,11 @@ code, .mono { font-family: var(--vt-font-mono); font-size: 13px; line-height: 21
 .runbar-inner {
   max-width: 1200px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
 }
-.switcher { margin-left: auto; }
+/* Logo with the tagline under it; the tagline sits outside the logo's clear space. */
+.brand-block { display: flex; flex-direction: column; align-items: flex-start; }
+.tagline { margin: 0; font: 400 14px/20px var(--vt-font-text); color: var(--vt-slate); white-space: nowrap; }
+.switcher { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.run-label { font: 600 15px/20px var(--vt-font-text); color: var(--vt-ink); white-space: nowrap; cursor: pointer; }
 .switcher .menu { left: auto; right: 0; }
 .strip { flex: 1 1 420px; min-width: 0; }
 .strip[hidden] { display: none; }
@@ -150,9 +154,8 @@ main:focus { outline: none; }
 
 .verdict { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: start; }
 .verdict > * { grid-column: 1 / -1; }
-.verdict .headline { grid-column: 1; grid-row: 1; }
-.verdict .verdict-chip { grid-column: 2; grid-row: 1; justify-self: end; margin-top: 8px; }
-.headline { font: 400 56px/64px var(--vt-font-display); letter-spacing: -0.01em; color: var(--vt-offwhite); }
+/* "Not Met" and "Not Ranked" share the Heading 1 size: the Display size would overflow the one-third Ranking box. */
+.headline { font: 400 40px/48px var(--vt-font-display); letter-spacing: -0.01em; color: var(--vt-offwhite); }
 .headline:focus { outline: none; }
 .headline:focus-visible { outline: 2px solid var(--vt-mint); outline-offset: 2px; }
 .lede { margin: 8px 0 4px; font-size: 19px; line-height: 30px; color: var(--vt-offwhite); }
@@ -265,7 +268,8 @@ button.primary[aria-disabled="true"] {
   background: var(--vt-cloud); border-color: var(--vt-line); color: var(--vt-slate); cursor: not-allowed; filter: none; transform: none;
 }
 button.link-btn { background: transparent; border-color: transparent; color: var(--vt-deep-teal); padding: 0 8px; text-decoration: underline; }
-.export-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.plan-alert { color: var(--vt-ink); }
+.save-note { margin: 12px 0 0; }
 
 /* ---------- Details card ---------- */
 .details { display: grid; gap: 10px; margin: 16px 0 0; }
@@ -349,7 +353,6 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   border-radius: 999px; background: var(--vt-teal); color: var(--vt-ink); font: 700 13px/1 var(--vt-font-text);
 }
 .skipped-head { margin: 20px 0 8px; }
-.plan-area + .export-bar { margin-top: 16px; }
 .skip-row {
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px;
   padding: 12px; border-radius: var(--vt-radius-control); background: var(--vt-white); border: 1px solid var(--vt-line);
@@ -411,12 +414,12 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
 @media (max-width: 599px) {
   .strip-sep { display: none; }
   .switcher { width: 100%; margin-left: 0; }
-  .switch-btn { width: 100%; justify-content: space-between; }
+  .switch-btn { flex: 1; justify-content: space-between; }
+  .tagline { white-space: normal; }
   .tabs { width: 100%; overflow-x: auto; scrollbar-width: none; }
   .menu { min-width: 0; width: 100%; }
   .group-cards { grid-template-columns: 1fr; }
   .dark-box { padding: 24px 20px 20px; }
-  .verdict .verdict-chip { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin-top: 8px; }
   .scoreboard { display: grid; gap: 12px; }
   .scoreboard li, .scoreboard li:nth-child(3) { padding: 0; border-left: 0; }
 }
@@ -425,7 +428,7 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
 @media (max-width: 760px) {
   h1 { font-size: 30px; line-height: 38px; }
   .card { padding: 20px; }
-  .headline { font-size: 36px; line-height: 44px; }
+  .headline { font-size: 32px; line-height: 40px; }
   .rank-num { font-size: 32px; line-height: 40px; }
   .row-2 { grid-template-columns: 1fr; }
   .details div { grid-template-columns: 1fr; gap: 2px; }

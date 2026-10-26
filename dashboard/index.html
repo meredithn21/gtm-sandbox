@@ -17,7 +17,10 @@
 <body>
   <header class="top">
     <div class="top-inner">
-      <a href="#report" id="home-link" class="lockup"><img src="brand/logo-light.svg" alt="Vettro" width="160"></a>
+      <div class="brand-block">
+        <a href="#report" id="home-link" class="lockup"><img src="brand/logo-light.svg" alt="Vettro" width="160"></a>
+        <p class="tagline">Get shortlisted by AI buyers.</p>
+      </div>
       <a href="#about" id="tab-about" class="about-link">About</a>
     </div>
   </header>
@@ -34,7 +37,8 @@
     <div class="runbar-inner">
       <div id="context-strip" class="strip" hidden></div>
       <div class="switcher menu-wrap">
-        <button type="button" id="run-switcher" class="switch-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="run-menu">
+        <label for="run-switcher" id="run-label" class="run-label">Report Run:</label>
+        <button type="button" id="run-switcher" class="switch-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="run-menu" aria-labelledby="run-label switch-label">
           <span id="switch-label">Runs</span>
           <svg class="ico caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
         </button>
