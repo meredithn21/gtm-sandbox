@@ -249,18 +249,21 @@ function renderEvidence(r) {
     const s = ruleStatus(x);
     const isDeciding = deciding && deciding.rule_id === x.rule_id;
     return `
-    <article class="card evidence-card${isDeciding ? " deciding" : ""}" aria-labelledby="ev-${esc(x.rule_id)}">
-      <div class="ev-head">
+    <details class="card evidence-card${isDeciding ? " deciding" : ""}">
+      <summary class="ev-head">
         <span class="status-dot dot-${s.key}" aria-hidden="true">${s.icon}</span>
         <h2 id="ev-${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</h2>
         ${typeTag(x.must_have)}
         <span class="muted small">${x.quotes.length} ${x.quotes.length === 1 ? "quote" : "quotes"}</span>
         ${isDeciding ? decidingFlag : ""}
         <span class="push">${statusChip(x)}</span>
+        <span class="chev" aria-hidden="true"></span>
+      </summary>
+      <div class="ev-body">
+        ${quoteItems(x)}
+        ${x.buyer_reason ? `<p class="buyer-note${isDeciding ? " pull" : ""}"><span class="label">Buyer's note (model text)</span> ${esc(x.buyer_reason)}</p>` : ""}
       </div>
-      ${quoteItems(x)}
-      ${x.buyer_reason ? `<p class="buyer-note${isDeciding ? " pull" : ""}"><span class="label">Buyer's note (model text)</span> ${esc(x.buyer_reason)}</p>` : ""}
-    </article>`;
+    </details>`;
   }).join("");
   const transcript = r.rules.map((x) => `
     <details class="t-row">

@@ -183,7 +183,18 @@ button.primary:hover, .button:hover { background: var(--deep-indigo); border-col
 .details dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- Evidence ---------- */
-.ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 16px; }
+.ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+summary.ev-head { cursor: pointer; min-height: 44px; list-style: none; }
+summary.ev-head::-webkit-details-marker { display: none; }
+.evidence-card { padding-top: 18px; padding-bottom: 18px; }
+.ev-body { margin-top: 16px; }
+.chev {
+  width: 10px; height: 10px; margin: 0 6px 4px 4px; flex: none;
+  border-right: 2px solid var(--indigo); border-bottom: 2px solid var(--indigo);
+  transform: rotate(45deg); transition: transform 0.15s;
+}
+.evidence-card[open] .chev { transform: rotate(-135deg); margin-bottom: -4px; }
+summary.ev-head:hover h2 { color: var(--deep-indigo); }
 .ev-head h2 { font-size: 22px; line-height: 30px; letter-spacing: 0; }
 .push { margin-left: auto; }
 .status-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
