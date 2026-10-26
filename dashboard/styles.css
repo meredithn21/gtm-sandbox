@@ -126,7 +126,7 @@ main:focus { outline: none; }
 /* ---------- Ranking and verdict: two Midnight Ink panels, titled above the box ---------- */
 .panels { display: grid; gap: 24px; align-items: stretch; }
 /* One Mist container holds both titled boxes (BRAND.md: Mist for panels). */
-.panels { background: var(--vt-mist); border-radius: var(--vt-radius-hero); padding: 20px 24px 24px; }
+.panels { background: var(--vt-mist); border: 2px solid var(--vt-deep-teal); border-radius: var(--vt-radius-hero); padding: 20px 24px 24px; }
 @media (max-width: 599px) { .panels { padding: 16px; gap: 20px; } }
 .panel { display: flex; flex-direction: column; min-width: 0; }
 .panel-label { margin: 0 0 8px; }   /* Label style: Deep Teal, the brand's colored text on light */
