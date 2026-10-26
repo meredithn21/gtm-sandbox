@@ -81,7 +81,8 @@ code, .mono { font-family: var(--vt-font-mono); font-size: 13px; line-height: 21
 }
 /* Logo with the tagline under it; the tagline sits outside the logo's clear space. */
 .brand-block { display: flex; flex-direction: column; align-items: flex-start; }
-.tagline { margin: 0; font: 400 19px/30px var(--vt-font-text); color: var(--vt-slate); white-space: nowrap; }
+/* Sized so the line is as wide as the logo's artwork (about 216 of its 220 px). */
+.tagline { margin: 0; font: 400 16.8px/24px var(--vt-font-text); color: var(--vt-slate); white-space: nowrap; }
 .switcher { display: flex; align-items: center; gap: 10px; }
 .run-label { font: 600 15px/20px var(--vt-font-text); color: var(--vt-ink); white-space: nowrap; cursor: pointer; }
 .switcher .menu { left: auto; right: 0; }
