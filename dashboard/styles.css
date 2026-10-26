@@ -733,6 +733,7 @@ button.btn-dark:disabled, button.btn-wait:disabled {
 .gs-prog-row { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
 .gs-bar { flex: 1; min-width: 0; height: 10px; border-radius: 999px; background: var(--dark-line); overflow: hidden; }
 .gs-bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--vt-teal); }
+.gs-robot { flex: none; display: block; width: 46px; height: 59px; }   /* fixed at the bar's right end; only its eyes move */
 .gs-thanks { margin: 0; }
 .gs-sites { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
 .gs-site {

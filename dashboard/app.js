@@ -985,21 +985,21 @@ function renderHome() {
 // The sites entered on the form live in this variable only (never localStorage or cookies),
 // so a reload or a direct visit starts fresh.
 
-let demoSites = null;  // { product: "<url>", comparisons: ["<url>", ...] } from the last run, or null
+let demoSites = null;  // { product, slots: [4 raw inputs], comparisons: [filled ones] } from the last run, or null
 const COMPARISON_SLOTS = 4;
 
 const fieldTag = (required) => `<span class="field-tag${required ? " field-tag-required" : ""}">${required ? "Required" : "Optional"}</span>`;
 
 function renderGetStarted(sub) {
   if (sub === "running") return renderRunning();
-  const saved = demoSites || { product: "", comparisons: [] };
+  const saved = demoSites || { product: "", slots: [] };
   const comparisonField = (i) => `
           <div class="gs-field">
             <div class="gs-label-row">
               <label for="gs-comp-${i}" class="gs-field-label">Comparison<span class="sr-only"> ${i} of ${COMPARISON_SLOTS}</span></label>
               ${fieldTag(i === 1)}
             </div>
-            <input id="gs-comp-${i}" class="gs-input" type="url" inputmode="url" autocomplete="off" placeholder="https://comparison-site.com" value="${esc(saved.comparisons[i - 1] || "")}">
+            <input id="gs-comp-${i}" class="gs-input" type="url" inputmode="url" autocomplete="off" placeholder="https://comparison-site.com" value="${esc(saved.slots[i - 1] || "")}">
           </div>`;
   app.innerHTML = `
     <div class="gs">
@@ -1075,6 +1075,8 @@ function renderRunning() {
             <div class="gs-bar" role="progressbar" aria-label="Sites complete" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${done} of ${total} sites complete">
               <span class="gs-bar-fill" style="width: ${(done / total) * 100}%"></span>
             </div>
+            <!-- The shared eye-scan loader (BRAND.md section 9): the animation and its reduced-motion pulse live inside the SVG file. -->
+            <img class="gs-robot" src="brand/loader-eye-scan-dark.svg" alt="" width="46" height="59">
           </div>
         </section>
         <p class="gs-thanks">Our agents are hard at work. Thank you for your patience.</p>
@@ -1104,10 +1106,8 @@ function wireGetStarted() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!ready()) return;
-    demoSites = {
-      product: product.value.trim(),
-      comparisons: Array.from({ length: COMPARISON_SLOTS }, (_, i) => document.getElementById(`gs-comp-${i + 1}`).value.trim()).filter(Boolean),
-    };
+    const slots = Array.from({ length: COMPARISON_SLOTS }, (_, i) => document.getElementById(`gs-comp-${i + 1}`).value.trim());
+    demoSites = { product: product.value.trim(), slots, comparisons: slots.filter(Boolean) };
     location.hash = "#get-started/running";
   });
   update();
