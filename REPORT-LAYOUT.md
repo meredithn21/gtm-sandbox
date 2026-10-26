@@ -1,152 +1,78 @@
-# Friction Report: new run-report layout
+# Friction Report: run-report (Overview) layout
 
-Task for Claude Code. Rebuild the run report page (the Friction Report overview) so it eases the reader in instead of opening on the verdict. This file covers layout, navigation and behavior only. For colors, fonts, status chips, motion, logo and components, follow `BRAND.md` exactly; if the two ever conflict, `BRAND.md` wins for visual values and this file wins for structure.
+The current layout of the Overview page and the shared header and navigation. This file covers layout, navigation and behavior only. For colors, fonts, status chips, motion, logo and components, follow `BRAND.md` exactly; if the two ever conflict, `BRAND.md` wins for visual values and this file wins for structure.
 
-## 0. Before you start
+This file describes the page **as built**. Earlier versions asked for things that have since been removed on purpose. Section 9 lists them: do not bring them back unless the user asks.
+
+## 0. Before you change anything
 
 1. Read `BRAND.md` fully.
-2. Inspect the current app (running at http://localhost:8765 in development) and its templates, routes and data model. Do not assume field names below; map them to what exists and tell the user about any gap.
-3. Keep every existing page and route working (Evidence, Plan, Competition, Run history, About). This task changes the run report page and the shared header and navigation.
-4. Use the existing data. Do not hard-code Asana, dates or counts: everything in examples below is sample content.
-5. Take a "before" screenshot at 1440 x 900 and 390 x 844, and an "after" at the same sizes, for the final summary.
+2. Inspect the running app (`python -m http.server 8765 -d dashboard`, then http://localhost:8765) and `dashboard/app.js`, `helpers.js`, `styles.css`. Map field names to what exists.
+3. Keep every route working: Overview (`#report`), Evidence (`#evidence`, with optional `/<run id>/<rule id>`), Competition (`#compare`), Run history (`#history`), About (`#about`). Old `#plan` links redirect to the Overview.
+4. Use the existing data. Never hard-code a vendor, date or count.
+5. Take before and after screenshots at 1440 x 900 and 390 x 844 for any visible change.
 
-## 1. Why
+## 1. Why the page is ordered this way
 
-The current page opens straight on a very large "Does not pass" panel. The reader gets the answer before they know what was asked, which vendor, how many rules, or that the run is simulated. The goal is a short, calm path: orient, then verdict, then rules, then evidence and fixes.
+Orient, then answer, then show the detail: who and when, where the vendor ranks, the verdict, the requirements, then what to do about it.
 
-## 2. Page order, top to bottom
+## 2. Bands at the top (every page)
 
-1. Header (logo, run switcher, page navigation, info menu)
-2. Run context strip
-3. Reading tip (dismissible)
-4. Verdict panel (compact)
-5. In-page section index
-6. Rules, grouped into Must-haves and Nice-to-haves
-7. What to fix
-8. Run details (collapsed)
+1. **Header (not sticky).** Only two things: `logo-light.svg` at 160 px wide on the left, linking to the Overview, and a text link **About** on the right (44 px target, `aria-current="page"` on the About view). About 28 px padding above the logo, 20 px below, minimum band height about 104 px.
+2. **Sub-bar (the only sticky band).** Only the tabs **Overview · Evidence · Competition**, in `<nav aria-label="Report pages">`. Active tab: `aria-current="page"`, Mist background, Deep Teal text. Nothing else goes in the sub-bar.
+3. **Run bar.** Directly under the sub-bar. Left: the context line (Overview only): `{Vendor} · {Month D, YYYY, h:mm A} · {n} rules checked ({m} must-have, {k} nice-to-have)`, a separator, then the amber dot and "Simulated · text only". Right, right-justified: the **run switcher** button "{Vendor} · {Mon D}" with a caret. It opens a menu of the 5 most recent runs (vendor, date and time, verdict chip, "Viewing now" on the current run) and a final **All runs** link to Run history. Keyboard: Enter, Space or ArrowDown opens; arrows, Home, End move; Escape closes and returns focus to the button. On other pages the run bar holds only the switcher. On phones the switcher goes full width under the context line.
 
-### 2.1 Header
+## 3. Overview page, top to bottom
 
-- Left: `logo-light.svg`, at least 96 px wide, linking to the report overview.
-- Next to it: **run switcher** button showing "{Vendor} · {Mon D}" with a down caret. It opens a menu listing recent runs (vendor, date and time, verdict chip) and a final link "All runs" that goes to the existing Run history page. The current run is marked. Keyboard: Enter or Space opens, arrows move, Escape closes and returns focus to the button. If there is only one run, still show the button.
-- Page navigation (`<nav aria-label="Report pages">`): **Overview** (this page; was "Friction Report"), **Evidence**, **Plan**, **Competition**. The current page has `aria-current="page"` and the Mist background with Deep Teal text, matching the existing "viewing" style in `BRAND.md`.
-- **Plan badge:** the current page shows a count badge on Plan with no explanation. Keep the badge but give it a text label via `aria-label` (for example "Plan, 0 fixes approved") and a tooltip. Use the real meaning from the code. If you cannot determine what it counts, keep the current behavior, and list it as an open question in your summary.
-- Right: an info button (circle "i" icon, 44 px target, `aria-label="About and help"`) opening a small menu with **About Vettro** and **Show reading tip** (see 2.3). Remove the standalone "About Vettro" link and the "Simulated · text only" pill from the header; the simulated notice moves to the context strip.
-- Header is not sticky on mobile. On desktop it may stay sticky if the app already does that.
+1. **"On this page" list.** Links: Verdict · Requirements · Insights · Run details, in `<nav aria-label="On this page">`. At 1024 px and up it is a **left pane** (about 184 px wide) that stays in view under the sub-bar. Below 1024 px it is a horizontally scrolling row under the Ranking and Verdict panels. Scroll-spy with IntersectionObserver sets `aria-current="location"`; the last section is marked once the page is scrolled to the bottom. Jumps scroll and move focus without changing the route, so nothing re-renders.
+2. **Ranking and Verdict panels.** Two Midnight Ink boxes side by side, **Ranking on the left (1/3), Verdict on the right (2/3)**, equal height, at 1024 px and up; stacked below that. Each has its title **above** the box in the Label style ("RANKING", "VERDICT"), in Deep Teal: BRAND.md forbids Vettro Teal text on light backgrounds.
+   - **Ranking box:** a large rank in the display face ("3rd", "Tied 2nd" or "Not ranked"), then "of {n} vendors" (or the reason it isn't ranked: "Run at least 2 vendors to compare.", or the vendor's latest run is incomplete or a practice run), then "Ranked by must-haves met, then rules met. Ties share a rank." and a Mint "See the comparison →" link when ranked. The rank comes from `rankVendors(index)` in `helpers.js`: each vendor's latest run, leaving out the practice vendor (role "practice") and incomplete runs; passes before does-not-pass, then more must-haves met, then more rules met; ties share a rank (1, 2, 2, 4). No points or weights. Fewer than 2 qualifying vendors: not ranked.
+   - **Verdict box:** the verdict "Does not pass" or "Passes" in the Display style (the page `<h1>`), the status chip in its dark variant at the **top right** on the headline row (under the headline on phones): "Failed a must-have", "Every must-have met" or "Run incomplete". Then **one** sentence that never repeats the chip: "Deciding rule: {rule name}." (passing: "Each must-have is backed by a verified quote."). Then a "See why" disclosure (`aria-expanded`) with the buyer's full explanation, unchanged. Then the scoreboard: one row of three figures with 1px `#2B2838` dividers: must-haves met, rules met, quotes verified.
+3. **Requirements** (H2 "Requirements"; subline "A vendor passes only when it meets every must-have."). Two group containers: **Must-haves** on a Vettro Teal fill and **Nice-to-haves** on a Bright Mint fill (16 px radius, 20 px padding), each with its name and "{x} of {y} met" in Ink. White cards inside (12 px radius): the rule name as a link to that rule on the Evidence page (`#evidence/<run>/<rule>`), and its result chip. The deciding-factor card comes first, with the 2px `#D92D20` border and the "Deciding factor" tag. No Must-have or Nice-to-have tag on the cards. Desktop: the groups sit side by side in proportion to their card counts; tablet: stacked, 2-column cards; phone: stacked, 1 column. A right-aligned "Next: Evidence →" link follows.
+4. **Insights** (H2 "Insights"). Up to three improvement steps per unmet must-have gate, each with **Add to plan** and **Skip** (Skip opens the reasons, an optional note, and a **Skip step** button). Then the list of met gates ("No steps needed") and nice-to-haves ("Status only"). Then **Your plan**: a count badge of steps added, "{x} of {y} steps decided", the added steps (with Remove), the skipped steps with reasons (with Restore), and **Generate plan PDF** with its disabled state and reason text. Then **Export review_log.json** with its note.
+5. **Run details.** The Information density card, then a native `<details>` "Run details", closed by default, holding the data-source note ("Real public pages collected for this run."), seller, buyer, calls, tokens, time, cost and the run id in IBM Plex Mono.
 
-### 2.2 Run context strip
+## 4. Responsive summary
 
-A slim full-width band under the header (White background, 1px Line bottom border), content aligned to the page container:
-
-`{Vendor} · {Month D, YYYY, h:mm A} · {n} rules checked ({m} must-have, {k} nice-to-have)` then a separator and the simulated notice: an amber dot (`#B86E00`) plus the words "Simulated · text only", per the status rules in `BRAND.md`.
-
-Wraps onto two lines on narrow screens. Small text style (Manrope 15/23). This replaces the small overline inside the old hero.
-
-### 2.3 Reading tip (dismissible)
-
-A short Mist rectangle (12 px radius, padding 14 px 16 px) just under the strip, inside the page container:
-
-> Start with the verdict, check the rules, then open the evidence.
-
-- Left: a small info icon. Right: a dismiss button (X icon, 44 x 44 px target, `aria-label="Dismiss reading tip"`).
-- **It stays until the user dismisses it.** No timers, no auto-hide, no hiding on scroll, on navigation, or after a number of visits. It shows on every load of the report page until dismissed.
-- On dismiss: remove it, remember the choice in `localStorage` under the key `vettro:report-tip:dismissed` with value `"1"`. If storage is unavailable, wrap access in try/catch and keep the dismissal for the current page session only.
-- Restore: the info menu item "Show reading tip" clears the key and shows the tip again.
-- Dismiss animation: 150 ms fade then collapse (use motion tokens from `BRAND.md`); no animation under reduced motion. Move focus to the verdict heading after dismissing.
-- Mark it up as `<section aria-label="Reading tip">`. Do not use `role="alert"` or `aria-live`.
-
-### 2.4 Verdict panel (compact)
-
-Midnight Ink panel, 24 px radius, at most about 360 px tall on desktop at 1440 wide.
-
-- Overline (Label style, Mint): "Verdict".
-- Verdict (Display style, off-white): "Does not pass" or "Passes". This is the page `<h1>`.
-- Next to or under it, the status chip in its dark variant: "Failed a must-have" (red) or "Every must-have met" (green).
-- One sentence summary, off-white, 19/30: "Failed a must-have: {deciding rule name}." Build it from the data. Do not keep the long paragraph here.
-- A disclosure button "See why" (`aria-expanded`, `aria-controls`) that expands the full buyer explanation text that appears in the current hero. It is collapsed by default. The explanation text itself must not be changed.
-- Scoreboard: one row of three figures separated by 1px `#2B2838` dividers, not three boxed tiles: "{x} of {y} must-haves met", "{x} of {y} rules met", "{x}/{y} quotes verified" (numbers in Manrope 700, 36/42, off-white; labels Mint 13/19).
-- Remove the "Simulated buyer and seller, text only..." footnote from this panel (it lives in the context strip). Keep the sentence "Real public pages collected for this run." in Run details.
-- Goal: at 1440 x 900, the header, strip, tip, verdict and the top of the Rules heading are visible without scrolling, so the page visibly continues.
-
-### 2.5 In-page section index
-
-A row of anchor links directly under the verdict panel: **Verdict · Rules · What to fix · Run details**. It marks the section in view with `aria-current="location"` (scroll-spy using IntersectionObserver). On desktop it may stick under the header. On narrow screens it scrolls horizontally instead of wrapping. Style: tag-like links, 44 px high targets, current item Mist with Deep Teal text. Wrap it in `<nav aria-label="On this page">`.
-
-### 2.6 Rules, grouped
-
-Section heading (H2 style): "How it did, rule by rule". Subline: "A vendor passes only when it meets every must-have."
-
-Two group containers:
-
-- **Must-haves:** a rounded rectangle filled with **Vettro Teal** `#4BC6A8`.
-- **Nice-to-haves:** a rounded rectangle filled with **Bright Mint** `#8FE3CB`.
-
-Container spec (both): 16 px radius, 20 px padding, 16 px gap between header and cards. Header row: group name (Manrope 700, 18/26, Midnight Ink) on the left and a count on the right ("2 of 3 met", Manrope 600, 14/21, Ink). Text on these fills is Midnight Ink only (9.1:1 on teal, 12.8:1 on mint).
-
-Cards inside each container: white, 12 px radius, 1px Line border, 16 px padding, 12 px gap between cards.
-- Rule name (Manrope 700, 18/26, Ink) as a link to that rule's place on the Evidence page (anchor to the rule), Ink text, underline on hover.
-- Result chip below it (Met, Partial · not met), per `BRAND.md` status rules.
-- The deciding-factor card gets the 2px `#D92D20` border and the "Deciding factor" tag above the rule name.
-- Remove the old "Must-have" and "Nice-to-have" tag from each card; the group now says it.
-- Order within a group: the deciding-factor rule first, then the original order.
-- Card text and chips sit only on white cards. **Never place status chips, Deep Teal text, Slate text or white text directly on the teal or mint fill.**
-
-Layout:
-- Desktop (1024 px and up): the two containers sit side by side, widths in proportion to their card counts (for 3 and 2 cards, a 3:2 grid), each with its cards in a single row if they fit, otherwise wrapping to a 2-column card grid.
-- Tablet (600 to 1023 px): containers stack, cards in a 2-column grid.
-- Phone (under 600 px): containers stack, cards in 1 column, 16 px side gutter.
-- If a group has zero rules, hide that container.
-
-Under the groups, a right-aligned "Next: Evidence →" link to the Evidence page (Deep Teal link style).
-
-### 2.7 What to fix
-
-Keep the existing content and behavior (draft fixes, Approve, Reject, Edit, notes, export). Changes:
-- Order: must-have fixes first, then nice-to-have, as today.
-- Restyle only to match `BRAND.md` (teal Approve button with Ink label, status tags per the key).
-- End the section with "Next: Plan →" if a Plan page exists.
-
-### 2.8 Run details
-
-Collapse the existing Run details block (seller, buyer, calls, tokens, time, cost, run ID in IBM Plex Mono, "Real public pages collected for this run.") into a native `<details>` element with summary "Run details". Closed by default. The Information density placeholder card stays if it exists today, inside or directly above Run details.
-
-## 3. Responsive summary
-
-| Width | Header | Strip | Verdict | Groups |
-|---|---|---|---|---|
-| 1024 and up | one row | one line | scoreboard in one row | side by side |
-| 600 to 1023 | logo and info on row 1, nav scrolls on row 2 | wraps to 2 lines | scoreboard wraps to 2 + 1 | stacked, 2-col cards |
-| under 600 | logo and info row, run switcher full width, nav scrolls sideways | wraps | scoreboard stacks, 1 column | stacked, 1-col cards |
+| Width | Header | Sub-bar | Run bar | Panels | On this page | Groups |
+|---|---|---|---|---|---|---|
+| 1024 and up | logo left, About right | tabs, sticky | context left, switcher right | side by side, 1:2 | left pane, sticky | side by side |
+| 600 to 1023 | same | same | wraps | stacked | row under the panels | stacked, 2-col cards |
+| under 600 | same | tabs scroll sideways | context, then full-width switcher | stacked, chip under the headline | row, scrolls sideways | stacked, 1-col cards |
 
 No horizontal page scroll at 390 px. Touch targets 44 px minimum.
 
-## 4. Motion
+## 5. Motion
 
-Follow section 9 of `BRAND.md`. On first load: if the report is still being produced, show the eye-scan loader with a status line; when ready, reveal in order: verdict, then context strip and groups with 50 ms steps, plays once. Do not replay on in-page anchor jumps. Honor `prefers-reduced-motion`.
+Follow section 9 of `BRAND.md`. On first load: the eye-scan loader if loading takes over 300 ms; then reveal the Verdict box, Ranking box, context line and groups with 50 ms steps, once. No replay on in-page jumps or after a decision. Honor `prefers-reduced-motion`.
 
-## 5. Accessibility
+## 6. Accessibility
 
-- Landmarks: one `<header>`, `<main>`, two labelled `<nav>`s, headings in order (h1 verdict, h2 sections, h3 only where needed).
-- All controls are real buttons or links with visible focus.
-- Disclosures expose `aria-expanded`. The run switcher menu has full keyboard support.
-- Status is never color alone (icon, word, color).
-- Contrast: only the pairings listed in `BRAND.md`.
+One `<header>`, one `<main>`, two labelled `<nav>`s (Report pages, On this page); headings in order (h1 verdict, h2 sections, h3 groups and gates, h4 inside Your plan). Real buttons and links with visible focus. Disclosures expose `aria-expanded`. Status is never color alone. Only the contrast pairings in `BRAND.md`.
 
-## 6. Out of scope
+## 7. Wording
 
-Do not change the Evidence, Plan, Competition or Run history pages beyond the shared header. Do not change data, scoring or the wording of buyer explanations and fixes. Do not add new colors, fonts or status types.
+Use these section names: **Requirements** (not "Rules" or "How it did, rule by rule") and **Insights** (not "What to fix"). The tabs are **Overview**, **Evidence**, **Competition**. The header link is **About**.
 
-## 7. Open questions to report back (do not guess)
+## 8. Out of scope
 
-1. What does the Plan badge count?
-2. Does a Competition page exist today, and should it stay in the nav?
-3. Where do runs for the switcher come from (the Run history data), and how many should the menu list?
-4. Anything on the current page that this spec drops or moves that you think a user relies on.
+Do not change data, scoring, quote verification, step rules, the plan PDF logic, or the wording of buyer explanations and steps. Do not add new colors, fonts or status types.
 
-## 8. Done when
+## 9. Removed on purpose: do not reintroduce
 
-1. The page follows the order in section 2 at 1440 x 900 and 390 x 844, with before and after screenshots.
-2. The reading tip stays across reloads until dismissed, stays dismissed after reload, and can be restored from the info menu. It never hides by itself.
-3. Must-haves sit in a teal rounded container, nice-to-haves in a mint one, with white cards inside, and no chips or colored text directly on the fills.
-4. The checklist in section 13 of `BRAND.md` passes.
-5. Your summary lists what changed, what you improvised, and answers to section 7.
+| Removed | Instead |
+|---|---|
+| Reading tip ("Start with the verdict, check the rules, then open the evidence."), its dismiss button, "Show reading tip", the `vettro:report-tip:dismissed` key | Nothing. The page order does the orienting. |
+| Info (i) button and its "About and help" menu | The text link **About** in the header |
+| "Simulated · text only" pill in the header | The amber dot and words in the run bar's context line |
+| Plan tab, its count badge in the nav, the separate Plan page and "Next: Plan →" | **Your plan** inside Insights; old `#plan` links open the Overview |
+| Run history tab | **All runs** in the run switcher |
+| Run switcher in the header or in the sticky sub-bar | The run bar under the sub-bar, right-justified |
+| Anything besides the logo and About in the header | Nothing |
+| Ranking as a plain line of text | The Ranking box beside the Verdict box |
+| "VERDICT" label inside the dark box | The title above the box |
+| The sentence "Failed a must-have: {rule}." beside the chip of the same words | The chip, plus "Deciding rule: {rule}." |
+| Section index as a row of buttons on desktop | The "On this page" left pane |
+| Approve / Reject / Edit on steps | Add to plan / Skip with a reason |
+| Must-have and Nice-to-have tags on rule cards | The group containers say it |
+| Large boxed stat tiles in the verdict | The one-row scoreboard |

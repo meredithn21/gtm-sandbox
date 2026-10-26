@@ -23,13 +23,6 @@
   </header>
   <div class="subbar">
     <div class="subbar-inner">
-      <div class="switcher menu-wrap">
-        <button type="button" id="run-switcher" class="switch-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="run-menu">
-          <span id="switch-label">Runs</span>
-          <svg class="ico caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
-        </button>
-        <ul id="run-menu" class="menu" role="menu" aria-label="Runs" hidden></ul>
-      </div>
       <nav class="tabs" aria-label="Report pages">
         <a href="#report" id="tab-report">Overview</a>
         <a href="#evidence" id="tab-evidence">Evidence</a>
@@ -37,7 +30,18 @@
       </nav>
     </div>
   </div>
-  <div id="context-strip" class="strip" hidden></div>
+  <div class="runbar">
+    <div class="runbar-inner">
+      <div id="context-strip" class="strip" hidden></div>
+      <div class="switcher menu-wrap">
+        <button type="button" id="run-switcher" class="switch-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="run-menu">
+          <span id="switch-label">Runs</span>
+          <svg class="ico caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+        <ul id="run-menu" class="menu" role="menu" aria-label="Runs" hidden></ul>
+      </div>
+    </div>
+  </div>
   <main id="app" tabindex="-1"></main>
   <div id="live" class="sr-only" aria-live="polite"></div>
   <div id="print-root"></div>

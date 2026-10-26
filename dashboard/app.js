@@ -83,12 +83,12 @@ const longWhen = (iso) => {
 const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Context strip: a full-width band under the header, shown on the overview only.
+// Context line: the left side of the run bar under the sub-bar, shown on the overview only.
 const strip = document.getElementById("context-strip");
 function showStrip(r, animate) {
   const must = r.rules.filter((x) => x.must_have).length;
   strip.innerHTML = `
-    <div class="strip-inner${animate ? " vt-reveal" : ""}" style="--i:1">
+    <div class="strip-inner${animate ? " vt-reveal" : ""}" style="--i:2">
       <span>${esc(r.vendor)} · ${esc(longWhen(r.timestamp))} · ${r.rules.length} rules checked (${must} must-have, ${r.rules.length - must} nice-to-have)</span>
       <span class="strip-sep" aria-hidden="true"></span>
       <span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · text only</span>
@@ -97,42 +97,52 @@ function showStrip(r, animate) {
 }
 function hideStrip() { strip.hidden = true; strip.innerHTML = ""; }
 
+// Ranking and verdict: two Midnight Ink panels side by side (1:2), each titled above its box.
+function rankPanel(r, animate) {
+  const rank = rankVendors(INDEX);
+  const me = rank.ranked ? rank.entries.find((e) => e.folder === r.vendor_folder) : null;
+  let big, line;
+  if (!rank.ranked) { big = "Not ranked"; line = "Run at least 2 vendors to compare."; }
+  else if (!me) { big = "Not ranked"; line = `${esc(r.vendor)}'s latest run is incomplete or a practice run.`; }
+  else {
+    big = `${me.tied ? "Tied " : ""}${ordinal(me.rank)}`;
+    line = `of ${rank.total} vendors${me.run_id === r.run_id ? "" : `, based on ${esc(r.vendor)}'s latest run`}`;
+  }
+  return `
+  <section class="panel rank-panel" aria-labelledby="h-rank">
+    <p class="label panel-label" id="h-rank">Ranking</p>
+    <div class="dark-box rank-box${animate ? " vt-reveal" : ""}" style="--i:1">
+      <p class="rank-num">${big}</p>
+      <p class="rank-of">${line}</p>
+      <p class="rank-how">Ranked by must-haves met, then rules met. Ties share a rank.</p>
+      ${me ? `<a class="dark-link" href="#compare">See the comparison →</a>` : ""}
+    </div>
+  </section>`;
+}
+
 function verdictPanel(r, animate) {
   const v = r.verdict;
   const q = quoteCounts(r.rules);
   const s = verdictSummary(r);
   return `
-  <section class="verdict${animate ? " vt-reveal" : ""}" id="sec-verdict" aria-labelledby="h-hero" style="--i:0">
-    <p class="label verdict-over">Verdict</p>
-    <h1 id="h-hero" class="headline" tabindex="-1">${verdictLabel(v.decision)}</h1>
-    <span class="vt-dark verdict-chip">${chip(s.chip.key, s.chip.key === "met" ? "check" : "x", s.chip.label)}</span>
-    <p class="lede">${esc(s.sentence)}</p>
-    <button type="button" class="see-why" aria-expanded="false" aria-controls="why-text">See why ${icon("caret")}</button>
-    <div id="why-text" class="why-text" hidden><p>${esc(decidingSentence(r))}</p></div>
-    <ul class="scoreboard">
-      <li><span class="num">${v.must_have_coverage.met} of ${v.must_have_coverage.total}</span><span class="lbl">must-haves met</span></li>
-      <li><span class="num">${v.rule_coverage.met} of ${v.rule_coverage.total}</span><span class="lbl">rules met</span></li>
-      <li><span class="num">${q.verified}/${q.total}</span><span class="lbl">quotes verified</span></li>
-    </ul>
+  <section class="panel verdict-panel" aria-labelledby="h-hero">
+    <p class="label panel-label">Verdict</p>
+    <div class="dark-box verdict${animate ? " vt-reveal" : ""}" style="--i:0">
+      <h1 id="h-hero" class="headline" tabindex="-1">${verdictLabel(v.decision)}</h1>
+      <span class="vt-dark verdict-chip">${chip(s.chip.key, s.chip.key === "met" ? "check" : "x", s.chip.label)}</span>
+      <p class="lede">${esc(s.sentence)}</p>
+      <button type="button" class="see-why" aria-expanded="false" aria-controls="why-text">See why ${icon("caret")}</button>
+      <div id="why-text" class="why-text" hidden><p>${esc(decidingSentence(r))}</p></div>
+      <ul class="scoreboard">
+        <li><span class="num">${v.must_have_coverage.met} of ${v.must_have_coverage.total}</span><span class="lbl">must-haves met</span></li>
+        <li><span class="num">${v.rule_coverage.met} of ${v.rule_coverage.total}</span><span class="lbl">rules met</span></li>
+        <li><span class="num">${q.verified}/${q.total}</span><span class="lbl">quotes verified</span></li>
+      </ul>
+    </div>
   </section>`;
 }
 
-// Ranking line: where this vendor stands on the Competition data (helpers.js rankVendors).
-function rankLine(r) {
-  const rank = rankVendors(INDEX);
-  const compare = `<a class="text-link small-link" href="#compare">See the comparison →</a>`;
-  const how = `<p class="muted small rank-how">Ranked by must-haves met, then rules met. Ties share a rank.</p>`;
-  if (!rank.ranked) {
-    return `<section class="rank" aria-label="Ranking"><p class="rank-line">Not ranked yet: run at least 2 vendors to compare.</p>${how}</section>`;
-  }
-  const me = rank.entries.find((e) => e.folder === r.vendor_folder);
-  const line = !me
-    ? `Not ranked: ${esc(r.vendor)}'s latest run is incomplete or a practice run.`
-    : `Ranks ${me.tied ? "tied " : ""}${ordinal(me.rank)} of ${rank.total} vendors${me.run_id === r.run_id ? "" : ` (${esc(r.vendor)}'s latest run)`}`;
-  return `<section class="rank" aria-label="Ranking"><p class="rank-line"><strong>${line}</strong>${compare}</p>${how}</section>`;
-}
-
-const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Rules"], ["sec-fix", "What to fix"], ["sec-details", "Run details"]];
+const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Requirements"], ["sec-fix", "Insights"], ["sec-details", "Run details"]];
 // "On this page": a left pane on desktop, a compact row under the verdict on narrow screens.
 function sectionIndex() {
   return `
@@ -194,7 +204,7 @@ function groupedRules(r, animate) {
   const cols = [g.must.length, g.nice.length].filter(Boolean).map((n) => `${n}fr`).join(" ");
   return `
   <section class="rules-section" id="sec-rules" aria-labelledby="h-rules">
-    <h2 id="h-rules">How it did, rule by rule</h2>
+    <h2 id="h-rules">Requirements</h2>
     <p class="sub">A vendor passes only when it meets every must-have.</p>
     <div class="groups${animate ? " animate-groups" : ""}" style="--cols:${cols}">
       ${groupBox("must", "Must-haves", g.must, g.mustMet, r, g.deciding, 2, animate)}
@@ -313,7 +323,7 @@ function whatToFix(r) {
     `<li><span>${esc(ruleName(x.rule_id))} <span class="muted small">· Nice-to-have</span></span><span class="done-note">${statusChip(x)}<span class="muted small">Status only</span></span></li>`).join("");
   return `
   <section class="card" id="sec-fix" aria-labelledby="h-fix">
-    <h2 id="h-fix">What to fix</h2>
+    <h2 id="h-fix">Insights</h2>
     <p class="sub">For each must-have gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Add each step to your plan, or skip it with a reason.</p>
     ${blocks ? `<ul class="fixes">${blocks}</ul>` : `<p class="muted">Nothing to fix: every must-have gate was met.</p>`}
     ${done || nice ? `<ul class="plain gate-list">${done}${nice}</ul>` : ""}
@@ -470,8 +480,7 @@ function renderReport(r) {
   app.innerHTML = `
     <div class="overview">
       ${sectionIndex()}
-      ${rankLine(r)}
-      ${verdictPanel(r, animate)}
+      <div class="panels" id="sec-verdict">${rankPanel(r, animate)}${verdictPanel(r, animate)}</div>
       ${groupedRules(r, animate)}
       ${whatToFix(r)}
       <section class="details-section" id="sec-details" aria-label="Run details">${density(r)}${runDetails(r)}</section>
@@ -487,7 +496,7 @@ function renderReport(r) {
   wireSteps(r);
 }
 
-// ---------- Plan area (inside What to fix): steps in the plan, skipped steps, the plan PDF ----------
+// ---------- Plan area (inside Insights): steps in the plan, skipped steps, the plan PDF ----------
 
 function planArea(r, mine) {
   const model = planModel(r, mine);
@@ -829,7 +838,7 @@ let renderSeq = 0;
 
 async function render() {
   const seq = ++renderSeq;  // a newer render wins if the view changes while a report is loading
-  const old = decodeURIComponent(location.hash).match(/^#plan(?:\/([^/]*))?/);  // the Plan page moved into What to fix
+  const old = decodeURIComponent(location.hash).match(/^#plan(?:\/([^/]*))?/);  // the Plan page moved into Insights
   if (old) history.replaceState(null, "", `#report/${encodeURIComponent(old[1] || currentRunId || "")}`);
   const route = parseRoute(decodeURIComponent(location.hash), VIEWS);
   if (route.runId && INDEX.runs.some((r) => r.run_id === route.runId)) currentRunId = route.runId;

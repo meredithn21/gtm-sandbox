@@ -1,4 +1,5 @@
 @BRAND.md
+@REPORT-LAYOUT.md
 
 # GTM Sandbox (Vettro): project notes for Claude Code
 
