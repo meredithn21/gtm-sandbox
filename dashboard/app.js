@@ -561,6 +561,37 @@ function renderReport(r) {
   }));
   wireSteps(r);
   wireScrollCues();
+  placeGroupFrames();
+  document.fonts.ready.then(placeGroupFrames);
+}
+
+// Competition group frames: one rounded outline per group, from the top of its pill to below the last row.
+// Measured from the table, so they scroll with their columns and slide under the pinned Rank and Vendor.
+function placeGroupFrames() {
+  app.querySelectorAll(".compare-wrap").forEach((wrap) => {
+    const base = wrap.getBoundingClientRect();
+    const bottom = wrap.querySelector("tr.frame-pad").getBoundingClientRect().bottom;
+    wrap.querySelectorAll(".col-frame").forEach((frame) => {
+      const pill = wrap.querySelector(`[data-frame="${frame.dataset.frameFor}"]`);
+      if (!pill) { frame.hidden = true; return; }
+      const r = pill.getBoundingClientRect();
+      Object.assign(frame.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${bottom - r.top}px` });
+    });
+  });
+  clipGroupFrames();
+}
+
+// While the table scrolls, cut each frame off where the pinned columns end, so no outline shows through them.
+function clipGroupFrames() {
+  app.querySelectorAll(".compare-wrap").forEach((wrap) => {
+    const pinned = wrap.querySelector("thead tr:last-child .pin-2");
+    if (!pinned) return;
+    const edge = pinned.getBoundingClientRect().right;
+    wrap.querySelectorAll(".col-frame").forEach((frame) => {
+      const cut = Math.max(0, edge - frame.getBoundingClientRect().left);
+      frame.style.clipPath = cut ? `inset(-4px -4px -4px ${cut}px)` : "";
+    });
+  });
 }
 
 // Wide tables scroll inside their card: an edge fade shows there is more to the right, and a line
@@ -571,9 +602,10 @@ function wireScrollCues() {
     const update = () => {
       frame.classList.toggle("more-right", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
       frame.classList.toggle("scrolled", box.scrollLeft > 0);
+      clipGroupFrames();
     };
     box.addEventListener("scroll", update, { passive: true });
-    new ResizeObserver(update).observe(box);
+    new ResizeObserver(() => { update(); placeGroupFrames(); }).observe(box.querySelector("table") || box);
     update();
   });
 }
@@ -794,18 +826,18 @@ function competitionSection() {
   const ranked = rows.some((x) => x.rank !== null);
   const mine = INDEX.runs.find((x) => x.run_id === currentRunId)?.vendor_folder;  // the vendor this report is about
   const rules = byGateOrder(INDEX.rules, (rule) => rule.id);
-  const head = rules.map((rule) => `<th scope="col">${esc(ruleName(rule.id))}</th>`).join("");
+  const head = rules.map((rule) => `<th scope="col" class="gate-col">${esc(ruleName(rule.id))}</th>`).join("");
   // Group row: one Required and one Preferred container over their gate columns.
   const span = (kind) => {
     const n = rules.filter((rule) => (kind === "must") === Boolean(rule.must_have)).length;
-    return n ? `<th scope="colgroup" colspan="${n}" class="col-group"><span class="col-group-box group-${kind}">${GROUP_LABELS[kind]}</span></th>` : "";
+    return n ? `<th scope="colgroup" colspan="${n}" class="col-group"><span class="col-group-box group-${kind}" data-frame="${kind}">${GROUP_LABELS[kind]}</span></th>` : "";
   };
   const body = rows.map((v) => {
     const isMine = v.folder === mine;
     const rank = v.rank === null ? "—" : `${v.tied ? "Tied " : ""}${ordinal(v.rank)}`;
     const cells = rules.map((rule) => {
       const cell = v.run?.rules[rule.id];
-      return cell ? `<td>${statusChip(cell)}</td>` : `<td class="muted">—</td>`;
+      return cell ? `<td class="gate-col">${statusChip(cell)}</td>` : `<td class="gate-col muted">—</td>`;
     }).join("");
     const result = v.run ? verdictChip(v.run.decision) : `<span class="muted">Not run yet</span>`;
     return `
@@ -822,13 +854,13 @@ function competitionSection() {
       <h2 id="h-competition">Competition</h2>
       <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then required gates met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is a practice vendor and is never ranked.</p>
     </div>
-    <div class="card"><div class="scroll-frame"><div class="scroll"><table class="compare">
+    <div class="card"><div class="scroll-frame"><div class="scroll"><div class="compare-wrap"><table class="compare">
       <thead>
-        <tr class="group-row"><td class="pin pin-1" colspan="2"></td>${span("must")}${span("nice")}<td></td></tr>
+        <tr class="group-row"><td class="pin pin-1"></td><td class="pin pin-2"></td>${span("must")}${span("nice")}<td></td></tr>
         <tr><th scope="col" class="pin pin-1">Rank</th><th scope="col" class="pin pin-2">Vendor</th>${head}<th scope="col">Result</th></tr>
       </thead>
-      <tbody>${body}</tbody>
-    </table></div></div></div>
+      <tbody>${body}<tr class="frame-pad" aria-hidden="true"><td colspan="${rules.length + 3}"></td></tr></tbody>
+    </table>${["must", "nice"].map((k) => `<div class="col-frame col-frame-${k}" data-frame-for="${k}" aria-hidden="true"></div>`).join("")}</div></div></div></div>
   </section>`;
 }
 
@@ -928,7 +960,7 @@ function renderHome() {
       </section>
 
       <section class="page-sec" aria-labelledby="h-faq">
-        <h2 id="h-faq">Questions a CMO Will Ask</h2>
+        <h2 id="h-faq">FAQ</h2>
         <div class="card faq">${FAQ.map(([q, a]) => `
           <details class="faq-item">
             <summary><span>${esc(q)}</span>${icon("caret")}</summary>

@@ -1,6 +1,5 @@
 /* Friction Report styles. Every color, font, radius and duration comes from tokens.css (BRAND.md). */
 :root {
-  --measure: 660px;          /* 60-75 characters at 17px */
   --dark-line: #2B2838;      /* BRAND.md section 10: dividers on Midnight Ink */
   --radius-inner: 12px;      /* BRAND.md section 8: inner cards */
   color-scheme: light;
@@ -13,7 +12,7 @@ h1, h2, h3 { margin: 0; color: var(--vt-ink); }
 h1 { font: 400 40px/48px var(--vt-font-display); letter-spacing: -0.01em; }
 h2 { font: 400 28px/36px var(--vt-font-display); }
 h3 { font: 700 22px/30px var(--vt-font-text); }
-p { max-width: var(--measure); }
+p { max-width: none; }   /* text fills its card or column: its left and right edges match the cards' */
 a { color: var(--vt-deep-teal); text-decoration: none; }
 a:hover { text-decoration: underline; }
 code, .mono { font-family: var(--vt-font-mono); font-size: 13px; line-height: 21px; font-weight: 400; }
@@ -114,7 +113,7 @@ main:focus { outline: none; }
 .sub { color: var(--vt-slate); margin: 0 0 20px; max-width: none; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
 .page-head { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 8px 16px; }
-.page-head .sub { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+.page-head .sub { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-self: stretch; }
 .page-head > .chip { white-space: normal; }
 .scroll { overflow-x: auto; }
 .page-loader { padding: 48px 0; color: var(--vt-slate); }
@@ -155,6 +154,7 @@ main:focus { outline: none; }
   flex: 1; background: var(--vt-ink); color: var(--vt-offwhite); border-radius: var(--vt-radius-hero); padding: 28px 32px 24px;
 }
 .dark-box :focus-visible { outline-color: var(--vt-mint); }
+.dark-box .dark-link { align-self: flex-end; }
 .dark-link { display: inline-flex; align-items: center; min-height: 44px; font: 700 15px/20px var(--vt-font-text); color: var(--vt-mint); }
 
 .rank-box { display: flex; flex-direction: column; }
@@ -169,7 +169,7 @@ main:focus { outline: none; }
 .headline:focus { outline: none; }
 .headline:focus-visible { outline: 2px solid var(--vt-mint); outline-offset: 2px; }
 .lede { margin: 8px 0 4px; font-size: 19px; line-height: 30px; color: var(--vt-offwhite); }
-.see-why { justify-self: start; margin-left: -12px; padding: 0 12px; border: 0; background: transparent; color: var(--vt-mint); }
+.see-why { justify-self: end; margin-right: -12px; padding: 0 12px; border: 0; background: transparent; color: var(--vt-mint); }
 .see-why[aria-expanded="true"] .ico { transform: rotate(180deg); }
 .why-text p { margin: 0 0 8px; color: var(--vt-offwhite); }
 .scoreboard { display: flex; margin: 12px 0 0; padding: 16px 0 0; list-style: none; border-top: 1px solid var(--dark-line); }
@@ -328,7 +328,10 @@ summary.ev-head::-webkit-details-marker { display: none; }
 .evidence-section .page-head h2 { grid-column: 1 / -1; }
 .evidence-section .page-head .sub { grid-column: 1; }
 .evidence-section .page-head > .chip { grid-column: 2; grid-row: 2; justify-self: end; }
-@media (max-width: 599px) { .evidence-section .page-head > .chip { grid-column: 1 / -1; grid-row: 3; justify-self: start; } }   /* phones: under the line */
+@media (max-width: 599px) {
+  .evidence-section .page-head { grid-template-columns: minmax(0, 1fr); }
+  .evidence-section .page-head > .chip { grid-column: 1; grid-row: 3; justify-self: start; }   /* phones: under the line */
+}   /* phones: under the line */
 .plan-line .fix-head { flex: 1; }
 .plan-line { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .plan-line .actions { margin: 0; }
@@ -390,6 +393,15 @@ table.compare .group-row > * { border-bottom: 0; padding: 0 4px 4px; }
   display: block; padding: 6px 12px; border-radius: var(--vt-radius-card);
   font: 700 15px/23px var(--vt-font-text); color: var(--vt-ink); text-align: center;
 }
+/* Group frames: a rounded outline per group (Teal for Required, Mint for Preferred, the pill colors) from
+   the pill down past the last row. Drawn over the cells' white ground, under the pinned columns. */
+.compare-wrap { position: relative; }
+.col-frame { position: absolute; z-index: 0; pointer-events: none; border: 2px solid; border-radius: var(--vt-radius-card); }
+.col-frame-must { border-color: var(--vt-teal); }
+.col-frame-nice { border-color: var(--vt-mint); }
+table.compare tr.frame-pad > td { height: 12px; padding: 0; border-bottom: 0; }
+table.compare .gate-col { padding-left: 16px; padding-right: 12px; }   /* clear of the frame's edge */
+table.compare tbody tr:nth-last-child(2) > * { border-bottom: 0; }
 /* Rank and Vendor stay pinned while the gate columns scroll under them. */
 table.compare .pin { position: sticky; z-index: 1; background: var(--vt-white); }
 table.compare .pin-1 { left: 0; }
@@ -604,11 +616,11 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
 .page-sec > p { margin: 0; }
 .page-sec > .sub { margin: 0; }
 .hero { background: var(--vt-ink); color: var(--vt-offwhite); border-radius: var(--vt-radius-hero); padding: 48px 40px; }
-.hero h1, .hero h2 { color: var(--vt-offwhite); max-width: 900px; }
+.hero h1, .hero h2 { color: var(--vt-offwhite); }
 .hero h2 { font-size: 40px; line-height: 48px; letter-spacing: -0.01em; }
-.hero-sub { font: 400 19px/30px var(--vt-font-text); max-width: 760px; margin: 20px 0 0; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
-.hero-note { margin: 16px 0 0; font: 400 15px/23px var(--vt-font-text); color: var(--vt-offwhite); }
+.hero-sub { font: 400 19px/30px var(--vt-font-text); margin: 20px 0 0; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin: 28px 0 0; }   /* buttons end at the right inner padding */
+.hero-note { text-align: right; margin: 16px 0 0; font: 400 15px/23px var(--vt-font-text); color: var(--vt-offwhite); }
 .hero :focus-visible { outline-color: var(--vt-mint); }
 ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding: 0; }
 .tile-grid { display: grid; gap: 16px; }
@@ -635,7 +647,7 @@ ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding:
 .faq-item[open] summary .ico { transform: rotate(180deg); }
 .faq-item p { margin: 0 0 16px; }
 .lead-list { display: grid; gap: 12px; }
-.lead-list li { padding-left: 20px; position: relative; max-width: 760px; }
+.lead-list li { padding-left: 20px; position: relative; }
 .lead-list li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--vt-deep-teal); }
 .methods-group { grid-template-rows: auto; }
 .methods-cards { display: grid; gap: 12px; }

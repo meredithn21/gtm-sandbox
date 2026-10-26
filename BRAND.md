@@ -210,7 +210,7 @@ Rules:
 - Write Title Case strings directly. Never use CSS `text-transform: capitalize` (it capitalizes small words). Labels that come from data (rule names, part names) go through the `titleCase` helper in `dashboard/helpers.js` at display time; stored data is not changed.
 - All caps only for the Label style (the uppercase is CSS on top of a Title Case string).
 - Manrope has no italic. Emphasize with SemiBold or Bold. Never fake an italic.
-- Paragraphs: 60 to 75 characters per line, about 660px at 17px. One exception: a section's intro line directly under its heading spans the full width of the card below it.
+- Paragraphs, lists and headings fill their card or column: their left and right edges match the cards' edges. No max-width on text (the site owner chose this over the usual 60 to 75 characters per line).
 - Quoted evidence, source paths, run IDs and file names are always IBM Plex Mono.
 - On dark: off-white `#F5F5F5` text, Bright Mint for small colored text.
 - PowerPoint and Word only show these fonts if installed on the viewing computer. Say so when delivering slides or docs.
@@ -225,7 +225,7 @@ Rules:
 - **Card:** White, 1px `--vt-line` border, 16px radius. Panels on Paper use Mist or `--vt-cloud` for contrast.
 - **Navigation band:** Vettro Teal, pinned under the logo, Ink text (Manrope 600 15/20; 700 for the current page with a 3px Ink underline). On phones a Menu button on the band opens a white dropdown.
 - **Verdict container:** the Verdict and Ranking boxes sit in one Mist panel with a 2px Deep Teal outline, 24px radius.
-- **Page ground:** Paper. Dark sections: Midnight Ink with a 16 to 24px radius.
+- **Page ground:** Paper. Dark sections: Midnight Ink with a 16 to 24px radius, equal left and right padding, text using the full width between, and buttons or links aligned to the right inner edge (full width on phones).
 - **Reading tip:** a Mist rectangle, 12 px radius, with an info icon, one short sentence and a 44 px dismiss button. It never hides by itself: it stays until the user dismisses it, and the choice is remembered in `localStorage`. Offer a way to bring it back.
 - **Group container:** see Color, Group containers.
 - **Inputs:** 44px minimum height, 1px `--vt-line-strong` border, 10px radius, Manrope 15px, a visible label (placeholder is not a label).
