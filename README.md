@@ -75,12 +75,13 @@ python -m http.server 8000 -d dashboard
 ```
 
 Views:
-- **Run report**: whether the vendor passes, the rule that decided it, rule-by-rule status, what to fix, information density, and run details.
+- **Friction Report**: whether the vendor passes, the rule that decided it, rule-by-rule status, what to fix, information density, and run details.
 - **Evidence**: every quote behind each result, marked verified or not against its cited page, plus the transcript.
-- **Compare vendors**: the latest run for each vendor against the same rulebook, side by side.
-- **Run history** (the Vettro logo, top left): every saved run, newest first; open any run into the Run report and Evidence tabs.
+- **Competition**: the latest run for each vendor against the same rulebook, side by side.
+- **Run history**: every saved run, newest first; open any run into the Friction Report and Evidence tabs.
+- **About Vettro** (top right): placeholder page with the class, group and elevator pitch.
 
-"What to fix" has one recommended fix per unmet rule, written from a fixed template and the rule's evidence standard. Each starts as "Draft, needs marketer approval." The reviewer clicks Approve, Reject, or Edit, with an optional note. Decisions are saved in that browser only; **Export review_log.json** downloads them, and the exported file goes in the evidence folder as the human-review record.
+"What to fix" has up to three improvement steps for each must-have gate that isn't met, one per missing part. Each gate's parts, keywords, and step text are in `config/buyer_manifest.yaml`; a part counts as present when a verified quote contains one of its keywords. A met gate shows "No steps needed," and nice-to-have rules show status only. Each step starts as "Draft, needs marketer approval." The reviewer clicks Approve, Reject, or Edit on each step, with an optional note. Decisions are saved in that browser only; **Export review_log.json** downloads them, and the exported file goes in the evidence folder as the human-review record.
 
 ## Tests
 

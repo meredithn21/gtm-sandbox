@@ -71,8 +71,8 @@ code, .mono { font-family: var(--mono); font-size: 13px; line-height: 21px; font
 }
 .lockup .mark { height: 36px; width: auto; display: block; flex: none; }
 .wordmark { font: 600 28px/1 var(--serif); letter-spacing: -0.03em; color: var(--midnight); }
+.lockup { text-decoration: none; }
 .lockup:hover { background: var(--page); }
-.lockup.active { background: var(--mist); }
 .tabs { display: flex; gap: 4px; }
 .tabs a {
   min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 10px;
@@ -80,8 +80,15 @@ code, .mono { font-family: var(--mono); font-size: 13px; line-height: 21px; font
 }
 .tabs a:hover { color: var(--midnight); background: var(--page); }
 .tabs a[aria-current="page"] { background: var(--mist); color: var(--indigo); font-weight: 700; }
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 8px 12px; }
+.about-link {
+  min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 10px;
+  font: 600 15px/20px var(--sans); color: var(--indigo); text-decoration: none; white-space: nowrap;
+}
+.about-link:hover { background: var(--page); color: var(--deep-indigo); }
+.about-link[aria-current="page"] { background: var(--mist); font-weight: 700; }
 .sim-chip {
-  margin-left: auto; padding: 4px 12px; border-radius: 999px; font: 500 15px/23px var(--sans);
+  padding: 4px 12px; border-radius: 999px; font: 500 15px/23px var(--sans);
   background: var(--page); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap;
 }
 
@@ -153,6 +160,22 @@ ul.fixes, ul.plain, ul.quote-list, ul.history { list-style: none; padding: 0; ma
 .fix-head { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
 .fix-head .chip { margin-left: auto; }
 .fix-text { margin: 12px 0; }
+.steps { list-style: none; padding: 0; margin: 16px 0 4px; display: grid; gap: 12px; }
+.step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: 12px; background: var(--page); }
+.step-num {
+  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--indigo); color: #fff; font: 600 15px/1 var(--sans);
+}
+.step-head { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: space-between; }
+.step-head .label { margin: 0; }
+.step .fix-text { margin: 8px 0; }
+.gate-list { margin-top: 20px; border-top: 1px solid var(--border); }
+.gate-list li {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.gate-list li:last-child { border-bottom: 0; }
+.done-note { display: inline-flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .why summary, .t-row summary {
   cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px;
   font: 600 15px/20px var(--sans); color: var(--indigo);
@@ -245,6 +268,9 @@ table.compare th[scope="row"] { font-weight: 600; }
 table.compare th[scope="row"] .tag { margin-top: 4px; }
 tr.outcome th, tr.outcome td { border-bottom: 0; }
 
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.about .pull { margin: 8px 0 0; }
+
 mark { background: var(--partial-tint); color: inherit; }
 
 /* ---------- Phone ---------- */
@@ -252,7 +278,11 @@ mark { background: var(--partial-tint); color: inherit; }
   h1 { font-size: 34px; line-height: 42px; }
   h2 { font-size: 26px; line-height: 34px; }
   .top-inner { gap: 4px 8px; }
-  .tabs { order: 3; width: 100%; overflow-x: auto; }
+  .tabs { order: 3; width: 100%; flex-wrap: wrap; }
+  .tabs a { padding: 0 10px; }
+  .top-right { display: contents; }
+  .about-link { margin-left: auto; }
+  .sim-chip { order: 4; margin-bottom: 4px; }
   .card { padding: 20px; }
   .hero { padding: 28px 20px; }
   .headline { font-size: 44px; line-height: 50px; }
@@ -260,6 +290,7 @@ mark { background: var(--partial-tint); color: inherit; }
   .row-2 { grid-template-columns: 1fr; }
   .details div { grid-template-columns: 1fr; gap: 2px; }
   .fix-head .chip, .push { margin-left: 0; }
+  .step { grid-template-columns: 1fr; }
   .quote-list li { grid-template-columns: auto 1fr; }
   .q-source { grid-column: 2; white-space: normal; }
   .h-row { grid-template-columns: 1fr; }

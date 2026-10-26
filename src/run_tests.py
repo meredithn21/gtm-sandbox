@@ -31,7 +31,7 @@ from pathlib import Path
 
 import yaml
 
-from src.report import build_fixes
+from src.report import build_steps, step_count
 from src.score import rule_met
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -144,7 +144,7 @@ def case_row(run: dict, setup: str, repeat: int, labels: dict, baseline: dict | 
     base_cmp = compare(base_verdicts, vendor_labels) if base_verdicts else None
     costs = [c["list_cost_usd"] for r in run["rounds"] for role in ("seller", "buyer")
              if r.get(role) for c in r[role]["calls"] if c.get("list_cost_usd") is not None]
-    review_items = run["scores"]["review_items"] + len(build_fixes(run))
+    review_items = run["scores"]["review_items"] + step_count(build_steps(run))
 
     return {
         "table": {

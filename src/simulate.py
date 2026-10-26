@@ -19,7 +19,7 @@ import yaml
 
 from src.agents import BUYER_SYSTEM, SELLER_SYSTEM, buyer_prompt, parse_buyer, parse_seller, run_agent, seller_prompt
 from src.ingest import load_passages
-from src.report import build_fixes
+from src.report import build_steps
 from src.retrieve import Retriever
 from src.score import score_run
 from src.verify import check_reply
@@ -90,7 +90,7 @@ def simulate(vendor: str, settings_path: Path) -> dict:
             "buyer_passes_overruled": [r["rule_id"] for r in rounds if r["buyer_pass_overruled"]],
         },
         "scores": scores,
-        "fixes": build_fixes({"rules": rules, "rounds": rounds}),
+        "improvements": build_steps({"rules": rules, "rounds": rounds}),
         "totals": {
             "calls": len(calls),
             "input_tokens": sum(c["input_tokens"] or 0 for c in calls),

@@ -6,14 +6,14 @@ const { ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingS
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
 const DRAFT = "Draft, needs marketer approval";  // the status value stored in run files and the export
-const VIEWS = ["report", "evidence", "compare", "history"];
+const VIEWS = ["report", "evidence", "compare", "history", "about"];
 
 let INDEX = null;
 let currentRunId = null;
 const reports = {};
 
 const app = document.getElementById("app");
-const historyBtn = document.getElementById("history-btn");
+const homeLink = document.getElementById("home-link");
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -95,37 +95,59 @@ function fixStatusChip(status) {
   return `<span class="chip chip-${esc(key)}">${esc(label)}</span>`;
 }
 
+function stepItem(step, n, s) {
+  const text = s.edited_text || step.text;
+  return `
+      <li class="step" data-step="${esc(step.id)}">
+        <span class="step-num" aria-hidden="true">${n}</span>
+        <div class="step-body">
+          <div class="step-head">
+            ${step.part_name ? `<span class="label">Missing: ${esc(step.part_name)}</span>` : `<span class="label">Not quotable yet</span>`}
+            ${fixStatusChip(s.status || DRAFT)}
+          </div>
+          <p class="fix-text">${esc(text)}</p>
+          ${s.edited_text ? `<p class="muted small">Edited by reviewer. Original: ${esc(step.text)}</p>` : ""}
+          <div class="edit-box" hidden>
+            <label>Edited step<textarea rows="3">${esc(text)}</textarea></label>
+          </div>
+          <label class="note">Note (optional)<input type="text" value="${esc(s.note || "")}" placeholder="Why you approved, rejected or edited"></label>
+          <div class="actions">
+            <button type="button" data-act="approve">Approve</button>
+            <button type="button" data-act="reject">Reject</button>
+            <button type="button" data-act="edit">Edit</button>
+          </div>
+        </div>
+      </li>`;
+}
+
 function whatToFix(r) {
   const saved = loadReviews()[r.run_id] || {};
-  const cards = sortFixes(r.fixes).map((f) => {
-    const s = saved[f.id] || {};
-    const text = s.edited_fix || f.fix;
-    return `
-    <li class="fix" data-fix="${esc(f.id)}">
+  const row = (id) => r.rules.find((x) => x.rule_id === id);
+  const gates = sortFixes(r.improvements);
+  const blocks = gates.filter((g) => g.steps.length).map((g) => `
+    <li class="fix gate">
       <div class="fix-head">
-        <h3>${esc(ruleName(f.rule_id))}</h3>
-        <span class="tag${f.must_have ? " tag-strong" : ""}">${f.must_have ? "Must-have · fix first" : "Nice-to-have"}</span>
-        ${fixStatusChip(s.status || DRAFT)}
+        <h3>${esc(ruleName(g.rule_id))}</h3>
+        <span class="tag tag-strong">Must-have · fix first</span>
+        <span class="muted small">${g.steps.length} ${g.steps.length === 1 ? "step" : "steps"}</span>
+        ${statusChip(row(g.rule_id))}
       </div>
-      <p class="fix-text">${esc(text)}</p>
-      ${s.edited_fix ? `<p class="muted small">Edited by reviewer. Original: ${esc(f.fix)}</p>` : ""}
-      <details class="why"><summary>Why the buyer flagged it</summary><p><span class="label">Buyer's note (model text)</span> ${esc(f.buyer_reason || "—")}</p></details>
-      <div class="edit-box" hidden>
-        <label>Edited fix<textarea rows="3">${esc(text)}</textarea></label>
-      </div>
-      <label class="note">Note (optional)<input type="text" value="${esc(s.note || "")}" placeholder="Why you approved, rejected or edited"></label>
-      <div class="actions">
-        <button type="button" data-act="approve">Approve</button>
-        <button type="button" data-act="reject">Reject</button>
-        <button type="button" data-act="edit">Edit</button>
-      </div>
-    </li>`;
+      <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, saved[st.id] || {})).join("")}</ol>
+      <details class="why"><summary>Why the buyer flagged it</summary><p><span class="label">Buyer's note (model text)</span> ${esc(g.buyer_reason || "—")}</p></details>
+    </li>`).join("");
+  const done = gates.filter((g) => !g.steps.length).map((g) => {
+    const x = row(g.rule_id);
+    const note = g.verdict === null ? "No verdict: an agent error, so re-run this gate" : "No steps needed";
+    return `<li><span>${esc(ruleName(g.rule_id))} <span class="muted small">· Must-have</span></span><span class="done-note">${statusChip(x)}<span class="muted small">${note}</span></span></li>`;
   }).join("");
+  const nice = r.rules.filter((x) => !x.must_have).map((x) =>
+    `<li><span>${esc(ruleName(x.rule_id))} <span class="muted small">· Nice-to-have</span></span><span class="done-note">${statusChip(x)}<span class="muted small">Status only</span></span></li>`).join("");
   return `
   <section class="card" aria-labelledby="h-fix">
     <h2 id="h-fix">What to fix</h2>
-    <p class="sub">One draft fix per unmet rule, written from a fixed template and the rule's evidence standard, so no model invents advice. Each waits for a marketer's decision.</p>
-    ${cards ? `<ul class="fixes">${cards}</ul>` : `<p class="muted">Nothing to fix: every rule was met.</p>`}
+    <p class="sub">For each must-have gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Each waits for a marketer's decision.</p>
+    ${blocks ? `<ul class="fixes">${blocks}</ul>` : `<p class="muted">Nothing to fix: every must-have gate was met.</p>`}
+    ${done || nice ? `<ul class="plain gate-list">${done}${nice}</ul>` : ""}
   </section>`;
 }
 
@@ -166,8 +188,8 @@ function exportBar() {
 function wireReview(r) {
   const all = loadReviews();
   const mine = all[r.run_id] || (all[r.run_id] = {});
-  app.querySelectorAll(".fix").forEach((card) => {
-    const id = card.dataset.fix;
+  app.querySelectorAll(".step").forEach((card) => {
+    const id = card.dataset.step;
     const box = card.querySelector(".edit-box");
     card.querySelectorAll("button[data-act]").forEach((btn) => btn.addEventListener("click", () => {
       const act = btn.dataset.act;
@@ -181,7 +203,7 @@ function wireReview(r) {
       const entry = { ...(mine[id] || {}), note, reviewed_at: new Date().toISOString() };
       if (act === "approve") entry.status = "Approved";
       if (act === "reject") entry.status = "Rejected";
-      if (act === "edit") { entry.status = "Edited"; entry.edited_fix = box.querySelector("textarea").value.trim(); }
+      if (act === "edit") { entry.status = "Edited"; entry.edited_text = box.querySelector("textarea").value.trim(); }
       mine[id] = entry;
       const ok = saveReviews(all);
       render().then(() => {
@@ -199,16 +221,18 @@ function exportLog(r, mine) {
     run_id: r.run_id,
     vendor: r.vendor,
     exported_at: new Date().toISOString(),
-    decisions: r.fixes.map((f) => ({
-      fix_id: f.id,
-      rule_id: f.rule_id,
-      must_have: f.must_have,
-      original_fix: f.fix,
-      final_fix: mine[f.id]?.edited_fix || f.fix,
-      status: mine[f.id]?.status || DRAFT,
-      note: mine[f.id]?.note || "",
-      reviewed_at: mine[f.id]?.reviewed_at || null,
-    })),
+    decisions: r.improvements.flatMap((g) => g.steps.map((st, i) => ({
+      step_id: st.id,
+      rule_id: g.rule_id,
+      must_have: g.must_have,
+      step_number: i + 1,
+      part: st.part,
+      original_step: st.text,
+      final_step: mine[st.id]?.edited_text || st.text,
+      status: mine[st.id]?.status || DRAFT,
+      note: mine[st.id]?.note || "",
+      reviewed_at: mine[st.id]?.reviewed_at || null,
+    }))),
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(log, null, 2)], { type: "application/json" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: "review_log.json" });
@@ -348,7 +372,7 @@ function renderCompare() {
   app.innerHTML = `
     <div class="stack">
       <header class="page-head">
-        <h1>Compare vendors</h1>
+        <h1>Competition</h1>
         <p class="sub">The latest run for each vendor against the same buyer rulebook. monday.com is the practice vendor for tuning the keyword baseline and is never scored.</p>
       </header>
       <section class="card"><div class="scroll"><table class="compare">
@@ -358,16 +382,40 @@ function renderCompare() {
     </div>`;
 }
 
+// ---------- About Vettro (placeholder) ----------
+
+function renderAbout() {
+  app.innerHTML = `
+    <div class="stack about">
+      <header class="page-head">
+        <h1>About Vettro</h1>
+      </header>
+      <section class="card" aria-labelledby="h-pitch">
+        <span class="label">The pitch</span>
+        <h2 id="h-pitch" class="sr-only">Elevator pitch</h2>
+        <p class="pull">Software buyers increasingly have an AI agent screen vendors without your sales team ever knowing about it, and our Friction Report shows you whether your public website gives that agent enough proof to shortlist you, and how you rank against your competition, with practical ideas to improve. With Vettro, ensure your product is the obvious choice to an agentic buyer.</p>
+      </section>
+      <section class="card" aria-labelledby="h-team">
+        <h2 id="h-team">Who built it</h2>
+        <dl class="details">
+          <div><dt>Group</dt><dd>Graduate Group 4</dd></div>
+          <div><dt>Class</dt><dd>AI Applications in Marketing Strategy</dd></div>
+        </dl>
+      </section>
+      <p class="muted small">Placeholder page. More about the team and the method will go here.</p>
+    </div>`;
+}
+
 // ---------- Routing: #<view>/<run id> ----------
 
 function setNav(view) {
-  for (const tab of ["report", "evidence", "compare"]) {
+  const runPath = encodeURIComponent(currentRunId || "");
+  for (const tab of ["report", "evidence", "compare", "history", "about"]) {
     const el = document.getElementById(`tab-${tab}`);
-    el.href = tab === "compare" ? "#compare" : `#${tab}/${encodeURIComponent(currentRunId || "")}`;
+    el.href = tab === "report" || tab === "evidence" ? `#${tab}/${runPath}` : `#${tab}`;
     el.setAttribute("aria-current", tab === view ? "page" : "false");
   }
-  historyBtn.classList.toggle("active", view === "history");
-  historyBtn.setAttribute("aria-pressed", view === "history" ? "true" : "false");
+  homeLink.href = `#report/${runPath}`;
 }
 
 let renderSeq = 0;
@@ -379,6 +427,7 @@ async function render() {
   setNav(route.view);
   if (route.view === "compare") return renderCompare();
   if (route.view === "history") return renderHistory();
+  if (route.view === "about") return renderAbout();
   if (!currentRunId) {
     app.innerHTML = `<p class="muted">No runs yet. Run <code>python -m src.simulate &lt;vendor&gt;</code>, then <code>python -m src.report</code>.</p>`;
     return;
@@ -402,7 +451,6 @@ async function init() {
     return;
   }
   currentRunId = INDEX.runs[0]?.run_id || null;  // newest first
-  historyBtn.addEventListener("click", () => { location.hash = "#history"; });
   window.addEventListener("hashchange", () => { render(); app.focus({ preventScroll: true }); window.scrollTo(0, 0); });
   render();
 }

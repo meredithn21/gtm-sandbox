@@ -335,32 +335,90 @@
   "value": null,
   "low_specificity_sentences": []
  },
- "fixes": [
+ "improvements": [
   {
-   "id": "fix-uptime",
-   "rule_id": "uptime",
-   "round": 4,
-   "must_have": false,
-   "kind": "incomplete",
-   "fix": "Complete what you publish on this. The buyer's standard is: A stated uptime percentage, which plans it covers, and an SLA or status page. Put every part of it on one public page.",
-   "buyer_reason": "The quote states a 99.9% uptime commitment for Enterprise customers and confirms real-time and historical platform status. It does not establish that this commitment is backed by a formal SLA.",
-   "review_status": "Draft, needs marketer approval"
+   "id": "gate-security_cert",
+   "rule_id": "security_cert",
+   "must_have": true,
+   "met": true,
+   "verdict": "pass",
+   "parts": [
+    {
+     "id": "named_cert",
+     "name": "Named certification"
+    },
+    {
+     "id": "report_access",
+     "name": "Report or trust center"
+    }
+   ],
+   "missing_parts": [],
+   "steps": [],
+   "buyer_reason": "The seller quotes named independent security certifications/attestations, including SOC 2 Type 2 and TX-RAMP Level 1, and identifies report documents on its trust center."
   },
   {
-   "id": "fix-data_handling",
-   "rule_id": "data_handling",
-   "round": 5,
+   "id": "gate-pricing",
+   "rule_id": "pricing",
    "must_have": true,
-   "kind": "incomplete",
-   "fix": "Complete what you publish on this. The buyer's standard is: Named data regions, plus documented export and deletion. Put every part of it on one public page.",
-   "buyer_reason": "The quotes document organization-level export, API full-domain exports, and deletion on request. They do not name any data storage regions.",
-   "review_status": "Draft, needs marketer approval"
+   "met": true,
+   "verdict": "pass",
+   "parts": [
+    {
+     "id": "unit_price",
+     "name": "Price per user or seat"
+    },
+    {
+     "id": "billing_terms",
+     "name": "Billing terms"
+    },
+    {
+     "id": "team_fit",
+     "name": "Fit for a team of 50"
+    }
+   ],
+   "missing_parts": [],
+   "steps": [],
+   "buyer_reason": "The quoted per-user monthly prices provide a clear pricing formula for a 50-person team, and the quoted seat policy supports 50 users."
+  },
+  {
+   "id": "gate-data_handling",
+   "rule_id": "data_handling",
+   "must_have": true,
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "regions",
+     "name": "Data regions"
+    },
+    {
+     "id": "export",
+     "name": "Data export"
+    },
+    {
+     "id": "deletion",
+     "name": "Data deletion"
+    }
+   ],
+   "missing_parts": [
+    "regions"
+   ],
+   "steps": [
+    {
+     "id": "step-data_handling-regions",
+     "part": "regions",
+     "part_name": "Data regions",
+     "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+     "review_status": "Draft, needs marketer approval"
+    }
+   ],
+   "buyer_reason": "The quotes document organization-level export, API full-domain exports, and deletion on request. They do not name any data storage regions."
   }
  ],
  "review_burden": {
   "unverified_replies": 0,
-  "fixes": 2,
-  "total": 2
+  "steps": 1,
+  "total": 1
  },
  "run_details": {
   "calls": 10,

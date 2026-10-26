@@ -69,7 +69,7 @@ def score_run(run: dict, pages: dict[str, str] | None = None) -> dict:
         "decision": "shortlisted" if complete and gave_up_round is None else "rejected",
         "complete": complete,
         # Items a person should look at: replies whose quotes didn't all verify.
-        # Recommended fixes join this count once report.py exists (step 12).
+        # Improvement steps are added to this count in report.py and run_tests.py.
         "review_items": sum(c["status"] in ("unsupported", "partially_supported") for c in checks),
         "density": density_score(pages),
     }

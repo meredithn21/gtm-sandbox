@@ -1,8 +1,10 @@
-"""Builds the Friction Report data: recommended fixes, and the files the dashboard reads.
+"""Builds the Friction Report data: improvement steps per gate, and the files the dashboard reads.
 
-Fixes come from fixed templates filled with the rule's own evidence text, so no model
-can invent advice. Every fix starts as "Draft, needs marketer approval"; the dashboard
-records the marketer's Approve / Reject / Edit decision and exports it as review_log.json.
+Each must-have gate in the rulebook lists its required parts, with keywords and a fixed step
+for each. A part is present when a verified quote contains one of its keywords; every missing
+part of an unmet gate gets its step, at most three per gate. No model writes or picks a step.
+Every step starts as "Draft, needs marketer approval"; the dashboard records the marketer's
+Approve / Reject / Edit decision per step and exports it as review_log.json.
 
 Usage (rebuild the dashboard data from every saved run):  python -m src.report
 """
@@ -10,57 +12,84 @@ Usage (rebuild the dashboard data from every saved run):  python -m src.report
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DRAFT = "Draft, needs marketer approval"
-
-# Which template applies is decided in code from the verdict and the quote check.
-TEMPLATES = {
-    "missing": "Publish {evidence_lc} on a public page, as plain text an AI agent can read and quote.",
-    "incomplete": "Complete what you publish on this. The buyer's standard is: {evidence}. Put every part of it on one public page.",
-    "unverifiable": "Make the claim checkable: state {evidence_lc} word for word on the page you cite, as plain text.",
-}
+MAX_STEPS = 3  # the dashboard has room for three steps per gate
+FALLBACK_STEP = "Make this evidence quotable on a public page."
 
 
-def fix_kind(round_: dict) -> str | None:
-    """Which template a round needs, or None when the rule was met (or the round errored)."""
-    verdict, check = round_.get("verdict"), round_.get("quote_check")
-    if verdict is None:
-        return None  # an agent error is a system problem, not a content gap
-    verified = check is not None and check["verified_count"] > 0
-    if verdict == "pass" and verified:
-        return None
-    if verdict == "fail" or (check and check["status"] == "not_published"):
-        return "missing"
-    if verdict == "partial":
-        return "incomplete"
-    return "unverifiable"  # unverified, or a pass with no verified quote
+def load_parts(manifest_path: Path = ROOT / "config" / "buyer_manifest.yaml") -> dict[str, list[dict]]:
+    """Required parts per rule id, from the rulebook. Rules without parts are left out."""
+    import yaml
+
+    rules = yaml.safe_load(manifest_path.read_text())["rules"]
+    return {r["id"]: r["parts"] for r in rules if r.get("parts")}
 
 
-def build_fixes(run: dict) -> list[dict]:
-    rules = {r["id"]: r for r in run["rules"]}
-    fixes = []
+def _has_keyword(text: str, keyword: str) -> bool:
+    """Whole-word match on normalized text, so "eu" never matches inside "queue".
+    Symbols such as "$" match anywhere ("$10.99")."""
+    from src.verify import normalize
+
+    kw = normalize(keyword)
+    left = r"(?<![a-z0-9])" if kw[:1].isalnum() else ""
+    right = r"(?![a-z0-9])" if kw[-1:].isalnum() else ""
+    return re.search(left + re.escape(kw) + right, normalize(text)) is not None
+
+
+def missing_parts(parts: list[dict], verified_quotes: list[str]) -> list[dict]:
+    """Parts with no keyword in any verified quote, in rulebook order."""
+    return [p for p in parts if not any(_has_keyword(q, k) for q in verified_quotes for k in p["keywords"])]
+
+
+def gate_steps(rule_id: str, met: bool, verdict: str | None, parts: list[dict], verified_quotes: list[str]) -> list[dict]:
+    """The step count rule: met -> 0; unmet -> one per missing part, else the fallback; never above MAX_STEPS."""
+    if met or verdict is None:
+        return []  # a met gate needs nothing; an agent error is a system problem, not a content gap
+    missing = missing_parts(parts, verified_quotes)
+    if missing:
+        steps = [{"part": p["id"], "part_name": p["name"], "text": p["step"]} for p in missing]
+    else:
+        steps = [{"part": None, "part_name": None, "text": FALLBACK_STEP}]
+    return [{"id": f"step-{rule_id}-{s['part'] or 'quotable'}", **s, "review_status": DRAFT}
+            for s in steps[:MAX_STEPS]]
+
+
+def build_steps(run: dict, parts: dict[str, list[dict]] | None = None) -> list[dict]:
+    """One block per must-have gate, in rulebook order. Nice-to-have rules get no steps."""
+    from src.score import rule_met
+
+    parts = load_parts() if parts is None else parts
+    gates = []
     for r in run["rounds"]:
-        kind = fix_kind(r)
-        if kind is None:
+        if not r["must_have"]:
             continue
-        evidence = rules[r["rule_id"]]["evidence"]
-        buyer = r.get("buyer") or {}
-        fixes.append({
-            "id": f"fix-{r['rule_id']}",
+        check = r.get("quote_check") or {}
+        verified = [q["text"] for q in check.get("quotes", []) if q.get("verified")]
+        met = rule_met(r)
+        rule_parts = parts.get(r["rule_id"], [])
+        gates.append({
+            "id": f"gate-{r['rule_id']}",
             "rule_id": r["rule_id"],
-            "round": r["round"],
-            "must_have": r["must_have"],
-            "kind": kind,
-            "fix": TEMPLATES[kind].format(evidence=evidence, evidence_lc=evidence[:1].lower() + evidence[1:]),
-            # Context for the reviewer only; it is model text and never part of the fix itself.
-            "buyer_reason": (buyer.get("reply") or {}).get("reason"),
-            "review_status": DRAFT,
+            "must_have": True,
+            "met": met,
+            "verdict": r.get("verdict"),
+            "parts": [{"id": p["id"], "name": p["name"]} for p in rule_parts],
+            "missing_parts": [p["id"] for p in missing_parts(rule_parts, verified)],
+            "steps": gate_steps(r["rule_id"], met, r.get("verdict"), rule_parts, verified),
+            # Context for the reviewer only; it is model text and never part of a step.
+            "buyer_reason": (((r.get("buyer") or {}).get("reply")) or {}).get("reason"),
         })
-    return fixes
+    return gates
+
+
+def step_count(gates: list[dict]) -> int:
+    return sum(len(g["steps"]) for g in gates)
 
 
 def _model(round_: dict, role: str, settings: dict) -> str:
@@ -74,7 +103,7 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
     from src.score import score_run
 
     scores = run.get("scores") or score_run(run)
-    fixes = run.get("fixes") or build_fixes(run)
+    gates = build_steps(run)  # always from the current rulebook, so old runs get the same step rules
     rules = {r["id"]: r for r in run["rules"]}
     rounds = run["rounds"]
     calls = [c for r in rounds for role in ("seller", "buyer") if r.get(role) for c in r[role]["calls"]]
@@ -120,11 +149,11 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
         "rules": rule_rows,
         "disqualifications": [row for row in rule_rows if row["must_have"] and not row["met"]],
         "density": scores["density"],
-        "fixes": fixes,
+        "improvements": gates,
         "review_burden": {
             "unverified_replies": scores["review_items"],
-            "fixes": len(fixes),
-            "total": scores["review_items"] + len(fixes),
+            "steps": step_count(gates),
+            "total": scores["review_items"] + step_count(gates),
         },
         "run_details": {
             "calls": len(calls),
