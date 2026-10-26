@@ -2,11 +2,13 @@
 // Review decisions are kept in this browser (localStorage) and exported as review_log.json.
 // Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
-const { ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute } = window.Dash;
+const {
+  ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
+  SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel,
+} = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
-const DRAFT = "Draft, needs marketer approval";  // the status value stored in run files and the export
-const VIEWS = ["report", "evidence", "compare", "history", "about"];
+const VIEWS = ["report", "evidence", "plan", "compare", "history", "about"];
 
 let INDEX = null;
 let currentRunId = null;
@@ -89,10 +91,38 @@ function ruleCards(r) {
   </section>`;
 }
 
-function fixStatusChip(status) {
-  const key = status === DRAFT ? "draft" : status.toLowerCase();
-  const label = status === DRAFT ? "Draft · needs marketer approval" : status;
-  return `<span class="chip chip-${esc(key)}">${esc(label)}</span>`;
+// ---------- Improvement steps: Add to plan, Skip with a reason, Edit ----------
+
+const LOGO = `<svg class="mark" viewBox="0 0 56 71" aria-hidden="true" focusable="false">
+  <path d="M28 0L56 9V32C56 52 44 64 28 71C12 64 0 52 0 32V9Z" fill="#3346D3"/>
+  <path d="M16 26.86L28 52.78L46 18.22" fill="none" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+function decisionChip(entry) {
+  const d = stepDecision(entry);
+  if (d.status === "In plan") return `<span class="chip chip-plan"><span class="chip-icon" aria-hidden="true">✓</span>In plan</span>`;
+  if (d.status === "Skipped") {
+    return `<span class="chip chip-skipped"><span class="chip-icon" aria-hidden="true">↷</span>Skipped · ${esc(SKIP_REASONS[d.skip_reason])}</span>`;
+  }
+  return `<span class="chip chip-neutral"><span class="chip-icon" aria-hidden="true">○</span>To review</span>`;
+}
+
+function decisionButtons(entry) {
+  const d = stepDecision(entry);
+  if (d.status === "In plan") return `<button type="button" data-act="unplan" class="primary">In plan · Remove</button>`;
+  if (d.status === "Skipped") return `<button type="button" data-act="restore">Restore</button>`;
+  return `<button type="button" data-act="plan" class="primary">Add to plan</button>
+          <button type="button" data-act="skip" aria-expanded="false">Skip</button>`;
+}
+
+function skipRow() {
+  return `
+          <div class="skip-row" hidden role="group" aria-label="Skip because">
+            <span class="skip-label">Skip because:</span>
+            ${Object.entries(SKIP_REASONS).map(([key, label]) =>
+              `<button type="button" data-act="skip-reason" data-reason="${key}">${esc(label)}</button>`).join("")}
+            <button type="button" class="link-btn" data-act="cancel-skip">Cancel</button>
+          </div>`;
 }
 
 function stepItem(step, n, s) {
@@ -103,51 +133,67 @@ function stepItem(step, n, s) {
         <div class="step-body">
           <div class="step-head">
             ${step.part_name ? `<span class="label">Missing: ${esc(step.part_name)}</span>` : `<span class="label">Not quotable yet</span>`}
-            ${fixStatusChip(s.status || DRAFT)}
+            ${decisionChip(s)}
           </div>
           <p class="fix-text">${esc(text)}</p>
           ${s.edited_text ? `<p class="muted small">Edited by reviewer. Original: ${esc(step.text)}</p>` : ""}
           <div class="edit-box" hidden>
             <label>Edited step<textarea rows="3">${esc(text)}</textarea></label>
           </div>
-          <label class="note">Note (optional)<input type="text" value="${esc(s.note || "")}" placeholder="Why you approved, rejected or edited"></label>
+          <label class="note">Note (optional)<input type="text" value="${esc(s.note || "")}" placeholder="Why you added or skipped this step"></label>
           <div class="actions">
-            <button type="button" data-act="approve">Approve</button>
-            <button type="button" data-act="reject">Reject</button>
+            ${decisionButtons(s)}
             <button type="button" data-act="edit">Edit</button>
           </div>
+          ${stepDecision(s).status === "To review" ? skipRow() : ""}
         </div>
       </li>`;
 }
 
+function planButton(r, mine, where) {
+  const can = canGeneratePlan(r, mine);
+  const id = `plan-why-${where}`;
+  const generated = mine._meta?.plan_generated_at;
+  return `
+    <div class="plan-gen">
+      <button type="button" class="primary gen-plan" aria-disabled="${can.ok ? "false" : "true"}" aria-describedby="${id}">Generate plan PDF</button>
+      <span class="muted small" id="${id}">${can.ok ? "In the print dialog, choose Save as PDF." : esc(can.reason)}</span>
+      ${generated ? `<span class="muted small block plan-last">Last plan generated ${esc(when(generated))}.</span>` : ""}
+    </div>`;
+}
+
 function whatToFix(r) {
-  const saved = loadReviews()[r.run_id] || {};
+  const mine = loadReviews()[r.run_id] || {};
   const row = (id) => r.rules.find((x) => x.rule_id === id);
+  const progress = reviewProgress(r, mine);
   const gates = sortFixes(r.improvements);
-  const blocks = gates.filter((g) => g.steps.length).map((g) => `
+  const blocks = gates.filter((g) => g.steps.length).map((g) => {
+    const count = progress.gates.find((p) => p.rule_id === g.rule_id);
+    return `
     <li class="fix gate">
       <div class="fix-head">
         <h3>${esc(ruleName(g.rule_id))}</h3>
         <span class="tag tag-strong">Must-have · fix first</span>
-        <span class="muted small">${g.steps.length} ${g.steps.length === 1 ? "step" : "steps"}</span>
+        <span class="muted small">${count.decided} of ${count.total} decided</span>
         ${statusChip(row(g.rule_id))}
       </div>
-      <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, saved[st.id] || {})).join("")}</ol>
+      <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, mine[st.id] || {})).join("")}</ol>
       <details class="why"><summary>Why the buyer flagged it</summary><p><span class="label">Buyer's note (model text)</span> ${esc(g.buyer_reason || "—")}</p></details>
-    </li>`).join("");
+    </li>`;
+  }).join("");
   const done = gates.filter((g) => !g.steps.length).map((g) => {
-    const x = row(g.rule_id);
     const note = g.verdict === null ? "No verdict: an agent error, so re-run this gate" : "No steps needed";
-    return `<li><span>${esc(ruleName(g.rule_id))} <span class="muted small">· Must-have</span></span><span class="done-note">${statusChip(x)}<span class="muted small">${note}</span></span></li>`;
+    return `<li><span>${esc(ruleName(g.rule_id))} <span class="muted small">· Must-have</span></span><span class="done-note">${statusChip(row(g.rule_id))}<span class="muted small">${note}</span></span></li>`;
   }).join("");
   const nice = r.rules.filter((x) => !x.must_have).map((x) =>
     `<li><span>${esc(ruleName(x.rule_id))} <span class="muted small">· Nice-to-have</span></span><span class="done-note">${statusChip(x)}<span class="muted small">Status only</span></span></li>`).join("");
   return `
   <section class="card" aria-labelledby="h-fix">
     <h2 id="h-fix">What to fix</h2>
-    <p class="sub">For each must-have gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Each waits for a marketer's decision.</p>
+    <p class="sub">For each must-have gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Add each step to your plan, or skip it with a reason.</p>
     ${blocks ? `<ul class="fixes">${blocks}</ul>` : `<p class="muted">Nothing to fix: every must-have gate was met.</p>`}
     ${done || nice ? `<ul class="plain gate-list">${done}${nice}</ul>` : ""}
+    ${planButton(r, mine, "fix")}
   </section>`;
 }
 
@@ -185,54 +231,99 @@ function exportBar() {
   </div>`;
 }
 
-function wireReview(r) {
+const live = document.getElementById("live");
+function announce(message) {
+  live.textContent = "";
+  setTimeout(() => { live.textContent = message; }, 50);  // a fresh change so screen readers repeat it
+}
+
+// Save one step's change, re-render, announce it, and put focus back on that step.
+async function record(r, stepId, change, message) {
   const all = loadReviews();
   const mine = all[r.run_id] || (all[r.run_id] = {});
-  app.querySelectorAll(".step").forEach((card) => {
+  const prev = mine[stepId] || {};
+  const noteInput = app.querySelector(`[data-step="${CSS.escape(stepId)}"] .note input`);
+  const entry = { ...prev, ...change, note: noteInput ? noteInput.value.trim() : (prev.note || ""), reviewed_at: new Date().toISOString() };
+  if (entry.status !== "Skipped") entry.skip_reason = null;
+  if (!entry.status) delete entry.status;
+  mine[stepId] = entry;
+  const ok = saveReviews(all);
+  await render();
+  const p = reviewProgress(r, mine);
+  announce(`${message} ${p.decided} of ${p.total} ${p.total === 1 ? "step" : "steps"} decided.`);
+  const saveNote = document.getElementById("save-note");
+  if (saveNote) {
+    saveNote.textContent = ok ? "Saved in this browser. Export to keep a record." : "This browser won't save decisions. Export before leaving the page.";
+  }
+  const again = app.querySelector(`[data-step="${CSS.escape(stepId)}"] button[data-act]`);
+  (again || app).focus({ preventScroll: true });
+}
+
+function wireSteps(r) {
+  app.querySelectorAll("[data-step]").forEach((card) => {
     const id = card.dataset.step;
     const box = card.querySelector(".edit-box");
+    const row = card.querySelector(".skip-row");
+    const skipBtn = card.querySelector('button[data-act="skip"]');
     card.querySelectorAll("button[data-act]").forEach((btn) => btn.addEventListener("click", () => {
       const act = btn.dataset.act;
-      const note = card.querySelector(".note input").value.trim();
-      if (act === "edit" && box.hidden) {
-        box.hidden = false;
-        btn.textContent = "Save edit";
-        box.querySelector("textarea").focus();
+      if (act === "plan") return record(r, id, { status: "In plan" }, "Added to plan.");
+      if (act === "unplan") return record(r, id, { status: null }, "Removed from plan.");
+      if (act === "restore") return record(r, id, { status: null }, "Restored to review.");
+      if (act === "skip-reason") {
+        return record(r, id, { status: "Skipped", skip_reason: btn.dataset.reason }, `Skipped: ${SKIP_REASONS[btn.dataset.reason]}.`);
+      }
+      if (act === "skip" || act === "cancel-skip") {
+        const open = act === "skip";
+        row.hidden = !open;
+        skipBtn.setAttribute("aria-expanded", String(open));
+        (open ? row.querySelector("button") : skipBtn).focus();
         return;
       }
-      const entry = { ...(mine[id] || {}), note, reviewed_at: new Date().toISOString() };
-      if (act === "approve") entry.status = "Approved";
-      if (act === "reject") entry.status = "Rejected";
-      if (act === "edit") { entry.status = "Edited"; entry.edited_text = box.querySelector("textarea").value.trim(); }
-      mine[id] = entry;
-      const ok = saveReviews(all);
-      render().then(() => {
-        document.getElementById("save-note").textContent = ok
-          ? "Saved in this browser. Export to keep a record."
-          : "This browser won't save decisions. Export before leaving the page.";
-      });
+      if (act === "edit") {
+        if (box.hidden) {
+          box.hidden = false;
+          btn.textContent = "Save edit";
+          box.querySelector("textarea").focus();
+          return;
+        }
+        return record(r, id, { edited_text: box.querySelector("textarea").value.trim() }, "Edit saved.");
+      }
     }));
   });
-  document.getElementById("export").addEventListener("click", () => exportLog(r, mine));
+  app.querySelectorAll(".gen-plan").forEach((btn) => btn.addEventListener("click", () => {
+    if (btn.getAttribute("aria-disabled") === "true") return;
+    generatePlan(r);
+  }));
+  const exportBtn = document.getElementById("export");
+  if (exportBtn) exportBtn.addEventListener("click", () => exportLog(r, loadReviews()[r.run_id] || {}));
 }
 
 function exportLog(r, mine) {
+  const model = planModel(r, mine);
   const log = {
     run_id: r.run_id,
     vendor: r.vendor,
     exported_at: new Date().toISOString(),
-    decisions: r.improvements.flatMap((g) => g.steps.map((st, i) => ({
-      step_id: st.id,
-      rule_id: g.rule_id,
-      must_have: g.must_have,
-      step_number: i + 1,
-      part: st.part,
-      original_step: st.text,
-      final_step: mine[st.id]?.edited_text || st.text,
-      status: mine[st.id]?.status || DRAFT,
-      note: mine[st.id]?.note || "",
-      reviewed_at: mine[st.id]?.reviewed_at || null,
-    }))),
+    plan_generated_at: mine._meta?.plan_generated_at || null,
+    plan_order: model.order,
+    decisions: r.improvements.flatMap((g) => g.steps.map((st, i) => {
+      const e = mine[st.id] || {};
+      const d = stepDecision(e);
+      return {
+        step_id: st.id,
+        rule_id: g.rule_id,
+        must_have: g.must_have,
+        step_number: i + 1,
+        part: st.part,
+        original_step: st.text,
+        final_step: e.edited_text || st.text,
+        status: d.status,
+        skip_reason: d.skip_reason,
+        note: e.note || "",
+        reviewed_at: e.reviewed_at || null,
+      };
+    })),
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(log, null, 2)], { type: "application/json" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: "review_log.json" });
@@ -249,7 +340,118 @@ function renderReport(r) {
       <div class="row-2">${density(r)}${runDetails(r)}</div>
       ${exportBar()}
     </div>`;
-  wireReview(r);
+  wireSteps(r);
+}
+
+// ---------- Plan tab ----------
+
+function renderPlan(r) {
+  const mine = loadReviews()[r.run_id] || {};
+  const model = planModel(r, mine);
+  const p = reviewProgress(r, mine);
+  const row = (id) => r.rules.find((x) => x.rule_id === id);
+  const inPlan = model.inPlan.map((g) => `
+    <li class="plan-gate">
+      <div class="fix-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div>
+      <ol class="plan-steps">${g.steps.map((s) => `
+        <li data-step="${esc(s.step_id)}">
+          <p class="fix-text">${esc(s.text)}${s.edited ? ` <span class="tag">Edited</span>` : ""}</p>
+          ${s.note ? `<p class="muted small">Note: ${esc(s.note)}</p>` : ""}
+          <div class="actions"><button type="button" data-act="unplan">Remove</button></div>
+        </li>`).join("")}</ol>
+    </li>`).join("");
+  const skipped = model.skipped.map((s) => `
+    <li data-step="${esc(s.step_id)}">
+      <div class="skip-item">
+        <div>
+          <span class="muted small">${esc(ruleName(s.rule_id))}</span>
+          <p class="fix-text">${esc(s.text)}</p>
+          <span class="chip chip-skipped"><span class="chip-icon" aria-hidden="true">↷</span>${esc(s.reason_label)}</span>
+          ${s.note ? `<p class="muted small">Note: ${esc(s.note)}</p>` : ""}
+        </div>
+        <button type="button" data-act="restore">Restore</button>
+      </div>
+    </li>`).join("");
+  app.innerHTML = `
+    <div class="stack">
+      <header class="page-head">
+        <h1>Plan</h1>
+        <p class="sub">${esc(r.vendor)} · ${esc(when(r.timestamp))}. Steps you add from What to fix collect here.</p>
+        ${p.total ? `<span class="chip chip-neutral">${p.decided} of ${p.total} ${p.total === 1 ? "step" : "steps"} decided</span>` : ""}
+      </header>
+      <section class="card" aria-labelledby="h-in-plan">
+        <h2 id="h-in-plan">Steps in the plan</h2>
+        ${inPlan ? `<ul class="plain plan-list">${inPlan}</ul>` : `<p class="muted">No steps were added${p.total ? " yet. Add steps from What to fix on the Friction Report." : "."}</p>`}
+      </section>
+      <section class="card" aria-labelledby="h-skipped">
+        <h2 id="h-skipped">Skipped</h2>
+        ${skipped ? `<ul class="plain skip-list">${skipped}</ul>` : `<p class="muted">No steps skipped.</p>`}
+      </section>
+      ${p.total ? "" : `<p class="muted">Nothing to plan: every must-have gate was met.</p>`}
+      ${planButton(r, mine, "plan")}
+    </div>`;
+  wireSteps(r);
+}
+
+// ---------- Plan PDF: assembled by code, printed by the browser ----------
+
+const isoDate = (iso) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+function planDocument(r, mine, generated) {
+  const model = planModel(r, mine);
+  const v = r.verdict;
+  const row = (id) => r.rules.find((x) => x.rule_id === id);
+  const gates = model.inPlan.map((g) => `
+    <section class="pd-gate">
+      <div class="pd-gate-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div>
+      ${g.buyer_reason ? `<p class="pd-reason"><span class="label">Buyer's note (model text)</span>${esc(g.buyer_reason)}</p>` : ""}
+      <ol class="pd-steps">${g.steps.map((s) => `
+        <li><p>${esc(s.text)}</p>${s.note ? `<p class="pd-note">Reviewer's note: ${esc(s.note)}</p>` : ""}</li>`).join("")}</ol>
+    </section>`).join("");
+  const skipped = model.skipped.map((s) => `
+    <li><p><strong>${esc(ruleName(s.rule_id))}:</strong> ${esc(s.text)}</p>
+      <p class="pd-note">Reason: ${esc(s.reason_label)}${s.note ? `. Reviewer's note: ${esc(s.note)}` : ""}</p></li>`).join("");
+  return `
+    <article class="pd">
+      <header class="pd-head">
+        <div class="lockup pd-lockup">${LOGO}<span class="wordmark">ettro</span></div>
+        <h1>Improvement plan</h1>
+        <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}<br><span class="mono">${esc(r.run_id)}</span></p>
+      </header>
+      <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} must-haves met</p>
+      <h2>Steps in the plan</h2>
+      ${gates || `<p>No steps were added.</p>`}
+      <h2>Skipped</h2>
+      ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p>No steps were skipped.</p>`}
+      <footer class="pd-foot">
+        <p>Simulated buyer and seller, text only. Steps are fixed text from the rulebook, with reviewer edits. Nothing here was published or scored. Confirm each change against the live site.</p>
+        <p>Generated ${esc(generated.toLocaleDateString([], { dateStyle: "long" }))}.</p>
+      </footer>
+    </article>`;
+}
+
+async function generatePlan(r) {
+  const all = loadReviews();
+  const mine = all[r.run_id] || (all[r.run_id] = {});
+  const generated = new Date();
+  mine._meta = { ...(mine._meta || {}), plan_generated_at: generated.toISOString() };
+  saveReviews(all);
+  const root = document.getElementById("print-root");
+  root.innerHTML = planDocument(r, mine, generated);
+  await document.fonts.ready;
+  const title = document.title;
+  document.title = `Vettro improvement plan, ${r.vendor}, ${isoDate(r.timestamp)}`;
+  document.body.classList.add("printing-plan");
+  window.addEventListener("afterprint", () => {
+    document.title = title;
+    document.body.classList.remove("printing-plan");
+    root.innerHTML = "";
+    render();
+  }, { once: true });
+  window.print();
 }
 
 // ---------- Evidence ----------
@@ -410,9 +612,9 @@ function renderAbout() {
 
 function setNav(view) {
   const runPath = encodeURIComponent(currentRunId || "");
-  for (const tab of ["report", "evidence", "compare", "history", "about"]) {
+  for (const tab of ["report", "evidence", "plan", "compare", "history", "about"]) {
     const el = document.getElementById(`tab-${tab}`);
-    el.href = tab === "report" || tab === "evidence" ? `#${tab}/${runPath}` : `#${tab}`;
+    el.href = ["report", "evidence", "plan"].includes(tab) ? `#${tab}/${runPath}` : `#${tab}`;
     el.setAttribute("aria-current", tab === view ? "page" : "false");
   }
   homeLink.href = `#report/${runPath}`;
@@ -425,6 +627,7 @@ async function render() {
   const route = parseRoute(decodeURIComponent(location.hash), VIEWS);
   if (route.runId && INDEX.runs.some((r) => r.run_id === route.runId)) currentRunId = route.runId;
   setNav(route.view);
+  if (currentRunId) getReport(currentRunId).then(updatePlanBadge).catch(() => {});
   if (route.view === "compare") return renderCompare();
   if (route.view === "history") return renderHistory();
   if (route.view === "about") return renderAbout();
@@ -440,7 +643,15 @@ async function render() {
     return;
   }
   if (seq !== renderSeq) return;
-  if (route.view === "evidence") renderEvidence(r); else renderReport(r);
+  if (route.view === "evidence") renderEvidence(r);
+  else if (route.view === "plan") renderPlan(r);
+  else renderReport(r);
+}
+
+function updatePlanBadge(r) {
+  const n = planModel(r, loadReviews()[r.run_id] || {}).order.length;
+  document.getElementById("plan-count").textContent = n;
+  document.getElementById("tab-plan").setAttribute("aria-label", `Plan, ${n} ${n === 1 ? "step" : "steps"}`);
 }
 
 async function init() {

@@ -70,7 +70,86 @@
     return { view: views.includes(view) ? view : views[0], runId: rest.join("/") || null };
   }
 
-  const api = { ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute };
+  // ---------- Improvement plan ----------
+  // `reviews` is one run's saved decisions: { <step id>: {status, skip_reason, note, edited_text, reviewed_at}, _meta }.
+
+  const SKIP_REASONS = {
+    already_published: "Already on our site (the search missed it)",
+    not_priority: "Not a priority now",
+    cannot_change: "Can't change this (legal, product or policy limits)",
+  };
+
+  // A step's decision. Anything else, including the old Approved / Rejected / Edited, is "To review".
+  function stepDecision(entry) {
+    const e = entry || {};
+    if (e.status === "In plan") return { status: "In plan", skip_reason: null };
+    if (e.status === "Skipped" && SKIP_REASONS[e.skip_reason]) return { status: "Skipped", skip_reason: e.skip_reason };
+    return { status: "To review", skip_reason: null };
+  }
+
+  // Gates that have steps, must-haves first.
+  function planGates(report) {
+    return sortFixes(report.improvements || []).filter((g) => g.steps.length);
+  }
+
+  function reviewProgress(report, reviews) {
+    const saved = reviews || {};
+    const gates = planGates(report).map((g) => ({
+      rule_id: g.rule_id,
+      decided: g.steps.filter((s) => stepDecision(saved[s.id]).status !== "To review").length,
+      total: g.steps.length,
+    }));
+    return {
+      decided: gates.reduce((n, g) => n + g.decided, 0),
+      total: gates.reduce((n, g) => n + g.total, 0),
+      gates,
+    };
+  }
+
+  function runComplete(report) {
+    return Boolean(report.verdict && report.verdict.complete) &&
+      (report.rules || []).every((r) => r.verdict !== null && r.verdict !== undefined);
+  }
+
+  function canGeneratePlan(report, reviews) {
+    if (!runComplete(report)) return { ok: false, reason: "This run is incomplete. Re-run it before making a plan." };
+    const p = reviewProgress(report, reviews);
+    if (!p.total) return { ok: false, reason: "Nothing to plan: every must-have gate was met." };
+    const left = p.total - p.decided;
+    if (left) return { ok: false, reason: `${left} ${left === 1 ? "step still needs" : "steps still need"} a decision.` };
+    return { ok: true, reason: null };
+  }
+
+  // The plan document's content, in order: steps in the plan grouped by gate, then skipped steps.
+  function planModel(report, reviews) {
+    const saved = reviews || {};
+    const inPlan = [], skipped = [];
+    for (const g of planGates(report)) {
+      const steps = [];
+      g.steps.forEach((s, i) => {
+        const e = saved[s.id] || {};
+        const d = stepDecision(e);
+        const item = {
+          step_id: s.id, step_number: i + 1, part: s.part, part_name: s.part_name,
+          text: e.edited_text || s.text, edited: Boolean(e.edited_text), note: e.note || "",
+        };
+        if (d.status === "In plan") steps.push(item);
+        if (d.status === "Skipped") {
+          skipped.push({ ...item, rule_id: g.rule_id, skip_reason: d.skip_reason, reason_label: SKIP_REASONS[d.skip_reason] });
+        }
+      });
+      if (steps.length) {
+        inPlan.push({ rule_id: g.rule_id, must_have: g.must_have, buyer_reason: g.buyer_reason,
+          steps: steps.map((s, i) => ({ ...s, number: i + 1 })) });
+      }
+    }
+    return { inPlan, skipped, order: inPlan.flatMap((g) => g.steps.map((s) => s.step_id)) };
+  }
+
+  const api = {
+    ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
+    SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel,
+  };
   root.Dash = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

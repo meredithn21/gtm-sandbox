@@ -93,5 +93,83 @@ class DashboardHelpers(unittest.TestCase):
         self.assertEqual(run_js(f'D.parseRoute("#nonsense", {views})'), {"view": "report", "runId": None})
 
 
+def step(sid, text="Step text."):
+    return {"id": sid, "part": sid, "part_name": sid.title(), "text": text}
+
+
+PLAN_REPORT = {
+    "verdict": {"decision": "rejected", "complete": True},
+    "rules": [{"rule_id": r, "verdict": v} for r, v in
+              [("security_cert", "pass"), ("pricing", "fail"), ("data_handling", "partial"), ("uptime", "partial")]],
+    "improvements": [
+        {"rule_id": "security_cert", "must_have": True, "steps": [], "buyer_reason": "Fine."},
+        {"rule_id": "pricing", "must_have": True, "steps": [step("p1", "Publish prices."), step("p2")], "buyer_reason": "No prices."},
+        {"rule_id": "data_handling", "must_have": True, "steps": [step("d1")], "buyer_reason": "No regions."},
+    ],
+}
+ALL_DECIDED = {"p1": {"status": "In plan"}, "p2": {"status": "Skipped", "skip_reason": "not_priority"},
+               "d1": {"status": "In plan", "edited_text": "Name the EU region.", "note": "Legal agrees."}}
+
+
+def plan_js(call, report=PLAN_REPORT, reviews=None):
+    return run_js(f"D.{call}({json.dumps(report)}, {json.dumps(reviews or {})})")
+
+
+class ImprovementPlan(unittest.TestCase):
+    def test_legacy_statuses_count_as_undecided(self):
+        decisions = run_js("""["Approved", "Rejected", "Edited", undefined].map(s => D.stepDecision({status: s}).status)""")
+        self.assertEqual(decisions, ["To review"] * 4)
+        progress = plan_js("reviewProgress", reviews={"p1": {"status": "Approved", "note": "kept"}})
+        self.assertEqual((progress["decided"], progress["total"]), (0, 3))
+
+    def test_progress_counts_per_gate(self):
+        progress = plan_js("reviewProgress", reviews={"p1": {"status": "In plan"}})
+        self.assertEqual(progress["gates"], [{"rule_id": "pricing", "decided": 1, "total": 2},
+                                             {"rule_id": "data_handling", "decided": 0, "total": 1}])
+
+    def test_not_ok_with_an_undecided_step(self):
+        result = plan_js("canGeneratePlan", reviews={"p1": {"status": "In plan"}, "p2": {"status": "In plan"}})
+        self.assertEqual(result, {"ok": False, "reason": "1 step still needs a decision."})
+
+    def test_not_ok_when_a_skip_has_no_reason(self):
+        reviews = {**ALL_DECIDED, "p2": {"status": "Skipped", "skip_reason": None}}
+        self.assertFalse(plan_js("canGeneratePlan", reviews=reviews)["ok"])
+
+    def test_edited_text_alone_is_not_a_decision(self):
+        reviews = {**ALL_DECIDED, "d1": {"edited_text": "New words."}}
+        self.assertFalse(plan_js("canGeneratePlan", reviews=reviews)["ok"])
+
+    def test_ok_when_every_step_is_decided(self):
+        self.assertEqual(plan_js("canGeneratePlan", reviews=ALL_DECIDED), {"ok": True, "reason": None})
+
+    def test_ok_when_every_step_is_skipped(self):
+        reviews = {s: {"status": "Skipped", "skip_reason": "already_published"} for s in ("p1", "p2", "d1")}
+        self.assertTrue(plan_js("canGeneratePlan", reviews=reviews)["ok"])
+        self.assertEqual(plan_js("planModel", reviews=reviews)["inPlan"], [])
+
+    def test_not_ok_for_an_incomplete_run(self):
+        report = {**PLAN_REPORT, "verdict": {"decision": "rejected", "complete": False}}
+        result = plan_js("canGeneratePlan", report=report, reviews=ALL_DECIDED)
+        self.assertEqual(result["reason"], "This run is incomplete. Re-run it before making a plan.")
+        missing_verdict = {**PLAN_REPORT, "rules": PLAN_REPORT["rules"] + [{"rule_id": "x", "verdict": None}]}
+        self.assertFalse(plan_js("canGeneratePlan", report=missing_verdict, reviews=ALL_DECIDED)["ok"])
+
+    def test_not_ok_with_zero_steps(self):
+        report = {**PLAN_REPORT, "improvements": [{"rule_id": "pricing", "must_have": True, "steps": []}]}
+        self.assertEqual(plan_js("canGeneratePlan", report=report)["reason"],
+                         "Nothing to plan: every must-have gate was met.")
+
+    def test_plan_model_orders_must_haves_first_and_uses_edited_text(self):
+        report = {**PLAN_REPORT, "improvements": [
+            {"rule_id": "uptime", "must_have": False, "steps": [step("u1")]}] + PLAN_REPORT["improvements"]}
+        reviews = {**ALL_DECIDED, "u1": {"status": "In plan"}}
+        model = plan_js("planModel", report=report, reviews=reviews)
+        self.assertEqual([g["rule_id"] for g in model["inPlan"]], ["pricing", "data_handling", "uptime"])
+        self.assertEqual(model["order"], ["p1", "d1", "u1"])
+        data = model["inPlan"][1]["steps"][0]
+        self.assertEqual((data["text"], data["note"], data["number"]), ("Name the EU region.", "Legal agrees.", 1))
+        self.assertEqual([(s["step_id"], s["skip_reason"]) for s in model["skipped"]], [("p2", "not_priority")])
+
+
 if __name__ == "__main__":
     unittest.main()

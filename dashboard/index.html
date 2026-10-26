@@ -22,6 +22,7 @@
       <nav class="tabs" aria-label="Views">
         <a href="#report" id="tab-report">Friction Report</a>
         <a href="#evidence" id="tab-evidence">Evidence</a>
+        <a href="#plan" id="tab-plan" aria-label="Plan, 0 steps">Plan <span class="badge" id="plan-count" aria-hidden="true">0</span></a>
         <a href="#compare" id="tab-compare">Competition</a>
         <a href="#history" id="tab-history">Run history</a>
       </nav>
@@ -32,6 +33,8 @@
     </div>
   </header>
   <main id="app" tabindex="-1"><p class="muted">Loading runs…</p></main>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <div id="print-root"></div>
   <script src="helpers.js"></script>
   <script src="app.js"></script>
 </body>
