@@ -8,7 +8,7 @@ const {
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
-const VIEWS = ["report", "compare", "history", "about"];
+const VIEWS = ["report", "history", "about"];
 const RECENT_RUNS = 5;  // runs listed in the run switcher; "All Runs" opens Run History
 
 let INDEX = null;
@@ -34,6 +34,8 @@ const ICON_PATHS = {
   circle: '<circle cx="8" cy="8" r="5.5"/>',
   skip: '<path d="M12.5 5.5a5 5 0 1 0 0.5 4.5M12.5 2.5v3h-3"/>',
   caret: '<path d="M4 6l4 4 4-4"/>',
+  chevronLeft: '<path d="M10 4l-4 4 4 4"/>',
+  chevronRight: '<path d="M6 4l4 4-4 4"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`;
 const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash" };
@@ -84,21 +86,17 @@ const longWhen = (iso) => {
 const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Context line: the left side of the run bar under the sub-bar, shown on the overview only.
-const strip = document.getElementById("context-strip");
-function showStrip(r, animate) {
-  const must = r.rules.filter((x) => x.must_have).length;
-  strip.innerHTML = `
-    <div class="strip-inner${animate ? " vt-reveal" : ""}" style="--i:2">
-      <span>${esc(r.vendor)} · ${esc(longWhen(r.timestamp))} · ${r.rules.length} rules checked (${must} must-have, ${r.rules.length - must} nice-to-have)</span>
-      <span class="strip-sep" aria-hidden="true"></span>
+// Context lines: right-aligned at the top of the page, just above the Verdict box; Friction Findings only.
+function contextBlock(r, animate) {
+  return `
+    <div class="context-block strip-inner${animate ? " vt-reveal" : ""}" style="--i:2">
+      <span><strong>AI Buyer for: ${esc(r.vendor)}</strong></span>
+      <span>${esc(longWhen(r.timestamp))}</span>
       <span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · Text Only</span>
     </div>`;
-  strip.hidden = false;
 }
-function hideStrip() { strip.hidden = true; strip.innerHTML = ""; }
 
-// Ranking and verdict: two Midnight Ink panels side by side (1:2), each titled above its box.
+// Verdict and ranking: two Midnight Ink panels side by side (Verdict left, 2:1), each titled above its box.
 function rankPanel(r, animate) {
   const rank = rankVendors(INDEX);
   const me = rank.ranked ? rank.entries.find((e) => e.folder === r.vendor_folder) : null;
@@ -116,7 +114,7 @@ function rankPanel(r, animate) {
       <p class="rank-num">${big}</p>
       <p class="rank-of">${line}</p>
       <p class="rank-how">Ranked by must-haves met, then rules met. Ties share a rank.</p>
-      ${me ? `<a class="dark-link" href="#compare">See the Comparison →</a>` : ""}
+      ${me ? `<a class="dark-link" href="#sec-competition" data-jump="sec-competition">See the Comparison ↓</a>` : ""}
     </div>
   </section>`;
 }
@@ -142,7 +140,7 @@ function verdictPanel(r, animate) {
   </section>`;
 }
 
-const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Requirements"], ["sec-fix", "Insights"], ["sec-evidence", "Evidence"], ["sec-details", "Run Details"]];
+const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Requirements"], ["sec-fix", "Insights"], ["sec-competition", "Competition"], ["sec-evidence", "Evidence"], ["sec-details", "Run Details"]];
 // "On this page": a left pane on desktop, a compact row under the verdict on narrow screens.
 function sectionIndex() {
   return `
@@ -467,16 +465,47 @@ function exportLog(r, mine) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Left pane collapse (desktop only): a per-viewer preference, so browser storage is fine; it fails safe to open.
+const PANE_KEY = "vettro:side-pane:collapsed";
+function paneCollapsed() {
+  try { return localStorage.getItem(PANE_KEY) === "1"; } catch { return false; }
+}
+function paneToggle() {
+  const collapsed = paneCollapsed();
+  return `<button type="button" class="pane-toggle" aria-expanded="${!collapsed}" aria-label="${collapsed ? "Show Panel" : "Hide Panel"}">${icon(collapsed ? "chevronRight" : "chevronLeft")}<span class="pane-toggle-text">Hide</span></button>`;
+}
+function wirePaneToggle() {
+  const btn = app.querySelector(".pane-toggle");
+  btn.addEventListener("click", () => {
+    const collapse = btn.getAttribute("aria-expanded") === "true";
+    try { collapse ? localStorage.setItem(PANE_KEY, "1") : localStorage.removeItem(PANE_KEY); } catch { /* this visit only */ }
+    app.querySelector(".overview").classList.toggle("pane-collapsed", collapse);
+    btn.setAttribute("aria-expanded", String(!collapse));
+    btn.setAttribute("aria-label", collapse ? "Show Panel" : "Hide Panel");
+    btn.innerHTML = `${icon(collapse ? "chevronRight" : "chevronLeft")}<span class="pane-toggle-text">Hide</span>`;
+  });
+}
+
 function renderReport(r) {
   const animate = animateNow;
   app.classList.toggle("animate", animate);
-  showStrip(r, animate);
   app.innerHTML = `
-    <div class="overview">
-      ${sectionIndex()}
-      <div class="panels" id="sec-verdict">${rankPanel(r, animate)}${verdictPanel(r, animate)}</div>
+    <div class="overview${paneCollapsed() ? " pane-collapsed" : ""}">
+      <aside class="side-pane">
+        <div class="pane-top">
+          ${paneToggle()}
+          ${sectionIndex()}
+        </div>
+        <div class="report-actions">
+          <button type="button" class="primary" id="full-report">Generate Full Report</button>
+          <a class="button button-secondary" href="#sec-fix" data-jump="sec-fix">Customize Report</a>
+        </div>
+      </aside>
+      ${contextBlock(r, animate)}
+      <div class="panels" id="sec-verdict">${verdictPanel(r, animate)}${rankPanel(r, animate)}</div>
       ${groupedRules(r, animate)}
       ${whatToFix(r)}
+      ${competitionSection()}
       ${evidenceSection(r)}
       <section class="details-section" id="sec-details" aria-label="Run Details">${density(r)}${runDetails(r)}</section>
     </div>`;
@@ -488,6 +517,8 @@ function renderReport(r) {
     why.setAttribute("aria-expanded", String(open));
     document.getElementById("why-text").hidden = !open;
   });
+  document.getElementById("full-report").addEventListener("click", () => generatePlan(r, { full: true }));
+  wirePaneToggle();
   // Rule names (Requirements) and result chips (Insights) open that rule's evidence below without leaving the page.
   app.querySelectorAll("a[data-rule]").forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault();
@@ -545,7 +576,8 @@ const isoDate = (iso) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-function planDocument(r, mine, generated) {
+function planDocument(r, mine, generated, opts = {}) {
+  const { heading = "Improvement Plan", intro = "", showSkipped = true } = opts;
   const model = planModel(r, mine);
   const v = r.verdict;
   const row = (id) => r.rules.find((x) => x.rule_id === id);
@@ -563,15 +595,16 @@ function planDocument(r, mine, generated) {
     <article class="pd">
       <header class="pd-head">
         <img class="pd-logo" src="brand/logo-light.svg" alt="Vettro" width="144">
-        <h1>Improvement Plan</h1>
+        <h1>${heading}</h1>
         <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}<br><span class="mono">${esc(r.run_id)}</span></p>
       </header>
       <div class="pd-rules" style="grid-template-columns: repeat(${r.rules.length}, minmax(0, 1fr))">${ruleCardItems(r)}</div>
       <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} must-haves met</p>
+      ${intro ? `<p class="pd-intro">${intro}</p>` : ""}
       <h2>Steps in the Plan</h2>
       ${gates || `<p>No steps were added.</p>`}
-      <h2>Skipped</h2>
-      ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p>No steps were skipped.</p>`}
+      ${showSkipped ? `<h2>Skipped</h2>
+      ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p>No steps were skipped.</p>`}` : ""}
       <footer class="pd-foot">
         <p>Simulated buyer and seller, text only. Steps are fixed text from the rulebook, with reviewer edits. Nothing here was published or scored. Confirm each change against the live site.</p>
         <p>Generated ${esc(generated.toLocaleDateString([], { dateStyle: "long" }))}.</p>
@@ -579,17 +612,30 @@ function planDocument(r, mine, generated) {
     </article>`;
 }
 
-async function generatePlan(r) {
+// Full report: every step counted as "Add to Plan" for this document only; saved decisions are not touched.
+function allStepsInPlan(r, mine) {
+  const out = {};
+  for (const g of r.improvements) for (const st of g.steps) out[st.id] = { ...(mine[st.id] || {}), status: "In plan", skip_reason: null };
+  return out;
+}
+
+async function generatePlan(r, { full = false } = {}) {
   const all = loadReviews();
   const mine = all[r.run_id] || (all[r.run_id] = {});
   const generated = new Date();
-  mine._meta = { ...(mine._meta || {}), plan_generated_at: generated.toISOString() };
-  saveReviews(all);
+  if (!full) {
+    mine._meta = { ...(mine._meta || {}), plan_generated_at: generated.toISOString() };
+    saveReviews(all);
+  }
   const root = document.getElementById("print-root");
-  root.innerHTML = planDocument(r, mine, generated);
+  root.innerHTML = full
+    ? planDocument(r, allStepsInPlan(r, mine), generated, {
+        heading: "Full Report", showSkipped: false,
+        intro: "Every recommended step is included, whatever was decided in Insights." })
+    : planDocument(r, mine, generated);
   await Promise.all([document.fonts.ready, ...[...root.querySelectorAll("img")].map((img) => img.decode().catch(() => {}))]);
   const title = document.title;
-  document.title = `Vettro Improvement Plan, ${r.vendor}, ${isoDate(r.timestamp)}`;
+  document.title = `Vettro ${full ? "Full Report" : "Improvement Plan"}, ${r.vendor}, ${isoDate(r.timestamp)}`;
   document.body.classList.add("printing-plan");
   window.addEventListener("afterprint", () => {
     document.title = title;
@@ -683,9 +729,9 @@ function renderHistory() {
     </div>`;
 }
 
-// ---------- Competition: one row per vendor (latest run), sorted by rank, same rulebook ----------
+// ---------- Competition (on Friction Findings, under Insights): one row per vendor, sorted by rank ----------
 
-function renderCompare() {
+function competitionSection() {
   const rows = standings(INDEX);
   const ranked = rows.some((x) => x.rank !== null);
   const mine = INDEX.runs.find((x) => x.run_id === currentRunId)?.vendor_folder;  // the vendor this report is about
@@ -706,17 +752,17 @@ function renderCompare() {
       <td>${result}</td>
     </tr>`;
   }).join("");
-  app.innerHTML = `
-    <div class="stack">
-      <header class="page-head">
-        <h1>Competition</h1>
-        <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then must-haves met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is the practice vendor for tuning the keyword baseline and is never ranked.</p>
-      </header>
-      <section class="card"><div class="scroll"><table class="compare">
-        <thead><tr><th scope="col">Rank</th><th scope="col">Vendor</th>${head}<th scope="col">Result</th></tr></thead>
-        <tbody>${body}</tbody>
-      </table></div></section>
-    </div>`;
+  return `
+  <section class="competition-section" id="sec-competition" aria-labelledby="h-competition">
+    <div class="page-head">
+      <h2 id="h-competition">Competition</h2>
+      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then must-haves met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is the practice vendor for tuning the keyword baseline and is never ranked.</p>
+    </div>
+    <div class="card"><div class="scroll"><table class="compare">
+      <thead><tr><th scope="col">Rank</th><th scope="col">Vendor</th>${head}<th scope="col">Result</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table></div></div>
+  </section>`;
 }
 
 // ---------- About Vettro (placeholder) ----------
@@ -747,11 +793,6 @@ function renderAbout() {
 
 function setNav(view) {
   const runPath = encodeURIComponent(currentRunId || "");
-  for (const tab of ["report", "compare"]) {
-    const el = document.getElementById(`tab-${tab}`);
-    el.href = tab === "compare" ? "#compare" : `#${tab}/${runPath}`;
-    el.setAttribute("aria-current", tab === view ? "page" : "false");
-  }
   homeLink.href = `#report/${runPath}`;
   document.getElementById("tab-about").setAttribute("aria-current", view === "about" ? "page" : "false");
   const run = INDEX.runs.find((x) => x.run_id === currentRunId);
@@ -831,6 +872,8 @@ async function render() {
   const seq = ++renderSeq;  // a newer render wins if the view changes while a report is loading
   const old = decodeURIComponent(location.hash).match(/^#plan(?:\/([^/]*))?/);  // the Plan page moved into Insights
   if (old) history.replaceState(null, "", `#report/${encodeURIComponent(old[1] || currentRunId || "")}`);
+  const oldCompare = /^#compare\b/.test(decodeURIComponent(location.hash));  // Competition moved onto Friction Findings
+  if (oldCompare) history.replaceState(null, "", `#report/${encodeURIComponent(currentRunId || "")}`);
   const oldEv = decodeURIComponent(location.hash).match(/^#evidence(?:\/([^/]*))?(?:\/([^/]*))?/);  // Evidence moved onto Friction Findings
   if (oldEv) {
     const rule = oldEv[2] || "";
@@ -839,9 +882,7 @@ async function render() {
   const route = parseRoute(decodeURIComponent(location.hash), VIEWS);
   if (route.runId && INDEX.runs.some((r) => r.run_id === route.runId)) currentRunId = route.runId;
   setNav(route.view);
-  if (route.view !== "report") hideStrip();
   if (spy && route.view !== "report") { spy.disconnect(); spy = null; window.removeEventListener("scroll", spyAtBottom); }
-  if (route.view === "compare") return renderCompare();
   if (route.view === "history") return renderHistory();
   if (route.view === "about") return renderAbout();
   if (!currentRunId) {
@@ -859,6 +900,7 @@ async function render() {
   renderReport(r);
   if (route.anchor) openEvidenceRule(route.anchor);
   else if (oldEv) document.getElementById("sec-evidence")?.scrollIntoView({ block: "start" });
+  else if (oldCompare) document.getElementById("sec-competition")?.scrollIntoView({ block: "start" });
 }
 
 // "#report/<run id>/<rule id>": open that rule's evidence and bring it into view.

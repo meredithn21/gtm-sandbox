@@ -47,7 +47,7 @@ class DashboardHelpers(unittest.TestCase):
         cases = {
             "must-have": "Must-Have",
             "nice-to-have": "Nice-to-Have",
-            "partial · not met": "Partial · Not Met",
+            "draft · needs marketer approval": "Draft · Needs Marketer Approval",
             "what to fix": "What to Fix",
             "how it did, rule by rule": "How It Did, Rule by Rule",
             "buyer's note (model text)": "Buyer's Note (Model Text)",
@@ -70,7 +70,7 @@ class DashboardHelpers(unittest.TestCase):
             D.ruleStatus({verdict: "pass", met: false}),
             D.ruleStatus({verdict: null, met: false})]""")
         self.assertEqual([s["label"] for s in statuses],
-                         ["Met", "Partial · Not Met", "Not Met", "Not Met", "No Verdict"])
+                         ["Met", "Partial", "Not Met", "Not Met", "No Verdict"])
         self.assertTrue(all(s["icon"] for s in statuses))
 
     def test_deciding_rule_is_the_first_unmet_must_have(self):

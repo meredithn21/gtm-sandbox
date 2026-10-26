@@ -135,7 +135,7 @@ Three status colors, used only for report results. They sit beside the brand col
 | Status | Meaning | Text | Tint | Solid (dots, bars, borders) | Icon |
 |---|---|---|---|---|---|
 | Green | Met, Passes | `#0F6B36` | `#E3F5EA` | `#2E9E5B` | check |
-| Amber | Partial · not met, Draft, Simulated | `#8A4A06` | `#FDF0D0` | `#B86E00` | half-filled circle |
+| Amber | Partial, Draft, Simulated | `#8A4A06` | `#FDF0D0` | `#B86E00` | half-filled circle |
 | Red | Does not pass, Deciding factor, Fix first | `#B3261E` | `#FDE8E6` | `#D92D20` | X (flag for Deciding factor) |
 
 Dark variants (text on tint, for use on Midnight Ink): green `#7FDCA5` on `#14301F`, amber `#F6C760` on `#3A2C0C`, red `#FF9C94` on `#3E1815`.
@@ -149,14 +149,14 @@ Rules:
 6. Teal never means "met". A result is green with a check.
 7. No fourth status: no blue info state, no purple, no gold.
 8. One result chip per item. Flags such as Deciding factor sit beside it as tags.
-9. Labels use Title Case ("Partial · Not Met"); see section 7.
+9. Labels use Title Case ("Deciding Factor"); see section 7. The partially-met chip says just **"Partial"**, never "Partial · Not Met" or "Partial · not met".
 
 Where each appears in the report:
 
 | Element | Style |
 |---|---|
 | Rule met | green chip "Met" |
-| Rule partially met | amber chip "Partial · Not Met" |
+| Rule partially met | amber chip "Partial" (never "Partial · Not Met") |
 | Verdict box on the Overview | the word "Not Met" in the display face, off-white, **no chip** |
 | Run History, Competition result, run switcher | red chip "Does Not Pass" |
 | Verdict when every must-have is met | green chip "Passes" |
@@ -203,7 +203,7 @@ Hierarchy (size / line height · letter spacing · color · slide size):
 
 Rules:
 - Michroma is wide. Use it only for Display, H1 and H2, at 28px or larger, in short titles. Never for body copy, buttons, table text or anything under 28px.
-- **Title Case** for headings, section titles, navigation and tab labels, button labels, dropdown labels, form labels, table headers, tags and chip labels ("Must-Have", "Nice-to-Have", "Deciding Factor", "Partial · Not Met", "What to Fix", "How It Did, Rule by Rule", "Run Details"). Capitalize the first and last word and all major words; keep articles, short prepositions and conjunctions (a, an, the, and, or, but, of, in, on, to, by, for, at) lowercase unless first or last; capitalize both parts of hyphenated words. Keep AI, PDF, ID, Vettro, vendor names and run IDs as they are.
+- **Title Case** for headings, section titles, navigation and tab labels, button labels, dropdown labels, form labels, table headers, tags and chip labels ("Must-Have", "Nice-to-Have", "Deciding Factor", "Partial", "What to Fix", "How It Did, Rule by Rule", "Run Details"). Capitalize the first and last word and all major words; keep articles, short prepositions and conjunctions (a, an, the, and, or, but, of, in, on, to, by, for, at) lowercase unless first or last; capitalize both parts of hyphenated words. Keep AI, PDF, ID, Vettro, vendor names and run IDs as they are.
 - Body copy, helper text, alert and status messages ("1 step still needs a decision."), quoted evidence, buyer explanations, step text and the tagline stay in **sentence case**.
 - Write Title Case strings directly. Never use CSS `text-transform: capitalize` (it capitalizes small words). Labels that come from data (rule names, part names) go through the `titleCase` helper in `dashboard/helpers.js` at display time; stored data is not changed.
 - All caps only for the Label style (the uppercase is CSS on top of a Title Case string).

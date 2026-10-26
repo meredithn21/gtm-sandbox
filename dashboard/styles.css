@@ -32,7 +32,7 @@ code, .mono { font-family: var(--vt-font-mono); font-size: 13px; line-height: 21
 .ico { flex: none; display: block; }
 
 /* ---------- Header: logo and About only, not sticky ---------- */
-:root { --subbar-h: 61px; }
+:root { --subbar-h: 0px; }  /* no sticky bar any more; kept so offsets read the same */
 .top { background: var(--vt-white); border-bottom: 1px solid var(--vt-line); }
 .top-inner {
   max-width: 1200px; min-height: 104px; margin: 0 auto; padding: 20px 16px 16px;
@@ -42,28 +42,17 @@ code, .mono { font-family: var(--vt-font-mono); font-size: 13px; line-height: 21
   display: inline-flex; align-items: center; min-height: 44px; padding: 8px 11px; margin-left: -11px;  /* ~7% clear space */
   border-radius: var(--vt-radius-control);
 }
-.lockup img { display: block; width: 160px; height: auto; }
+.lockup img { display: block; width: 220px; height: auto; }
 .about-link {
   min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; margin-right: -12px; border-radius: var(--vt-radius-control);
   font: 700 15px/20px var(--vt-font-text); color: var(--vt-deep-teal);
 }
 .about-link[aria-current="page"] { background: var(--vt-mist); text-decoration: none; }
 
-/* ---------- Navigation sub-bar: run switcher and tabs, the only sticky band ---------- */
-.subbar { position: sticky; top: 0; z-index: 4; background: var(--vt-white); border-bottom: 1px solid var(--vt-line); }
-.subbar-inner { max-width: 1200px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .menu-wrap { position: relative; }
 .switch-btn { gap: 8px; padding: 0 14px; }
 .switch-btn .caret, .see-why .ico, .run-details summary .ico { transition: transform var(--vt-dur-fast) var(--vt-ease-standard); }
 .switch-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
-.tabs { display: flex; gap: 4px; }
-.tabs a {
-  min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: var(--vt-radius-control);
-  font: 700 15px/20px var(--vt-font-text); color: var(--vt-slate); white-space: nowrap;
-  transition: background-color var(--vt-dur-instant) var(--vt-ease-standard), color var(--vt-dur-instant) var(--vt-ease-standard);
-}
-.tabs a:hover { color: var(--vt-ink); background: var(--vt-cloud); text-decoration: none; }
-.tabs a[aria-current="page"] { background: var(--vt-mist); color: var(--vt-deep-teal); }
 
 /* Run switcher menu */
 .menu {
@@ -88,18 +77,15 @@ code, .mono { font-family: var(--vt-font-mono); font-size: 13px; line-height: 21
 /* ---------- Run bar: context line on the left (overview only), run switcher on the right ---------- */
 .runbar { background: var(--vt-white); border-bottom: 1px solid var(--vt-line); }
 .runbar-inner {
-  max-width: 1200px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  max-width: 1200px; margin: 0 auto; padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
 }
 /* Logo with the tagline under it; the tagline sits outside the logo's clear space. */
 .brand-block { display: flex; flex-direction: column; align-items: flex-start; }
-.tagline { margin: 0; font: 400 14px/20px var(--vt-font-text); color: var(--vt-slate); white-space: nowrap; }
-.switcher { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.tagline { margin: 0; font: 400 19px/30px var(--vt-font-text); color: var(--vt-slate); white-space: nowrap; }
+.switcher { display: flex; align-items: center; gap: 10px; }
 .run-label { font: 600 15px/20px var(--vt-font-text); color: var(--vt-ink); white-space: nowrap; cursor: pointer; }
 .switcher .menu { left: auto; right: 0; }
-.strip { flex: 1 1 420px; min-width: 0; }
-.strip[hidden] { display: none; }
-.strip-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font: 400 15px/23px var(--vt-font-text); color: var(--vt-ink); }
-.strip-sep { width: 1px; height: 16px; background: var(--vt-line-strong); }
+.strip-inner { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font: 400 15px/23px var(--vt-font-text); color: var(--vt-ink); }
 .sim { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .sim-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--vt-part-solid); }
 
@@ -139,6 +125,9 @@ main:focus { outline: none; }
 
 /* ---------- Ranking and verdict: two Midnight Ink panels, titled above the box ---------- */
 .panels { display: grid; gap: 24px; align-items: stretch; }
+/* One Mist container holds both titled boxes (BRAND.md: Mist for panels). */
+.panels { background: var(--vt-mist); border-radius: var(--vt-radius-hero); padding: 20px 24px 24px; }
+@media (max-width: 599px) { .panels { padding: 16px; gap: 20px; } }
 .panel { display: flex; flex-direction: column; min-width: 0; }
 .panel-label { margin: 0 0 8px; }   /* Label style: Deep Teal, the brand's colored text on light */
 .dark-box {
@@ -272,6 +261,20 @@ button.primary, .button { background: var(--vt-teal); border-color: var(--vt-tea
 button.primary[aria-disabled="true"] {
   background: var(--vt-cloud); border-color: var(--vt-line); color: var(--vt-slate); cursor: not-allowed; filter: none; transform: none;
 }
+/* Secondary button look for a link (Customize Report). */
+.button.button-secondary { background: var(--vt-white); border-color: var(--vt-line-strong); color: var(--vt-ink); }
+/* Buttons at the top of Friction Findings. */
+/* Left pane collapse button (desktop only). */
+.pane-toggle {
+  justify-self: start; gap: 8px; padding: 0 12px; margin-left: -12px; border-color: transparent; background: transparent;
+  color: var(--vt-deep-teal);
+}
+.pane-toggle .ico { width: 16px; height: 16px; }
+/* Report buttons in the left pane, under the section list. */
+.side-pane { display: grid; gap: 20px; min-width: 0; }
+.pane-top { display: grid; gap: 20px; min-width: 0; }
+.report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.report-actions > * { padding: 0 14px; }
 button.link-btn { background: transparent; border-color: transparent; color: var(--vt-deep-teal); padding: 0 8px; text-decoration: underline; }
 .plan-alert { color: var(--vt-ink); }
 .save-note { margin: 12px 0 0; }
@@ -286,7 +289,8 @@ button.link-btn { background: transparent; border-color: transparent; color: var
 .ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 summary.ev-head { cursor: pointer; min-height: 44px; list-style: none; }
 summary.ev-head::-webkit-details-marker { display: none; }
-.evidence-section { display: grid; gap: 12px; }
+.evidence-section, .competition-section { display: grid; gap: 12px; }
+.competition-section > .card { padding: 16px; }
 .evidence-section .page-head { margin-bottom: 4px; }
 .evidence-card { padding-top: 18px; padding-bottom: 18px; scroll-margin-top: calc(var(--subbar-h) + 16px); }
 .ev-body { margin-top: 16px; }
@@ -336,11 +340,11 @@ summary.ev-head::-webkit-details-marker { display: none; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; vertical-align: top; padding: 12px; border-bottom: 1px solid var(--vt-line); }
 thead th { font-size: 15px; line-height: 23px; color: var(--vt-slate); font-weight: 700; }
-table.compare th, table.compare td { min-width: 128px; vertical-align: middle; }
+table.compare th, table.compare td { min-width: 96px; padding: 12px 10px; vertical-align: middle; }
 table.compare thead th { vertical-align: bottom; }
 table.compare thead .tag { margin-top: 4px; }
-table.compare .rank-cell, table.compare thead th:first-child { min-width: 72px; font-weight: 700; white-space: nowrap; }
-table.compare th[scope="row"] { font-weight: 700; min-width: 160px; }
+table.compare .rank-cell, table.compare thead th:first-child { min-width: 64px; font-weight: 700; white-space: nowrap; }
+table.compare th[scope="row"] { font-weight: 700; min-width: 136px; }
 table.compare th[scope="row"] .tag { margin-left: 4px; }
 table.compare tbody tr:last-child > * { border-bottom: 0; }
 /* The vendor this report is about: a Mist row (BRAND.md: Mist for table stripes) plus a "This Report" tag. */
@@ -389,7 +393,7 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
 @media (prefers-reduced-motion: reduce) {
   .animate .rule-card.deciding::after, .evidence-card[open] .ev-body, .skip-row:not([hidden]), .menu { animation: none; }
   .switch-btn .caret, .see-why .ico, .run-details summary .ico { transition: none; }
-  .tabs a, .chev, button, .button { transition: none; }
+  .chev, button, .button { transition: none; }
   button:active, .button:active { transform: none; }
 }
 
@@ -408,19 +412,32 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .group-cards { grid-template-columns: repeat(var(--max), minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  .panels { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .panels { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   /* "On this page" becomes a left pane that stays in view under the sub-bar. */
-  .overview { grid-template-columns: 184px minmax(0, 1fr); column-gap: 40px; }
+  .overview { grid-template-columns: 200px minmax(0, 1fr); column-gap: 40px; }
   .overview > * { grid-column: 2; }
-  .overview > .section-index { grid-column: 1; grid-row: 1 / span 6; align-self: start; position: sticky; top: calc(var(--subbar-h) + 24px); }
+  /* The pane runs the full height of the page: the section list sticks at the top, the two buttons at the bottom. */
+  .overview > .side-pane { grid-column: 1; grid-row: 1 / span 8; align-self: stretch; display: flex; flex-direction: column; }
+  .pane-top { position: sticky; top: calc(var(--subbar-h) + 24px); }
+  .side-pane .report-actions { margin-top: auto; position: sticky; bottom: 24px; padding-top: 12px; background: var(--vt-paper); }
+  .report-actions { flex-direction: column; }
+  .report-actions > * { width: 100%; }
+  /* Collapsed: the pane shrinks to its 44px toggle and the report takes the width. */
+  .overview.pane-collapsed { grid-template-columns: 44px minmax(0, 1fr); column-gap: 24px; }
+  .pane-collapsed .section-index, .pane-collapsed .report-actions { display: none; }
+  .pane-collapsed .pane-toggle { width: 44px; padding: 0; margin-left: 0; justify-content: center; border-color: var(--vt-line-strong); background: var(--vt-white); }
+  .pane-collapsed .pane-toggle-text { display: none; }
   .section-index ul { flex-direction: column; gap: 2px; overflow: visible; }
   .section-index a { padding: 0 12px; }
 }
 @media (max-width: 1023px) {
   /* No room for a pane: the list is a row under the verdict. */
   .overview > * { order: 4; }
+  .overview > .context-block { order: 0; }
   .overview > .panels { order: 1; }
-  .overview > .section-index { order: 2; margin: -8px 0 -4px; }
+  .overview > .side-pane { order: 2; margin: -8px 0 -4px; gap: 12px; }
+  .pane-toggle { display: none; }
+  .pane-top { gap: 0; }
   .toc-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .section-index a { border: 1px solid var(--vt-line); background: var(--vt-white); }
   .section-index a[aria-current="location"] { border-color: var(--vt-mist); background: var(--vt-mist); }
@@ -429,11 +446,9 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .scoreboard li:nth-child(3) { flex-basis: 100%; padding-left: 0; border-left: 0; }
 }
 @media (max-width: 599px) {
-  .strip-sep { display: none; }
   .switcher { width: 100%; margin-left: 0; }
   .switch-btn { flex: 1; justify-content: space-between; }
   .tagline { white-space: normal; }
-  .tabs { width: 100%; overflow-x: auto; scrollbar-width: none; }
   .menu { min-width: 0; width: 100%; }
   .group-cards { grid-template-columns: 1fr; }
   .dark-box { padding: 24px 20px 20px; }
@@ -481,6 +496,7 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .pd .rule-card .ico { width: 10px; height: 10px; }
   .pd .rule-top { gap: 4pt; }
   .pd-verdict { margin: 0; font-size: 12pt; }
+  .pd-intro { margin: 6pt 0 0; color: var(--vt-slate); }
   .pd-gate { break-inside: avoid; border: 1px solid var(--vt-line); border-radius: 8pt; padding: 10pt 12pt; margin-bottom: 10pt; }
   .pd-gate-head { display: flex; gap: 8pt; align-items: center; justify-content: space-between; }
   .pd .chip { font-size: 9pt; padding: 2pt 8pt; }

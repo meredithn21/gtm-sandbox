@@ -36,7 +36,7 @@
   function ruleStatus(rule) {
     if (rule.verdict === null || rule.verdict === undefined) return { key: "none", icon: "–", label: "No Verdict" };
     if (rule.met) return { key: "met", icon: "✓", label: "Met" };
-    if (rule.verdict === "partial") return { key: "partial", icon: "!", label: "Partial · Not Met" };
+    if (rule.verdict === "partial") return { key: "partial", icon: "!", label: "Partial" };
     return { key: "not-met", icon: "✕", label: "Not Met" };
   }
 
