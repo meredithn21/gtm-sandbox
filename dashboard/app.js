@@ -980,10 +980,85 @@ function renderHome() {
     </div>`;
 }
 
-// ---------- Get Started (blank for now) ----------
+// ---------- Get Started: a front-end demo. Nothing is sent, checked or stored. ----------
+// The sites entered on the form live in this variable only (never localStorage or cookies),
+// so a reload or a direct visit starts fresh.
 
-function renderGetStarted() {
-  app.innerHTML = `<div class="page"><h1>Get Started</h1></div>`;
+let demoSites = null;  // { product: "<url>", comparisons: ["<url>", ...] } from the last run, or null
+const COMPARISON_SLOTS = 4;
+
+const fieldTag = (required) => `<span class="field-tag${required ? " field-tag-required" : ""}">${required ? "Required" : "Optional"}</span>`;
+
+function renderGetStarted(sub) {
+  if (sub === "running" && typeof renderRunning === "function") return renderRunning();
+  const saved = demoSites || { product: "", comparisons: [] };
+  const comparisonField = (i) => `
+          <div class="gs-field">
+            <div class="gs-label-row">
+              <label for="gs-comp-${i}" class="gs-field-label">Comparison<span class="sr-only"> ${i} of ${COMPARISON_SLOTS}</span></label>
+              ${fieldTag(i === 1)}
+            </div>
+            <input id="gs-comp-${i}" class="gs-input" type="url" inputmode="url" autocomplete="off" placeholder="https://comparison-site.com" value="${esc(saved.comparisons[i - 1] || "")}">
+          </div>`;
+  app.innerHTML = `
+    <div class="gs">
+      <header class="gs-head">
+        <span class="plan-badge">Unlimited Reporting Plan</span>
+        <h1>Compare Your Site Against Other Sites</h1>
+        <p>Enter the websites to compare. Vettro reads each site's public pages the way a buyer's AI agent would, checks them against the same five gates, and builds your Friction Findings and Competition ranking.</p>
+      </header>
+      <div class="gs-cols">
+        <form class="gs-form" id="gs-form" novalidate>
+          <section class="gs-card gs-product">
+            <div class="gs-label-row">
+              <label for="gs-product" class="gs-title">Your Product</label>
+              ${fieldTag(true)}
+            </div>
+            <p class="gs-help" id="gs-product-help">The website for the product you want shortlisted. Use the page where buyers learn about it.</p>
+            <input id="gs-product" class="gs-input gs-input-strong" type="url" inputmode="url" autocomplete="url" placeholder="https://yourcompany.com" aria-describedby="gs-product-help" value="${esc(saved.product)}">
+          </section>
+          <section class="gs-card" aria-labelledby="gs-comp-h">
+            <h2 id="gs-comp-h" class="gs-title">Your Comparisons</h2>
+            <p class="gs-help">Add up to four. Only the first is required.</p>
+            <div class="gs-fields">${Array.from({ length: COMPARISON_SLOTS }, (_, i) => comparisonField(i + 1)).join("")}</div>
+          </section>
+          <div class="gs-actions">
+            <p class="gs-help" id="gs-run-help">The button turns on once your product and your first comparison are filled in.</p>
+            <button type="submit" class="btn-dark" id="gs-run" aria-describedby="gs-run-help" disabled>Run My Friction Report</button>
+          </div>
+        </form>
+        <aside class="gs-side dark-card" aria-labelledby="gs-next-h">
+          <h2 id="gs-next-h">What Happens Next</h2>
+          <ol class="next-steps">${[
+            ["We read each site.", "Only public, text-based pages are collected."],
+            ["A simulated buyer checks five gates.", "The same rulebook for every site."],
+            ["You get your report.", "Verdict, evidence, fixes, and your rank against the comparisons you entered."],
+          ].map(([lead, text], i) => `<li><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
+        </aside>
+      </div>
+    </div>`;
+  wireGetStarted();
+}
+
+// The run button turns on once the product and the first comparison have any text. No other checks, no requests.
+function wireGetStarted() {
+  const form = document.getElementById("gs-form");
+  const run = document.getElementById("gs-run");
+  const product = document.getElementById("gs-product");
+  const first = document.getElementById("gs-comp-1");
+  const ready = () => Boolean(product.value.trim() && first.value.trim());
+  const update = () => { run.disabled = !ready(); };
+  form.addEventListener("input", update);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!ready()) return;
+    demoSites = {
+      product: product.value.trim(),
+      comparisons: Array.from({ length: COMPARISON_SLOTS }, (_, i) => document.getElementById(`gs-comp-${i + 1}`).value.trim()).filter(Boolean),
+    };
+    location.hash = "#get-started/running";
+  });
+  update();
 }
 
 // ---------- Sample report: the current Asana report as a PDF; reached only from Home ----------
@@ -1298,7 +1373,7 @@ async function render() {
   if (route.view === "history") return renderHistory();
   if (route.view === "about") return renderAbout();
   if (route.view === "home") return renderHome();
-  if (route.view === "get-started") return renderGetStarted();
+  if (route.view === "get-started") return renderGetStarted(route.runId);  // "#get-started/running" is the second screen
   if (route.view === "methods") return renderMethods();
   if (route.view === "sample") return renderSample();
   if (!currentRunId) {
