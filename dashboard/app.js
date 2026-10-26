@@ -3,7 +3,7 @@
 // Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
 const {
-  GROUP_LABELS, GATE_ORDER, byGateOrder, pageName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
+  GROUP_LABELS, GATE_ORDER, byGateOrder, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
   SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
 } = window.Dash;
 
@@ -42,6 +42,7 @@ const ICON_PATHS = {
   caret: '<path d="M4 6l4 4 4-4"/>',
   chevronLeft: '<path d="M10 4l-4 4 4 4"/>',
   chevronRight: '<path d="M6 4l4 4-4 4"/>',
+  clock: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`;
 const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash" };
@@ -990,7 +991,7 @@ const COMPARISON_SLOTS = 4;
 const fieldTag = (required) => `<span class="field-tag${required ? " field-tag-required" : ""}">${required ? "Required" : "Optional"}</span>`;
 
 function renderGetStarted(sub) {
-  if (sub === "running" && typeof renderRunning === "function") return renderRunning();
+  if (sub === "running") return renderRunning();
   const saved = demoSites || { product: "", comparisons: [] };
   const comparisonField = (i) => `
           <div class="gs-field">
@@ -1038,6 +1039,57 @@ function renderGetStarted(sub) {
       </div>
     </div>`;
   wireGetStarted();
+}
+
+// ---------- Get Started, screen 2: Report running. A still demo state: nothing advances on its own. ----------
+
+// Switch to true to show the finished state: "View Friction Findings" becomes a teal link to the report.
+const DEMO_REPORT_READY = false;
+const SAMPLE_SITES = { product: "yourcompany.com", comparisons: ["comparison-one.com", "comparison-two.com"] };
+
+function renderRunning() {
+  document.title = "Report Running · Vettro";
+  const sites = demoSites || SAMPLE_SITES;
+  const rows = [
+    { name: siteName(sites.product), product: true, status: ["met", "check", "Done"] },
+    ...sites.comparisons.map((url, i) => ({ name: siteName(url), status: i === 0 ? ["partial", "half", "Checking Gates"] : ["neutral", "clock", "Queued"] })),
+  ];
+  const total = rows.length;
+  const done = 1;
+  const view = DEMO_REPORT_READY
+    ? `<a class="button btn-ready" href="#report">View Friction Findings</a>`
+    : `<button type="button" class="btn-wait" disabled>View Friction Findings</button>`;
+  app.innerHTML = `
+    <div class="gs">
+      <header class="gs-head">
+        <h1>Running Your Friction Report</h1>
+        <p>Each site is read, then checked against the five gates. Results open together when every site is done.</p>
+      </header>
+      <div class="gs-run">
+        <section class="dark-card gs-progress" aria-labelledby="gs-prog-h">
+          <div class="gs-prog-head">
+            <h2 id="gs-prog-h">Progress</h2>
+            <span class="gs-prog-count">${done} of ${total} sites complete</span>
+          </div>
+          <div class="gs-prog-row">
+            <div class="gs-bar" role="progressbar" aria-label="Sites complete" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${done} of ${total} sites complete">
+              <span class="gs-bar-fill" style="width: ${(done / total) * 100}%"></span>
+            </div>
+          </div>
+        </section>
+        <p class="gs-thanks">Our agents are hard at work. Thank you for your patience.</p>
+      </div>
+      <section class="gs-card" aria-labelledby="gs-sites-h">
+        <h2 id="gs-sites-h" class="gs-title">Sites in This Report</h2>
+        <ul class="gs-sites">${rows.map((r) => `
+          <li class="gs-site${r.product ? " is-product" : ""}">
+            <span class="gs-site-name">${esc(r.name)}</span>
+            ${chip(r.status[0], r.status[1], r.status[2])}
+          </li>`).join("")}
+        </ul>
+      </section>
+      <div class="gs-actions gs-actions-end">${view}</div>
+    </div>`;
 }
 
 // The run button turns on once the product and the first comparison have any text. No other checks, no requests.

@@ -726,6 +726,25 @@ button.btn-dark:disabled, button.btn-wait:disabled {
 .next-steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 20px; }
 .next-steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; }
 .next-steps p { margin: 2px 0 0; color: var(--vt-offwhite); }
+/* ---------- Get Started (demo): report running ---------- */
+.gs-run { display: grid; gap: 12px; }
+.gs-prog-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.gs-prog-count { font: 700 15px/23px var(--vt-font-text); color: var(--vt-mint); }
+.gs-prog-row { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+.gs-bar { flex: 1; min-width: 0; height: 10px; border-radius: 999px; background: var(--dark-line); overflow: hidden; }
+.gs-bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--vt-teal); }
+.gs-thanks { margin: 0; }
+.gs-sites { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+.gs-site {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 12px 16px; border: 1px solid var(--vt-line); border-radius: var(--radius-inner); background: var(--vt-white);
+}
+.gs-site.is-product { background: var(--vt-mist); border-color: var(--vt-teal); }
+.gs-site-name { font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); overflow-wrap: anywhere; }
+.gs-actions-end { justify-content: flex-end; }
+button.btn-wait { min-height: 52px; padding: 0 28px; }
+/* Ready state (switch DEMO_REPORT_READY in app.js): Teal fill, Midnight Ink label, links to Friction Findings. */
+.button.btn-ready { min-height: 52px; padding: 0 28px; }
 @media (min-width: 960px) {
   .gs-cols { grid-template-columns: minmax(560px, 1fr) minmax(280px, 340px); }
 }

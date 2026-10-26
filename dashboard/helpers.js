@@ -47,6 +47,11 @@
     return titleCase(String(id || "").replace(/_/g, " "));
   }
 
+  // A site as people say it: "https://www.asana.com/" -> "asana.com" (protocol, "www." and trailing slashes removed)
+  function siteName(url) {
+    return String(url || "").trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
+  }
+
   // A cited page shown as a name, never a file path: "pages/trust_center.md#3" -> "Trust Center page"
   function pageName(source) {
     const base = String(source || "").split("#")[0].split("/").pop().replace(/\.[a-z]+$/i, "");
@@ -282,7 +287,7 @@
   }
 
   const api = {
-    GROUP_LABELS, GATE_ORDER, byGateOrder, pageName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
+    GROUP_LABELS, GATE_ORDER, byGateOrder, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
     SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
   };
   root.Dash = api;

@@ -125,6 +125,11 @@ class DashboardHelpers(unittest.TestCase):
         self.assertEqual([r["rule_id"] for r in groups["must"]], ["data_handling", "security_cert", "pricing"])
         self.assertIsNone(groups["deciding"])
 
+    def test_site_name_drops_protocol_www_and_trailing_slash(self):
+        self.assertEqual(run_js('D.siteName(" https://www.asana.com/ ")'), "asana.com")
+        self.assertEqual(run_js('D.siteName("http://monday.com/pricing/")'), "monday.com/pricing")
+        self.assertEqual(run_js('D.siteName("smartsheet.com")'), "smartsheet.com")
+
     def test_page_name_hides_the_file_path(self):
         self.assertEqual(run_js('D.pageName("pages/trust_center.md")'), "Trust Center page")
         self.assertEqual(run_js('D.pageName("pages/pricing.md#3")'), "Pricing page")
