@@ -4,21 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Friction Report · Vettro</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233346D3'/%3E%3Cpath d='M32 10L50 16V31C50 43 42.5 51 32 55C21.5 51 14 43 14 31V16Z' fill='%23FFFFFF'/%3E%3Cpath d='M25.5 29L32 41L43 22' fill='none' stroke='%233346D3' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#FAFAFD">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="top">
     <div class="top-inner">
-      <a href="#report" id="home-link" class="lockup" aria-label="Vettro, Friction Report">
-        <svg class="mark" viewBox="0 0 56 71" aria-hidden="true" focusable="false">
-          <path d="M28 0L56 9V32C56 52 44 64 28 71C12 64 0 52 0 32V9Z" fill="#3346D3"/>
-          <path d="M16 26.86L28 52.78L46 18.22" fill="none" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg><span class="wordmark" aria-hidden="true">ettro</span>
-      </a>
+      <a href="#report" id="home-link" class="lockup"><img src="brand/logo-light.svg" alt="Vettro" width="128"></a>
       <nav class="tabs" aria-label="Views">
         <a href="#report" id="tab-report">Friction Report</a>
         <a href="#evidence" id="tab-evidence">Evidence</a>
@@ -28,11 +27,11 @@
       </nav>
       <div class="top-right">
         <a href="#about" id="tab-about" class="about-link">About Vettro</a>
-        <span class="sim-chip">Simulated · text only</span>
+        <span class="sim-chip"><span class="sim-dot" aria-hidden="true"></span>Simulated · text only</span>
       </div>
     </div>
   </header>
-  <main id="app" tabindex="-1"><p class="muted">Loading runs…</p></main>
+  <main id="app" tabindex="-1"></main>
   <div id="live" class="sr-only" aria-live="polite"></div>
   <div id="print-root"></div>
   <script src="helpers.js"></script>

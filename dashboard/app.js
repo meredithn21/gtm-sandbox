@@ -11,6 +11,7 @@ const REVIEW_KEY = "gtm-sandbox-reviews";
 const VIEWS = ["report", "evidence", "plan", "compare", "history", "about"];
 
 let INDEX = null;
+let animateNow = true;  // reveal motion plays once per page visit, not on every re-render after a decision
 let currentRunId = null;
 const reports = {};
 
@@ -21,12 +22,30 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const when = (iso) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
+// Icons: inline SVG, 2px round stroke, currentColor (BRAND.md section 8). Always paired with words.
+const ICON_PATHS = {
+  check: '<path d="M3.5 8.5l3 3 6-7"/>',
+  x: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>',
+  half: '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 0 0 11z" fill="currentColor" stroke="none"/>',
+  dash: '<path d="M4.5 8h7"/>',
+  flag: '<path d="M4 14V2.5M4 3h7.5l-2 3 2 3H4"/>',
+  circle: '<circle cx="8" cy="8" r="5.5"/>',
+  skip: '<path d="M12.5 5.5a5 5 0 1 0 0.5 4.5M12.5 2.5v3h-3"/>',
+};
+const icon = (name) => `<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`;
+const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash" };
+
+function chip(kind, iconName, label) {
+  return `<span class="chip chip-${kind}">${icon(iconName)}${esc(label)}</span>`;
+}
 function statusChip(rule) {
   const s = ruleStatus(rule);
-  return `<span class="chip chip-${s.key}"><span class="chip-icon" aria-hidden="true">${s.icon}</span>${esc(s.label)}</span>`;
+  return chip(s.key, STATUS_ICON[s.key], s.label);
 }
+const verdictChip = (decision) => decision === "shortlisted"
+  ? chip("met", "check", verdictLabel(decision)) : chip("not-met", "x", verdictLabel(decision));
 const typeTag = (mustHave) => `<span class="tag">${mustHave ? "Must-have" : "Nice-to-have"}</span>`;
-const decidingFlag = `<span class="flag"><span aria-hidden="true">⚑</span> Deciding factor</span>`;
+const decidingFlag = `<span class="tag tag-fail">${icon("flag")}Deciding factor</span>`;
 
 // Browser storage can be missing or blocked (private windows, cleared data), so every access is guarded.
 function loadReviews() {
@@ -60,7 +79,7 @@ function hero(r) {
   return `
   <section class="hero" aria-labelledby="h-hero">
     <p class="eyebrow label">${esc(r.vendor)} · ${esc(when(r.timestamp))} · ${r.rules.length} rules checked</p>
-    <h1 id="h-hero" class="headline">${verdictLabel(v.decision)}</h1>
+    <div class="verdict-row"><h1 id="h-hero" class="headline">${verdictLabel(v.decision)}</h1><span class="vt-dark verdict-chip${animateNow ? " vt-reveal" : ""}">${verdictChip(v.decision)}</span></div>
     <p class="lede">${esc(decidingSentence(r))}</p>
     <dl class="stats">
       <div><dt>Must-haves met</dt><dd>${v.must_have_coverage.met}/${v.must_have_coverage.total}</dd></div>
@@ -72,12 +91,13 @@ function hero(r) {
 }
 
 // One card per rule: type tag, name, status chip; the rule that decided a rejection is flagged.
-function ruleCardItems(r) {
+function ruleCardItems(r, animate = false) {
   const deciding = decidingRule(r);
-  return r.rules.map((x) => {
+  return r.rules.map((x, i) => {
     const isDeciding = deciding && deciding.rule_id === x.rule_id;
+    const motion = animate ? ` vt-reveal" style="--i:${Math.min(i + 1, 7)}` : "";  // verdict chip is --i:0; never above 7
     return `
-    <article class="rule-card${isDeciding ? " deciding" : ""}">
+    <article class="rule-card${isDeciding ? " deciding" : ""}${motion}">
       <div class="rule-top">${typeTag(x.must_have)}${isDeciding ? decidingFlag : ""}</div>
       <h3>${esc(ruleName(x.rule_id))}</h3>
       ${statusChip(x)}
@@ -86,7 +106,7 @@ function ruleCardItems(r) {
 }
 
 function ruleCards(r) {
-  const cards = ruleCardItems(r);
+  const cards = ruleCardItems(r, animateNow);
   return `
   <section class="card" aria-labelledby="h-rules">
     <h2 id="h-rules">How it did, rule by rule</h2>
@@ -98,18 +118,13 @@ function ruleCards(r) {
 
 // ---------- Improvement steps: Add to plan, or Skip with a reason ----------
 
-const LOGO = `<svg class="mark" viewBox="0 0 56 71" aria-hidden="true" focusable="false">
-  <path d="M28 0L56 9V32C56 52 44 64 28 71C12 64 0 52 0 32V9Z" fill="#3346D3"/>
-  <path d="M16 26.86L28 52.78L46 18.22" fill="none" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`;
-
 function decisionChip(entry) {
   const d = stepDecision(entry);
-  if (d.status === "In plan") return `<span class="chip chip-plan"><span class="chip-icon" aria-hidden="true">✓</span>Added to plan</span>`;
+  if (d.status === "In plan") return `${chip("plan", "check", "Added to plan")}`;
   if (d.status === "Skipped") {
-    return `<span class="chip chip-skipped"><span class="chip-icon" aria-hidden="true">↷</span>Skipped · ${esc(SKIP_REASONS[d.skip_reason])}</span>`;
+    return chip("skipped", "skip", `Skipped · ${SKIP_REASONS[d.skip_reason]}`);
   }
-  return `<span class="chip chip-neutral"><span class="chip-icon" aria-hidden="true">○</span>To review</span>`;
+  return chip("neutral", "circle", "To review");
 }
 
 function decisionButtons(entry) {
@@ -126,7 +141,7 @@ function skipRow(s) {
           <div class="skip-row" hidden role="group" aria-label="Skip this step">
             <span class="skip-label">Skip because:</span>
             ${Object.entries(SKIP_REASONS).map(([key, label]) =>
-              `<button type="button" class="reason" data-act="pick-reason" data-reason="${key}" aria-pressed="false">${esc(label)}</button>`).join("")}
+              `<button type="button" class="reason" data-act="pick-reason" data-reason="${key}" aria-pressed="false"><span class="pressed-ico">${icon("check")}</span>${esc(label)}</button>`).join("")}
             <label class="note">Note (optional)<input type="text" value="${esc(s.note || "")}"></label>
             <div class="skip-confirm">
               <button type="button" class="primary" data-act="confirm-skip" aria-disabled="true">Skip step</button>
@@ -179,7 +194,7 @@ function whatToFix(r) {
     <li class="fix gate">
       <div class="fix-head">
         <h3>${esc(ruleName(g.rule_id))}</h3>
-        <span class="tag tag-strong">Must-have · fix first</span>
+        <span class="tag tag-fail">Must-have · fix first</span>
         <span class="muted small">${count.decided} of ${count.total} decided</span>
         ${statusChip(row(g.rule_id))}
       </div>
@@ -342,6 +357,7 @@ function exportLog(r, mine) {
 }
 
 function renderReport(r) {
+  app.classList.toggle("animate", animateNow);
   app.innerHTML = `
     <div class="stack">
       ${hero(r)}
@@ -350,6 +366,7 @@ function renderReport(r) {
       <div class="row-2">${density(r)}${runDetails(r)}</div>
       ${exportBar()}
     </div>`;
+  animateNow = false;
   wireSteps(r);
 }
 
@@ -376,7 +393,7 @@ function renderPlan(r) {
         <div>
           <span class="muted small">${esc(ruleName(s.rule_id))}</span>
           <p class="fix-text">${esc(s.text)}</p>
-          <span class="chip chip-skipped"><span class="chip-icon" aria-hidden="true">↷</span>${esc(s.reason_label)}</span>
+          ${chip("skipped", "skip", s.reason_label)}
           ${s.note ? `<p class="muted small">Note: ${esc(s.note)}</p>` : ""}
         </div>
         <button type="button" data-act="restore">Restore</button>
@@ -427,7 +444,7 @@ function planDocument(r, mine, generated) {
   return `
     <article class="pd">
       <header class="pd-head">
-        <div class="lockup pd-lockup">${LOGO}<span class="wordmark">ettro</span></div>
+        <img class="pd-logo" src="brand/logo-light.svg" alt="Vettro" width="144">
         <h1>Improvement plan</h1>
         <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}<br><span class="mono">${esc(r.run_id)}</span></p>
       </header>
@@ -452,7 +469,7 @@ async function generatePlan(r) {
   saveReviews(all);
   const root = document.getElementById("print-root");
   root.innerHTML = planDocument(r, mine, generated);
-  await document.fonts.ready;
+  await Promise.all([document.fonts.ready, ...[...root.querySelectorAll("img")].map((img) => img.decode().catch(() => {}))]);
   const title = document.title;
   document.title = `Vettro improvement plan, ${r.vendor}, ${isoDate(r.timestamp)}`;
   document.body.classList.add("printing-plan");
@@ -473,7 +490,7 @@ function quoteItems(rule) {
   }
   return `<ul class="quote-list">${rule.quotes.map((q) => `
     <li class="${q.verified ? "ok" : "bad"}">
-      <span class="q-icon" aria-label="${q.verified ? "Verified on the cited page" : "Not verified"}">${q.verified ? "✓" : "✕"}</span>
+      <span class="q-icon" role="img" aria-label="${q.verified ? "Verified on the cited page" : "Not verified"}">${icon(q.verified ? "check" : "x")}</span>
       <span class="q-text mono">“${esc(q.text)}”${q.verified ? "" : `<span class="q-why">Not verified: ${esc(q.reason)}</span>`}</span>
       <span class="q-source mono">${esc(q.source)}</span>
     </li>`).join("")}</ul>`;
@@ -488,7 +505,7 @@ function renderEvidence(r) {
     return `
     <details class="card evidence-card${isDeciding ? " deciding" : ""}">
       <summary class="ev-head">
-        <span class="status-dot dot-${s.key}" aria-hidden="true">${s.icon}</span>
+        <span class="status-dot dot-${s.key}" aria-hidden="true">${icon(STATUS_ICON[s.key])}</span>
         <h2 id="ev-${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</h2>
         ${typeTag(x.must_have)}
         <span class="muted small">${x.quotes.length} ${x.quotes.length === 1 ? "quote" : "quotes"}</span>
@@ -519,7 +536,7 @@ function renderEvidence(r) {
       <header class="page-head">
         <h1>Evidence</h1>
         <p class="sub">${esc(r.vendor)} · ${esc(when(r.timestamp))}. Every quote below was checked against the page it cites.</p>
-        <span class="chip ${allOk ? "chip-met" : "chip-partial"}"><span class="chip-icon" aria-hidden="true">${allOk ? "✓" : "!"}</span>${q.verified} of ${q.total} quotes verified</span>
+        ${chip(allOk ? "met" : "partial", allOk ? "check" : "half", `${q.verified} of ${q.total} quotes verified`)}
       </header>
       ${cards}
       <section class="card" aria-labelledby="h-transcript">
@@ -535,7 +552,6 @@ function renderHistory() {
   const rows = INDEX.runs.map((run) => {
     const c = runCounts(run);
     const viewing = run.run_id === currentRunId;
-    const passes = run.decision === "shortlisted";
     return `
     <li class="h-row${viewing ? " viewing" : ""}">
       <div class="h-main">
@@ -543,7 +559,7 @@ function renderHistory() {
         <div class="muted small">${esc(when(run.timestamp))}</div>
         <div class="mono small muted">${esc(run.run_id)}</div>
       </div>
-      <span class="chip ${passes ? "chip-met" : "chip-not-met"}"><span class="chip-icon" aria-hidden="true">${passes ? "✓" : "✕"}</span>${verdictLabel(run.decision)}</span>
+      ${verdictChip(run.decision)}
       <dl class="h-stats">
         <div><dt>Must-haves met</dt><dd>${c.mustMet}/${c.mustTotal}</dd></div>
         <div><dt>Rules met</dt><dd>${c.met}/${c.total}</dd></div>
@@ -569,7 +585,7 @@ function renderCompare() {
   const latest = {};
   for (const run of INDEX.runs) if (!latest[run.vendor_folder]) latest[run.vendor_folder] = run;  // runs are newest first
   const vendors = [...INDEX.vendors].sort((a, b) => (a.role === "practice") - (b.role === "practice"));
-  const head = vendors.map((v) => `<th scope="col">${esc(v.name)}${v.role === "practice" ? `<br><span class="tag tag-warn">Practice</span>` : ""}</th>`).join("");
+  const head = vendors.map((v) => `<th scope="col">${esc(v.name)}${v.role === "practice" ? `<br><span class="tag">Practice</span>` : ""}</th>`).join("");
   const rows = INDEX.rules.map((rule) => `
     <tr><th scope="row">${esc(ruleName(rule.id))}<br>${typeTag(rule.must_have)}</th>
     ${vendors.map((v) => {
@@ -579,8 +595,7 @@ function renderCompare() {
   const outcome = vendors.map((v) => {
     const run = latest[v.folder];
     if (!run) return `<td class="muted">Not run yet</td>`;
-    const passes = run.decision === "shortlisted";
-    return `<td><span class="chip ${passes ? "chip-met" : "chip-not-met"}"><span class="chip-icon" aria-hidden="true">${passes ? "✓" : "✕"}</span>${verdictLabel(run.decision)}</span></td>`;
+    return `<td>${verdictChip(run.decision)}</td>`;
   }).join("");
   app.innerHTML = `
     <div class="stack">
@@ -631,6 +646,21 @@ function setNav(view) {
   homeLink.href = `#report/${runPath}`;
 }
 
+// Eye-scan loader (BRAND.md section 9): nothing for the first 300 ms; once shown, it stays at least 600 ms.
+async function withLoader(promise, label) {
+  let shownAt = 0;
+  const timer = setTimeout(() => {
+    app.innerHTML = `<span class="vt-loader vt-reveal page-loader" role="status"><img src="brand/loader-eye-scan-light.svg" alt="" width="64" height="82"><span>${esc(label)}</span></span>`;
+    shownAt = performance.now();
+  }, 300);
+  try {
+    return await promise;
+  } finally {
+    clearTimeout(timer);
+    if (shownAt) await new Promise((done) => setTimeout(done, Math.max(0, 600 - (performance.now() - shownAt))));
+  }
+}
+
 let renderSeq = 0;
 
 async function render() {
@@ -648,7 +678,7 @@ async function render() {
   }
   let r;
   try {
-    r = await getReport(currentRunId);
+    r = await withLoader(getReport(currentRunId), "Loading the report");
   } catch (e) {
     if (seq === renderSeq) app.innerHTML = `<p class="error">Could not load this run: ${esc(e.message)}</p>`;
     return;
@@ -667,13 +697,13 @@ function updatePlanBadge(r) {
 
 async function init() {
   try {
-    INDEX = await getJSON("data/index.json");
+    INDEX = await withLoader(getJSON("data/index.json"), "Loading runs");
   } catch (e) {
     app.innerHTML = `<p class="error">Could not load data/index.json. Run <code>python -m src.report</code>, then serve this folder: <code>python -m http.server 8000 -d dashboard</code>.</p>`;
     return;
   }
   currentRunId = INDEX.runs[0]?.run_id || null;  // newest first
-  window.addEventListener("hashchange", () => { render(); app.focus({ preventScroll: true }); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", () => { animateNow = true; render(); app.focus({ preventScroll: true }); window.scrollTo(0, 0); });
   render();
 }
 
