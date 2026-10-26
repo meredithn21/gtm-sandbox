@@ -98,7 +98,8 @@ main:focus { outline: none; }
 .card { background: var(--vt-white); border: 1px solid var(--vt-line); border-radius: var(--vt-radius-card); padding: 28px; min-width: 0; }
 .card.dashed { border-style: dashed; border-width: 1.5px; background: transparent; }
 .card > h2 + .sub { margin-top: 8px; }
-.sub { color: var(--vt-slate); margin: 0 0 20px; }
+/* Section intro text spans the full width of the card below it (user's choice over the 660px measure). */
+.sub { color: var(--vt-slate); margin: 0 0 20px; max-width: none; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
 .page-head { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 8px 16px; }
 .page-head .sub { grid-column: 1 / -1; grid-row: 2; margin: 0; }
