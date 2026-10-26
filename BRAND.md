@@ -141,30 +141,31 @@ Three status colors, used only for report results. They sit beside the brand col
 Dark variants (text on tint, for use on Midnight Ink): green `#7FDCA5` on `#14301F`, amber `#F6C760` on `#3A2C0C`, red `#FF9C94` on `#3E1815`.
 
 Rules:
-1. **Icon, word and color, always together.** A status is never bare colored text or a dot alone, except the amber dot beside "Simulated · text only".
+1. **Icon, word and color, always together.** A status is never bare colored text or a dot alone, except the amber dot beside "Simulated · Text Only".
 2. **Chip** (results): pill, padding 4px 10px, Manrope 700 13/18px, 14px icon with 2px stroke, 6px gap. **Tag** (categories and flags): 6px radius, padding 2px 8px, Manrope 700 12/18px.
 3. Colored text appears only as the Text shade on its own Tint. Never use the Solid shade for text.
-4. Status color is small and contained: chips, tags, one 2px border on a deciding-factor card. Never a page fill, a panel fill, a button, a link or a headline. The big verdict ("Does not pass") is set in off-white or Ink, with the chip beside it.
+4. Status color is small and contained: chips, tags, one 2px border on a deciding-factor card. Never a page fill, a panel fill, a button, a link or a headline. The big verdict word in the Overview's verdict box ("Not Met", or "Passes") is set in off-white on the dark panel, with **no chip in the verdict box**; the deciding rule and scoreboard below it carry the detail.
 5. Red is for failing verdicts and the deciding factor only. Do not use it for form errors, delete buttons or generic warnings.
 6. Teal never means "met". A result is green with a check.
 7. No fourth status: no blue info state, no purple, no gold.
 8. One result chip per item. Flags such as Deciding factor sit beside it as tags.
-9. Labels use sentence case ("Partial · not met").
+9. Labels use Title Case ("Partial · Not Met"); see section 7.
 
 Where each appears in the report:
 
 | Element | Style |
 |---|---|
 | Rule met | green chip "Met" |
-| Rule partially met | amber chip "Partial · not met" |
-| Verdict, run history | red chip "Does not pass" |
+| Rule partially met | amber chip "Partial · Not Met" |
+| Verdict box on the Overview | the word "Not Met" in the display face, off-white, **no chip** |
+| Run History, Competition result, run switcher | red chip "Does Not Pass" |
 | Verdict when every must-have is met | green chip "Passes" |
-| Deciding factor | red tag "Deciding factor" plus 2px `#D92D20` card border |
-| Fix first | red tag "Must-have · fix first" |
-| Draft fix | amber tag "Draft · needs marketer approval" |
-| Simulated run | amber dot (`#B86E00`) plus the words "Simulated · text only" |
-| Must-have, Nice-to-have | neutral tag (`#E4E3EA` background, Ink text); a category, not a result |
-| Viewing now | Mist background, Deep Teal text; navigation state, so brand colors |
+| Deciding factor | red tag "Deciding Factor" plus 2px `#D92D20` card border |
+| Fix first | red tag "Must-Have · Fix First" |
+| Draft fix | amber tag "Draft · Needs Marketer Approval" |
+| Simulated run | amber dot (`#B86E00`) plus the words "Simulated · Text Only" |
+| Must-Have, Nice-to-Have | neutral tag (`#E4E3EA` background, Ink text); a category, not a result |
+| Viewing Now | Mist background, Deep Teal text; navigation state, so brand colors |
 
 ---
 
@@ -202,7 +203,10 @@ Hierarchy (size / line height · letter spacing · color · slide size):
 
 Rules:
 - Michroma is wide. Use it only for Display, H1 and H2, at 28px or larger, in short titles. Never for body copy, buttons, table text or anything under 28px.
-- Sentence case for headings and buttons. All caps only for the Label style.
+- **Title Case** for headings, section titles, navigation and tab labels, button labels, dropdown labels, form labels, table headers, tags and chip labels ("Must-Have", "Nice-to-Have", "Deciding Factor", "Partial · Not Met", "What to Fix", "How It Did, Rule by Rule", "Run Details"). Capitalize the first and last word and all major words; keep articles, short prepositions and conjunctions (a, an, the, and, or, but, of, in, on, to, by, for, at) lowercase unless first or last; capitalize both parts of hyphenated words. Keep AI, PDF, ID, Vettro, vendor names and run IDs as they are.
+- Body copy, helper text, alert and status messages ("1 step still needs a decision."), quoted evidence, buyer explanations, step text and the tagline stay in **sentence case**.
+- Write Title Case strings directly. Never use CSS `text-transform: capitalize` (it capitalizes small words). Labels that come from data (rule names, part names) go through the `titleCase` helper in `dashboard/helpers.js` at display time; stored data is not changed.
+- All caps only for the Label style (the uppercase is CSS on top of a Title Case string).
 - Manrope has no italic. Emphasize with SemiBold or Bold. Never fake an italic.
 - Paragraphs: 60 to 75 characters per line, about 660px at 17px.
 - Quoted evidence, source paths, run IDs and file names are always IBM Plex Mono.
