@@ -41,7 +41,26 @@ def run_js(body: str):
 
 class DashboardHelpers(unittest.TestCase):
     def test_rule_name(self):
-        self.assertEqual(run_js('D.ruleName("data_handling")'), "Data handling")
+        self.assertEqual(run_js('D.ruleName("data_handling")'), "Data Handling")
+
+    def test_title_case(self):
+        cases = {
+            "must-have": "Must-Have",
+            "nice-to-have": "Nice-to-Have",
+            "partial · not met": "Partial · Not Met",
+            "what to fix": "What to Fix",
+            "how it did, rule by rule": "How It Did, Rule by Rule",
+            "already on our site (the search missed it)": "Already on Our Site (the Search Missed It)",
+            "get shortlisted by ai buyers": "Get Shortlisted by AI Buyers",
+            "generate plan pdf": "Generate Plan PDF",
+            "run id": "Run ID",
+            "the plan to": "The Plan To",
+        }
+        self.assertEqual(run_js(f"{json.dumps(list(cases))}.map(D.titleCase)"), list(cases.values()))
+
+    def test_verdict_words(self):
+        self.assertEqual(run_js('["rejected", "shortlisted"].map(D.verdictWord)'), ["Not Met", "Passes"])
+        self.assertEqual(run_js('["rejected", "shortlisted"].map(D.verdictLabel)'), ["Does Not Pass", "Passes"])
 
     def test_status_chips_pair_an_icon_with_text(self):
         statuses = run_js("""[
@@ -51,7 +70,7 @@ class DashboardHelpers(unittest.TestCase):
             D.ruleStatus({verdict: "pass", met: false}),
             D.ruleStatus({verdict: null, met: false})]""")
         self.assertEqual([s["label"] for s in statuses],
-                         ["Met", "Partial · not met", "Not met", "Not met", "No verdict"])
+                         ["Met", "Partial · Not Met", "Not Met", "Not Met", "No Verdict"])
         self.assertTrue(all(s["icon"] for s in statuses))
 
     def test_deciding_rule_is_the_first_unmet_must_have(self):
@@ -108,13 +127,13 @@ class DashboardHelpers(unittest.TestCase):
 
     def test_verdict_summary(self):
         self.assertEqual(run_js(f"D.verdictSummary({json.dumps(REPORT)})"),
-                         {"chip": {"key": "not-met", "label": "Failed a must-have"},
-                          "sentence": "Deciding rule: Data handling."})
+                         {"chip": {"key": "not-met", "label": "Failed a Must-Have"},
+                          "sentence": "Deciding rule: Data Handling."})
         passing = {**REPORT, "verdict": {"decision": "shortlisted", "complete": True}}
         self.assertEqual(run_js(f"D.verdictSummary({json.dumps(passing)})")["chip"],
-                         {"key": "met", "label": "Every must-have met"})
+                         {"key": "met", "label": "Every Must-Have Met"})
         incomplete = {**REPORT, "verdict": {"decision": "rejected", "complete": False}}
-        self.assertEqual(run_js(f"D.verdictSummary({json.dumps(incomplete)})")["chip"]["label"], "Run incomplete")
+        self.assertEqual(run_js(f"D.verdictSummary({json.dumps(incomplete)})")["chip"]["label"], "Run Incomplete")
 
 
 def step(sid, text="Step text."):

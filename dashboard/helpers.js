@@ -3,18 +3,41 @@
 // files already contain; nothing here scores or verifies anything.
 
 (function (root) {
-  // "data_handling" -> "Data handling"
+  // Title Case for labels (BRAND.md): major words capitalized, short articles, conjunctions and
+  // prepositions lowercase unless first or last, both parts of hyphenated words, AI/PDF/ID kept.
+  const SMALL_WORDS = new Set(["a", "an", "the", "and", "or", "but", "nor", "of", "in", "on", "to", "by", "for", "at", "as", "vs"]);
+  const KEEP_CAPS = new Set(["AI", "PDF", "ID", "URL"]);
+  function titleCase(text) {
+    const words = String(text || "").split(/(\s+)/);
+    const total = words.filter((w) => w.trim()).length;
+    let n = -1;
+    return words.map((word) => {
+      if (!word.trim()) return word;
+      n += 1;
+      const parts = word.split("-");
+      return parts.map((part, j) => {
+        const [, pre, core, post] = part.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'’]*)(.*)$/s);
+        if (!core) return part;
+        if (KEEP_CAPS.has(core.toUpperCase())) return pre + core.toUpperCase() + post;
+        const first = n === 0 && j === 0;
+        const last = n === total - 1 && j === parts.length - 1;
+        if (SMALL_WORDS.has(core.toLowerCase()) && !first && !last) return pre + core.toLowerCase() + post;
+        return pre + core.charAt(0).toUpperCase() + core.slice(1) + post;
+      }).join("-");
+    }).join("");
+  }
+
+  // "data_handling" -> "Data Handling"
   function ruleName(id) {
-    const s = String(id || "").replace(/_/g, " ");
-    return s.charAt(0).toUpperCase() + s.slice(1);
+    return titleCase(String(id || "").replace(/_/g, " "));
   }
 
   // Status chip for one rule row. Every status pairs an icon with text.
   function ruleStatus(rule) {
-    if (rule.verdict === null || rule.verdict === undefined) return { key: "none", icon: "–", label: "No verdict" };
+    if (rule.verdict === null || rule.verdict === undefined) return { key: "none", icon: "–", label: "No Verdict" };
     if (rule.met) return { key: "met", icon: "✓", label: "Met" };
-    if (rule.verdict === "partial") return { key: "partial", icon: "!", label: "Partial · not met" };
-    return { key: "not-met", icon: "✕", label: "Not met" };
+    if (rule.verdict === "partial") return { key: "partial", icon: "!", label: "Partial · Not Met" };
+    return { key: "not-met", icon: "✕", label: "Not Met" };
   }
 
   // The must-have that decided a rejection: the first one not met, in rulebook order.
@@ -24,7 +47,12 @@
   }
 
   function verdictLabel(decision) {
-    return decision === "shortlisted" ? "Passes" : "Does not pass";
+    return decision === "shortlisted" ? "Passes" : "Does Not Pass";
+  }
+
+  // The large word in the Overview's verdict box (chips elsewhere keep verdictLabel).
+  function verdictWord(decision) {
+    return decision === "shortlisted" ? "Passes" : "Not Met";
   }
 
   function quoteCounts(rules) {
@@ -90,11 +118,11 @@
   // The verdict panel's chip and one sentence; the sentence never repeats the chip's words.
   function verdictSummary(report) {
     if (!report.verdict.complete) {
-      return { chip: { key: "not-met", label: "Run incomplete" }, sentence: decidingSentence(report) };
+      return { chip: { key: "not-met", label: "Run Incomplete" }, sentence: decidingSentence(report) };
     }
     const rule = decidingRule(report);
-    if (!rule) return { chip: { key: "met", label: "Every must-have met" }, sentence: "Each must-have is backed by a verified quote." };
-    return { chip: { key: "not-met", label: "Failed a must-have" }, sentence: `Deciding rule: ${ruleName(rule.rule_id)}.` };
+    if (!rule) return { chip: { key: "met", label: "Every Must-Have Met" }, sentence: "Each must-have is backed by a verified quote." };
+    return { chip: { key: "not-met", label: "Failed a Must-Have" }, sentence: `Deciding rule: ${ruleName(rule.rule_id)}.` };
   }
 
   // 1 -> "1st", 2 -> "2nd", 11 -> "11th", 23 -> "23rd"
@@ -132,9 +160,9 @@
   // `reviews` is one run's saved decisions: { <step id>: {status, skip_reason, note, edited_text, reviewed_at}, _meta }.
 
   const SKIP_REASONS = {
-    already_published: "Already on our site (the search missed it)",
-    not_priority: "Not a priority now",
-    cannot_change: "Can't change this (legal, product or policy limits)",
+    already_published: "Already on Our Site (the Search Missed It)",
+    not_priority: "Not a Priority Now",
+    cannot_change: "Can't Change This (Legal, Product or Policy Limits)",
   };
 
   // A step's decision. Anything else, including the old Approved / Rejected / Edited, is "To review".
@@ -205,7 +233,7 @@
   }
 
   const api = {
-    ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
+    titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
     SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors,
   };
   root.Dash = api;
