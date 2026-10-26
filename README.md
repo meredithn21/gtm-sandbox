@@ -62,7 +62,7 @@ python -m src.run_tests --rebuild results/<batch_id>
 
 Expected results come from `data/gold_labels.csv` (vendor column = folder name) through the same decision rule as the sandbox. The keyword baseline appears once `check_vendor` exists in `src/baseline.py`; its docstring describes the interface. Setups live in `config/test_settings/`; practice vendors are never included.
 
-## Dashboard (Friction Report)
+## Dashboard (Vettro · Friction Report)
 
 Rebuild the dashboard data from every saved run, then serve the folder and open http://localhost:8000:
 
@@ -78,7 +78,7 @@ Views:
 - **Run report**: whether the vendor passes, the rule that decided it, rule-by-rule status, what to fix, information density, and run details.
 - **Evidence**: every quote behind each result, marked verified or not against its cited page, plus the transcript.
 - **Compare vendors**: the latest run for each vendor against the same rulebook, side by side.
-- **Run history** (the blue square, top left): every saved run, newest first; open any run into the Run report and Evidence tabs.
+- **Run history** (the Vettro logo, top left): every saved run, newest first; open any run into the Run report and Evidence tabs.
 
 "What to fix" has one recommended fix per unmet rule, written from a fixed template and the rule's evidence standard. Each starts as "Draft, needs marketer approval." The reviewer clicks Approve, Reject, or Edit, with an optional note. Decisions are saved in that browser only; **Export review_log.json** downloads them, and the exported file goes in the evidence folder as the human-review record.
 

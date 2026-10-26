@@ -1,4 +1,4 @@
-// Reads saved runs from data/ and renders the Friction Report. No build step, no framework.
+// Reads saved runs from data/ and renders the Friction Report, a Vettro feature. No build step, no framework.
 // Review decisions are kept in this browser (localStorage) and exported as review_log.json.
 // Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
@@ -57,7 +57,7 @@ function hero(r) {
   const practice = r.role === "practice" ? " Practice vendor: used to tune the keyword baseline, never scored." : "";
   return `
   <section class="hero" aria-labelledby="h-hero">
-    <p class="eyebrow">${esc(r.vendor)} · ${esc(when(r.timestamp))} · ${r.rules.length} rules checked</p>
+    <p class="eyebrow label">${esc(r.vendor)} · ${esc(when(r.timestamp))} · ${r.rules.length} rules checked</p>
     <h1 id="h-hero" class="headline">${verdictLabel(v.decision)}</h1>
     <p class="lede">${esc(decidingSentence(r))}</p>
     <dl class="stats">
@@ -259,7 +259,7 @@ function renderEvidence(r) {
         <span class="push">${statusChip(x)}</span>
       </div>
       ${quoteItems(x)}
-      ${x.buyer_reason ? `<p class="buyer-note"><span class="label">Buyer's note (model text)</span> ${esc(x.buyer_reason)}</p>` : ""}
+      ${x.buyer_reason ? `<p class="buyer-note${isDeciding ? " pull" : ""}"><span class="label">Buyer's note (model text)</span> ${esc(x.buyer_reason)}</p>` : ""}
     </article>`;
   }).join("");
   const transcript = r.rules.map((x) => `
