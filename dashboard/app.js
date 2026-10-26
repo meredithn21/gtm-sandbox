@@ -71,9 +71,10 @@ function hero(r) {
   </section>`;
 }
 
-function ruleCards(r) {
+// One card per rule: type tag, name, status chip; the rule that decided a rejection is flagged.
+function ruleCardItems(r) {
   const deciding = decidingRule(r);
-  const cards = r.rules.map((x) => {
+  return r.rules.map((x) => {
     const isDeciding = deciding && deciding.rule_id === x.rule_id;
     return `
     <article class="rule-card${isDeciding ? " deciding" : ""}">
@@ -82,6 +83,10 @@ function ruleCards(r) {
       ${statusChip(x)}
     </article>`;
   }).join("");
+}
+
+function ruleCards(r) {
+  const cards = ruleCardItems(r);
   return `
   <section class="card" aria-labelledby="h-rules">
     <h2 id="h-rules">How it did, rule by rule</h2>
@@ -91,7 +96,7 @@ function ruleCards(r) {
   </section>`;
 }
 
-// ---------- Improvement steps: Add to plan, Skip with a reason, Edit ----------
+// ---------- Improvement steps: Add to plan, or Skip with a reason ----------
 
 const LOGO = `<svg class="mark" viewBox="0 0 56 71" aria-hidden="true" focusable="false">
   <path d="M28 0L56 9V32C56 52 44 64 28 71C12 64 0 52 0 32V9Z" fill="#3346D3"/>
@@ -100,7 +105,7 @@ const LOGO = `<svg class="mark" viewBox="0 0 56 71" aria-hidden="true" focusable
 
 function decisionChip(entry) {
   const d = stepDecision(entry);
-  if (d.status === "In plan") return `<span class="chip chip-plan"><span class="chip-icon" aria-hidden="true">✓</span>In plan</span>`;
+  if (d.status === "In plan") return `<span class="chip chip-plan"><span class="chip-icon" aria-hidden="true">✓</span>Added to plan</span>`;
   if (d.status === "Skipped") {
     return `<span class="chip chip-skipped"><span class="chip-icon" aria-hidden="true">↷</span>Skipped · ${esc(SKIP_REASONS[d.skip_reason])}</span>`;
   }
@@ -109,19 +114,24 @@ function decisionChip(entry) {
 
 function decisionButtons(entry) {
   const d = stepDecision(entry);
-  if (d.status === "In plan") return `<button type="button" data-act="unplan" class="primary">In plan · Remove</button>`;
+  if (d.status === "In plan") return `<button type="button" data-act="unplan" class="primary">Added to plan · Remove</button>`;
   if (d.status === "Skipped") return `<button type="button" data-act="restore">Restore</button>`;
   return `<button type="button" data-act="plan" class="primary">Add to plan</button>
           <button type="button" data-act="skip" aria-expanded="false">Skip</button>`;
 }
 
-function skipRow() {
+// Pick a reason, add an optional note, then confirm. A skip without a reason is never recorded.
+function skipRow(s) {
   return `
-          <div class="skip-row" hidden role="group" aria-label="Skip because">
+          <div class="skip-row" hidden role="group" aria-label="Skip this step">
             <span class="skip-label">Skip because:</span>
             ${Object.entries(SKIP_REASONS).map(([key, label]) =>
-              `<button type="button" data-act="skip-reason" data-reason="${key}">${esc(label)}</button>`).join("")}
-            <button type="button" class="link-btn" data-act="cancel-skip">Cancel</button>
+              `<button type="button" class="reason" data-act="pick-reason" data-reason="${key}" aria-pressed="false">${esc(label)}</button>`).join("")}
+            <label class="note">Note (optional)<input type="text" value="${esc(s.note || "")}"></label>
+            <div class="skip-confirm">
+              <button type="button" class="primary" data-act="confirm-skip" aria-disabled="true">Skip step</button>
+              <button type="button" class="link-btn" data-act="cancel-skip">Cancel</button>
+            </div>
           </div>`;
 }
 
@@ -137,15 +147,11 @@ function stepItem(step, n, s) {
           </div>
           <p class="fix-text">${esc(text)}</p>
           ${s.edited_text ? `<p class="muted small">Edited by reviewer. Original: ${esc(step.text)}</p>` : ""}
-          <div class="edit-box" hidden>
-            <label>Edited step<textarea rows="3">${esc(text)}</textarea></label>
-          </div>
-          <label class="note">Note (optional)<input type="text" value="${esc(s.note || "")}" placeholder="Why you added or skipped this step"></label>
+          ${s.note && stepDecision(s).status !== "To review" ? `<p class="muted small step-note">Note: ${esc(s.note)}</p>` : ""}
           <div class="actions">
             ${decisionButtons(s)}
-            <button type="button" data-act="edit">Edit</button>
           </div>
-          ${stepDecision(s).status === "To review" ? skipRow() : ""}
+          ${stepDecision(s).status === "To review" ? skipRow(s) : ""}
         </div>
       </li>`;
 }
@@ -242,7 +248,8 @@ async function record(r, stepId, change, message) {
   const all = loadReviews();
   const mine = all[r.run_id] || (all[r.run_id] = {});
   const prev = mine[stepId] || {};
-  const noteInput = app.querySelector(`[data-step="${CSS.escape(stepId)}"] .note input`);
+  // The note lives in the Skip row, so it is read only while that row is open.
+  const noteInput = app.querySelector(`[data-step="${CSS.escape(stepId)}"] .skip-row:not([hidden]) .note input`);
   const entry = { ...prev, ...change, note: noteInput ? noteInput.value.trim() : (prev.note || ""), reviewed_at: new Date().toISOString() };
   if (entry.status !== "Skipped") entry.skip_reason = null;
   if (!entry.status) delete entry.status;
@@ -262,32 +269,35 @@ async function record(r, stepId, change, message) {
 function wireSteps(r) {
   app.querySelectorAll("[data-step]").forEach((card) => {
     const id = card.dataset.step;
-    const box = card.querySelector(".edit-box");
     const row = card.querySelector(".skip-row");
     const skipBtn = card.querySelector('button[data-act="skip"]');
+    const planBtn = card.querySelector('button[data-act="plan"]');
+    const confirm = card.querySelector('button[data-act="confirm-skip"]');
     card.querySelectorAll("button[data-act]").forEach((btn) => btn.addEventListener("click", () => {
       const act = btn.dataset.act;
       if (act === "plan") return record(r, id, { status: "In plan" }, "Added to plan.");
       if (act === "unplan") return record(r, id, { status: null }, "Removed from plan.");
       if (act === "restore") return record(r, id, { status: null }, "Restored to review.");
-      if (act === "skip-reason") {
-        return record(r, id, { status: "Skipped", skip_reason: btn.dataset.reason }, `Skipped: ${SKIP_REASONS[btn.dataset.reason]}.`);
-      }
-      if (act === "skip" || act === "cancel-skip") {
-        const open = act === "skip";
-        row.hidden = !open;
-        skipBtn.setAttribute("aria-expanded", String(open));
-        (open ? row.querySelector("button") : skipBtn).focus();
+      if (act === "pick-reason") {
+        row.querySelectorAll(".reason").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        row.dataset.reason = btn.dataset.reason;
+        confirm.setAttribute("aria-disabled", "false");
         return;
       }
-      if (act === "edit") {
-        if (box.hidden) {
-          box.hidden = false;
-          btn.textContent = "Save edit";
-          box.querySelector("textarea").focus();
-          return;
-        }
-        return record(r, id, { edited_text: box.querySelector("textarea").value.trim() }, "Edit saved.");
+      if (act === "confirm-skip") {
+        const reason = row.dataset.reason;
+        if (!reason) return;
+        return record(r, id, { status: "Skipped", skip_reason: reason }, `Skipped: ${SKIP_REASONS[reason]}.`);
+      }
+      if (act === "skip" || act === "cancel-skip") {
+        const open = act === "skip" && row.hidden;  // Skip toggles the row
+        row.hidden = !open;
+        skipBtn.setAttribute("aria-expanded", String(open));
+        // While skipping, Skip takes the primary color and Add to plan steps back.
+        skipBtn.classList.toggle("primary", open);
+        planBtn.classList.toggle("primary", !open);
+        (open ? row.querySelector(".reason") : skipBtn).focus();
+        return;
       }
     }));
   });
@@ -421,6 +431,7 @@ function planDocument(r, mine, generated) {
         <h1>Improvement plan</h1>
         <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}<br><span class="mono">${esc(r.run_id)}</span></p>
       </header>
+      <div class="pd-rules" style="grid-template-columns: repeat(${r.rules.length}, minmax(0, 1fr))">${ruleCardItems(r)}</div>
       <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} must-haves met</p>
       <h2>Steps in the plan</h2>
       ${gates || `<p>No steps were added.</p>`}
