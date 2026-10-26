@@ -88,9 +88,33 @@ class DashboardHelpers(unittest.TestCase):
     def test_parse_route(self):
         views = '["report", "evidence", "compare", "history"]'
         self.assertEqual(run_js(f'D.parseRoute("#evidence/20261024T200506Z_asana_7be356", {views})'),
-                         {"view": "evidence", "runId": "20261024T200506Z_asana_7be356"})
-        self.assertEqual(run_js(f'D.parseRoute("", {views})'), {"view": "report", "runId": None})
-        self.assertEqual(run_js(f'D.parseRoute("#nonsense", {views})'), {"view": "report", "runId": None})
+                         {"view": "evidence", "runId": "20261024T200506Z_asana_7be356", "anchor": None})
+        self.assertEqual(run_js(f'D.parseRoute("#evidence/run1/data_handling", {views})'),
+                         {"view": "evidence", "runId": "run1", "anchor": "data_handling"})
+        self.assertEqual(run_js(f'D.parseRoute("", {views})'), {"view": "report", "runId": None, "anchor": None})
+        self.assertEqual(run_js(f'D.parseRoute("#nonsense", {views})'), {"view": "report", "runId": None, "anchor": None})
+
+    def test_rule_groups_put_the_deciding_rule_first(self):
+        groups = run_js(f"D.ruleGroups({json.dumps(REPORT)})")
+        self.assertEqual([r["rule_id"] for r in groups["must"]], ["data_handling", "security_cert", "pricing"])
+        self.assertEqual([r["rule_id"] for r in groups["nice"]], ["uptime"])
+        self.assertEqual((groups["mustMet"], groups["niceMet"], groups["deciding"]), (1, 0, "data_handling"))
+
+    def test_rule_groups_keep_order_when_the_vendor_passes(self):
+        passing = {**REPORT, "verdict": {"decision": "shortlisted", "complete": True}}
+        groups = run_js(f"D.ruleGroups({json.dumps(passing)})")
+        self.assertEqual([r["rule_id"] for r in groups["must"]], ["security_cert", "data_handling", "pricing"])
+        self.assertIsNone(groups["deciding"])
+
+    def test_verdict_summary(self):
+        self.assertEqual(run_js(f"D.verdictSummary({json.dumps(REPORT)})"),
+                         {"chip": {"key": "not-met", "label": "Failed a must-have"},
+                          "sentence": "Deciding rule: Data handling."})
+        passing = {**REPORT, "verdict": {"decision": "shortlisted", "complete": True}}
+        self.assertEqual(run_js(f"D.verdictSummary({json.dumps(passing)})")["chip"],
+                         {"key": "met", "label": "Every must-have met"})
+        incomplete = {**REPORT, "verdict": {"decision": "rejected", "complete": False}}
+        self.assertEqual(run_js(f"D.verdictSummary({json.dumps(incomplete)})")["chip"]["label"], "Run incomplete")
 
 
 def step(sid, text="Step text."):
@@ -169,6 +193,71 @@ class ImprovementPlan(unittest.TestCase):
         data = model["inPlan"][1]["steps"][0]
         self.assertEqual((data["text"], data["note"], data["number"]), ("Name the EU region.", "Legal agrees.", 1))
         self.assertEqual([(s["step_id"], s["skip_reason"]) for s in model["skipped"]], [("p2", "not_priority")])
+
+
+
+def index_run(folder, decision, must_met, must_total, met, total, verdict="pass", when="2026-10-24T20:00:00"):
+    """An index.json run entry with the given counts."""
+    rules = {}
+    for i in range(total):
+        must = i < must_total
+        hit = (i < must_met) if must else (i - must_total < met - must_met)
+        rules[f"r{i}"] = {"must_have": must, "met": hit, "verdict": verdict if i == 0 else "pass"}
+    return {"run_id": f"{folder}-{when}", "vendor": folder.title(), "vendor_folder": folder,
+            "timestamp": when, "decision": decision, "rules": rules}
+
+
+def rank_js(runs, vendors=()):
+    return run_js(f"D.rankVendors({json.dumps({'runs': runs, 'vendors': list(vendors)})})")
+
+
+class Ranking(unittest.TestCase):
+    def test_orders_by_verdict_then_must_haves_then_rules(self):
+        result = rank_js([
+            index_run("alpha", "rejected", 2, 3, 4, 5),
+            index_run("beta", "shortlisted", 3, 3, 3, 5),
+            index_run("gamma", "rejected", 2, 3, 2, 5),
+            index_run("delta", "rejected", 1, 3, 5, 5),
+        ])
+        self.assertTrue(result["ranked"])
+        self.assertEqual([(e["folder"], e["rank"]) for e in result["entries"]],
+                         [("beta", 1), ("alpha", 2), ("gamma", 3), ("delta", 4)])
+
+    def test_ties_share_a_rank(self):
+        result = rank_js([
+            index_run("a", "shortlisted", 3, 3, 5, 5),
+            index_run("b", "rejected", 2, 3, 3, 5),
+            index_run("c", "rejected", 2, 3, 3, 5),
+            index_run("d", "rejected", 1, 3, 1, 5),
+        ])
+        self.assertEqual([e["rank"] for e in result["entries"]], [1, 2, 2, 4])
+        self.assertEqual([e["tied"] for e in result["entries"]], [False, True, True, False])
+
+    def test_practice_vendor_and_incomplete_runs_are_left_out(self):
+        result = rank_js([
+            index_run("asana", "rejected", 2, 3, 3, 5),
+            index_run("monday", "shortlisted", 3, 3, 5, 5),
+            index_run("teamwork", "rejected", 1, 3, 1, 5, verdict=None),
+            index_run("smartsheet", "rejected", 1, 3, 2, 5),
+        ], vendors=[{"folder": "monday", "role": "practice"}])
+        self.assertEqual([e["folder"] for e in result["entries"]], ["asana", "smartsheet"])
+
+    def test_only_the_latest_run_per_vendor_counts(self):
+        result = rank_js([
+            index_run("asana", "rejected", 1, 3, 1, 5, when="2026-10-25T10:00:00"),   # newest first
+            index_run("asana", "shortlisted", 3, 3, 5, 5, when="2026-10-24T10:00:00"),
+            index_run("smartsheet", "rejected", 2, 3, 2, 5),
+        ])
+        self.assertEqual([(e["folder"], e["mustMet"]) for e in result["entries"]], [("smartsheet", 2), ("asana", 1)])
+
+    def test_one_qualifying_vendor_is_not_ranked(self):
+        result = rank_js([index_run("asana", "rejected", 2, 3, 3, 5)])
+        self.assertFalse(result["ranked"])
+        self.assertEqual(result["total"], 1)
+
+    def test_ordinals(self):
+        self.assertEqual(run_js("[1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(D.ordinal)"),
+                         ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "101st", "111th"])
 
 
 if __name__ == "__main__":

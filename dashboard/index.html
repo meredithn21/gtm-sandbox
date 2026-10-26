@@ -17,20 +17,27 @@
 <body>
   <header class="top">
     <div class="top-inner">
-      <a href="#report" id="home-link" class="lockup"><img src="brand/logo-light.svg" alt="Vettro" width="128"></a>
-      <nav class="tabs" aria-label="Views">
-        <a href="#report" id="tab-report">Friction Report</a>
-        <a href="#evidence" id="tab-evidence">Evidence</a>
-        <a href="#plan" id="tab-plan" aria-label="Plan, 0 steps">Plan <span class="badge" id="plan-count" aria-hidden="true">0</span></a>
-        <a href="#compare" id="tab-compare">Competition</a>
-        <a href="#history" id="tab-history">Run history</a>
-      </nav>
-      <div class="top-right">
-        <a href="#about" id="tab-about" class="about-link">About Vettro</a>
-        <span class="sim-chip"><span class="sim-dot" aria-hidden="true"></span>Simulated · text only</span>
-      </div>
+      <a href="#report" id="home-link" class="lockup"><img src="brand/logo-light.svg" alt="Vettro" width="160"></a>
+      <a href="#about" id="tab-about" class="about-link">About</a>
     </div>
   </header>
+  <div class="subbar">
+    <div class="subbar-inner">
+      <div class="switcher menu-wrap">
+        <button type="button" id="run-switcher" class="switch-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="run-menu">
+          <span id="switch-label">Runs</span>
+          <svg class="ico caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+        <ul id="run-menu" class="menu" role="menu" aria-label="Runs" hidden></ul>
+      </div>
+      <nav class="tabs" aria-label="Report pages">
+        <a href="#report" id="tab-report">Overview</a>
+        <a href="#evidence" id="tab-evidence">Evidence</a>
+        <a href="#compare" id="tab-compare">Competition</a>
+      </nav>
+    </div>
+  </div>
+  <div id="context-strip" class="strip" hidden></div>
   <main id="app" tabindex="-1"></main>
   <div id="live" class="sr-only" aria-live="polite"></div>
   <div id="print-root"></div>

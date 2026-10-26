@@ -4,11 +4,12 @@
 
 const {
   ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
-  SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel,
+  SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors,
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
-const VIEWS = ["report", "evidence", "plan", "compare", "history", "about"];
+const VIEWS = ["report", "evidence", "compare", "history", "about"];
+const RECENT_RUNS = 5;  // runs listed in the header's run switcher; "All runs" opens Run history
 
 let INDEX = null;
 let animateNow = true;  // reveal motion plays once per page visit, not on every re-render after a decision
@@ -17,6 +18,7 @@ const reports = {};
 
 const app = document.getElementById("app");
 const homeLink = document.getElementById("home-link");
+const switchBtn = document.getElementById("run-switcher");
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -31,6 +33,7 @@ const ICON_PATHS = {
   flag: '<path d="M4 14V2.5M4 3h7.5l-2 3 2 3H4"/>',
   circle: '<circle cx="8" cy="8" r="5.5"/>',
   skip: '<path d="M12.5 5.5a5 5 0 1 0 0.5 4.5M12.5 2.5v3h-3"/>',
+  caret: '<path d="M4 6l4 4 4-4"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`;
 const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash" };
@@ -69,24 +72,135 @@ async function getReport(runId) {
   return reports[runId];
 }
 
-// ---------- Run report ----------
+// ---------- Overview (run report): orient, then verdict, then rules, then fixes (REPORT-LAYOUT.md) ----------
 
-function hero(r) {
+const longWhen = (iso) => {
+  const d = new Date(iso);
+  const date = d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return `${date}, ${time}`;
+};
+const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Context strip: a full-width band under the header, shown on the overview only.
+const strip = document.getElementById("context-strip");
+function showStrip(r, animate) {
+  const must = r.rules.filter((x) => x.must_have).length;
+  strip.innerHTML = `
+    <div class="strip-inner${animate ? " vt-reveal" : ""}" style="--i:1">
+      <span>${esc(r.vendor)} · ${esc(longWhen(r.timestamp))} · ${r.rules.length} rules checked (${must} must-have, ${r.rules.length - must} nice-to-have)</span>
+      <span class="strip-sep" aria-hidden="true"></span>
+      <span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · text only</span>
+    </div>`;
+  strip.hidden = false;
+}
+function hideStrip() { strip.hidden = true; strip.innerHTML = ""; }
+
+function verdictPanel(r, animate) {
   const v = r.verdict;
   const q = quoteCounts(r.rules);
-  const source = r.synthetic ? "Synthetic data, marked as such." : "Real public pages collected for this run.";
-  const practice = r.role === "practice" ? " Practice vendor: used to tune the keyword baseline, never scored." : "";
+  const s = verdictSummary(r);
   return `
-  <section class="hero" aria-labelledby="h-hero">
-    <p class="eyebrow label">${esc(r.vendor)} · ${esc(when(r.timestamp))} · ${r.rules.length} rules checked</p>
-    <div class="verdict-row"><h1 id="h-hero" class="headline">${verdictLabel(v.decision)}</h1><span class="vt-dark verdict-chip${animateNow ? " vt-reveal" : ""}">${verdictChip(v.decision)}</span></div>
-    <p class="lede">${esc(decidingSentence(r))}</p>
-    <dl class="stats">
-      <div><dt>Must-haves met</dt><dd>${v.must_have_coverage.met}/${v.must_have_coverage.total}</dd></div>
-      <div><dt>Rules met</dt><dd>${v.rule_coverage.met}/${v.rule_coverage.total}</dd></div>
-      <div><dt>Quotes verified</dt><dd>${q.verified}/${q.total}</dd></div>
-    </dl>
-    <p class="hero-note">Simulated buyer and seller, text only. ${source}${practice}</p>
+  <section class="verdict${animate ? " vt-reveal" : ""}" id="sec-verdict" aria-labelledby="h-hero" style="--i:0">
+    <p class="label verdict-over">Verdict</p>
+    <h1 id="h-hero" class="headline" tabindex="-1">${verdictLabel(v.decision)}</h1>
+    <span class="vt-dark verdict-chip">${chip(s.chip.key, s.chip.key === "met" ? "check" : "x", s.chip.label)}</span>
+    <p class="lede">${esc(s.sentence)}</p>
+    <button type="button" class="see-why" aria-expanded="false" aria-controls="why-text">See why ${icon("caret")}</button>
+    <div id="why-text" class="why-text" hidden><p>${esc(decidingSentence(r))}</p></div>
+    <ul class="scoreboard">
+      <li><span class="num">${v.must_have_coverage.met} of ${v.must_have_coverage.total}</span><span class="lbl">must-haves met</span></li>
+      <li><span class="num">${v.rule_coverage.met} of ${v.rule_coverage.total}</span><span class="lbl">rules met</span></li>
+      <li><span class="num">${q.verified}/${q.total}</span><span class="lbl">quotes verified</span></li>
+    </ul>
+  </section>`;
+}
+
+// Ranking line: where this vendor stands on the Competition data (helpers.js rankVendors).
+function rankLine(r) {
+  const rank = rankVendors(INDEX);
+  const compare = `<a class="text-link small-link" href="#compare">See the comparison →</a>`;
+  const how = `<p class="muted small rank-how">Ranked by must-haves met, then rules met. Ties share a rank.</p>`;
+  if (!rank.ranked) {
+    return `<section class="rank" aria-label="Ranking"><p class="rank-line">Not ranked yet: run at least 2 vendors to compare.</p>${how}</section>`;
+  }
+  const me = rank.entries.find((e) => e.folder === r.vendor_folder);
+  const line = !me
+    ? `Not ranked: ${esc(r.vendor)}'s latest run is incomplete or a practice run.`
+    : `Ranks ${me.tied ? "tied " : ""}${ordinal(me.rank)} of ${rank.total} vendors${me.run_id === r.run_id ? "" : ` (${esc(r.vendor)}'s latest run)`}`;
+  return `<section class="rank" aria-label="Ranking"><p class="rank-line"><strong>${line}</strong>${compare}</p>${how}</section>`;
+}
+
+const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Rules"], ["sec-fix", "What to fix"], ["sec-details", "Run details"]];
+// "On this page": a left pane on desktop, a compact row under the verdict on narrow screens.
+function sectionIndex() {
+  return `
+  <nav class="section-index" aria-label="On this page">
+    <p class="label toc-label">On this page</p>
+    <ul>${SECTIONS.map(([id, label]) => `<li><a href="#${id}" data-jump="${id}">${label}</a></li>`).join("")}</ul>
+  </nav>`;
+}
+
+// Jumps stay on this page: they scroll and move focus without changing the route, so nothing re-renders or replays.
+let spy = null;
+let spyAtBottom = null;
+function wireSectionIndex() {
+  const links = [...app.querySelectorAll(".section-index a")];
+  const mark = (id) => links.forEach((a) => (a.dataset.jump === id ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+  links.forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    mark(a.dataset.jump);
+    const target = document.getElementById(a.dataset.jump);
+    target.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+    const heading = target.querySelector(".run-details summary") || target.querySelector("h1, h2");
+    if (heading) {
+      if (!heading.matches("summary")) heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    }
+  }));
+  if (spy) spy.disconnect();
+  if (spyAtBottom) window.removeEventListener("scroll", spyAtBottom);
+  mark(SECTIONS[0][0]);
+  // The last section is short, so it can never reach the observed band: mark it once the page is scrolled to the end.
+  const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  spyAtBottom = () => { if (atBottom()) mark(SECTIONS[SECTIONS.length - 1][0]); };
+  window.addEventListener("scroll", spyAtBottom, { passive: true });
+  spy = new IntersectionObserver((entries) => {
+    if (atBottom()) return spyAtBottom();
+    const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (seen.length) mark(seen[0].target.id);
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  SECTIONS.forEach(([id]) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+}
+
+function groupBox(kind, title, rules, met, r, deciding, i, animate) {
+  if (!rules.length) return "";
+  const cards = rules.map((x) => `
+      <li class="rule-card${x.rule_id === deciding ? " deciding" : ""}">
+        ${x.rule_id === deciding ? `<div class="rule-top">${decidingFlag}</div>` : ""}
+        <a class="rule-link" href="#evidence/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}">${esc(ruleName(x.rule_id))}</a>
+        ${statusChip(x)}
+      </li>`).join("");
+  return `
+    <section class="group group-${kind}${animate ? " vt-reveal" : ""}" aria-labelledby="g-${kind}" style="--i:${i}">
+      <div class="group-head"><h3 id="g-${kind}">${title}</h3><span class="group-count">${met} of ${rules.length} met</span></div>
+      <ul class="group-cards">${cards}</ul>
+    </section>`;
+}
+
+function groupedRules(r, animate) {
+  const g = ruleGroups(r);
+  const cols = [g.must.length, g.nice.length].filter(Boolean).map((n) => `${n}fr`).join(" ");
+  return `
+  <section class="rules-section" id="sec-rules" aria-labelledby="h-rules">
+    <h2 id="h-rules">How it did, rule by rule</h2>
+    <p class="sub">A vendor passes only when it meets every must-have.</p>
+    <div class="groups${animate ? " animate-groups" : ""}" style="--cols:${cols}">
+      ${groupBox("must", "Must-haves", g.must, g.mustMet, r, g.deciding, 2, animate)}
+      ${groupBox("nice", "Nice-to-haves", g.nice, g.niceMet, r, g.deciding, 3, animate)}
+    </div>
+    <p class="next"><a class="text-link" href="#evidence/${encodeURIComponent(r.run_id)}">Next: Evidence →</a></p>
   </section>`;
 }
 
@@ -103,17 +217,6 @@ function ruleCardItems(r, animate = false) {
       ${statusChip(x)}
     </article>`;
   }).join("");
-}
-
-function ruleCards(r) {
-  const cards = ruleCardItems(r, animateNow);
-  return `
-  <section class="card" aria-labelledby="h-rules">
-    <h2 id="h-rules">How it did, rule by rule</h2>
-    <p class="sub">A vendor passes only when it meets every must-have.</p>
-    <div class="rule-grid">${cards}</div>
-    <a class="text-link" href="#evidence/${encodeURIComponent(r.run_id)}">See the quotes behind each result →</a>
-  </section>`;
 }
 
 // ---------- Improvement steps: Add to plan, or Skip with a reason ----------
@@ -209,12 +312,13 @@ function whatToFix(r) {
   const nice = r.rules.filter((x) => !x.must_have).map((x) =>
     `<li><span>${esc(ruleName(x.rule_id))} <span class="muted small">· Nice-to-have</span></span><span class="done-note">${statusChip(x)}<span class="muted small">Status only</span></span></li>`).join("");
   return `
-  <section class="card" aria-labelledby="h-fix">
+  <section class="card" id="sec-fix" aria-labelledby="h-fix">
     <h2 id="h-fix">What to fix</h2>
     <p class="sub">For each must-have gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Add each step to your plan, or skip it with a reason.</p>
     ${blocks ? `<ul class="fixes">${blocks}</ul>` : `<p class="muted">Nothing to fix: every must-have gate was met.</p>`}
     ${done || nice ? `<ul class="plain gate-list">${done}${nice}</ul>` : ""}
-    ${planButton(r, mine, "fix")}
+    ${planArea(r, mine)}
+    ${exportBar()}
   </section>`;
 }
 
@@ -229,9 +333,12 @@ function density(r) {
 
 function runDetails(r) {
   const d = r.run_details;
+  const source = r.synthetic ? "Synthetic data, marked as such." : "Real public pages collected for this run.";
+  const practice = r.role === "practice" ? " Practice vendor: used to tune the keyword baseline, never scored." : "";
   return `
-  <section class="card" aria-labelledby="h-details">
-    <h2 id="h-details">Run details</h2>
+  <details class="card run-details">
+    <summary><h2 id="h-details">Run details</h2>${icon("caret")}</summary>
+    <p class="muted">${source}${practice}</p>
     <dl class="details">
       <div><dt>Seller</dt><dd>${esc(r.models.seller)} via ${esc(r.providers.seller)}</dd></div>
       <div><dt>Buyer</dt><dd>${esc(r.models.buyer)} via ${esc(r.providers.buyer)}</dd></div>
@@ -241,7 +348,7 @@ function runDetails(r) {
       <div><dt>Estimated cost</dt><dd>${d.list_cost_usd === null ? "—" : `$${d.list_cost_usd}`}<span class="muted small block">${esc(d.cost_note)}</span></dd></div>
       <div><dt>Run id</dt><dd class="mono">${esc(r.run_id)}</dd></div>
     </dl>
-  </section>`;
+  </details>`;
 }
 
 function exportBar() {
@@ -357,29 +464,39 @@ function exportLog(r, mine) {
 }
 
 function renderReport(r) {
-  app.classList.toggle("animate", animateNow);
+  const animate = animateNow;
+  app.classList.toggle("animate", animate);
+  showStrip(r, animate);
   app.innerHTML = `
-    <div class="stack">
-      ${hero(r)}
-      ${ruleCards(r)}
+    <div class="overview">
+      ${sectionIndex()}
+      ${rankLine(r)}
+      ${verdictPanel(r, animate)}
+      ${groupedRules(r, animate)}
       ${whatToFix(r)}
-      <div class="row-2">${density(r)}${runDetails(r)}</div>
-      ${exportBar()}
+      <section class="details-section" id="sec-details" aria-label="Run details">${density(r)}${runDetails(r)}</section>
     </div>`;
   animateNow = false;
+  wireSectionIndex();
+  const why = app.querySelector(".see-why");
+  why.addEventListener("click", () => {
+    const open = why.getAttribute("aria-expanded") !== "true";
+    why.setAttribute("aria-expanded", String(open));
+    document.getElementById("why-text").hidden = !open;
+  });
   wireSteps(r);
 }
 
-// ---------- Plan tab ----------
+// ---------- Plan area (inside What to fix): steps in the plan, skipped steps, the plan PDF ----------
 
-function renderPlan(r) {
-  const mine = loadReviews()[r.run_id] || {};
+function planArea(r, mine) {
   const model = planModel(r, mine);
   const p = reviewProgress(r, mine);
   const row = (id) => r.rules.find((x) => x.rule_id === id);
+  const n = model.order.length;
   const inPlan = model.inPlan.map((g) => `
     <li class="plan-gate">
-      <div class="fix-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div>
+      <div class="fix-head"><h4>${esc(ruleName(g.rule_id))}</h4>${statusChip(row(g.rule_id))}</div>
       <ol class="plan-steps">${g.steps.map((s) => `
         <li data-step="${esc(s.step_id)}">
           <p class="fix-text">${esc(s.text)}${s.edited ? ` <span class="tag">Edited</span>` : ""}</p>
@@ -399,25 +516,17 @@ function renderPlan(r) {
         <button type="button" data-act="restore">Restore</button>
       </div>
     </li>`).join("");
-  app.innerHTML = `
-    <div class="stack">
-      <header class="page-head">
-        <h1>Plan</h1>
-        <p class="sub">${esc(r.vendor)} · ${esc(when(r.timestamp))}. Steps you add from What to fix collect here.</p>
-        ${p.total ? `<span class="chip chip-neutral">${p.decided} of ${p.total} ${p.total === 1 ? "step" : "steps"} decided</span>` : ""}
-      </header>
-      <section class="card" aria-labelledby="h-in-plan">
-        <h2 id="h-in-plan">Steps in the plan</h2>
-        ${inPlan ? `<ul class="plain plan-list">${inPlan}</ul>` : `<p class="muted">No steps were added${p.total ? " yet. Add steps from What to fix on the Friction Report." : "."}</p>`}
-      </section>
-      <section class="card" aria-labelledby="h-skipped">
-        <h2 id="h-skipped">Skipped</h2>
-        ${skipped ? `<ul class="plain skip-list">${skipped}</ul>` : `<p class="muted">No steps skipped.</p>`}
-      </section>
-      ${p.total ? "" : `<p class="muted">Nothing to plan: every must-have gate was met.</p>`}
-      ${planButton(r, mine, "plan")}
-    </div>`;
-  wireSteps(r);
+  return `
+    <section class="plan-area" aria-labelledby="h-plan">
+      <div class="plan-area-head">
+        <h3 id="h-plan">Your plan</h3>
+        <span class="badge" aria-label="${n} ${n === 1 ? "step" : "steps"} added to the plan">${n}</span>
+        ${p.total ? `<span class="muted small">${p.decided} of ${p.total} ${p.total === 1 ? "step" : "steps"} decided</span>` : ""}
+      </div>
+      ${inPlan ? `<ul class="plain plan-list">${inPlan}</ul>` : `<p class="muted">No steps added yet.${p.total ? " Add steps from the cards above." : ""}</p>`}
+      ${skipped ? `<h4 class="skipped-head">Skipped</h4><ul class="plain skip-list">${skipped}</ul>` : ""}
+      ${planButton(r, mine, "fix")}
+    </section>`;
 }
 
 // ---------- Plan PDF: assembled by code, printed by the browser ----------
@@ -638,12 +747,67 @@ function renderAbout() {
 
 function setNav(view) {
   const runPath = encodeURIComponent(currentRunId || "");
-  for (const tab of ["report", "evidence", "plan", "compare", "history", "about"]) {
+  for (const tab of ["report", "evidence", "compare"]) {
     const el = document.getElementById(`tab-${tab}`);
-    el.href = ["report", "evidence", "plan"].includes(tab) ? `#${tab}/${runPath}` : `#${tab}`;
+    el.href = tab === "compare" ? "#compare" : `#${tab}/${runPath}`;
     el.setAttribute("aria-current", tab === view ? "page" : "false");
   }
   homeLink.href = `#report/${runPath}`;
+  document.getElementById("tab-about").setAttribute("aria-current", view === "about" ? "page" : "false");
+  const run = INDEX.runs.find((x) => x.run_id === currentRunId);
+  document.getElementById("switch-label").textContent = run ? `${run.vendor} · ${shortDate(run.timestamp)}` : "No runs yet";
+}
+
+// ---------- Header menus: run switcher and About and help ----------
+
+function runMenuItems() {
+  const recent = INDEX.runs.slice(0, RECENT_RUNS).map((run) => {
+    const viewing = run.run_id === currentRunId;
+    return `
+    <li role="none"><a role="menuitem" href="#report/${encodeURIComponent(run.run_id)}"${viewing ? ' aria-current="true"' : ""}>
+      <span class="menu-run"><strong>${esc(run.vendor)}</strong><span class="muted small">${esc(when(run.timestamp))}</span></span>
+      <span class="menu-run-status">${viewing ? `<span class="tag tag-accent">Viewing now</span>` : ""}${verdictChip(run.decision)}</span>
+    </a></li>`;
+  }).join("");
+  return `${recent}<li role="none" class="menu-sep"><a role="menuitem" href="#history">All runs</a></li>`;
+}
+
+// A menu button: Enter, Space or ArrowDown opens; arrows, Home and End move; Escape closes and returns focus.
+function setupMenu(button, menu, fill) {
+  const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+  const close = (refocus) => {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    if (refocus) button.focus();
+  };
+  const open = (focusLast = false) => {
+    if (fill) menu.innerHTML = fill();
+    menu.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    const list = items();
+    const current = list.find((el) => el.getAttribute("aria-current") === "true");
+    (focusLast ? list[list.length - 1] : current || list[0])?.focus();
+  };
+  button.addEventListener("click", () => (menu.hidden ? open() : close(true)));
+  button.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); open(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); open(true); }
+  });
+  menu.addEventListener("keydown", (e) => {
+    const list = items();
+    const i = list.indexOf(document.activeElement);
+    const go = (j) => { e.preventDefault(); list[(j + list.length) % list.length].focus(); };
+    if (e.key === "ArrowDown") go(i + 1);
+    else if (e.key === "ArrowUp") go(i - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(list.length - 1);
+    else if (e.key === "Escape") { e.preventDefault(); close(true); }
+    else if (e.key === "Tab") close(false);
+    else if (e.key === " " && document.activeElement.tagName === "A") { e.preventDefault(); document.activeElement.click(); }
+  });
+  menu.addEventListener("click", (e) => { if (e.target.closest('[role="menuitem"]')) close(false); });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap") || !button.parentElement.contains(e.target)) close(false); });
 }
 
 // Eye-scan loader (BRAND.md section 9): nothing for the first 300 ms; once shown, it stays at least 600 ms.
@@ -665,10 +829,13 @@ let renderSeq = 0;
 
 async function render() {
   const seq = ++renderSeq;  // a newer render wins if the view changes while a report is loading
+  const old = decodeURIComponent(location.hash).match(/^#plan(?:\/([^/]*))?/);  // the Plan page moved into What to fix
+  if (old) history.replaceState(null, "", `#report/${encodeURIComponent(old[1] || currentRunId || "")}`);
   const route = parseRoute(decodeURIComponent(location.hash), VIEWS);
   if (route.runId && INDEX.runs.some((r) => r.run_id === route.runId)) currentRunId = route.runId;
   setNav(route.view);
-  if (currentRunId) getReport(currentRunId).then(updatePlanBadge).catch(() => {});
+  if (route.view !== "report") hideStrip();
+  if (spy && route.view !== "report") { spy.disconnect(); spy = null; window.removeEventListener("scroll", spyAtBottom); }
   if (route.view === "compare") return renderCompare();
   if (route.view === "history") return renderHistory();
   if (route.view === "about") return renderAbout();
@@ -684,15 +851,18 @@ async function render() {
     return;
   }
   if (seq !== renderSeq) return;
-  if (route.view === "evidence") renderEvidence(r);
-  else if (route.view === "plan") renderPlan(r);
+  if (route.view === "evidence") { renderEvidence(r); if (route.anchor) openEvidenceRule(route.anchor); }
   else renderReport(r);
 }
 
-function updatePlanBadge(r) {
-  const n = planModel(r, loadReviews()[r.run_id] || {}).order.length;
-  document.getElementById("plan-count").textContent = n;
-  document.getElementById("tab-plan").setAttribute("aria-label", `Plan, ${n} ${n === 1 ? "step" : "steps"}`);
+// "#evidence/<run id>/<rule id>": open that rule's section and bring it into view.
+function openEvidenceRule(ruleId) {
+  const heading = document.getElementById(`ev-${ruleId}`);
+  const card = heading?.closest("details");
+  if (!card) return;
+  card.open = true;
+  card.scrollIntoView({ block: "start" });
+  card.querySelector("summary").focus({ preventScroll: true });
 }
 
 async function init() {
@@ -703,7 +873,12 @@ async function init() {
     return;
   }
   currentRunId = INDEX.runs[0]?.run_id || null;  // newest first
-  window.addEventListener("hashchange", () => { animateNow = true; render(); app.focus({ preventScroll: true }); window.scrollTo(0, 0); });
+  setupMenu(switchBtn, document.getElementById("run-menu"), runMenuItems);
+  window.addEventListener("hashchange", () => {
+    animateNow = true;
+    window.scrollTo(0, 0);
+    render().then(() => { if (!parseRoute(decodeURIComponent(location.hash), VIEWS).anchor) app.focus({ preventScroll: true }); });
+  });
   render();
 }
 

@@ -64,10 +64,68 @@
       .map(([f]) => f);
   }
 
-  // "#evidence/<run id>" -> { view: "evidence", runId: "<run id>" }
+  // "#evidence/<run id>/<rule id>" -> { view: "evidence", runId: "<run id>", anchor: "<rule id>" }
   function parseRoute(hash, views) {
-    const [view, ...rest] = String(hash || "").replace(/^#/, "").split("/");
-    return { view: views.includes(view) ? view : views[0], runId: rest.join("/") || null };
+    const [view, runId, anchor] = String(hash || "").replace(/^#/, "").split("/");
+    const known = views.includes(view);
+    return { view: known ? view : views[0], runId: (known && runId) || null, anchor: (known && anchor) || null };
+  }
+
+  // Rules split into the report's two group containers; the deciding rule leads its group.
+  function ruleGroups(report) {
+    const deciding = decidingRule(report);
+    const lead = (rules) => rules.map((r, i) => [r, i])
+      .sort((a, b) => ((deciding && b[0].rule_id === deciding.rule_id) - (deciding && a[0].rule_id === deciding.rule_id)) || (a[1] - b[1]))
+      .map(([r]) => r);
+    const must = lead(report.rules.filter((r) => r.must_have));
+    const nice = lead(report.rules.filter((r) => !r.must_have));
+    return {
+      must, nice,
+      mustMet: must.filter((r) => r.met).length,
+      niceMet: nice.filter((r) => r.met).length,
+      deciding: deciding ? deciding.rule_id : null,
+    };
+  }
+
+  // The verdict panel's chip and one sentence; the sentence never repeats the chip's words.
+  function verdictSummary(report) {
+    if (!report.verdict.complete) {
+      return { chip: { key: "not-met", label: "Run incomplete" }, sentence: decidingSentence(report) };
+    }
+    const rule = decidingRule(report);
+    if (!rule) return { chip: { key: "met", label: "Every must-have met" }, sentence: "Each must-have is backed by a verified quote." };
+    return { chip: { key: "not-met", label: "Failed a must-have" }, sentence: `Deciding rule: ${ruleName(rule.rule_id)}.` };
+  }
+
+  // 1 -> "1st", 2 -> "2nd", 11 -> "11th", 23 -> "23rd"
+  function ordinal(n) {
+    const tens = n % 100;
+    const suffix = tens >= 11 && tens <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+    return `${n}${suffix}`;
+  }
+
+  // Rank vendors on the Competition data: each vendor's latest run, leaving out the practice vendor
+  // and incomplete runs. Passes first, then more must-haves met, then more rules met. Ties share a rank.
+  function rankVendors(index) {
+    const practice = new Set((index.vendors || []).filter((v) => v.role === "practice").map((v) => v.folder));
+    const latest = {};
+    for (const run of index.runs || []) if (!latest[run.vendor_folder]) latest[run.vendor_folder] = run;  // runs are newest first
+    const entries = Object.values(latest)
+      .filter((run) => !practice.has(run.vendor_folder))
+      .filter((run) => Object.values(run.rules || {}).every((r) => r.verdict !== null && r.verdict !== undefined))
+      .map((run) => {
+        const c = runCounts(run);
+        return { vendor: run.vendor, folder: run.vendor_folder, run_id: run.run_id,
+                 passes: run.decision === "shortlisted", mustMet: c.mustMet, met: c.met };
+      });
+    const key = (e) => [e.passes ? 1 : 0, e.mustMet, e.met];
+    const better = (a, b) => { const ka = key(a), kb = key(b); for (let i = 0; i < 3; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i]; return 0; };
+    entries.sort(better);
+    entries.forEach((e, i) => {
+      e.rank = i && better(entries[i - 1], e) === 0 ? entries[i - 1].rank : i + 1;
+    });
+    entries.forEach((e) => { e.tied = entries.filter((x) => x.rank === e.rank).length > 1; });
+    return { ranked: entries.length >= 2, total: entries.length, entries };
   }
 
   // ---------- Improvement plan ----------
@@ -148,7 +206,7 @@
 
   const api = {
     ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
-    SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel,
+    SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors,
   };
   root.Dash = api;
   if (typeof module !== "undefined") module.exports = api;

@@ -75,12 +75,12 @@ python -m http.server 8000 -d dashboard
 ```
 
 Views:
-- **Friction Report**: whether the vendor passes, the rule that decided it, rule-by-rule status, what to fix, information density, and run details.
+- **Overview** (the Friction Report): a context strip, a ranking line (where this vendor ranks against the others: passes first, then must-haves met, then rules met; ties share a rank), the verdict, the rules grouped into must-haves and nice-to-haves, what to fix, and run details (collapsed). An "On this page" list sits in a left pane on desktop. Layout rules are in `REPORT-LAYOUT.md`, with later changes noted in the commit history.
 - **Evidence**: every quote behind each result, marked verified or not against its cited page, plus the transcript.
-- **Plan**: the steps added to the improvement plan, the skipped steps with their reasons, and **Generate plan PDF**.
+- **Your plan** (inside What to fix on the Overview): the steps added to the improvement plan, the skipped steps with their reasons, and **Generate plan PDF**. Old `#plan` links open the Overview.
 - **Competition**: the latest run for each vendor against the same rulebook, side by side.
-- **Run history**: every saved run, newest first; open any run into the Friction Report and Evidence tabs.
-- **About Vettro** (top right): placeholder page with the class, group and elevator pitch.
+- **Run history**: every saved run, newest first. Open it from **All runs** in the run switcher at the start of the navigation bar, which also lists the five most recent runs.
+- **About** (top right): placeholder page with the class, group and elevator pitch.
 
 "What to fix" has up to three improvement steps for each must-have gate that isn't met, one per missing part. Each gate's parts, keywords, and step text are in `config/buyer_manifest.yaml`; a part counts as present when a verified quote contains one of its keywords. A met gate shows "No steps needed," and nice-to-have rules show status only. Each step starts as "To review." The reviewer clicks **Add to plan**, or **Skip** with a reason (already on the site, not a priority now, or can't change it). Clicking Skip shows the reasons and an optional note; **Skip step** records it. Once every step has a decision, **Generate plan PDF** opens the browser's print dialog for an improvement plan (choose Save as PDF). Decisions are saved in that browser only; **Export review_log.json** downloads them with each step's status, skip reason and note, plus the plan order, and the exported file goes in the evidence folder as the human-review record.
 

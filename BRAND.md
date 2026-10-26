@@ -89,8 +89,8 @@ Five brand colors, each with one job. Everything else is a neutral or a status c
 
 | Token | Name | Hex | Job |
 |---|---|---|---|
-| `--vt-teal` | Vettro Teal | `#4BC6A8` | Primary. The robot, buttons, key shapes, highlighted chart series. Always carries Ink text, never white. |
-| `--vt-mint` | Bright Mint | `#8FE3CB` | Accent on dark. Overlines, links and highlights on Midnight Ink. Text only on dark. |
+| `--vt-teal` | Vettro Teal | `#4BC6A8` | Primary. The robot, buttons, key shapes, highlighted chart series. Also the fill of the must-have group container in the report. Always carries Ink text, never white. |
+| `--vt-mint` | Bright Mint | `#8FE3CB` | Accent on dark. Overlines, links and highlights on Midnight Ink. Also the fill of the nice-to-have group container in the report (see Group containers below). |
 | `--vt-ink` | Midnight Ink | `#100E19` | All text on light. Dark page and slide ground. |
 | `--vt-deep-teal` | Deep Teal | `#0B6B58` | Emphasis on light. Links, labels, pull quotes. Stands in for teal wherever colored text sits on a light background. |
 | `--vt-mist` | Mist | `#E7F7F2` | Tint. Panels, callouts, table stripes, code and quote blocks. |
@@ -119,6 +119,8 @@ Approved text pairings (WCAG 2.x contrast):
 | Slate on White | 7.5:1 |
 
 **Never:** white text on teal (2.1:1), teal text on white or Paper (2.1:1), a second accent family (no violet, gold or blue), gradients, or new colors invented to fit a mood.
+
+**Group containers (report rules).** The report groups its rules in two rounded rectangles: must-haves on a Vettro Teal fill, nice-to-haves on a Bright Mint fill (16 px radius, 20 px padding). These are the only large teal and mint fills allowed, and they mean "category", never "result". Inside them: Midnight Ink text only, and white cards holding the rule name, its status chip and any tags. Never place status chips, Deep Teal, Slate or white text directly on the teal or mint fill. Layout details are in `REPORT-LAYOUT.md`.
 
 Rough proportion on a page or slide: Paper and White about 55%, Ink about 22%, Teal about 11%, Mist about 8%, Deep Teal and Mint about 4%.
 
@@ -216,6 +218,8 @@ Rules:
 - **Link:** Deep Teal on light, Bright Mint on dark, underline on hover. A link is never green.
 - **Card:** White, 1px `--vt-line` border, 16px radius. Panels on Paper use Mist or `--vt-cloud` for contrast.
 - **Page ground:** Paper. Dark sections: Midnight Ink with a 16 to 24px radius.
+- **Reading tip:** a Mist rectangle, 12 px radius, with an info icon, one short sentence and a 44 px dismiss button. It never hides by itself: it stays until the user dismisses it, and the choice is remembered in `localStorage`. Offer a way to bring it back.
+- **Group container:** see Color, Group containers.
 - **Inputs:** 44px minimum height, 1px `--vt-line-strong` border, 10px radius, Manrope 15px, a visible label (placeholder is not a label).
 - **Code and quote blocks:** Mist background, 10px radius, IBM Plex Mono 13/21, source path in Slate.
 - **Radii:** 6px tags, 10px buttons and inputs, 12px inner cards, 16px cards, 24px hero panels, 999px chips.
