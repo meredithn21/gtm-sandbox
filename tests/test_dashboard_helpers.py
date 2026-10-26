@@ -50,7 +50,7 @@ class DashboardHelpers(unittest.TestCase):
             "partial · not met": "Partial · Not Met",
             "what to fix": "What to Fix",
             "how it did, rule by rule": "How It Did, Rule by Rule",
-            "already on our site (the search missed it)": "Already on Our Site (the Search Missed It)",
+            "buyer's note (model text)": "Buyer's Note (Model Text)",
             "get shortlisted by ai buyers": "Get Shortlisted by AI Buyers",
             "generate plan pdf": "Generate Plan PDF",
             "run id": "Run ID",

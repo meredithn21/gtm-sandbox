@@ -160,9 +160,9 @@
   // `reviews` is one run's saved decisions: { <step id>: {status, skip_reason, note, edited_text, reviewed_at}, _meta }.
 
   const SKIP_REASONS = {
-    already_published: "Already on Our Site (the Search Missed It)",
+    already_published: "Already on Our Site",
     not_priority: "Not a Priority Now",
-    cannot_change: "Can't Change This (Legal, Product or Policy Limits)",
+    cannot_change: "Can't Change This",
   };
 
   // A step's decision. Anything else, including the old Approved / Rejected / Edited, is "To review".

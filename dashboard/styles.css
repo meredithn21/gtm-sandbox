@@ -182,14 +182,15 @@ main:focus { outline: none; }
 
 /* ---------- Rules, grouped (2.6): teal and mint mean "category", never "result" ---------- */
 .rules-section h2 { margin-bottom: 8px; }
-.groups { display: grid; gap: 16px; align-items: start; }
-.group { border-radius: var(--vt-radius-card); padding: 20px; display: grid; gap: 16px; color: var(--vt-ink); }
+.groups { display: grid; gap: 16px; }
+.group { border-radius: var(--vt-radius-card); padding: 20px; display: grid; grid-template-rows: auto 1fr; gap: 16px; color: var(--vt-ink); min-width: 0; }
 .group-must { background: var(--vt-teal); }
 .group-nice { background: var(--vt-mint); }
 .group-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .group-head h3 { font: 700 18px/26px var(--vt-font-text); color: var(--vt-ink); }
 .group-count { font: 600 14px/21px var(--vt-font-text); color: var(--vt-ink); }
-.group-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+/* Each group's cards sit in one row (--n = its card count); cards in a row share one height. */
+.group-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .rule-card {
   position: relative; border: 1px solid var(--vt-line); border-radius: var(--radius-inner); padding: 16px;
   display: grid; gap: 10px; align-content: start; background: var(--vt-white);
@@ -240,7 +241,11 @@ ul.fixes, ul.plain, ul.quote-list, ul.history { list-style: none; padding: 0; ma
 }
 .gate-list li:last-child { border-bottom: 0; }
 .done-note { display: inline-flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.why summary, .t-row summary {
+/* A result chip that links to the rule's evidence: a 44px target around the chip, underline-free. */
+.chip-link { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; border-radius: 999px; text-decoration: none; }
+.chip-link:hover { text-decoration: none; }
+.chip-link:hover .chip { filter: brightness(0.94); }
+.why summary {
   cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px;
   font: 700 15px/20px var(--vt-font-text); color: var(--vt-deep-teal);
 }
@@ -281,7 +286,9 @@ button.link-btn { background: transparent; border-color: transparent; color: var
 .ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 summary.ev-head { cursor: pointer; min-height: 44px; list-style: none; }
 summary.ev-head::-webkit-details-marker { display: none; }
-.evidence-card { padding-top: 18px; padding-bottom: 18px; }
+.evidence-section { display: grid; gap: 12px; }
+.evidence-section .page-head { margin-bottom: 4px; }
+.evidence-card { padding-top: 18px; padding-bottom: 18px; scroll-margin-top: calc(var(--subbar-h) + 16px); }
 .ev-body { margin-top: 16px; }
 .evidence-card[open] .ev-body { animation: vt-fade-in var(--vt-dur-base) var(--vt-ease-enter) both; }
 .chev {
@@ -290,7 +297,7 @@ summary.ev-head::-webkit-details-marker { display: none; }
   transform: rotate(45deg); transition: transform var(--vt-dur-fast) var(--vt-ease-standard);
 }
 .evidence-card[open] .chev { transform: rotate(-135deg); margin-bottom: -4px; }
-.ev-head h2 { font: 700 22px/30px var(--vt-font-text); }   /* card title: under 28px, so Manrope, not Michroma */
+.ev-head h3 { font: 700 22px/30px var(--vt-font-text); }   /* card title: under 28px, so Manrope, not Michroma */
 .push { margin-left: auto; }
 .status-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
 .dot-met { background: var(--vt-met-tint); color: var(--vt-met-text); }
@@ -311,12 +318,6 @@ summary.ev-head::-webkit-details-marker { display: none; }
 .q-source { color: var(--vt-slate); white-space: nowrap; }
 .buyer-note { margin: 16px 0 0; padding: 12px 16px; border-left: 3px solid var(--vt-line); color: var(--vt-slate); }
 .buyer-note.pull { border-left-color: var(--vt-teal); background: var(--vt-mist); border-radius: 0 var(--vt-radius-control) var(--vt-radius-control) 0; padding: 16px 20px; color: var(--vt-deep-teal); }
-.t-row { border-top: 1px solid var(--vt-line); }
-.t-row:first-of-type { border-top: 0; }
-.t-row summary { color: var(--vt-ink); justify-content: space-between; }
-.t-row dl { margin: 0 0 12px; }
-.t-row dt { font-weight: 700; font-size: 15px; line-height: 23px; color: var(--vt-slate); margin-top: 8px; }
-.t-row dd { margin: 2px 0 0; overflow-wrap: anywhere; max-width: var(--measure); }
 
 /* ---------- Run history ---------- */
 .history { display: grid; }
@@ -388,8 +389,20 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
 }
 
 /* ---------- Responsive ---------- */
+@media (min-width: 1200px) {
+  /* Groups side by side, both the same height, and every card the same width: each group grows by its
+     card count from a base of its own padding and gaps, so the leftover space splits evenly per card. */
+  .groups { display: flex; align-items: stretch; }
+  .group { flex: var(--n) 1 calc((var(--n) - 1) * 12px + 40px); }
+  .group .rule-card .chip { white-space: normal; }
+}
+@media (min-width: 600px) and (max-width: 1199px) {
+  /* Stacked groups: the same number of columns in both (--max), so every card is the same width,
+     and equal-height rows, so both teal boxes are the same height. */
+  .groups { grid-auto-rows: 1fr; }
+  .group-cards { grid-template-columns: repeat(var(--max), minmax(0, 1fr)); }
+}
 @media (min-width: 1024px) {
-  .groups { grid-template-columns: var(--cols); }
   .panels { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   /* "On this page" becomes a left pane that stays in view under the sub-bar. */
   .overview { grid-template-columns: 184px minmax(0, 1fr); column-gap: 40px; }
@@ -406,7 +419,6 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .toc-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .section-index a { border: 1px solid var(--vt-line); background: var(--vt-white); }
   .section-index a[aria-current="location"] { border-color: var(--vt-mist); background: var(--vt-mist); }
-  .group-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scoreboard { flex-wrap: wrap; row-gap: 16px; }
   .scoreboard li { flex: 1 1 40%; }
   .scoreboard li:nth-child(3) { flex-basis: 100%; padding-left: 0; border-left: 0; }

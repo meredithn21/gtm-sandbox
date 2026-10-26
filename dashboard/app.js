@@ -8,7 +8,7 @@ const {
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
-const VIEWS = ["report", "evidence", "compare", "history", "about"];
+const VIEWS = ["report", "compare", "history", "about"];
 const RECENT_RUNS = 5;  // runs listed in the run switcher; "All Runs" opens Run History
 
 let INDEX = null;
@@ -39,7 +39,8 @@ const icon = (name) => `<svg class="ico" viewBox="0 0 16 16" width="14" height="
 const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash" };
 
 function chip(kind, iconName, label) {
-  return `<span class="chip chip-${kind}">${icon(iconName)}${esc(label)}</span>`;
+  // Where a narrow card makes a chip wrap, "Not Met" stays together and the break falls after the dot.
+  return `<span class="chip chip-${kind}">${icon(iconName)}${esc(label).replace("Not Met", "Not&nbsp;Met")}</span>`;
 }
 function statusChip(rule) {
   const s = ruleStatus(rule);
@@ -72,7 +73,7 @@ async function getReport(runId) {
   return reports[runId];
 }
 
-// ---------- Overview (run report): orient, then verdict, then rules, then fixes (REPORT-LAYOUT.md) ----------
+// ---------- Friction Findings (run report): orient, then verdict, then rules, fixes and evidence (REPORT-LAYOUT.md) ----------
 
 const longWhen = (iso) => {
   const d = new Date(iso);
@@ -141,7 +142,7 @@ function verdictPanel(r, animate) {
   </section>`;
 }
 
-const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Requirements"], ["sec-fix", "Insights"], ["sec-transcript", "Transcript"], ["sec-details", "Run Details"]];
+const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Requirements"], ["sec-fix", "Insights"], ["sec-evidence", "Evidence"], ["sec-details", "Run Details"]];
 // "On this page": a left pane on desktop, a compact row under the verdict on narrow screens.
 function sectionIndex() {
   return `
@@ -157,7 +158,7 @@ let spyAtBottom = null;
 function wireSectionIndex() {
   const links = [...app.querySelectorAll(".section-index a")];
   const mark = (id) => links.forEach((a) => (a.dataset.jump === id ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
-  links.forEach((a) => a.addEventListener("click", (e) => {
+  app.querySelectorAll("a[data-jump]").forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault();
     mark(a.dataset.jump);
     const target = document.getElementById(a.dataset.jump);
@@ -188,11 +189,11 @@ function groupBox(kind, title, rules, met, r, deciding, i, animate) {
   const cards = rules.map((x) => `
       <li class="rule-card${x.rule_id === deciding ? " deciding" : ""}">
         ${x.rule_id === deciding ? `<div class="rule-top">${decidingFlag}</div>` : ""}
-        <a class="rule-link" href="#evidence/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}">${esc(ruleName(x.rule_id))}</a>
+        <a class="rule-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</a>
         ${statusChip(x)}
       </li>`).join("");
   return `
-    <section class="group group-${kind}${animate ? " vt-reveal" : ""}" aria-labelledby="g-${kind}" style="--i:${i}">
+    <section class="group group-${kind}${animate ? " vt-reveal" : ""}" aria-labelledby="g-${kind}" style="--i:${i}; --n:${rules.length}">
       <div class="group-head"><h3 id="g-${kind}">${title}</h3><span class="group-count">${met} of ${rules.length} met</span></div>
       <ul class="group-cards">${cards}</ul>
     </section>`;
@@ -200,16 +201,15 @@ function groupBox(kind, title, rules, met, r, deciding, i, animate) {
 
 function groupedRules(r, animate) {
   const g = ruleGroups(r);
-  const cols = [g.must.length, g.nice.length].filter(Boolean).map((n) => `${n}fr`).join(" ");
   return `
   <section class="rules-section" id="sec-rules" aria-labelledby="h-rules">
     <h2 id="h-rules">Requirements</h2>
     <p class="sub">A vendor passes only when it meets every must-have.</p>
-    <div class="groups${animate ? " animate-groups" : ""}" style="--cols:${cols}">
+    <div class="groups${animate ? " animate-groups" : ""}" style="--max:${Math.max(g.must.length, g.nice.length)}">
       ${groupBox("must", "Must-Haves", g.must, g.mustMet, r, g.deciding, 2, animate)}
       ${groupBox("nice", "Nice-to-Haves", g.nice, g.niceMet, r, g.deciding, 3, animate)}
     </div>
-    <p class="next"><a class="text-link" href="#evidence/${encodeURIComponent(r.run_id)}">Next: Evidence →</a></p>
+    <p class="next"><a class="text-link" href="#sec-evidence" data-jump="sec-evidence">See the Evidence ↓</a></p>
   </section>`;
 }
 
@@ -298,6 +298,8 @@ function planButton(r, mine, where) {
 function whatToFix(r) {
   const mine = loadReviews()[r.run_id] || {};
   const row = (id) => r.rules.find((x) => x.rule_id === id);
+  // A result chip that opens the rule's card in the Evidence section below.
+  const evidenceChip = (x) => `<a class="chip-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}"><span class="sr-only">See the evidence for ${esc(ruleName(x.rule_id))}: </span>${statusChip(x)}</a>`;
   const progress = reviewProgress(r, mine);
   const gates = sortFixes(r.improvements);
   const blocks = gates.filter((g) => g.steps.length).map((g) => {
@@ -311,15 +313,16 @@ function whatToFix(r) {
         ${statusChip(row(g.rule_id))}
       </div>
       <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, mine[st.id] || {})).join("")}</ol>
-      <details class="why"><summary>Why the Buyer Flagged It</summary><p><span class="label">Buyer's Note (Model Text)</span> ${esc(g.buyer_reason || "—")}</p></details>
+      <details class="why"><summary>Why the Buyer Agent Flagged It</summary><p><span class="label">Buyer's Note (Model Text)</span> ${esc(g.buyer_reason || "—")}</p></details>
     </li>`;
   }).join("");
   const done = gates.filter((g) => !g.steps.length).map((g) => {
-    const note = g.verdict === null ? "No verdict: an agent error, so re-run this gate" : "No steps needed";
-    return `<li><span>${esc(ruleName(g.rule_id))} <span class="muted small">· Must-Have</span></span><span class="done-note">${statusChip(row(g.rule_id))}<span class="muted small">${note}</span></span></li>`;
+    // Only an agent error gets a note; a met gate shows just its chip.
+    const note = g.verdict === null ? `<span class="muted small">No verdict: an agent error, so re-run this gate</span>` : "";
+    return `<li><span>${esc(ruleName(g.rule_id))} <span class="muted small">· Must-Have</span></span><span class="done-note">${evidenceChip(row(g.rule_id))}${note}</span></li>`;
   }).join("");
   const nice = r.rules.filter((x) => !x.must_have).map((x) =>
-    `<li><span>${esc(ruleName(x.rule_id))} <span class="muted small">· Nice-to-Have</span></span><span class="done-note">${statusChip(x)}<span class="muted small">Status only</span></span></li>`).join("");
+    `<li><span>${esc(ruleName(x.rule_id))} <span class="muted small">· Nice-to-Have</span></span><span class="done-note">${evidenceChip(x)}</span></li>`).join("");
   return `
   <section class="card" id="sec-fix" aria-labelledby="h-fix">
     <h2 id="h-fix">Insights</h2>
@@ -474,7 +477,7 @@ function renderReport(r) {
       <div class="panels" id="sec-verdict">${rankPanel(r, animate)}${verdictPanel(r, animate)}</div>
       ${groupedRules(r, animate)}
       ${whatToFix(r)}
-      ${transcriptSection(r)}
+      ${evidenceSection(r)}
       <section class="details-section" id="sec-details" aria-label="Run Details">${density(r)}${runDetails(r)}</section>
     </div>`;
   animateNow = false;
@@ -485,28 +488,12 @@ function renderReport(r) {
     why.setAttribute("aria-expanded", String(open));
     document.getElementById("why-text").hidden = !open;
   });
+  // Rule names (Requirements) and result chips (Insights) open that rule's evidence below without leaving the page.
+  app.querySelectorAll("a[data-rule]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    openEvidenceRule(a.dataset.rule);
+  }));
   wireSteps(r);
-}
-
-// ---------- Transcript (on the Overview, under Insights; moved from the Evidence page) ----------
-
-function transcriptSection(r) {
-  const transcript = r.rules.map((x) => `
-    <details class="t-row">
-      <summary><span>${esc(ruleName(x.rule_id))}</span>${statusChip(x)}</summary>
-      <dl>
-        <dt>Buyer Asked</dt><dd>${esc(x.question)}</dd>
-        <dt>Seller Answered</dt><dd>${x.published === false ? "<em>Not published.</em> " : ""}${esc(x.answer || x.error || "")}</dd>
-        <dt>Buyer's Judgment (Model Text)</dt><dd>${esc(x.verdict || "no verdict")}: ${esc(x.buyer_reason || "")}</dd>
-        ${x.follow_up ? `<dt>Buyer's Follow-Up (Model Text)</dt><dd>${esc(x.follow_up)}</dd>` : ""}
-        <dt>Passages the Seller Saw</dt><dd class="mono small">${esc(x.passages.join(", "))}</dd>
-      </dl>
-    </details>`).join("");
-  return `
-  <section class="card" id="sec-transcript" aria-labelledby="h-transcript">
-    <h2 id="h-transcript">Transcript</h2>
-    ${transcript}
-  </section>`;
 }
 
 // ---------- Plan area (inside Insights): steps in the plan, skipped steps, the plan PDF ----------
@@ -627,7 +614,8 @@ function quoteItems(rule) {
     </li>`).join("")}</ul>`;
 }
 
-function renderEvidence(r) {
+// Evidence: every quote per rule, checked against its cited page; on the Friction Findings page under Insights.
+function evidenceSection(r) {
   const q = quoteCounts(r.rules);
   const deciding = decidingRule(r);
   const cards = r.rules.map((x) => {
@@ -637,7 +625,7 @@ function renderEvidence(r) {
     <details class="card evidence-card${isDeciding ? " deciding" : ""}">
       <summary class="ev-head">
         <span class="status-dot dot-${s.key}" aria-hidden="true">${icon(STATUS_ICON[s.key])}</span>
-        <h2 id="ev-${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</h2>
+        <h3 id="ev-${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</h3>
         ${typeTag(x.must_have)}
         <span class="muted small">${x.quotes.length} ${x.quotes.length === 1 ? "quote" : "quotes"}</span>
         ${isDeciding ? decidingFlag : ""}
@@ -651,15 +639,15 @@ function renderEvidence(r) {
     </details>`;
   }).join("");
   const allOk = q.total > 0 && q.verified === q.total;
-  app.innerHTML = `
-    <div class="stack">
-      <header class="page-head">
-        <h1>Evidence</h1>
-        <p class="sub">${esc(r.vendor)} · ${esc(when(r.timestamp))}. Every quote below was checked against the page it cites.</p>
-        ${chip(allOk ? "met" : "partial", allOk ? "check" : "half", `${q.verified} of ${q.total} Quotes Verified`)}
-      </header>
-      ${cards}
-    </div>`;
+  return `
+  <section class="evidence-section" id="sec-evidence" aria-labelledby="h-evidence">
+    <div class="page-head">
+      <h2 id="h-evidence">Evidence</h2>
+      ${chip(allOk ? "met" : "partial", allOk ? "check" : "half", `${q.verified} of ${q.total} Quotes Verified`)}
+      <p class="sub">Every quote below was checked against the page it cites.</p>
+    </div>
+    ${cards}
+  </section>`;
 }
 
 // ---------- Run history ----------
@@ -754,7 +742,7 @@ function renderAbout() {
 
 function setNav(view) {
   const runPath = encodeURIComponent(currentRunId || "");
-  for (const tab of ["report", "evidence", "compare"]) {
+  for (const tab of ["report", "compare"]) {
     const el = document.getElementById(`tab-${tab}`);
     el.href = tab === "compare" ? "#compare" : `#${tab}/${runPath}`;
     el.setAttribute("aria-current", tab === view ? "page" : "false");
@@ -838,6 +826,11 @@ async function render() {
   const seq = ++renderSeq;  // a newer render wins if the view changes while a report is loading
   const old = decodeURIComponent(location.hash).match(/^#plan(?:\/([^/]*))?/);  // the Plan page moved into Insights
   if (old) history.replaceState(null, "", `#report/${encodeURIComponent(old[1] || currentRunId || "")}`);
+  const oldEv = decodeURIComponent(location.hash).match(/^#evidence(?:\/([^/]*))?(?:\/([^/]*))?/);  // Evidence moved onto Friction Findings
+  if (oldEv) {
+    const rule = oldEv[2] || "";
+    history.replaceState(null, "", `#report/${encodeURIComponent(oldEv[1] || currentRunId || "")}${rule ? `/${encodeURIComponent(rule)}` : ""}`);
+  }
   const route = parseRoute(decodeURIComponent(location.hash), VIEWS);
   if (route.runId && INDEX.runs.some((r) => r.run_id === route.runId)) currentRunId = route.runId;
   setNav(route.view);
@@ -858,11 +851,12 @@ async function render() {
     return;
   }
   if (seq !== renderSeq) return;
-  if (route.view === "evidence") { renderEvidence(r); if (route.anchor) openEvidenceRule(route.anchor); }
-  else renderReport(r);
+  renderReport(r);
+  if (route.anchor) openEvidenceRule(route.anchor);
+  else if (oldEv) document.getElementById("sec-evidence")?.scrollIntoView({ block: "start" });
 }
 
-// "#evidence/<run id>/<rule id>": open that rule's section and bring it into view.
+// "#report/<run id>/<rule id>": open that rule's evidence and bring it into view.
 function openEvidenceRule(ruleId) {
   const heading = document.getElementById(`ev-${ruleId}`);
   const card = heading?.closest("details");
