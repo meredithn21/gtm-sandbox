@@ -4,7 +4,7 @@
 
 const {
   GROUP_LABELS, byGateOrder, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
-  SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
+  SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
@@ -323,7 +323,14 @@ function whatToFix(r) {
     if (!g) {
       // Only an agent error gets a note; a met gate shows just its chip.
       const note = x.verdict === null || x.verdict === undefined ? `<span class="muted small">No verdict: an agent error, so re-run this gate</span>` : "";
-      return `<li class="gate-row"><span class="gate-row-name">${esc(ruleName(x.rule_id))}</span><span class="done-note">${evidenceChip(x)}${note}</span></li>`;
+      const added = stepDecision(mine[gateKey(x.rule_id)]).status === "In plan";
+      return `
+    <li class="gate-row" data-step="${esc(gateKey(x.rule_id))}">
+      <span class="gate-row-name">${esc(ruleName(x.rule_id))}</span>
+      <span class="done-note">${evidenceChip(x)}${note}
+        ${added ? `<button type="button" data-act="unplan" class="primary">Added to Plan · Remove</button>`
+                : `<button type="button" data-act="plan">Add to Plan</button>`}</span>
+    </li>`;
     }
     const count = progress.gates.find((p) => p.rule_id === g.rule_id);
     return `
@@ -570,8 +577,12 @@ function planArea(r, mine) {
   const model = planModel(r, mine);
   const p = reviewProgress(r, mine);
   const row = (id) => r.rules.find((x) => x.rule_id === id);
-  const n = model.order.length;
-  const inPlan = model.inPlan.map((g) => `
+  const n = model.order.length + model.inPlan.filter((g) => g.kind === "line").length;
+  const inPlan = model.inPlan.map((g) => g.kind === "line" ? `
+    <li class="plan-gate plan-line" data-step="${esc(gateKey(g.rule_id))}">
+      <div class="fix-head"><h4>${esc(ruleName(g.rule_id))}</h4>${statusChip(row(g.rule_id))}</div>
+      <div class="actions"><button type="button" data-act="unplan">Remove</button></div>
+    </li>` : `
     <li class="plan-gate">
       <div class="fix-head"><h4>${esc(ruleName(g.rule_id))}</h4>${statusChip(row(g.rule_id))}</div>
       <ol class="plan-steps">${g.steps.map((s) => `
@@ -597,10 +608,10 @@ function planArea(r, mine) {
     <section class="plan-area" aria-labelledby="h-plan">
       <div class="plan-area-head">
         <h3 id="h-plan">Your Plan</h3>
-        <span class="badge" aria-label="${n} ${n === 1 ? "step" : "steps"} added to the plan">${n}</span>
+        <span class="badge" aria-label="${n} ${n === 1 ? "item" : "items"} added to the plan">${n}</span>
         ${p.total ? `<span class="muted small">${p.decided} of ${p.total} ${p.total === 1 ? "step" : "steps"} decided</span>` : ""}
       </div>
-      ${inPlan ? `<ul class="plain plan-list">${inPlan}</ul>` : `<p class="muted">No steps added yet.${p.total ? " Add steps from the cards above." : ""}</p>`}
+      ${inPlan ? `<ul class="plain plan-list">${inPlan}</ul>` : `<p class="muted">Nothing added yet. Add steps or gates from the cards above.</p>`}
       ${skipped ? `<h4 class="skipped-head">Skipped</h4><ul class="plain skip-list">${skipped}</ul>` : ""}
       ${planButton(r, mine, "fix")}
     </section>`;
@@ -618,7 +629,8 @@ function planDocument(r, mine, generated, opts = {}) {
   const model = planModel(r, mine);
   const v = r.verdict;
   const row = (id) => r.rules.find((x) => x.rule_id === id);
-  const gates = model.inPlan.map((g) => `
+  const gates = model.inPlan.map((g) => g.kind === "line" ? `
+    <section class="pd-gate pd-line"><div class="pd-gate-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div></section>` : `
     <section class="pd-gate">
       <div class="pd-gate-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div>
       ${g.buyer_reason ? `<p class="pd-reason"><span class="label">Buyer's Note (Model Text)</span>${esc(g.buyer_reason)}</p>` : ""}
@@ -638,8 +650,8 @@ function planDocument(r, mine, generated, opts = {}) {
       ${pdfRuleGroups(r)}
       <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} required met · ${v.rule_coverage.met} of ${v.rule_coverage.total} rules met</p>
       ${intro ? `<p class="pd-intro">${intro}</p>` : ""}
-      <h2>Steps in the Plan</h2>
-      ${gates || `<p>No steps were added.</p>`}
+      <h2>In the Plan</h2>
+      ${gates || `<p>Nothing was added.</p>`}
       ${showSkipped ? `<h2>Skipped</h2>
       ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p>No steps were skipped.</p>`}` : ""}
       <footer class="pd-foot">
@@ -649,10 +661,11 @@ function planDocument(r, mine, generated, opts = {}) {
     </article>`;
 }
 
-// Full report: every step counted as "Add to Plan" for this document only; saved decisions are not touched.
+// Full report: every step and every gate counted as "Add to Plan" for this document only; saved decisions are not touched.
 function allStepsInPlan(r, mine) {
   const out = {};
   for (const g of r.improvements) for (const st of g.steps) out[st.id] = { ...(mine[st.id] || {}), status: "In plan", skip_reason: null };
+  for (const x of r.rules) out[gateKey(x.rule_id)] = { status: "In plan" };  // gates without steps: one line each
   return out;
 }
 
@@ -728,8 +741,8 @@ function evidenceSection(r) {
   <section class="evidence-section" id="sec-evidence" aria-labelledby="h-evidence">
     <div class="page-head">
       <h2 id="h-evidence">Evidence</h2>
-      ${chip(allOk ? "met" : "partial", allOk ? "check" : "half", `${q.verified} of ${q.total} Quotes Verified`)}
       <p class="sub">Every quote below was checked against the page it cites.</p>
+      ${chip(allOk ? "met" : "partial", allOk ? "check" : "half", `${q.verified} of ${q.total} Quotes Verified`)}
     </div>
     <div class="group-stack">${cards}</div>
   </section>`;

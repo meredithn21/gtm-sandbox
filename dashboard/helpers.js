@@ -232,13 +232,17 @@
   function canGeneratePlan(report, reviews) {
     if (!runComplete(report)) return { ok: false, reason: "This run is incomplete. Re-run it before making a plan." };
     const p = reviewProgress(report, reviews);
-    if (!p.total) return { ok: false, reason: "Nothing to plan: every required gate was met." };
+    if (!p.total && !planModel(report, reviews).inPlan.length) return { ok: false, reason: "Nothing to plan: every required gate was met." };
     const left = p.total - p.decided;
     if (left) return { ok: false, reason: `${left} ${left === 1 ? "step still needs" : "steps still need"} a decision.` };
     return { ok: true, reason: null };
   }
 
-  // The plan document's content, in order: steps in the plan grouped by gate, then skipped steps.
+  // A gate with no steps can be added to the plan whole; its decision is saved under this key.
+  const gateKey = (ruleId) => `gate:${ruleId}`;
+
+  // The plan document's content, in order: gates in the plan (in the canonical gate order), then skipped steps.
+  // A gate with steps lists its added steps (kind "steps"); a gate added whole is one line (kind "line").
   function planModel(report, reviews) {
     const saved = reviews || {};
     const inPlan = [], skipped = [];
@@ -257,16 +261,23 @@
         }
       });
       if (steps.length) {
-        inPlan.push({ rule_id: g.rule_id, must_have: g.must_have, buyer_reason: g.buyer_reason,
+        inPlan.push({ rule_id: g.rule_id, kind: "steps", must_have: g.must_have, buyer_reason: g.buyer_reason,
           steps: steps.map((s, i) => ({ ...s, number: i + 1 })) });
       }
     }
-    return { inPlan, skipped, order: inPlan.flatMap((g) => g.steps.map((s) => s.step_id)) };
+    const withSteps = new Set(planGates(report).map((g) => g.rule_id));
+    for (const r of report.rules || []) {
+      if (!withSteps.has(r.rule_id) && stepDecision(saved[gateKey(r.rule_id)]).status === "In plan") {
+        inPlan.push({ rule_id: r.rule_id, kind: "line", must_have: r.must_have, steps: [] });
+      }
+    }
+    const ordered = byGateOrder(inPlan);
+    return { inPlan: ordered, skipped, order: ordered.flatMap((g) => g.steps.map((s) => s.step_id)) };
   }
 
   const api = {
     GROUP_LABELS, GATE_ORDER, byGateOrder, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
-    SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
+    SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
   };
   root.Dash = api;
   if (typeof module !== "undefined") module.exports = api;

@@ -165,6 +165,19 @@ def plan_js(call, report=PLAN_REPORT, reviews=None):
 
 
 class ImprovementPlan(unittest.TestCase):
+    def test_gates_without_steps_join_the_plan_as_one_line_in_gate_order(self):
+        reviews = {**ALL_DECIDED, "gate:uptime": {"status": "In plan"}, "gate:security_cert": {"status": "In plan"},
+                   "gate:pricing": {"status": "In plan"}}  # pricing has steps, so its gate key is ignored
+        model = plan_js("planModel", reviews=reviews)
+        self.assertEqual([(g["rule_id"], g["kind"]) for g in model["inPlan"]],
+                         [("data_handling", "steps"), ("security_cert", "line"), ("pricing", "steps"), ("uptime", "line")])
+        self.assertEqual(model["order"], ["d1", "p1"])  # lines add no steps
+
+    def test_a_plan_of_only_gate_lines_can_be_generated(self):
+        report = {**PLAN_REPORT, "improvements": [{"rule_id": "security_cert", "must_have": True, "steps": []}]}
+        self.assertFalse(plan_js("canGeneratePlan", report=report)["ok"])
+        self.assertTrue(plan_js("canGeneratePlan", report=report, reviews={"gate:uptime": {"status": "In plan"}})["ok"])
+
     def test_legacy_statuses_count_as_undecided(self):
         decisions = run_js("""["Approved", "Rejected", "Edited", undefined].map(s => D.stepDecision({status: s}).status)""")
         self.assertEqual(decisions, ["To review"] * 4)

@@ -89,8 +89,8 @@ Five brand colors, each with one job. Everything else is a neutral or a status c
 
 | Token | Name | Hex | Job |
 |---|---|---|---|
-| `--vt-teal` | Vettro Teal | `#4BC6A8` | Primary. The robot, buttons, key shapes, highlighted chart series. Also the fill of the must-have group container in the report. Always carries Ink text, never white. |
-| `--vt-mint` | Bright Mint | `#8FE3CB` | Accent on dark. Overlines, links and highlights on Midnight Ink. Also the fill of the nice-to-have group container in the report (see Group containers below). |
+| `--vt-teal` | Vettro Teal | `#4BC6A8` | Primary. The robot, buttons, key shapes, highlighted chart series. Also the fill of the Required group container in the report. Always carries Ink text, never white. |
+| `--vt-mint` | Bright Mint | `#8FE3CB` | Accent on dark. Overlines, links and highlights on Midnight Ink. Also the fill of the Preferred group container in the report (see Group containers below). |
 | `--vt-ink` | Midnight Ink | `#100E19` | All text on light. Dark page and slide ground. |
 | `--vt-deep-teal` | Deep Teal | `#0B6B58` | Emphasis on light. Links, labels, pull quotes. Stands in for teal wherever colored text sits on a light background. |
 | `--vt-mist` | Mist | `#E7F7F2` | Tint. Panels, callouts, table stripes, code and quote blocks. |
@@ -120,7 +120,9 @@ Approved text pairings (WCAG 2.x contrast):
 
 **Never:** white text on teal (2.1:1), teal text on white or Paper (2.1:1), a second accent family (no violet, gold or blue), gradients, or new colors invented to fit a mood.
 
-**Group containers (report rules).** The report groups its rules in two rounded rectangles: must-haves on a Vettro Teal fill, nice-to-haves on a Bright Mint fill (16 px radius, 20 px padding). These are the only large teal and mint fills allowed, and they mean "category", never "result". Inside them: Midnight Ink text only, and white cards holding the rule name, its status chip and any tags. Never place status chips, Deep Teal, Slate or white text directly on the teal or mint fill. Layout details are in `REPORT-LAYOUT.md`.
+**Group containers (report rules).** The report groups its rules in two rounded rectangles: **Required** gates on a Vettro Teal fill, **Preferred** gates on a Bright Mint fill (16 px radius, 20 px padding). The same two containers appear in Requirements, Insights, Evidence, the Competition table's group header row and the PDF. These are the only large teal and mint fills allowed, and they mean "category", never "result". Inside them: Midnight Ink text only, and white cards holding the rule name, its status chip and any flags. Never place status chips, Deep Teal, Slate or white text directly on the teal or mint fill. Layout details are in `REPORT-LAYOUT.md`.
+
+**Gate terms and order.** In anything a person reads, the two groups are **Required** and **Preferred**, never "Must-Have" or "Nice-to-Have" (internal data keys such as `must_have` stay as they are). The labels and the one fixed order live in `GROUP_LABELS` and `GATE_ORDER` in `dashboard/helpers.js`: Required: Data Handling, Security Cert, Pricing; Preferred: Integration Docs, Uptime. Every list, table and PDF uses that order; never reorder by status or by deciding factor.
 
 Rough proportion on a page or slide: Paper and White about 55%, Ink about 22%, Teal about 11%, Mist about 8%, Deep Teal and Mint about 4%.
 
@@ -159,12 +161,12 @@ Where each appears in the report:
 | Rule partially met | amber chip "Partial" (never "Partial · Not Met") |
 | Verdict box on the Overview | the word "Not Met" in the display face, off-white, **no chip** |
 | Run History, Competition result, run switcher | red chip "Does Not Pass" |
-| Verdict when every must-have is met | green chip "Passes" |
+| Verdict when every required gate is met | green chip "Passes" |
 | Deciding factor | red tag "Deciding Factor" plus 2px `#D92D20` card border |
-| Fix first | red tag "Must-Have · Fix First" |
+| Fix first | red tag "Fix First" |
 | Draft fix | amber tag "Draft · Needs Marketer Approval" |
 | Simulated run | amber dot (`#B86E00`) plus the words "Simulated · Text Only" |
-| Must-Have, Nice-to-Have | neutral tag (`#E4E3EA` background, Ink text); a category, not a result |
+| Required, Preferred | the group containers (Teal, Mint); a category, not a result, and never a tag on a card or column |
 | Viewing Now | Mist background, Deep Teal text; navigation state, so brand colors |
 
 ---
@@ -203,12 +205,12 @@ Hierarchy (size / line height · letter spacing · color · slide size):
 
 Rules:
 - Michroma is wide. Use it only for Display, H1 and H2, at 28px or larger, in short titles. Never for body copy, buttons, table text or anything under 28px.
-- **Title Case** for headings, section titles, navigation and tab labels, button labels, dropdown labels, form labels, table headers, tags and chip labels ("Must-Have", "Nice-to-Have", "Deciding Factor", "Partial", "What to Fix", "How It Did, Rule by Rule", "Run Details"). Capitalize the first and last word and all major words; keep articles, short prepositions and conjunctions (a, an, the, and, or, but, of, in, on, to, by, for, at) lowercase unless first or last; capitalize both parts of hyphenated words. Keep AI, PDF, ID, Vettro, vendor names and run IDs as they are.
+- **Title Case** for headings, section titles, navigation and tab labels, button labels, dropdown labels, form labels, table headers, tags and chip labels ("Required", "Preferred", "Deciding Factor", "Partial", "What to Fix", "How It Did, Rule by Rule", "Run Details"). Capitalize the first and last word and all major words; keep articles, short prepositions and conjunctions (a, an, the, and, or, but, of, in, on, to, by, for, at) lowercase unless first or last; capitalize both parts of hyphenated words. Keep AI, PDF, ID, Vettro, vendor names and run IDs as they are.
 - Body copy, helper text, alert and status messages ("1 step still needs a decision."), quoted evidence, buyer explanations, step text and the tagline stay in **sentence case**.
 - Write Title Case strings directly. Never use CSS `text-transform: capitalize` (it capitalizes small words). Labels that come from data (rule names, part names) go through the `titleCase` helper in `dashboard/helpers.js` at display time; stored data is not changed.
 - All caps only for the Label style (the uppercase is CSS on top of a Title Case string).
 - Manrope has no italic. Emphasize with SemiBold or Bold. Never fake an italic.
-- Paragraphs: 60 to 75 characters per line, about 660px at 17px.
+- Paragraphs: 60 to 75 characters per line, about 660px at 17px. One exception: a section's intro line directly under its heading spans the full width of the card below it.
 - Quoted evidence, source paths, run IDs and file names are always IBM Plex Mono.
 - On dark: off-white `#F5F5F5` text, Bright Mint for small colored text.
 - PowerPoint and Word only show these fonts if installed on the viewing computer. Say so when delivering slides or docs.
@@ -221,6 +223,7 @@ Rules:
 - **Secondary button:** White fill, 1px `--vt-line-strong` border, Ink label.
 - **Link:** Deep Teal on light, Bright Mint on dark, underline on hover. A link is never green.
 - **Card:** White, 1px `--vt-line` border, 16px radius. Panels on Paper use Mist or `--vt-cloud` for contrast.
+- **Verdict container:** the Verdict and Ranking boxes sit in one Mist panel with a 2px Deep Teal outline, 24px radius.
 - **Page ground:** Paper. Dark sections: Midnight Ink with a 16 to 24px radius.
 - **Reading tip:** a Mist rectangle, 12 px radius, with an info icon, one short sentence and a 44 px dismiss button. It never hides by itself: it stays until the user dismisses it, and the choice is remembered in `localStorage`. Offer a way to bring it back.
 - **Group container:** see Color, Group containers.
