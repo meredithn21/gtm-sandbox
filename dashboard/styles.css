@@ -101,8 +101,9 @@ main:focus { outline: none; }
 /* Section intro text spans the full width of the card below it (user's choice over the 660px measure). */
 .sub { color: var(--vt-slate); margin: 0 0 20px; max-width: none; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-.page-head { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 8px 16px; }
+.page-head { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 8px 16px; }
 .page-head .sub { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+.page-head > .chip { white-space: normal; }
 .scroll { overflow-x: auto; }
 .page-loader { padding: 48px 0; color: var(--vt-slate); }
 
@@ -130,6 +131,12 @@ main:focus { outline: none; }
 /* One Mist container holds both titled boxes (BRAND.md: Mist for panels). */
 .panels { background: var(--vt-mist); border: 2px solid var(--vt-deep-teal); border-radius: var(--vt-radius-hero); padding: 20px 24px 24px; }
 @media (max-width: 599px) { .panels { padding: 16px; gap: 20px; } }
+/* Phones: only Vendor stays pinned (Rank scrolls away), so the gate columns keep room. */
+@media (max-width: 599px) {
+  table.compare .pin.pin-1 { position: static; }
+  table.compare .pin.pin-2 { left: 0; }
+  table.compare th[scope="row"] { min-width: 120px; }
+}
 .panel { display: flex; flex-direction: column; min-width: 0; }
 .panel-label { margin: 0 0 8px; }   /* Label style: Deep Teal, the brand's colored text on light */
 .dark-box {
@@ -197,6 +204,16 @@ main:focus { outline: none; }
   animation-delay: calc(4 * var(--vt-dur-stagger) + var(--vt-dur-base));
 }
 .evidence-card.deciding { position: relative; }
+/* Insights and Evidence: Required, then Preferred, stacked full width. */
+.group-stack { display: grid; gap: 16px; }
+.gate-items, .ev-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.fix.gate { background: var(--vt-white); }
+.gate-title { font: 700 22px/30px var(--vt-font-text); }
+.gate-row {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border: 1px solid var(--vt-line); border-radius: var(--radius-inner); background: var(--vt-white);
+}
+.gate-row-name { font-weight: 700; }
 .next { display: flex; justify-content: flex-end; margin: 12px 0 0; max-width: none; }
 .text-link { display: inline-flex; align-items: center; min-height: 44px; font: 700 15px/20px var(--vt-font-text); color: var(--vt-deep-teal); }
 
@@ -303,7 +320,7 @@ summary.ev-head::-webkit-details-marker { display: none; }
   transform: rotate(45deg); transition: transform var(--vt-dur-fast) var(--vt-ease-standard);
 }
 .evidence-card[open] .chev { transform: rotate(-135deg); margin-bottom: -4px; }
-.ev-head h3 { font: 700 22px/30px var(--vt-font-text); }   /* card title: under 28px, so Manrope, not Michroma */
+.ev-head h4 { font: 700 22px/30px var(--vt-font-text); }   /* card title: under 28px, so Manrope, not Michroma */
 .push { margin-left: auto; }
 .status-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
 .dot-met { background: var(--vt-met-tint); color: var(--vt-met-text); }
@@ -344,9 +361,27 @@ th, td { text-align: left; vertical-align: top; padding: 12px; border-bottom: 1p
 thead th { font-size: 15px; line-height: 23px; color: var(--vt-slate); font-weight: 700; }
 table.compare th, table.compare td { min-width: 96px; padding: 12px 10px; vertical-align: middle; }
 table.compare thead th { vertical-align: bottom; }
-table.compare thead .tag { margin-top: 4px; }
-table.compare .rank-cell, table.compare thead th:first-child { min-width: 64px; font-weight: 700; white-space: nowrap; }
+table.compare .rank-cell, table.compare thead th.pin-1 { width: 88px; min-width: 88px; max-width: 88px; font-weight: 700; white-space: nowrap; }
 table.compare th[scope="row"] { font-weight: 700; min-width: 136px; }
+/* Group row: Required and Preferred containers over their gate columns, styled like the Requirements groups. */
+table.compare .group-row > * { border-bottom: 0; padding: 0 4px 4px; }
+.col-group-box {
+  display: block; padding: 6px 12px; border-radius: var(--vt-radius-card);
+  font: 700 15px/23px var(--vt-font-text); color: var(--vt-ink); text-align: center;
+}
+/* Rank and Vendor stay pinned while the gate columns scroll under them. */
+table.compare .pin { position: sticky; z-index: 1; background: var(--vt-white); }
+table.compare .pin-1 { left: 0; }
+table.compare .pin-2 { left: 88px; }
+.scroll-frame { position: relative; }
+.scroll-frame.scrolled table.compare .pin-2 { box-shadow: inset -1px 0 0 var(--vt-line-strong); }
+/* Edge fade: there is more table to the right. */
+.scroll-frame::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 40px; pointer-events: none;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0), var(--vt-white));
+  opacity: 0; transition: opacity var(--vt-dur-fast) var(--vt-ease-standard);
+}
+.scroll-frame.more-right::after { opacity: 1; }
 table.compare th[scope="row"] .tag { margin-left: 4px; }
 table.compare tbody tr:last-child > * { border-bottom: 0; }
 /* The vendor this report is about: a Mist row (BRAND.md: Mist for table stripes) plus a "This Report" tag. */
@@ -439,7 +474,7 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .overview > .panels { order: 1; }
   .overview > .side-pane { order: 2; margin: -8px 0 -4px; gap: 12px; }
   .pane-toggle { display: none; }
-  .pane-top { gap: 0; }
+  .pane-top { gap: 0; grid-template-columns: minmax(0, 1fr); }   /* the link row scrolls inside, never widens the page */
   .toc-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .section-index a { border: 1px solid var(--vt-line); background: var(--vt-white); }
   .section-index a[aria-current="location"] { border-color: var(--vt-mist); background: var(--vt-mist); }
@@ -490,9 +525,13 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .pd h2 { font: 700 14pt/1.3 var(--vt-font-text); margin: 18pt 0 8pt; }
   .pd h3 { font: 700 12pt/1.3 var(--vt-font-text); }
   .pd-meta { margin: 6pt 0 0; color: var(--vt-slate); }
-  .pd-rules { display: grid; gap: 6pt; margin: 0 0 12pt; break-inside: avoid; }
+  .pd-rules { display: flex; gap: 8pt; margin: 0 0 12pt; break-inside: avoid; }
+  .pd .group { padding: 8pt; gap: 6pt; border-radius: 10pt; grid-template-rows: auto 1fr; }
+  .pd .group-head h3 { font-size: 10pt; line-height: 1.3; }
+  .pd .group-count { font-size: 8.5pt; line-height: 1.3; }
+  .pd-cards { display: grid; gap: 6pt; }
   .pd .rule-card { padding: 8pt; border-radius: 8pt; gap: 5pt; }
-  .pd .rule-card h3 { font-size: 10.5pt; line-height: 1.25; }
+  .pd .rule-card h4 { font-size: 10.5pt; line-height: 1.25; }
   .pd .rule-card .tag { font-size: 7.5pt; line-height: 1.3; padding: 1pt 5pt; }
   .pd .rule-card .chip { font-size: 7.5pt; padding: 2pt 6pt; gap: 3pt; white-space: normal; }
   .pd .rule-card .ico { width: 10px; height: 10px; }

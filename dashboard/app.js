@@ -3,7 +3,7 @@
 // Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
 const {
-  titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
+  GROUP_LABELS, byGateOrder, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
   SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
 } = window.Dash;
 
@@ -50,7 +50,6 @@ function statusChip(rule) {
 }
 const verdictChip = (decision) => decision === "shortlisted"
   ? chip("met", "check", verdictLabel(decision)) : chip("not-met", "x", verdictLabel(decision));
-const typeTag = (mustHave) => `<span class="tag">${mustHave ? "Must-Have" : "Nice-to-Have"}</span>`;
 const decidingFlag = `<span class="tag tag-fail">${icon("flag")}Deciding Factor</span>`;
 
 // Browser storage can be missing or blocked (private windows, cleared data), so every access is guarded.
@@ -113,7 +112,7 @@ function rankPanel(r, animate) {
     <div class="dark-box rank-box${animate ? " vt-reveal" : ""}" style="--i:1">
       <p class="rank-num">${big}</p>
       <p class="rank-of">${line}</p>
-      <p class="rank-how">Ranked by must-haves met, then rules met. Ties share a rank.</p>
+      <p class="rank-how">Ranked by required gates met, then rules met. Ties share a rank.</p>
       ${me ? `<a class="dark-link" href="#sec-competition" data-jump="sec-competition">See the Comparison ↓</a>` : ""}
     </div>
   </section>`;
@@ -132,7 +131,7 @@ function verdictPanel(r, animate) {
       <button type="button" class="see-why" aria-expanded="false" aria-controls="why-text">See Why ${icon("caret")}</button>
       <div id="why-text" class="why-text" hidden><p>${esc(decidingSentence(r))}</p></div>
       <ul class="scoreboard">
-        <li><span class="num">${v.must_have_coverage.met} of ${v.must_have_coverage.total}</span><span class="lbl">Must-Haves Met</span></li>
+        <li><span class="num">${v.must_have_coverage.met} of ${v.must_have_coverage.total}</span><span class="lbl">Required Met</span></li>
         <li><span class="num">${v.rule_coverage.met} of ${v.rule_coverage.total}</span><span class="lbl">Rules Met</span></li>
         <li><span class="num">${q.verified}/${q.total}</span><span class="lbl">Quotes Verified</span></li>
       </ul>
@@ -182,6 +181,19 @@ function wireSectionIndex() {
   SECTIONS.forEach(([id]) => { const el = document.getElementById(id); if (el) spy.observe(el); });
 }
 
+// A Required (teal) or Preferred (mint) container: its label, "{x} of {y} met", then white cards inside.
+function groupShell(kind, id, rules, inner, attrs = "") {
+  const met = rules.filter((x) => x.met).length;
+  return `
+    <section class="group group-${kind}" aria-labelledby="${id}"${attrs}>
+      <div class="group-head"><h3 id="${id}">${GROUP_LABELS[kind]}</h3><span class="group-count">${met} of ${rules.length} met</span></div>
+      ${inner}
+    </section>`;
+}
+
+// The page's rules split into the two groups, each in the canonical gate order.
+const splitRules = (r) => ({ must: byGateOrder(r.rules.filter((x) => x.must_have)), nice: byGateOrder(r.rules.filter((x) => !x.must_have)) });
+
 function groupBox(kind, title, rules, met, r, deciding, i, animate) {
   if (!rules.length) return "";
   const cards = rules.map((x) => `
@@ -202,28 +214,34 @@ function groupedRules(r, animate) {
   return `
   <section class="rules-section" id="sec-rules" aria-labelledby="h-rules">
     <h2 id="h-rules">Requirements</h2>
-    <p class="sub">A vendor passes only when it meets every must-have.</p>
+    <p class="sub">A vendor passes only when it meets every required gate.</p>
     <div class="groups${animate ? " animate-groups" : ""}" style="--max:${Math.max(g.must.length, g.nice.length)}">
-      ${groupBox("must", "Must-Haves", g.must, g.mustMet, r, g.deciding, 2, animate)}
-      ${groupBox("nice", "Nice-to-Haves", g.nice, g.niceMet, r, g.deciding, 3, animate)}
+      ${groupBox("must", GROUP_LABELS.must, g.must, g.mustMet, r, g.deciding, 2, animate)}
+      ${groupBox("nice", GROUP_LABELS.nice, g.nice, g.niceMet, r, g.deciding, 3, animate)}
     </div>
     <p class="next"><a class="text-link" href="#sec-evidence" data-jump="sec-evidence">See the Evidence ↓</a></p>
   </section>`;
 }
 
-// One card per rule: type tag, name, status chip; the rule that decided a rejection is flagged.
-function ruleCardItems(r, animate = false) {
+// The PDF's rule summary: Required and Preferred containers, cards in the canonical order; the deciding rule is flagged.
+function pdfRuleGroups(r) {
   const deciding = decidingRule(r);
-  return r.rules.map((x, i) => {
+  const cards = (rules) => rules.map((x) => {
     const isDeciding = deciding && deciding.rule_id === x.rule_id;
-    const motion = animate ? ` vt-reveal" style="--i:${Math.min(i + 1, 7)}` : "";  // verdict chip is --i:0; never above 7
     return `
-    <article class="rule-card${isDeciding ? " deciding" : ""}${motion}">
-      <div class="rule-top">${typeTag(x.must_have)}${isDeciding ? decidingFlag : ""}</div>
-      <h3>${esc(ruleName(x.rule_id))}</h3>
-      ${statusChip(x)}
-    </article>`;
+      <article class="rule-card${isDeciding ? " deciding" : ""}">
+        ${isDeciding ? `<div class="rule-top">${decidingFlag}</div>` : ""}
+        <h4>${esc(ruleName(x.rule_id))}</h4>
+        ${statusChip(x)}
+      </article>`;
   }).join("");
+  const g = splitRules(r);
+  return `
+    <div class="pd-rules">
+      ${["must", "nice"].filter((k) => g[k].length).map((k) => groupShell(k, `pd-g-${k}`, g[k],
+        `<div class="pd-cards" style="grid-template-columns: repeat(${g[k].length}, minmax(0, 1fr))">${cards(g[k])}</div>`,
+        ` style="flex: ${g[k].length} 1 0"`)).join("")}
+    </div>`;
 }
 
 // ---------- Improvement steps: Add to plan, or Skip with a reason ----------
@@ -295,38 +313,41 @@ function planButton(r, mine, where) {
 
 function whatToFix(r) {
   const mine = loadReviews()[r.run_id] || {};
-  const row = (id) => r.rules.find((x) => x.rule_id === id);
   // A result chip that opens the rule's card in the Evidence section below.
   const evidenceChip = (x) => `<a class="chip-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}"><span class="sr-only">See the evidence for ${esc(ruleName(x.rule_id))}: </span>${statusChip(x)}</a>`;
   const progress = reviewProgress(r, mine);
-  const gates = sortFixes(r.improvements);
-  const blocks = gates.filter((g) => g.steps.length).map((g) => {
+  const fixFor = (id) => r.improvements.find((g) => g.rule_id === id && g.steps.length);
+  // An unmet required gate gets its steps; every other gate gets one row with its result chip.
+  const gateItem = (x) => {
+    const g = fixFor(x.rule_id);
+    if (!g) {
+      // Only an agent error gets a note; a met gate shows just its chip.
+      const note = x.verdict === null || x.verdict === undefined ? `<span class="muted small">No verdict: an agent error, so re-run this gate</span>` : "";
+      return `<li class="gate-row"><span class="gate-row-name">${esc(ruleName(x.rule_id))}</span><span class="done-note">${evidenceChip(x)}${note}</span></li>`;
+    }
     const count = progress.gates.find((p) => p.rule_id === g.rule_id);
     return `
     <li class="fix gate">
       <div class="fix-head">
-        <h3>${esc(ruleName(g.rule_id))}</h3>
-        <span class="tag tag-fail">Must-Have · Fix First</span>
+        <h4 class="gate-title">${esc(ruleName(g.rule_id))}</h4>
+        <span class="tag tag-fail">Fix First</span>
         <span class="muted small">${count.decided} of ${count.total} decided</span>
-        ${statusChip(row(g.rule_id))}
+        ${statusChip(x)}
       </div>
       <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, mine[st.id] || {})).join("")}</ol>
       <details class="why"><summary>Why the Buyer Agent Flagged It</summary><p><span class="label">Buyer's Note (Model Text)</span> ${esc(g.buyer_reason || "—")}</p></details>
     </li>`;
-  }).join("");
-  const done = gates.filter((g) => !g.steps.length).map((g) => {
-    // Only an agent error gets a note; a met gate shows just its chip.
-    const note = g.verdict === null ? `<span class="muted small">No verdict: an agent error, so re-run this gate</span>` : "";
-    return `<li><span>${esc(ruleName(g.rule_id))} <span class="muted small">· Must-Have</span></span><span class="done-note">${evidenceChip(row(g.rule_id))}${note}</span></li>`;
-  }).join("");
-  const nice = r.rules.filter((x) => !x.must_have).map((x) =>
-    `<li><span>${esc(ruleName(x.rule_id))} <span class="muted small">· Nice-to-Have</span></span><span class="done-note">${evidenceChip(x)}</span></li>`).join("");
+  };
+  const g = splitRules(r);
+  const anyFix = r.improvements.some((x) => x.steps.length);
+  const groups = ["must", "nice"].filter((k) => g[k].length)
+    .map((k) => groupShell(k, `fx-g-${k}`, g[k], `<ul class="gate-items">${g[k].map(gateItem).join("")}</ul>`)).join("");
   return `
   <section class="card" id="sec-fix" aria-labelledby="h-fix">
     <h2 id="h-fix">Insights</h2>
-    <p class="sub">For each must-have gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Add each step to your plan, or skip it with a reason.</p>
-    ${blocks ? `<ul class="fixes">${blocks}</ul>` : `<p class="muted">Nothing to fix: every must-have gate was met.</p>`}
-    ${done || nice ? `<ul class="plain gate-list">${done}${nice}</ul>` : ""}
+    <p class="sub">For each required gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Add each step to your plan, or skip it with a reason.</p>
+    ${anyFix ? "" : `<p class="muted">Nothing to fix: every required gate was met.</p>`}
+    <div class="group-stack">${groups}</div>
     ${planArea(r, mine)}
     <p class="muted small save-note" id="save-note">Decisions are saved in this browser only.</p>
   </section>`;
@@ -525,6 +546,22 @@ function renderReport(r) {
     openEvidenceRule(a.dataset.rule);
   }));
   wireSteps(r);
+  wireScrollCues();
+}
+
+// Wide tables scroll inside their card: an edge fade shows there is more to the right, and a line
+// marks the pinned Rank and Vendor columns once the table has scrolled.
+function wireScrollCues() {
+  app.querySelectorAll(".scroll-frame").forEach((frame) => {
+    const box = frame.querySelector(".scroll");
+    const update = () => {
+      frame.classList.toggle("more-right", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+      frame.classList.toggle("scrolled", box.scrollLeft > 0);
+    };
+    box.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(box);
+    update();
+  });
 }
 
 // ---------- Plan area (inside Insights): steps in the plan, skipped steps, the plan PDF ----------
@@ -598,8 +635,8 @@ function planDocument(r, mine, generated, opts = {}) {
         <h1>${heading}</h1>
         <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}<br><span class="mono">${esc(r.run_id)}</span></p>
       </header>
-      <div class="pd-rules" style="grid-template-columns: repeat(${r.rules.length}, minmax(0, 1fr))">${ruleCardItems(r)}</div>
-      <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} must-haves met</p>
+      ${pdfRuleGroups(r)}
+      <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} required met · ${v.rule_coverage.met} of ${v.rule_coverage.total} rules met</p>
       ${intro ? `<p class="pd-intro">${intro}</p>` : ""}
       <h2>Steps in the Plan</h2>
       ${gates || `<p>No steps were added.</p>`}
@@ -664,15 +701,14 @@ function quoteItems(rule) {
 function evidenceSection(r) {
   const q = quoteCounts(r.rules);
   const deciding = decidingRule(r);
-  const cards = r.rules.map((x) => {
+  const card = (x) => {
     const s = ruleStatus(x);
     const isDeciding = deciding && deciding.rule_id === x.rule_id;
     return `
     <details class="card evidence-card${isDeciding ? " deciding" : ""}">
       <summary class="ev-head">
         <span class="status-dot dot-${s.key}" aria-hidden="true">${icon(STATUS_ICON[s.key])}</span>
-        <h3 id="ev-${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</h3>
-        ${typeTag(x.must_have)}
+        <h4 id="ev-${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</h4>
         <span class="muted small">${x.quotes.length} ${x.quotes.length === 1 ? "quote" : "quotes"}</span>
         ${isDeciding ? decidingFlag : ""}
         <span class="push">${statusChip(x)}</span>
@@ -683,7 +719,10 @@ function evidenceSection(r) {
         ${x.buyer_reason ? `<p class="buyer-note${isDeciding ? " pull" : ""}"><span class="label">Buyer's Note (Model Text)</span> ${esc(x.buyer_reason)}</p>` : ""}
       </div>
     </details>`;
-  }).join("");
+  };
+  const g = splitRules(r);
+  const cards = ["must", "nice"].filter((k) => g[k].length)
+    .map((k) => groupShell(k, `ev-g-${k}`, g[k], `<div class="ev-cards">${g[k].map(card).join("")}</div>`)).join("");
   const allOk = q.total > 0 && q.verified === q.total;
   return `
   <section class="evidence-section" id="sec-evidence" aria-labelledby="h-evidence">
@@ -692,7 +731,7 @@ function evidenceSection(r) {
       ${chip(allOk ? "met" : "partial", allOk ? "check" : "half", `${q.verified} of ${q.total} Quotes Verified`)}
       <p class="sub">Every quote below was checked against the page it cites.</p>
     </div>
-    ${cards}
+    <div class="group-stack">${cards}</div>
   </section>`;
 }
 
@@ -711,7 +750,7 @@ function renderHistory() {
       </div>
       ${verdictChip(run.decision)}
       <dl class="h-stats">
-        <div><dt>Must-Haves Met</dt><dd>${c.mustMet}/${c.mustTotal}</dd></div>
+        <div><dt>Required Met</dt><dd>${c.mustMet}/${c.mustTotal}</dd></div>
         <div><dt>Rules Met</dt><dd>${c.met}/${c.total}</dd></div>
       </dl>
       <a class="button" href="#report/${encodeURIComponent(run.run_id)}" aria-label="Open report for ${esc(run.vendor)}, ${esc(when(run.timestamp))}">Open Report</a>
@@ -735,19 +774,25 @@ function competitionSection() {
   const rows = standings(INDEX);
   const ranked = rows.some((x) => x.rank !== null);
   const mine = INDEX.runs.find((x) => x.run_id === currentRunId)?.vendor_folder;  // the vendor this report is about
-  const head = INDEX.rules.map((rule) => `<th scope="col">${esc(ruleName(rule.id))}<br>${typeTag(rule.must_have)}</th>`).join("");
+  const rules = byGateOrder(INDEX.rules, (rule) => rule.id);
+  const head = rules.map((rule) => `<th scope="col">${esc(ruleName(rule.id))}</th>`).join("");
+  // Group row: one Required and one Preferred container over their gate columns.
+  const span = (kind) => {
+    const n = rules.filter((rule) => (kind === "must") === Boolean(rule.must_have)).length;
+    return n ? `<th scope="colgroup" colspan="${n}" class="col-group"><span class="col-group-box group-${kind}">${GROUP_LABELS[kind]}</span></th>` : "";
+  };
   const body = rows.map((v) => {
     const isMine = v.folder === mine;
     const rank = v.rank === null ? "—" : `${v.tied ? "Tied " : ""}${ordinal(v.rank)}`;
-    const cells = INDEX.rules.map((rule) => {
+    const cells = rules.map((rule) => {
       const cell = v.run?.rules[rule.id];
       return cell ? `<td>${statusChip(cell)}</td>` : `<td class="muted">—</td>`;
     }).join("");
     const result = v.run ? verdictChip(v.run.decision) : `<span class="muted">Not run yet</span>`;
     return `
     <tr${isMine ? ' class="is-mine"' : ""}>
-      <td class="rank-cell">${rank}</td>
-      <th scope="row">${esc(v.name)}${v.role === "practice" ? ` <span class="tag">Practice</span>` : ""}${isMine ? ` <span class="tag tag-accent">This Report</span>` : ""}</th>
+      <td class="rank-cell pin pin-1">${rank}</td>
+      <th scope="row" class="pin pin-2">${esc(v.name)}${v.role === "practice" ? ` <span class="tag">Practice</span>` : ""}${isMine ? ` <span class="tag tag-accent">This Report</span>` : ""}</th>
       ${cells}
       <td>${result}</td>
     </tr>`;
@@ -756,12 +801,15 @@ function competitionSection() {
   <section class="competition-section" id="sec-competition" aria-labelledby="h-competition">
     <div class="page-head">
       <h2 id="h-competition">Competition</h2>
-      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then must-haves met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is the practice vendor for tuning the keyword baseline and is never ranked.</p>
+      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then required gates met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is the practice vendor for tuning the keyword baseline and is never ranked.</p>
     </div>
-    <div class="card"><div class="scroll"><table class="compare">
-      <thead><tr><th scope="col">Rank</th><th scope="col">Vendor</th>${head}<th scope="col">Result</th></tr></thead>
+    <div class="card"><div class="scroll-frame"><div class="scroll"><table class="compare">
+      <thead>
+        <tr class="group-row"><td class="pin pin-1" colspan="2"></td>${span("must")}${span("nice")}<td></td></tr>
+        <tr><th scope="col" class="pin pin-1">Rank</th><th scope="col" class="pin pin-2">Vendor</th>${head}<th scope="col">Result</th></tr>
+      </thead>
       <tbody>${body}</tbody>
-    </table></div></div>
+    </table></div></div></div>
   </section>`;
 }
 

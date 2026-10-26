@@ -45,8 +45,8 @@ class DashboardHelpers(unittest.TestCase):
 
     def test_title_case(self):
         cases = {
-            "must-have": "Must-Have",
-            "nice-to-have": "Nice-to-Have",
+            "follow-up": "Follow-Up",
+            "state-of-the-art": "State-of-the-Art",
             "draft · needs marketer approval": "Draft · Needs Marketer Approval",
             "what to fix": "What to Fix",
             "how it did, rule by rule": "How It Did, Rule by Rule",
@@ -73,7 +73,7 @@ class DashboardHelpers(unittest.TestCase):
                          ["Met", "Partial", "Not Met", "Not Met", "No Verdict"])
         self.assertTrue(all(s["icon"] for s in statuses))
 
-    def test_deciding_rule_is_the_first_unmet_must_have(self):
+    def test_deciding_rule_is_the_first_unmet_required_gate(self):
         report = json.dumps(REPORT)
         self.assertEqual(run_js(f"D.decidingRule({report}).rule_id"), "data_handling")
         passing = json.dumps({**REPORT, "verdict": {"decision": "shortlisted", "complete": True}})
@@ -81,7 +81,7 @@ class DashboardHelpers(unittest.TestCase):
 
     def test_deciding_sentence_uses_the_buyer_reason_and_never_mentions_rounds(self):
         sentence = run_js(f"D.decidingSentence({json.dumps(REPORT)})")
-        self.assertEqual(sentence, "The buyer rejected this vendor on data handling, a must-have: No regions named.")
+        self.assertEqual(sentence, "The buyer rejected this vendor on data handling, a required gate: No regions named.")
         self.assertNotIn("round", sentence.lower())
 
     def test_deciding_sentence_for_an_overruled_pass(self):
@@ -119,19 +119,25 @@ class DashboardHelpers(unittest.TestCase):
         self.assertEqual([r["rule_id"] for r in groups["nice"]], ["uptime"])
         self.assertEqual((groups["mustMet"], groups["niceMet"], groups["deciding"]), (1, 0, "data_handling"))
 
-    def test_rule_groups_keep_order_when_the_vendor_passes(self):
+    def test_rule_groups_use_the_canonical_order_when_the_vendor_passes(self):
         passing = {**REPORT, "verdict": {"decision": "shortlisted", "complete": True}}
         groups = run_js(f"D.ruleGroups({json.dumps(passing)})")
-        self.assertEqual([r["rule_id"] for r in groups["must"]], ["security_cert", "data_handling", "pricing"])
+        self.assertEqual([r["rule_id"] for r in groups["must"]], ["data_handling", "security_cert", "pricing"])
         self.assertIsNone(groups["deciding"])
+
+    def test_gate_order_and_labels(self):
+        self.assertEqual(run_js("D.GROUP_LABELS"), {"must": "Required", "nice": "Preferred"})
+        rules = [{"rule_id": x} for x in ["security_cert", "pricing", "integration_docs", "uptime", "data_handling", "other"]]
+        self.assertEqual([r["rule_id"] for r in run_js(f"D.byGateOrder({json.dumps(rules)})")],
+                         ["data_handling", "security_cert", "pricing", "integration_docs", "uptime", "other"])
 
     def test_verdict_summary(self):
         self.assertEqual(run_js(f"D.verdictSummary({json.dumps(REPORT)})"),
-                         {"chip": {"key": "not-met", "label": "Failed a Must-Have"},
+                         {"chip": {"key": "not-met", "label": "Failed a Required Gate"},
                           "sentence": "Deciding rule: Data Handling."})
         passing = {**REPORT, "verdict": {"decision": "shortlisted", "complete": True}}
         self.assertEqual(run_js(f"D.verdictSummary({json.dumps(passing)})")["chip"],
-                         {"key": "met", "label": "Every Must-Have Met"})
+                         {"key": "met", "label": "Every Required Gate Met"})
         incomplete = {**REPORT, "verdict": {"decision": "rejected", "complete": False}}
         self.assertEqual(run_js(f"D.verdictSummary({json.dumps(incomplete)})")["chip"]["label"], "Run Incomplete")
 
@@ -167,8 +173,8 @@ class ImprovementPlan(unittest.TestCase):
 
     def test_progress_counts_per_gate(self):
         progress = plan_js("reviewProgress", reviews={"p1": {"status": "In plan"}})
-        self.assertEqual(progress["gates"], [{"rule_id": "pricing", "decided": 1, "total": 2},
-                                             {"rule_id": "data_handling", "decided": 0, "total": 1}])
+        self.assertEqual(progress["gates"], [{"rule_id": "data_handling", "decided": 0, "total": 1},
+                                             {"rule_id": "pricing", "decided": 1, "total": 2}])
 
     def test_not_ok_with_an_undecided_step(self):
         result = plan_js("canGeneratePlan", reviews={"p1": {"status": "In plan"}, "p2": {"status": "In plan"}})
@@ -200,16 +206,16 @@ class ImprovementPlan(unittest.TestCase):
     def test_not_ok_with_zero_steps(self):
         report = {**PLAN_REPORT, "improvements": [{"rule_id": "pricing", "must_have": True, "steps": []}]}
         self.assertEqual(plan_js("canGeneratePlan", report=report)["reason"],
-                         "Nothing to plan: every must-have gate was met.")
+                         "Nothing to plan: every required gate was met.")
 
-    def test_plan_model_orders_must_haves_first_and_uses_edited_text(self):
+    def test_plan_model_uses_the_canonical_order_and_edited_text(self):
         report = {**PLAN_REPORT, "improvements": [
             {"rule_id": "uptime", "must_have": False, "steps": [step("u1")]}] + PLAN_REPORT["improvements"]}
         reviews = {**ALL_DECIDED, "u1": {"status": "In plan"}}
         model = plan_js("planModel", report=report, reviews=reviews)
-        self.assertEqual([g["rule_id"] for g in model["inPlan"]], ["pricing", "data_handling", "uptime"])
-        self.assertEqual(model["order"], ["p1", "d1", "u1"])
-        data = model["inPlan"][1]["steps"][0]
+        self.assertEqual([g["rule_id"] for g in model["inPlan"]], ["data_handling", "pricing", "uptime"])
+        self.assertEqual(model["order"], ["d1", "p1", "u1"])
+        data = model["inPlan"][0]["steps"][0]
         self.assertEqual((data["text"], data["note"], data["number"]), ("Name the EU region.", "Legal agrees.", 1))
         self.assertEqual([(s["step_id"], s["skip_reason"]) for s in model["skipped"]], [("p2", "not_priority")])
 

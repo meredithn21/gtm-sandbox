@@ -27,6 +27,21 @@
     }).join("");
   }
 
+  // The two gate groups: their labels and the one fixed order every list, table and PDF uses.
+  // Group membership still comes from each rule's must_have flag; this only names and orders them.
+  const GROUP_LABELS = { must: "Required", nice: "Preferred" };
+  const GATE_ORDER = {
+    must: ["data_handling", "security_cert", "pricing"],
+    nice: ["integration_docs", "uptime"],
+  };
+  const GATE_SEQUENCE = [...GATE_ORDER.must, ...GATE_ORDER.nice];
+
+  // Items in the canonical gate order; ids not in it follow, in their original order.
+  function byGateOrder(items, idOf = (x) => x.rule_id) {
+    const pos = (x) => { const i = GATE_SEQUENCE.indexOf(idOf(x)); return i === -1 ? GATE_SEQUENCE.length : i; };
+    return items.map((x, i) => [x, i]).sort((a, b) => (pos(a[0]) - pos(b[0])) || (a[1] - b[1])).map(([x]) => x);
+  }
+
   // "data_handling" -> "Data Handling"
   function ruleName(id) {
     return titleCase(String(id || "").replace(/_/g, " "));
@@ -40,7 +55,7 @@
     return { key: "not-met", icon: "✕", label: "Not Met" };
   }
 
-  // The must-have that decided a rejection: the first one not met, in rulebook order.
+  // The required gate that decided a rejection: the first one not met, in rulebook order.
   function decidingRule(report) {
     if (report.verdict.decision !== "rejected") return null;
     return report.rules.find((r) => r.must_have && !r.met) || null;
@@ -67,15 +82,15 @@
       return "The run is incomplete: an agent reply was missing, so the vendor can't pass.";
     }
     const rule = decidingRule(report);
-    if (!rule) return "The buyer found every must-have met, each backed by a quote verified on the vendor's page.";
+    if (!rule) return "The buyer found every required gate met, each backed by a quote verified on the vendor's page.";
     const name = ruleName(rule.rule_id).toLowerCase();
     const why = rule.verdict === "pass"
       ? "the buyer accepted it, but none of the seller's quotes could be found on the cited page."
       : (rule.buyer_reason || rule.error || "no reason was recorded.");
-    return `The buyer rejected this vendor on ${name}, a must-have: ${why}`;
+    return `The buyer rejected this vendor on ${name}, a required gate: ${why}`;
   }
 
-  // Must-haves met and rules met for a run listed in index.json.
+  // Required gates met and rules met for a run listed in index.json.
   function runCounts(indexRun) {
     const rules = Object.values(indexRun.rules || {});
     const must = rules.filter((r) => r.must_have);
@@ -85,9 +100,9 @@
     };
   }
 
-  // Must-haves first; otherwise keep the rulebook order.
+  // Required gates first, each group in the canonical gate order.
   function sortFixes(fixes) {
-    return fixes.map((f, i) => [f, i])
+    return byGateOrder(fixes).map((f, i) => [f, i])
       .sort((a, b) => (b[0].must_have - a[0].must_have) || (a[1] - b[1]))
       .map(([f]) => f);
   }
@@ -99,14 +114,12 @@
     return { view: known ? view : views[0], runId: (known && runId) || null, anchor: (known && anchor) || null };
   }
 
-  // Rules split into the report's two group containers; the deciding rule leads its group.
+  // Rules split into the report's two group containers (Required, Preferred), each in the canonical
+  // gate order. The deciding rule is flagged, never moved.
   function ruleGroups(report) {
     const deciding = decidingRule(report);
-    const lead = (rules) => rules.map((r, i) => [r, i])
-      .sort((a, b) => ((deciding && b[0].rule_id === deciding.rule_id) - (deciding && a[0].rule_id === deciding.rule_id)) || (a[1] - b[1]))
-      .map(([r]) => r);
-    const must = lead(report.rules.filter((r) => r.must_have));
-    const nice = lead(report.rules.filter((r) => !r.must_have));
+    const must = byGateOrder(report.rules.filter((r) => r.must_have));
+    const nice = byGateOrder(report.rules.filter((r) => !r.must_have));
     return {
       must, nice,
       mustMet: must.filter((r) => r.met).length,
@@ -121,8 +134,8 @@
       return { chip: { key: "not-met", label: "Run Incomplete" }, sentence: decidingSentence(report) };
     }
     const rule = decidingRule(report);
-    if (!rule) return { chip: { key: "met", label: "Every Must-Have Met" }, sentence: "Each must-have is backed by a verified quote." };
-    return { chip: { key: "not-met", label: "Failed a Must-Have" }, sentence: `Deciding rule: ${ruleName(rule.rule_id)}.` };
+    if (!rule) return { chip: { key: "met", label: "Every Required Gate Met" }, sentence: "Each required gate is backed by a verified quote." };
+    return { chip: { key: "not-met", label: "Failed a Required Gate" }, sentence: `Deciding rule: ${ruleName(rule.rule_id)}.` };
   }
 
   // 1 -> "1st", 2 -> "2nd", 11 -> "11th", 23 -> "23rd"
@@ -133,7 +146,7 @@
   }
 
   // Rank vendors on the Competition data: each vendor's latest run, leaving out the practice vendor
-  // and incomplete runs. Passes first, then more must-haves met, then more rules met. Ties share a rank.
+  // and incomplete runs. Passes first, then more required gates met, then more rules met. Ties share a rank.
   function rankVendors(index) {
     const practice = new Set((index.vendors || []).filter((v) => v.role === "practice").map((v) => v.folder));
     const latest = {};
@@ -192,7 +205,7 @@
     return { status: "To review", skip_reason: null };
   }
 
-  // Gates that have steps, must-haves first.
+  // Gates that have steps, in the canonical gate order.
   function planGates(report) {
     return sortFixes(report.improvements || []).filter((g) => g.steps.length);
   }
@@ -219,7 +232,7 @@
   function canGeneratePlan(report, reviews) {
     if (!runComplete(report)) return { ok: false, reason: "This run is incomplete. Re-run it before making a plan." };
     const p = reviewProgress(report, reviews);
-    if (!p.total) return { ok: false, reason: "Nothing to plan: every must-have gate was met." };
+    if (!p.total) return { ok: false, reason: "Nothing to plan: every required gate was met." };
     const left = p.total - p.decided;
     if (left) return { ok: false, reason: `${left} ${left === 1 ? "step still needs" : "steps still need"} a decision.` };
     return { ok: true, reason: null };
@@ -252,7 +265,7 @@
   }
 
   const api = {
-    titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
+    GROUP_LABELS, GATE_ORDER, byGateOrder, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
     SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
   };
   root.Dash = api;
