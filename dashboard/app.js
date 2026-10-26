@@ -4,7 +4,7 @@
 
 const {
   titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
-  SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors,
+  SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
@@ -683,33 +683,38 @@ function renderHistory() {
     </div>`;
 }
 
-// ---------- Compare: the latest run per vendor, same rulebook ----------
+// ---------- Competition: one row per vendor (latest run), sorted by rank, same rulebook ----------
 
 function renderCompare() {
-  const latest = {};
-  for (const run of INDEX.runs) if (!latest[run.vendor_folder]) latest[run.vendor_folder] = run;  // runs are newest first
-  const vendors = [...INDEX.vendors].sort((a, b) => (a.role === "practice") - (b.role === "practice"));
-  const head = vendors.map((v) => `<th scope="col">${esc(v.name)}${v.role === "practice" ? `<br><span class="tag">Practice</span>` : ""}</th>`).join("");
-  const rows = INDEX.rules.map((rule) => `
-    <tr><th scope="row">${esc(ruleName(rule.id))}<br>${typeTag(rule.must_have)}</th>
-    ${vendors.map((v) => {
-      const cell = latest[v.folder]?.rules[rule.id];
+  const rows = standings(INDEX);
+  const ranked = rows.some((x) => x.rank !== null);
+  const mine = INDEX.runs.find((x) => x.run_id === currentRunId)?.vendor_folder;  // the vendor this report is about
+  const head = INDEX.rules.map((rule) => `<th scope="col">${esc(ruleName(rule.id))}<br>${typeTag(rule.must_have)}</th>`).join("");
+  const body = rows.map((v) => {
+    const isMine = v.folder === mine;
+    const rank = v.rank === null ? "—" : `${v.tied ? "Tied " : ""}${ordinal(v.rank)}`;
+    const cells = INDEX.rules.map((rule) => {
+      const cell = v.run?.rules[rule.id];
       return cell ? `<td>${statusChip(cell)}</td>` : `<td class="muted">—</td>`;
-    }).join("")}</tr>`).join("");
-  const outcome = vendors.map((v) => {
-    const run = latest[v.folder];
-    if (!run) return `<td class="muted">Not run yet</td>`;
-    return `<td>${verdictChip(run.decision)}</td>`;
+    }).join("");
+    const result = v.run ? verdictChip(v.run.decision) : `<span class="muted">Not run yet</span>`;
+    return `
+    <tr${isMine ? ' class="is-mine"' : ""}>
+      <td class="rank-cell">${rank}</td>
+      <th scope="row">${esc(v.name)}${v.role === "practice" ? ` <span class="tag">Practice</span>` : ""}${isMine ? ` <span class="tag tag-accent">This Report</span>` : ""}</th>
+      ${cells}
+      <td>${result}</td>
+    </tr>`;
   }).join("");
   app.innerHTML = `
     <div class="stack">
       <header class="page-head">
         <h1>Competition</h1>
-        <p class="sub">The latest run for each vendor against the same buyer rulebook. monday.com is the practice vendor for tuning the keyword baseline and is never scored.</p>
+        <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then must-haves met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is the practice vendor for tuning the keyword baseline and is never ranked.</p>
       </header>
       <section class="card"><div class="scroll"><table class="compare">
-        <thead><tr><th scope="col">Rule</th>${head}</tr></thead>
-        <tbody>${rows}<tr class="outcome"><th scope="row">Result</th>${outcome}</tr></tbody>
+        <thead><tr><th scope="col">Rank</th><th scope="col">Vendor</th>${head}<th scope="col">Result</th></tr></thead>
+        <tbody>${body}</tbody>
       </table></div></section>
     </div>`;
 }

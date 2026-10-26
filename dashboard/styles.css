@@ -336,10 +336,15 @@ summary.ev-head::-webkit-details-marker { display: none; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; vertical-align: top; padding: 12px; border-bottom: 1px solid var(--vt-line); }
 thead th { font-size: 15px; line-height: 23px; color: var(--vt-slate); font-weight: 700; }
-table.compare th, table.compare td { min-width: 150px; }
-table.compare th[scope="row"] { font-weight: 700; }
-table.compare th[scope="row"] .tag { margin-top: 4px; }
-tr.outcome th, tr.outcome td { border-bottom: 0; }
+table.compare th, table.compare td { min-width: 128px; vertical-align: middle; }
+table.compare thead th { vertical-align: bottom; }
+table.compare thead .tag { margin-top: 4px; }
+table.compare .rank-cell, table.compare thead th:first-child { min-width: 72px; font-weight: 700; white-space: nowrap; }
+table.compare th[scope="row"] { font-weight: 700; min-width: 160px; }
+table.compare th[scope="row"] .tag { margin-left: 4px; }
+table.compare tbody tr:last-child > * { border-bottom: 0; }
+/* The vendor this report is about: a Mist row (BRAND.md: Mist for table stripes) plus a "This Report" tag. */
+table.compare tr.is-mine > * { background: var(--vt-mist); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .about .pull { margin: 8px 0 0; }

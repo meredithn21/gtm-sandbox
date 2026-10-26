@@ -274,6 +274,31 @@ class Ranking(unittest.TestCase):
         self.assertFalse(result["ranked"])
         self.assertEqual(result["total"], 1)
 
+    def test_standings_order_ranked_then_unranked_then_practice(self):
+        index = {"runs": [
+            index_run("asana", "rejected", 2, 3, 3, 5),
+            index_run("teamwork", "shortlisted", 3, 3, 5, 5),
+            index_run("monday", "shortlisted", 3, 3, 5, 5),
+            index_run("smartsheet", "rejected", 1, 3, 1, 5, verdict=None),
+        ], "vendors": [
+            {"folder": "asana", "name": "Asana", "role": "test"},
+            {"folder": "monday", "name": "monday.com", "role": "practice"},
+            {"folder": "smartsheet", "name": "Smartsheet", "role": "test"},
+            {"folder": "teamwork", "name": "Teamwork.com", "role": "test"},
+            {"folder": "workfront", "name": "Adobe Workfront", "role": "test"},
+        ]}
+        rows = run_js(f"D.standings({json.dumps(index)})")
+        self.assertEqual([(r["folder"], r["rank"]) for r in rows],
+                         [("teamwork", 1), ("asana", 2), ("smartsheet", None), ("workfront", None), ("monday", None)])
+        self.assertIsNone(rows[3]["run"])
+
+    def test_standings_without_a_ranking_show_no_ranks(self):
+        index = {"runs": [index_run("asana", "rejected", 2, 3, 3, 5)],
+                 "vendors": [{"folder": "teamwork", "name": "Teamwork.com", "role": "test"},
+                             {"folder": "asana", "name": "Asana", "role": "test"}]}
+        rows = run_js(f"D.standings({json.dumps(index)})")
+        self.assertEqual([(r["folder"], r["rank"]) for r in rows], [("asana", None), ("teamwork", None)])
+
     def test_ordinals(self):
         self.assertEqual(run_js("[1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(D.ordinal)"),
                          ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "101st", "111th"])

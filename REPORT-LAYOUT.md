@@ -33,6 +33,10 @@ Orient, then answer, then show the detail: who and when, where the vendor ranks,
 5. **Evidence** (H2 "Evidence", the "{x} of {y} Quotes Verified" chip, and "Every quote below was checked against the page it cites."), directly under Insights: one fold-out card per rule (status icon, rule name as H3, Must-Have or Nice-to-Have tag, quote count, Deciding Factor tag, result chip). Open, it lists each quote in IBM Plex Mono with a verified check or the reason it failed, its source page, and the buyer's note (model text). Cards are closed by default. This was the separate Evidence page.
 6. **Run Details.** The Information Density card, then a native `<details>` "Run Details", closed by default, holding the data-source note ("Real public pages collected for this run."), seller, buyer, calls, tokens, time, cost and the run id in IBM Plex Mono.
 
+## 3a. Competition page
+
+One row per vendor (its latest run), columns **Rank · Vendor · one column per rule (name and Must-Have or Nice-to-Have tag) · Result**. Rows are sorted by the same ranking as the Ranking box (`standings()` in `helpers.js`): ranked vendors by rank ("1st", "Tied 2nd"), then vendors with no complete run, then the practice vendor; Rank shows "—" until at least 2 vendors are ranked. The row for the vendor of the report being viewed has a **Mist** background (BRAND.md: Mist for table stripes) and a "This Report" tag, so the highlight is never color alone. On narrow screens the table scrolls sideways inside its card.
+
 ## 4. Responsive summary
 
 | Width | Header | Sub-bar | Run bar | Panels | On this page | Groups |

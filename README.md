@@ -77,7 +77,7 @@ python -m http.server 8000 -d dashboard
 Views:
 - **Friction Findings** (the run report): Ranking and Verdict panels side by side (where this vendor ranks against the others: passes first, then must-haves met, then rules met; ties share a rank), Requirements (rules grouped into must-haves and nice-to-haves), Insights (improvement steps and your plan), Evidence (every quote behind each result, checked against its cited page), and run details (collapsed). An "On this page" list sits in a left pane on desktop. Layout rules, and the items removed on purpose, are in `REPORT-LAYOUT.md`.
 - **Your Plan** (inside Insights on Friction Findings): the steps added to the improvement plan, the skipped steps with their reasons, and **Generate Plan PDF**. Old `#plan` and `#evidence` links open Friction Findings.
-- **Competition**: the latest run for each vendor against the same rulebook, side by side.
+- **Competition**: one row per vendor (its latest run) with a column per rule and the result, sorted by rank (the same ranking as Friction Findings; the practice vendor last). The row for the vendor in the report you're viewing is highlighted in Mist and tagged "This Report".
 - **Run history**: every saved run, newest first. Open it from **All runs** in the run switcher, right-aligned under the navigation bar, which also lists the five most recent runs.
 - **About** (top right): placeholder page with the class, group and elevator pitch.
 

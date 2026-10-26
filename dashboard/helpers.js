@@ -156,6 +156,25 @@
     return { ranked: entries.length >= 2, total: entries.length, entries };
   }
 
+  // Competition table order: ranked vendors by rank, then vendors with no qualifying run (not run yet,
+  // or an incomplete latest run) in list order, then the practice vendor. Rank is shown only once ranked.
+  function standings(index) {
+    const rank = rankVendors(index);
+    const latest = {};
+    for (const run of index.runs || []) if (!latest[run.vendor_folder]) latest[run.vendor_folder] = run;
+    const byFolder = Object.fromEntries(rank.entries.map((e) => [e.folder, e]));
+    const vendors = index.vendors || [];
+    const row = (v) => {
+      const e = byFolder[v.folder];
+      return { folder: v.folder, name: v.name, role: v.role, run: latest[v.folder] || null,
+               rank: rank.ranked && e ? e.rank : null, tied: Boolean(rank.ranked && e && e.tied) };
+    };
+    const ranked = rank.entries.map((e) => vendors.find((v) => v.folder === e.folder)).filter(Boolean).map(row);
+    const rest = vendors.filter((v) => v.role !== "practice" && !byFolder[v.folder]).map(row);
+    const practice = vendors.filter((v) => v.role === "practice").map(row);
+    return [...ranked, ...rest, ...practice];
+  }
+
   // ---------- Improvement plan ----------
   // `reviews` is one run's saved decisions: { <step id>: {status, skip_reason, note, edited_text, reviewed_at}, _meta }.
 
@@ -234,7 +253,7 @@
 
   const api = {
     titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
-    SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors,
+    SKIP_REASONS, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
   };
   root.Dash = api;
   if (typeof module !== "undefined") module.exports = api;
