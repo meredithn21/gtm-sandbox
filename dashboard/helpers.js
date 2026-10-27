@@ -374,11 +374,11 @@
   }
 
   // One vendor's result for one requirement. Gates come from the run; the buyer's own items have
-  // no run behind them yet, so they are "Not Checked Yet", never guessed.
+  // no run behind them yet, so they are "TBD", never guessed.
   function requirementCell(req, report) {
-    if (req.kind !== "gate") return { status: { key: "unchecked", label: "Not Checked Yet" }, met: false, checked: false, quotes: [], missing: [], present: [] };
+    if (req.kind !== "gate") return { status: { key: "unchecked", label: "TBD" }, met: false, checked: false, quotes: [], missing: [], present: [] };
     const rule = (report.rules || []).find((r) => r.rule_id === req.id);
-    if (!rule) return { status: { key: "unchecked", label: "Not Checked Yet" }, met: false, checked: false, quotes: [], missing: [], present: [] };
+    if (!rule) return { status: { key: "unchecked", label: "TBD" }, met: false, checked: false, quotes: [], missing: [], present: [] };
     const gate = (report.improvements || []).find((g) => g.rule_id === req.id);
     const parts = GATE_PARTS[req.id] || [];
     const missing = rule.met ? [] : (gate && gate.missing_parts && gate.missing_parts.length ? gate.missing_parts : parts);

@@ -55,7 +55,7 @@ const ICON_PATHS = {
   clock: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`;
-const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash" };
+const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash", unchecked: "dash" };
 
 function chip(kind, iconName, label) {
   // Where a narrow card makes a chip wrap, "Not Met" stays together and the break falls after the dot.
@@ -136,7 +136,7 @@ function verdictCopy(model) {
     const x = v.vendors[0];
     return x.eligible
       ? { head: "Meets Every Required Item", line: `${x.name} meets all ${n} Required requirements.` }
-      : { head: "Not Every Required Item Met", line: `${x.name} meets ${x.counts.must.met} of ${n} Required requirements.` };
+      : { head: "More Information Needed", line: `${x.name} meets ${x.counts.must.met} of ${n} Required requirements.` };
   }
   if (v.kind === "winner") {
     const x = v.vendors[0];
@@ -153,7 +153,7 @@ function currentSummary(model) {
   return summaryEdit.text ?? teamSummary(model);
 }
 
-// Status chip for one cell. The buyer's own items have no run behind them yet: a neutral chip.
+// Status chip for one cell. The buyer's own items have no run behind them yet: a neutral "TBD" chip.
 function cellChip(cell) {
   if (cell.status.key === "unchecked") return chip("neutral", "dash", cell.status.label);
   return chip(cell.status.key, STATUS_ICON[cell.status.key], cell.status.label);
@@ -169,29 +169,29 @@ function pageLink(v, source, { showUrl = false } = {}) {
 const quoteRow = (v, q, opts) => `
           <li class="${q.verified ? "ok" : "bad"}">
             <span class="q-icon" role="img" aria-label="${q.verified ? "Found on the cited page" : "Not found on the cited page"}">${icon(q.verified ? "check" : "x")}</span>
-            <span class="q-text mono">“${esc(q.text)}”</span>
+            <span class="q-text mono">“${esc(q.text)}”${q.verified ? "" : `<span class="q-why">Not found on the cited page.</span>`}</span>
             <span class="q-source">${pageLink(v, q.source, opts)}</span>
           </li>`;
 const noProof = (cell) => cell.checked
   ? (cell.published === false ? "The vendor's public pages don't cover this." : "No quote was given.")
   : "Added after this run, so not checked yet.";
 
-// The quote-and-link proof under a cell's chip: the first quote found on its page, the rest folded away.
-function cellProof(v, cell) {
-  if (!cell.quotes.length) return `<p class="rt-none">${noProof(cell)}</p>`;
-  const first = cell.quotes.find((q) => q.verified) || cell.quotes[0];
-  const more = cell.quotes.length > 1 ? `
-        <details class="rt-more"><summary>All ${cell.quotes.length} quotes</summary>
-          <ul class="quote-list">${cell.quotes.map((q) => quoteRow(v, q)).join("")}</ul>
-        </details>` : "";
+// The verdict box, shared by the Results page and the memo: headline, one line, and "based on public
+// evidence" in small italics at its bottom-right corner.
+function verdictBox(model, { animate = false, id = "h-verdict" } = {}) {
+  const v = verdictCopy(model);
   return `
-        <blockquote class="rt-quote mono">“${esc(first.text)}”</blockquote>
-        <p class="rt-src">${first.verified ? "" : "Not found on the cited page · "}${pageLink(v, first.source)}</p>${more}`;
+      <div class="dark-box verdict${animate ? " vt-reveal" : ""}" style="--i:0">
+        <h2 id="${id}" class="headline" tabindex="-1">${esc(v.head)}</h2>
+        <p class="lede">${esc(v.line)}</p>
+        <p class="verdict-disclaimer">based on public evidence</p>
+      </div>`;
 }
 
 // The ranking table: products across the top, requirements down the side, one rounded container per tier.
-// Grid with subgrid, exposed to screen readers as a table with row and column headers.
-function rankingTable(model, { proof = true, labelledBy = "h-ranking" } = {}) {
+// Each data cell is a compact status chip only (a dash when there is no result); the proof is in Evidence.
+// Grid with subgrid, exposed to screen readers as a table with row and column headers. Shared with the memo.
+function rankingTable(model, { labelledBy = "h-ranking" } = {}) {
   const vs = model.vendors;
   const head = `
       <div class="rt-head" role="rowgroup">
@@ -215,7 +215,7 @@ function rankingTable(model, { proof = true, labelledBy = "h-ranking" } = {}) {
           </div>
           ${vs.map((v) => {
             const cell = v.cells[req.id];
-            return `<div class="rt-cell" role="cell">${cellChip(cell)}${proof ? cellProof(v, cell) : ""}</div>`;
+            return `<div class="rt-cell rt-status" role="cell">${cell ? cellChip(cell) : `<span class="rt-empty" aria-label="No result">–</span>`}</div>`;
           }).join("")}
         </div>`).join("");
     return `
@@ -227,7 +227,7 @@ function rankingTable(model, { proof = true, labelledBy = "h-ranking" } = {}) {
       </div>`;
   }).join("");
   return `
-    <div class="rt${proof ? "" : " rt-compact"}" role="table" aria-labelledby="${labelledBy}" style="--cols:${vs.length}">${head}${groups}
+    <div class="rt" role="table" aria-labelledby="${labelledBy}" style="--cols:${vs.length}">${head}${groups}
     </div>`;
 }
 
@@ -243,29 +243,24 @@ function contextBlock(model, animate) {
 }
 
 function verdictSection(model, animate) {
-  const v = verdictCopy(model);
   const summary = currentSummary(model);
   copyTexts.summary = summary;
   return `
   <section class="panels verdict-wrap" id="sec-verdict" aria-labelledby="h-verdict">
     <div class="panel">
       <p class="label panel-label">Verdict</p>
-      <div class="dark-box verdict${animate ? " vt-reveal" : ""}" style="--i:0">
-        <h2 id="h-verdict" class="headline" tabindex="-1">${esc(v.head)}</h2>
-        <p class="lede">${esc(v.line)}</p>
-      </div>
+      ${verdictBox(model, { animate })}
     </div>
-    <p class="verdict-note">Based on public evidence. A human reviewer makes the final call.</p>
     ${model.verdict.kind === "empty" ? "" : `
     <section class="summary-card" aria-labelledby="h-summary">
       <div class="summary-head">
-        <h3 id="h-summary">Summary for Your Team</h3>
+        <h3 id="h-summary">Editable Summary for Your Team</h3>
         <div class="summary-actions">
           <button type="button" class="link-btn" data-act="reset-summary">Reset</button>
           <button type="button" data-copy="summary"><span class="copy-label">Copy</span><span class="sr-only"> the summary</span></button>
         </div>
       </div>
-      <label class="sr-only" for="team-summary">Summary for your team, editable</label>
+      <label class="sr-only" for="team-summary">Editable summary for your team</label>
       <textarea id="team-summary" class="summary-text" rows="4" aria-describedby="summary-help">${esc(summary)}</textarea>
       <p class="muted small" id="summary-help">Plain language for leadership and the teams who asked for the software. Edit it here; the Approval Memo uses your text.</p>
     </section>`}
@@ -278,12 +273,115 @@ function rankingSection(model) {
   <section class="ranking-section" id="sec-ranking" aria-labelledby="h-ranking">
     <div class="page-head">
       <h2 id="h-ranking">Ranking</h2>
-      <p class="sub">A vendor is eligible only when it meets every ${GROUP_LABELS[TIER_KEY[rule.eligible_when_all_met]]} requirement. Eligible vendors rank by ${rule.rank_eligible_by.map((t) => GROUP_LABELS[TIER_KEY[t]]).join(", then ")} requirements met; ties share a rank. Each cell shows the result and the quote behind it, linked to the vendor's page.</p>
+      <p class="sub">A vendor is eligible only when it meets every ${GROUP_LABELS[TIER_KEY[rule.eligible_when_all_met]]} requirement. Eligible vendors rank by ${rule.rank_eligible_by.map((t) => GROUP_LABELS[TIER_KEY[t]]).join(", then ")} requirements met; ties share a rank. The quotes behind each result are in Evidence, below.</p>
     </div>
     <div class="rt-frame">
-      <div class="rt-scroll" tabindex="0" role="region" aria-label="Ranking table, scrolls in both directions">${rankingTable(model)}</div>
+      <div class="rt-scroll">${rankingTable(model)}</div>
     </div>
   </section>`;
+}
+
+// ---------- Evidence: one accordion row per requirement, per vendor (styled after the v1 Evidence section) ----------
+
+const decidingFlag = `<span class="tag tag-fail">${icon("flag")}Deciding Factor</span>`;
+let evidenceVendor = null;  // the vendor tab shown, for this visit only
+
+function quoteChip(v) {
+  const quotes = Object.values(v.cells).flatMap((c) => c.quotes);
+  const found = quotes.filter((q) => q.verified).length;
+  const all = quotes.length > 0 && found === quotes.length;
+  return chip(all ? "met" : "partial", all ? "check" : "half", `${found} of ${quotes.length} Quotes Verified`);
+}
+
+// The tier containers for one vendor. Interactive (Results): each row is a button with aria-expanded,
+// collapsed except the first requirement not fully met. Static (memo): every row fully expanded.
+function evidenceTiers(model, v, { interactive = true, idp = "ev" } = {}) {
+  const firstGap = model.requirements.find((r) => !v.cells[r.id].met);
+  return model.tiers.map((t) => {
+    const reqs = model.requirements.filter((r) => r.tier === t);
+    const met = reqs.filter((r) => v.cells[r.id].met).length;
+    const items = reqs.map((req) => {
+      const cell = v.cells[req.id];
+      const deciding = t === "must" && !cell.met;
+      const open = !interactive || req === firstGap;
+      const bodyId = `${idp}-${req.id}`;
+      const n = cell.quotes.length;
+      const head = `
+            <span class="status-dot dot-${cell.status.key}" aria-hidden="true">${icon(STATUS_ICON[cell.status.key] || "dash")}</span>
+            <span class="ev-name">${esc(req.name)}</span>
+            <span class="muted small">${n} ${n === 1 ? "quote" : "quotes"}</span>
+            ${deciding ? decidingFlag : ""}
+            <span class="push">${cellChip(cell)}</span>
+            ${interactive ? `<span class="chev" aria-hidden="true"></span>` : ""}`;
+      const body = `
+          ${n ? `<ul class="quote-list">${cell.quotes.map((q) => quoteRow(v, q, { showUrl: !interactive })).join("")}</ul>` : `<p class="muted ev-none">${noProof(cell)}</p>`}
+          ${cell.rule?.buyer_reason ? `<p class="buyer-note"><span class="label">Buyer's Note (Model Text)</span> ${esc(cell.rule.buyer_reason)}</p>` : ""}`;
+      return interactive ? `
+        <div class="ev-item${deciding ? " deciding" : ""}">
+          <h4 class="ev-h"><button type="button" class="ev-toggle" aria-expanded="${open}" aria-controls="${bodyId}">${head}</button></h4>
+          <div class="ev-body" id="${bodyId}"${open ? "" : " hidden"}>${body}</div>
+        </div>` : `
+        <div class="ev-item${deciding ? " deciding" : ""}">
+          <h4 class="ev-h ev-static">${head}</h4>
+          <div class="ev-body">${body}</div>
+        </div>`;
+    }).join("");
+    return `
+      <section class="group group-${t}" aria-labelledby="${idp}-g-${t}">
+        <div class="group-head"><h3 id="${idp}-g-${t}">${GROUP_LABELS[t]}</h3><span class="group-count">${met} of ${reqs.length} met</span></div>
+        <div class="ev-items">${items}</div>
+      </section>`;
+  }).join("");
+}
+
+function evidenceSection(model) {
+  const vs = model.vendors;
+  const active = vs.find((v) => v.folder === evidenceVendor) || vs[0];  // vendors are in rank order: the top-ranked first
+  return `
+  <section class="evidence-section" id="sec-evidence" aria-labelledby="h-evidence">
+    <div class="page-head">
+      <h2 id="h-evidence">Evidence</h2>
+      <p class="sub">Every quote below was checked against the page it cites.</p>
+      <span class="ev-chip">${quoteChip(active)}</span>
+    </div>
+    <div class="ev-tabs" role="tablist" aria-label="Vendors">${vs.map((v, i) => `
+      <button type="button" role="tab" class="ev-tab" id="ev-tab-${i}" aria-selected="${v === active}" aria-controls="ev-panel-${i}" tabindex="${v === active ? 0 : -1}" data-i="${i}">${esc(v.name)}</button>`).join("")}
+    </div>
+    ${vs.map((v, i) => `
+    <div class="ev-panel" role="tabpanel" id="ev-panel-${i}" aria-labelledby="ev-tab-${i}"${v === active ? "" : " hidden"}>
+      <div class="group-stack">${evidenceTiers(model, v, { idp: `ev${i}` })}</div>
+    </div>`).join("")}
+  </section>`;
+}
+
+function wireEvidence(model) {
+  const tabs = [...app.querySelectorAll(".ev-tab")];
+  const show = (tab, focus) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    const v = model.vendors[tab.dataset.i];
+    evidenceVendor = v.folder;
+    app.querySelector(".ev-chip").innerHTML = quoteChip(v);
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => show(tab));
+    tab.addEventListener("keydown", (e) => {
+      const go = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (go === undefined) return;
+      e.preventDefault();
+      show(tabs[(go + tabs.length) % tabs.length], true);
+    });
+  });
+  app.querySelectorAll(".ev-toggle").forEach((btn) => btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open));
+    document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
+  }));
 }
 
 function questionsSection(model) {
@@ -367,7 +465,7 @@ function memoSection(model) {
 }
 
 // "On this page": a left pane on desktop, a compact row under the verdict on narrow screens.
-const SECTIONS = [["sec-verdict", "Verdict"], ["sec-ranking", "Ranking"], ["sec-questions", "Questions"], ["sec-memo", "Approval Memo"]];
+const SECTIONS = [["sec-verdict", "Verdict"], ["sec-ranking", "Ranking"], ["sec-evidence", "Evidence"], ["sec-questions", "Questions"], ["sec-memo", "Approval Memo"]];
 function sectionIndex() {
   return `
   <nav class="section-index" aria-label="On this page">
@@ -475,7 +573,7 @@ function renderResults(model) {
         ${contextBlock(model, animate)}
       </div>
       ${verdictSection(model, animate)}
-      ${empty ? "" : rankingSection(model) + questionsSection(model) + memoSection(model)}
+      ${empty ? "" : rankingSection(model) + evidenceSection(model) + questionsSection(model) + memoSection(model)}
     </div>`;
   animateNow = false;
   wireSectionIndex();
@@ -496,6 +594,7 @@ function wireResults(model) {
   app.querySelectorAll("button[data-copy]").forEach((btn) => btn.addEventListener("click", () => copyText(copyTexts[btn.dataset.copy] || "", btn)));
   app.querySelectorAll(".memo-opt input").forEach((input) => input.addEventListener("change", () => { memoChoices[input.dataset.folder] = input.value; }));
   document.getElementById("export-memo")?.addEventListener("click", () => printMemo(model));
+  wireEvidence(model);
   wireScrollCue();
 }
 
@@ -521,7 +620,7 @@ const isoDate = (iso) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-function memoVendor(model, v, choice) {
+function memoVendor(model, v, choice, i) {
   const counts = model.tiers.map((t) => `${GROUP_LABELS[t]} ${v.counts[t].met} of ${v.counts[t].total} met`).join(" · ");
   const head = `
       <h2>${rankLabel(v)} · ${esc(v.name)}</h2>
@@ -533,28 +632,20 @@ function memoVendor(model, v, choice) {
     </section>`;
   }
   const qs = vendorQuestions(model, v);
-  const tiers = model.tiers.map((t) => `
-      <h3>${GROUP_LABELS[t]}</h3>
-      ${model.requirements.filter((r) => r.tier === t).map((req) => {
-        const cell = v.cells[req.id];
-        return `
-      <div class="memo-req">
-        <div class="memo-req-head"><h4>${esc(req.name)}</h4>${cellChip(cell)}</div>
-        ${cell.quotes.length ? `<ul class="quote-list">${cell.quotes.map((q) => quoteRow(v, q, { showUrl: true })).join("")}</ul>` : `<p class="memo-none">${noProof(cell)}</p>`}
-      </div>`;
-      }).join("")}`).join("");
+  // The same evidence as the Results page's Evidence section, every row expanded.
   return `
-    <section class="memo-vendor memo-full">${head}${tiers}
+    <section class="memo-vendor memo-full">${head}
+      <p class="memo-quotes">${quoteChip(v)}</p>
+      <div class="group-stack">${evidenceTiers(model, v, { interactive: false, idp: `memo${i}` })}</div>
       <h3>Questions for the Vendor</h3>
       ${qs.length ? `<pre class="memo-email">${esc(questionEmail(v.name, qs))}</pre>` : `<p>No open questions.</p>`}
     </section>`;
 }
 
 function memoDocument(model, generated) {
-  const v = verdictCopy(model);
   const newest = model.vendors.map((x) => x.timestamp).sort().pop();
-  const sections = model.vendors.map((x) => [x, memoChoice(model, x)]).filter(([, c]) => c !== "omit")
-    .map(([x, c]) => memoVendor(model, x, c)).join("");
+  const sections = model.vendors.map((x, i) => [x, memoChoice(model, x), i]).filter(([, c]) => c !== "omit")
+    .map(([x, c, i]) => memoVendor(model, x, c, i)).join("");
   return `
     <article class="pd memo">
       <header class="pd-head">
@@ -564,21 +655,19 @@ function memoDocument(model, generated) {
       </header>
       <section class="memo-sec memo-verdict">
         <p class="label">Verdict</p>
-        <h2 class="memo-head">${esc(v.head)}</h2>
-        <p>${esc(v.line)}</p>
-        <p class="memo-note">Based on public evidence. A human reviewer makes the final call.</p>
+        ${verdictBox(model, { id: "memo-verdict" })}
       </section>
       <section class="memo-sec">
-        <h2>Summary for Your Team</h2>
+        <h2>Editable Summary for Your Team</h2>
         <p class="memo-summary">${esc(currentSummary(model))}</p>
       </section>
       <section class="memo-sec memo-ranking">
         <h2 id="memo-ranking">Ranking</h2>
-        ${rankingTable(model, { proof: false, labelledBy: "memo-ranking" })}
+        ${rankingTable(model, { labelledBy: "memo-ranking" })}
       </section>
       ${sections}
       <footer class="pd-foot">
-        <p>Simulated buyer, text only, based on each vendor's public pages. Requirements added after a run show as Not Checked Yet. A human reviewer makes the final call.</p>
+        <p>Simulated buyer, text only, based on each vendor's public pages. Requirements added after a run show as TBD. A human reviewer makes the final call.</p>
         <p>Generated ${esc(generated.toLocaleDateString([], { dateStyle: "long" }))}.</p>
       </footer>
     </article>`;
@@ -1095,6 +1184,7 @@ function renderMethods() {
             <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The whole evidence standard was found on a public page, backed by at least one quote found on that page.</td><td>Counts toward the verdict and the ranking.</td></tr>
             <tr><th scope="row">${chip("partial", "half", "Partial")}</th><td>Some of the evidence was found, and at least part of the standard is missing.</td><td>Does not count. Results draft a question for the vendor about what's missing.</td></tr>
             <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>The evidence wasn't found, or the quotes offered couldn't be found on the page they cite.</td><td>Does not count.</td></tr>
+            <tr><th scope="row">${chip("neutral", "dash", "TBD")}</th><td>This vendor hasn't been checked yet, so it has no rating.</td><td>Does not count.</td></tr>
           </tbody>
         </table></div></div>
         <p>A vendor passes the gates only when all three Required gates are Met. When it doesn't, the gate result is Not Met, and Results name what the vendor has not shown.</p>
