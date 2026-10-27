@@ -58,3 +58,59 @@ rules:
         name: "Data deletion"
         keywords: ["delete", "deletes", "deleted", "deletion", "erase", "erasure", "purge"]
         step: "Document how and when customer data is deleted, including on request and after cancellation."
+
+# ---------- Buyer-side checklist (class demo) ----------
+# Extra requirements a buyer can add on the Get Started page, defined like the gates above
+# (id, question, evidence) plus a tier: required, preferred or industry. They sit in their own
+# list so today's runs and scoring are unchanged: simulate.py reads only `rules`.
+# Every seeded item below is a PLACEHOLDER for the team to replace.
+# `plain` is the wording the plain-language summary uses ("has not shown <plain>").
+buyer_requirements:
+  - id: trust_center
+    name: "Public trust center"
+    question: "Do you publish a public trust center, and where can we find it?"
+    evidence: "A public trust-center page"
+    plain: "a public trust center"
+    tier: preferred
+    placeholder: true
+  - id: pen_test_summary
+    name: "Annual third-party penetration test summary"
+    question: "Do you publish a summary of an annual third-party penetration test, and where can we find it?"
+    evidence: "A summary of a penetration test run by an outside firm in the last 12 months"
+    plain: "a yearly summary of outside security testing"
+    tier: preferred
+    placeholder: true
+  - id: status_page
+    name: "Public status page"
+    question: "Do you publish a public status page, and where can we find it?"
+    evidence: "A public page showing current service status and past incidents"
+    plain: "a public page showing whether the service is running"
+    tier: preferred
+    placeholder: true
+  # Industry-specific items are on/off switches on the Get Started page (off by default).
+  - id: health_agreement
+    name: "Vendor will sign a Business Associate Agreement (HIPAA-style)"
+    question: "Will you sign a Business Associate Agreement for protected health information, and where is this documented?"
+    evidence: "A public statement that the vendor signs Business Associate Agreements"
+    plain: "that it will sign an agreement covering patient health information"
+    tier: industry
+    placeholder: true
+  - id: student_records
+    name: "Vendor limits use of student records (FERPA-style)"
+    question: "How do you limit the use of student education records, and where is this documented?"
+    evidence: "A public statement limiting how student records are used and shared"
+    plain: "how it limits the use of student records"
+    tier: industry
+    placeholder: true
+
+# Most requirements a buyer can add on top of the five gates (placeholder).
+added_requirement_limit: 10
+
+# The Results verdict. Edit here to change how vendors are judged and ranked on the Results page.
+# Tiers: required, preferred, industry. A vendor is eligible only when it meets every requirement
+# in `eligible_when_all_met`. Eligible vendors rank by `rank_eligible_by` (most met first, in order);
+# the rest follow, ranked by `rank_others_by`. Equal on every count = a tie.
+verdict_rule:
+  eligible_when_all_met: required
+  rank_eligible_by: [preferred, industry]
+  rank_others_by: [required, preferred, industry]

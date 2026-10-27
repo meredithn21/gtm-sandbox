@@ -192,8 +192,10 @@ def build_dashboard_data(runs_dir: Path = ROOT / "runs", out_dir: Path = ROOT / 
     vendors = []
     for folder in sorted(p for p in VENDORS_DIR.iterdir() if (p / "vendor.json").exists()):
         meta = json.loads((folder / "vendor.json").read_text())
+        # Page URLs let the Results page link each quote to the public page it came from.
         vendors.append({"folder": folder.name, "name": meta["name"], "role": meta.get("role", "test"),
-                        "synthetic": meta.get("synthetic", False)})
+                        "synthetic": meta.get("synthetic", False),
+                        "pages": {f"pages/{name}": page.get("url") for name, page in meta.get("pages", {}).items()}})
     meta_by_folder = {v["folder"]: v for v in vendors}
 
     runs = []
@@ -213,6 +215,7 @@ def build_dashboard_data(runs_dir: Path = ROOT / "runs", out_dir: Path = ROOT / 
     index = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "rules": manifest,
+        **buyer_config(),
         "vendors": vendors,
         "runs": sorted(runs, key=lambda r: r["timestamp"], reverse=True),
     }
@@ -225,6 +228,14 @@ def yaml_rules() -> list[dict]:
 
     rules = yaml.safe_load((ROOT / "config" / "buyer_manifest.yaml").read_text())["rules"]
     return [{"id": r["id"], "question": r["question"], "must_have": r["must_have"]} for r in rules]
+
+
+def buyer_config() -> dict:
+    """The buyer-side checklist and verdict rule from the rulebook, passed through for the dashboard."""
+    import yaml
+
+    manifest = yaml.safe_load((ROOT / "config" / "buyer_manifest.yaml").read_text())
+    return {key: manifest[key] for key in ("buyer_requirements", "added_requirement_limit", "verdict_rule")}
 
 
 def main() -> None:
