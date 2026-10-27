@@ -361,7 +361,8 @@
       // A seeded item keeps its config wording only while its text is unchanged.
       const same = base && base.name === x.text;
       return {
-        id: x.id || `buyer_${i + 1}`, name: String(x.text).trim(), tier: TIER_KEY[x.tier] || "nice", kind: "buyer",
+        // Added rows are Required or Preferred only; anything else (an old Industry-Specific row) counts as Preferred.
+        id: x.id || `buyer_${i + 1}`, name: String(x.text).trim(), tier: x.tier === "required" ? "must" : "nice", kind: "buyer",
         plain: same ? base.plain : null, question: same ? base.question : null,
       };
     });

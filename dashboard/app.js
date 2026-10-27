@@ -12,8 +12,18 @@ const REVIEW_KEY = "gtm-sandbox-reviews";  // v1 plan decisions; kept per the pr
 const VIEWS = ["home", "get-started", "results", "methods", "sample", "history", "about"];
 const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", results: "Results · Vettro", methods: "Methods · Vettro",
   sample: "Sample Memo · Vettro", history: "Run History · Vettro", about: "About · Vettro" };
-// Placeholder prices: change them here and every price and button on the site follows.
-const PRICES = { oneTime: "$1", monthly: "$1" };
+// The three plans on Home, in display order: change prices and wording here only. No card is highlighted.
+const PLANS = [
+  { name: "IT Service Firms", price: "$300", unit: "per month", button: "Start: $300/month",
+    bestFor: "IT service firms and security consultants.",
+    get: "A web app with client-branded reports. 25 vendor reviews included, then $8 each." },
+  { name: "Regulated Firms", price: "$9K–$18K", unit: "per year", button: "Start: $9K–$18K/year",
+    bestFor: "Regulated firms with 500 to 5,000 staff.",
+    get: "An annual contract with 300 vendor reviews and ongoing monitoring. Jira or ServiceNow add-on." },
+  { name: "Smaller IT Teams", price: "$2–$4", unit: "per agent per month", button: "Start: $2–$4/agent/month",
+    bestFor: "Smaller IT teams.",
+    get: "An Atlassian Marketplace app." },
+];
 const SAMPLE_PDF = "sample/vettro-sample-approval-memo-asana.pdf";
 const RECENT_RUNS = 5;  // runs listed in the run switcher; "All Runs" opens Run History
 
@@ -658,13 +668,13 @@ const getStartedButton = (label, secondary = false) =>
   `<a class="button${secondary ? " button-secondary" : ""}" href="#get-started">${esc(label)}</a>`;
 const leadList = (items) => `<ul class="lead-list">${items.map(([lead, text]) => `<li><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>`;
 
-function planCard(name, price, unit, rows, button) {
+function planCard(plan) {
   return `
       <article class="card plan-card">
-        <h3>${esc(name)}</h3>
-        <p class="plan-price"><span class="plan-amount">${esc(price)}</span> <span class="muted">${esc(unit)}</span></p>
-        <dl class="plan-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-        ${getStartedButton(button)}
+        <h3>${esc(plan.name)}</h3>
+        <p class="plan-price"><span class="plan-amount">${esc(plan.price)}</span> <span class="muted">${esc(plan.unit)}</span></p>
+        <dl class="plan-rows">${[["Best For", plan.bestFor], ["What You Get", plan.get]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        ${getStartedButton(plan.button)}
       </article>`;
 }
 
@@ -674,7 +684,7 @@ const FAQ = [
   ["Who writes the questions for the vendor?", "They are drafted from your requirements and from what each vendor's pages did or did not show. Edit them before you send anything; Vettro never sends email."],
   ["What if we disagree with a finding?", "Every result links to the quote behind it, so you can open the vendor's page and check it yourself."],
   ["Can I share the results with my team?", "Yes. Copy the plain-language summary into an email or a slide, or export the Approval Memo as a PDF."],
-  ["Which should I choose?", "Choose the one-time review for a single purchase. Choose unlimited reviews if you buy software often or want to re-check vendors later."],
+  ["Which should I choose?", "IT Service Firms is for consultants who review vendors for clients. Regulated Firms is an annual contract with ongoing monitoring. Smaller IT Teams is an Atlassian Marketplace app."],
 ];
 
 function renderHome() {
@@ -731,19 +741,9 @@ function renderHome() {
       </section>
 
       <section class="page-sec" aria-labelledby="h-plans">
-        <h2 id="h-plans">Start With One Review, or Keep Checking</h2>
-        <p class="sub">Run a single review for one purchase. Or subscribe and re-check vendors whenever your checklist or their pages change.</p>
-        <div class="plans">
-          ${planCard("One-Time Vendor Review", PRICES.oneTime, "one time", [
-            ["Best For", "A single purchase decision."],
-            ["What You Get", "One review of up to four vendors: verdict, ranking with receipts, vendor questions and an Approval Memo."],
-            ["Re-Check Later", "Not included."],
-          ], `Start My Review: ${PRICES.oneTime}`)}
-          ${planCard("Unlimited Vendor Reviews", PRICES.monthly, "per month", [
-            ["Best For", "Teams that buy software often."],
-            ["What You Get", "Everything in the one-time review, run as often as you like."],
-            ["Re-Check Later", "Unlimited."],
-          ], `Start Unlimited: ${PRICES.monthly}/month`)}
+        <h2 id="h-plans">Choose Your Plan</h2>
+        <p class="sub">Pick the plan that fits how your team buys software.</p>
+        <div class="plans">${PLANS.map(planCard).join("")}
         </div>
       </section>
 
@@ -761,8 +761,7 @@ function renderHome() {
         <h2 id="h-close">See What Each Vendor Has Proven.</h2>
         <p class="hero-sub">Vendor claims are easy to make. With Vettro you can see which ones are backed by public proof, and what to ask about the rest.</p>
         <div class="hero-actions">
-          ${getStartedButton(`Start My Review: ${PRICES.oneTime}`)}
-          ${getStartedButton(`Start Unlimited Reviews: ${PRICES.monthly}/month`, true)}
+          ${getStartedButton("Get Started")}
         </div>
       </section>
     </div>`;
@@ -773,7 +772,8 @@ function renderHome() {
 // so a reload or a direct visit starts fresh.
 
 const VENDOR_SLOTS = 4;
-const TIER_CHOICES = [["required", "Required"], ["preferred", "Preferred"], ["industry", "Industry-Specific"]];
+// Added rows are Required or Preferred; Industry-Specific items come only from the checkboxes.
+const TIER_CHOICES = [["required", "Required"], ["preferred", "Preferred"]];
 const LOCK_ICON = '<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
 
 const fieldTag = (required) => `<span class="field-tag${required ? " field-tag-required" : ""}">${required ? "Required" : "Optional"}</span>`;
@@ -781,6 +781,8 @@ const addedLimit = () => INDEX.added_requirement_limit || 10;
 
 function session() {
   if (!buyerSession) buyerSession = { vendors: Array(VENDOR_SLOTS).fill(""), checklist: defaultChecklist(INDEX) };
+  // A row can no longer be Industry-Specific (that tier is the checkboxes only): such a row moves to Preferred.
+  buyerSession.checklist.items.forEach((x) => { if (x.tier !== "required") x.tier = "preferred"; });
   return buyerSession;
 }
 
@@ -819,9 +821,8 @@ function renderGetStarted(sub) {
   app.innerHTML = `
     <div class="gs">
       <header class="gs-head">
-        <span class="plan-badge">Unlimited Vendor Reviews</span>
         <h1>Check Vendors Against Your Checklist</h1>
-        <p>Enter the vendors you're considering and the rules they have to meet. Vettro reads each vendor's public pages, checks them against the five gates and your requirements, and builds your Results: a verdict, a ranking with receipts, and questions for each vendor.</p>
+        <p>Enter the vendors you're considering and the rules they have to meet. Vettro reads each vendor's public pages, checks them against the standard requirements and your own, and builds your Results: a verdict, a ranking with receipts, and questions for each vendor.</p>
       </header>
       <div class="gs-cols">
         <form class="gs-form" id="gs-form" novalidate>
@@ -832,14 +833,14 @@ function renderGetStarted(sub) {
           </section>
           <section class="gs-card" aria-labelledby="gs-check-h">
             <h2 id="gs-check-h" class="gs-title">Your Checklist</h2>
-            <p class="gs-help">The five gates are always checked. Add your own requirements in plain language and choose a tier for each.</p>
-            <h3 class="gs-sub" id="gs-gates-h">The Five Gates</h3>
+            <p class="gs-help">The standard requirements are always checked. Add your own requirements in plain language and choose a tier for each.</p>
+            <h3 class="gs-sub" id="gs-gates-h">Standard Requirements</h3>
             <ul class="gs-list" aria-labelledby="gs-gates-h">${gates}</ul>
             <h3 class="gs-sub" id="gs-reqs-h">Your Requirements</h3>
             <p class="gs-help gs-count" id="gs-req-count">${items.length} of ${limit} added. The examples are placeholders: edit or remove them.</p>
             ${items.length ? `<ul class="gs-list" aria-labelledby="gs-reqs-h">${rows}</ul>` : ""}
             <div class="gs-add">
-              <label for="gs-new" class="gs-field-label">Add a Requirement</label>
+              <label for="gs-new" class="gs-field-label">Add Another Requirement</label>
               <div class="gs-add-row">
                 <input id="gs-new" class="gs-input" type="text" maxlength="140" placeholder="For example: must store data in the US" aria-describedby="gs-req-count"${full ? " disabled" : ""}>
                 ${tierSelect("gs-new-tier", "required", "Tier for the new requirement")}
@@ -854,15 +855,14 @@ function renderGetStarted(sub) {
             </fieldset>
           </section>
           <div class="gs-actions">
-            <p class="gs-help" id="gs-run-help">The button turns on once the first vendor is filled in.</p>
-            <button type="submit" class="btn-dark" id="gs-run" aria-describedby="gs-run-help" disabled>Check My Vendors</button>
+            <button type="submit" class="btn-dark" id="gs-run" disabled>Check My Vendors</button>
           </div>
         </form>
         <aside class="gs-side dark-card" aria-labelledby="gs-next-h">
           <h2 id="gs-next-h">What Happens Next</h2>
           <ol class="next-steps">${[
             ["We read each vendor's site.", "Only public, text-based pages are collected."],
-            ["A simulated buyer checks your checklist.", "The five gates plus your requirements, the same for every vendor."],
+            ["A simulated buyer checks your checklist.", "The standard requirements plus your own, the same for every vendor."],
             ["You get your Results.", "A verdict, a ranking with a quote and a link for every answer, and questions for each vendor."],
           ].map(([lead, text], i) => `<li><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
         </aside>

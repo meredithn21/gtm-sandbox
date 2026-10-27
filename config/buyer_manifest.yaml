@@ -87,23 +87,24 @@ buyer_requirements:
     plain: "a public page showing whether the service is running"
     tier: preferred
     placeholder: true
-  # Industry-specific items are on/off switches on the Get Started page (off by default).
+  # Industry-specific items are on/off checkboxes on the Get Started page (off by default); the only way to add
+  # an Industry-Specific requirement. Added rows can be Required or Preferred only.
   - id: health_agreement
-    name: "Vendor will sign a Business Associate Agreement (HIPAA-style)"
+    name: "HIPAA-compliant"   # checks that the vendor will sign a Business Associate Agreement
     question: "Will you sign a Business Associate Agreement for protected health information, and where is this documented?"
     evidence: "A public statement that the vendor signs Business Associate Agreements"
     plain: "that it will sign an agreement covering patient health information"
     tier: industry
     placeholder: true
   - id: student_records
-    name: "Vendor limits use of student records (FERPA-style)"
+    name: "FERPA-compliant"   # checks that the vendor limits use of student records
     question: "How do you limit the use of student education records, and where is this documented?"
     evidence: "A public statement limiting how student records are used and shared"
     plain: "how it limits the use of student records"
     tier: industry
     placeholder: true
 
-# Most requirements a buyer can add on top of the five gates (placeholder).
+# Most requirements a buyer can add on top of the standard requirements (the five gates; placeholder).
 added_requirement_limit: 10
 
 # The Results verdict. Edit here to change how vendors are judged and ranked on the Results page.

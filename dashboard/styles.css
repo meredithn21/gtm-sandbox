@@ -372,9 +372,9 @@ ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding:
 .how-step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; padding: 20px 24px; }
 .how-step p { margin: 2px 0 0; }
 .plans { display: grid; gap: 24px; }
-.plan-card { display: flex; flex-direction: column; gap: 16px; }
-.plan-price { margin: 0; display: flex; align-items: baseline; gap: 8px; }
-.plan-amount { font: 400 40px/48px var(--vt-font-display); color: var(--vt-ink); }
+.plan-card { display: flex; flex-direction: column; gap: 16px; height: 100%; }   /* equal heights in a row */
+.plan-price { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.plan-amount { font: 400 36px/44px var(--vt-font-display); color: var(--vt-ink); white-space: nowrap; }
 .plan-rows { margin: 0; display: grid; gap: 12px; }
 .plan-rows dt { font: 700 12px/16px var(--vt-font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--vt-deep-teal); }
 .plan-rows dd { margin: 2px 0 0; }
@@ -410,8 +410,8 @@ table.ratings td { min-width: 180px; }
 @media (min-width: 600px) {
   .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 768px) {
-  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1024px) {
+  .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* three in a row on desktop; stacked below */
 }
 @media (min-width: 1024px) {
   .tile-grid:not(.tile-grid-2) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -645,7 +645,7 @@ button.copy-one { padding: 0 8px; margin-left: -8px; }
 .gs-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 12px; }
 .gs-add-row button { min-height: 52px; }
 .gs-limit { margin: 0; }
-.gs-industry { margin: 0; padding: 0; border: 0; min-width: 0; }
+.gs-industry { margin: 24px 0 0; padding: 0; border: 0; min-width: 0; }   /* about double the old gap under the Add row */
 .gs-industry .gs-help { margin-top: 0; margin-bottom: 4px; }
 .gs-check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; cursor: pointer; }
 .gs-check input { flex: none; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--vt-deep-teal); }

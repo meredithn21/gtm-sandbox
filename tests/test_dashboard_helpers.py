@@ -398,6 +398,12 @@ class BuyerResults(unittest.TestCase):
                          [["buyer_1", "must", "buyer"], ["health_agreement", "industry", "buyer"]])
         self.assertEqual(out["tiers"], ["must", "nice", "industry"])
 
+    def test_an_added_row_set_to_industry_counts_as_preferred(self):
+        checklist = json.dumps({"items": [{"text": "Old industry row", "tier": "industry"}], "industry": {}})
+        out = run_js(model_js([vendor("A", ALL_PASS)], checklist))
+        self.assertIn(["buyer_1", "nice", "buyer"], out["reqs"])
+        self.assertEqual(out["tiers"], ["must", "nice"])
+
     def test_buyer_items_are_never_counted_as_met(self):
         out = run_js(model_js([vendor("A", ALL_PASS)]))
         self.assertEqual(out["counts"][0]["nice"], {"met": 2, "total": 4})

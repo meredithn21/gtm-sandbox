@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-27T01:25:06+00:00",
+ "generated": "2026-10-27T02:16:57+00:00",
  "rules": [
   {
    "id": "security_cert",
@@ -57,7 +57,7 @@
   },
   {
    "id": "health_agreement",
-   "name": "Vendor will sign a Business Associate Agreement (HIPAA-style)",
+   "name": "HIPAA-compliant",
    "question": "Will you sign a Business Associate Agreement for protected health information, and where is this documented?",
    "evidence": "A public statement that the vendor signs Business Associate Agreements",
    "plain": "that it will sign an agreement covering patient health information",
@@ -66,7 +66,7 @@
   },
   {
    "id": "student_records",
-   "name": "Vendor limits use of student records (FERPA-style)",
+   "name": "FERPA-compliant",
    "question": "How do you limit the use of student education records, and where is this documented?",
    "evidence": "A public statement limiting how student records are used and shared",
    "plain": "how it limits the use of student records",
