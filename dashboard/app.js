@@ -801,7 +801,7 @@ function renderHome() {
         <p class="sub">One Results page and an Approval Memo, built to be read in a few minutes and forwarded to the people who sign off.</p>
         <ul class="tile-grid">${[
           ["A clear verdict and ranking.", "Which vendor meets every Required item on your checklist, a tie, or none, with the closest named, and how up to four vendors compare."],
-          ["Your checklist, not ours.", "Five gates are always checked. Add your own requirements in plain language and mark each Required, Preferred or Industry-Specific."],
+          ["Your checklist, not ours.", "Our standard requirements are always checked. Add your own in plain language and mark each Required or Preferred."],
           ["Receipts for every answer.", "Each result shows the quote behind it and links to the vendor's page, so anyone can check it."],
           ["Questions for each vendor.", "Where a vendor has not proven something, Vettro drafts a polite question you can copy into an email."],
           ["Explain your pick in plain language.", "Vettro equips you to explain your recommendation in plain language. Every result comes with a short summary you can share with leadership and the teams who asked for the software."],
@@ -812,7 +812,7 @@ function renderHome() {
       <section class="page-sec" aria-labelledby="h-how">
         <h2 id="h-how">How It Works</h2>
         <ol class="how-steps">${[
-          ["Enter the vendors and your checklist.", "Up to four vendors, the five gates, and any requirements you add."],
+          ["Enter the vendors and your checklist.", "Up to four vendors. We combine our minimum standards with your requirements and preferences."],
           ["Vettro reads each vendor's public pages.", "A simulated buyer checks each requirement against what the vendor has published, in plain text."],
           ["You get the verdict, the receipts and the questions.", "Review the Results, copy the summary, and export an Approval Memo for the people who sign off."],
         ].map(([lead, text], i) => `<li class="card how-step"><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
@@ -1085,7 +1085,7 @@ function renderSample() {
 }
 
 
-// ---------- Methods: the gates and how they're judged; checked against config/buyer_manifest.yaml ----------
+// ---------- Methods: the standard requirements and preferred features, and how they're judged; checked against config/buyer_manifest.yaml ----------
 
 const GATE_COPY = {
   data_handling: {
@@ -1095,7 +1095,7 @@ const GATE_COPY = {
       "How customers export their data, and in which formats.",
       "How and when customer data is deleted, including on request and after cancellation.",
     ],
-    short: "They document export and deletion but never say where the data lives. An agent can't assume a region, so the gate stays unmet.",
+    short: "They document export and deletion but never say where the data lives. An agent can't assume a region, so the requirement stays unmet.",
   },
   security_cert: {
     question: "Is there independent proof that the vendor is secure?",
@@ -1141,14 +1141,21 @@ function gateCard(id) {
         </article>`;
 }
 
+// Section titles and counts for the two engine tiers on Methods.
+const METHODS_GROUPS = {
+  must: { title: "Standard Requirements", unit: ["requirement", "requirements"] },
+  nice: { title: "Preferred Features", unit: ["feature", "features"] },
+};
+
 function methodsGroup(kind, intro) {
   const ids = GATE_ORDER[kind];
+  const g = METHODS_GROUPS[kind];
   return `
       <section class="page-sec" aria-labelledby="m-${kind}">
-        <h2 id="m-${kind}">${GROUP_LABELS[kind]} Gates</h2>
+        <h2 id="m-${kind}">${g.title}</h2>
         <p class="sub">${esc(intro)}</p>
         <div class="group group-${kind} methods-group">
-          <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${ids.length} gates</span></div>
+          <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${ids.length} ${g.unit[ids.length === 1 ? 0 : 1]}</span></div>
           <div class="methods-cards" style="--n:${ids.length}">${ids.map(gateCard).join("")}</div>
         </div>
       </section>`;
@@ -1160,24 +1167,24 @@ function renderMethods() {
       <h1>Methods</h1>
 
       <section class="page-sec" aria-labelledby="m-how">
-        <h2 id="m-how">How the Gates Work</h2>
-        <p class="sub">Vettro checks five things every software buyer needs to know, called gates, and asks one question of each: does the vendor's public website prove it?</p>
+        <h2 id="m-how">Requirements and Preferences</h2>
+        <p class="sub">Vettro checks five things every software buyer needs to know, plus the requirements and preferences you add, and asks one question of each: does the vendor's public website prove it?</p>
         <ul class="tile-grid tile-grid-2">${[
-          ["The same five gates for every vendor.", "That keeps results comparable between vendors and between runs."],
-          ["Three Required, two Preferred.", "A vendor passes the gates only when it meets every Required gate. Preferred gates add detail and help rank vendors that pass."],
-          ["Proof must be on a public page.", "If the evidence isn't published where the agent can read it, the gate doesn't count, whatever the vendor says elsewhere."],
+          ["The same standards for every vendor.", "That keeps results comparable between vendors and between runs."],
+          ["Three standard requirements, two preferred features.", "A vendor is eligible only when it meets every Required item. Preferred features add detail and help rank vendors that qualify."],
+          ["Proof must be on a public page.", "If the evidence isn't published where the agent can read it, it doesn't count, whatever the vendor says elsewhere."],
           ["Every finding quotes the vendor's own site.", "Each quote is checked against the page it cites, and the result shows whether it was found there."],
-          ["Your requirements are checked alongside the gates.", "Requirements you add on the Get Started page are checked alongside the five gates, in the tier you choose: Required, Preferred or Industry-Specific."],
+          ["Your requirements are checked alongside ours.", "Requirements and preferences you add on the Get Started page are checked alongside the standard requirements, as Required or Preferred. Industry-specific checks, such as HIPAA-compliant, are added with a checkbox."],
           ["A person makes the final call.", "Vettro shows what each vendor has and has not proven. A human reviewer makes the final decision."],
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
 
-      ${methodsGroup("must", "Miss any one of these and the vendor's gate result is Not Met.")}
-      ${methodsGroup("nice", "These don't decide the result on their own. They show how much proof a vendor offers beyond the basics, and they separate vendors that pass the Required gates.")}
+      ${methodsGroup("must", "Every vendor is checked against these. Miss any one of them and the vendor isn't eligible.")}
+      ${methodsGroup("nice", "These don't decide eligibility on their own. They show how much proof a vendor offers beyond the basics, and they separate vendors that meet every standard requirement.")}
 
       <section class="page-sec" aria-labelledby="m-ratings">
         <h2 id="m-ratings">What the Ratings Mean</h2>
-        <p class="sub">Partial is not a pass. Each gate has an evidence standard. A gate is Met only when the buyer agent finds the whole standard and at least one supporting quote is found on the page it cites.</p>
+        <p class="sub">Partial is not a pass. Each requirement has an evidence standard. A requirement is Met only when the buyer agent finds the whole standard and at least one supporting quote is found on the page it cites.</p>
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Rating</th><th scope="col">What It Means</th><th scope="col">Effect</th></tr></thead>
           <tbody>
@@ -1187,7 +1194,7 @@ function renderMethods() {
             <tr><th scope="row">${chip("neutral", "dash", "TBD")}</th><td>This vendor hasn't been checked yet, so it has no rating.</td><td>Does not count.</td></tr>
           </tbody>
         </table></div></div>
-        <p>A vendor passes the gates only when all three Required gates are Met. When it doesn't, the gate result is Not Met, and Results name what the vendor has not shown.</p>
+        <p>A vendor is eligible only when every Required item is Met. When one isn't, Results name what the vendor has not shown and draft a question to ask.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="m-limits">
@@ -1195,7 +1202,7 @@ function renderMethods() {
         ${leadList([
           ["It's a simulation.", "Results are marked simulated and text-only. They show whether the proof exists on a vendor's public pages, not whether the product works as described."],
           ["It reads public text.", "The agent works from the text of each vendor's public pages. A requirement counts only when the proof is written there in plain words."],
-          ["Model notes are labeled.", "Each gate may carry a short buyer's note written by a model. It sits apart from the quoted evidence and is marked as model text."],
+          ["Model notes are labeled.", "Each requirement may carry a short buyer's note written by a model. It sits apart from the quoted evidence and is marked as model text."],
           ["A person decides.", "The verdict is a starting point for your review. A human reviewer makes the final call."],
         ])}
       </section>
