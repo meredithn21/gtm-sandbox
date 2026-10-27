@@ -120,7 +120,7 @@ Approved text pairings (WCAG 2.x contrast):
 
 **Never:** white text on teal (2.1:1), teal text on white or Paper (2.1:1), a second accent family (no violet, gold or blue), gradients, or new colors invented to fit a mood.
 
-**Tier containers (requirements).** Requirements are grouped in rounded rectangles by tier: **Required** on a Vettro Teal fill, **Preferred** on a Bright Mint fill, **Industry-Specific** on a Mist fill with a 2 px Deep Teal edge (16 px radius). They appear in the Results ranking table, the Approval Memo and the Methods gate groups. Apart from the navigation and footer bands, these are the only large teal and mint fills allowed, and they mean "category", never "result". Each container names its tier in its header text, so the meaning never rests on color. Inside them: Midnight Ink text only, and white row bars or cards holding the requirement name, its status chip and its proof. Never place status chips, Deep Teal, Slate or white text directly on the teal or mint fill. Small tier tags on Get Started's locked gate rows use the same Teal and Mint with Ink text. Layout details are in `REPORT-LAYOUT.md`.
+**Tier containers (requirements).** Requirements are grouped in rounded rectangles by tier: **Required** on a Vettro Teal fill, **Preferred** on a Bright Mint fill, **Industry-Specific** on a Mist fill with a 2 px Deep Teal edge (16 px radius). They appear in the Results ranking table, the Evidence section, the Approval Memo and the Methods gate groups. Apart from the navigation and footer bands, these are the only large teal and mint fills allowed, and they mean "category", never "result". Each container names its tier in its header text, so the meaning never rests on color. Inside them: Midnight Ink text only, and white row bars or cards holding the requirement name, its status chip and its proof. Never place status chips, Deep Teal, Slate or white text directly on the teal or mint fill. Small tier tags on Get Started's locked gate rows use the same Teal and Mint with Ink text. Layout details are in `REPORT-LAYOUT.md`.
 
 **Tier terms and order.** In anything a person reads, the tiers are **Required**, **Preferred** and **Industry-Specific**, never "Must-Have" or "Nice-to-Have" (internal data keys such as `must_have` stay as they are). The labels and the one fixed order live in `GROUP_LABELS` and `GATE_ORDER` in `dashboard/helpers.js`: Required: Data Handling, Security Cert, Pricing; Preferred: Integration Docs, Uptime. Every list, table and PDF uses that order; never reorder by status or by deciding factor.
 
@@ -159,14 +159,15 @@ Where each appears in the report:
 |---|---|
 | Rule met | green chip "Met" |
 | Rule partially met | amber chip "Partial" (never "Partial · Not Met") |
-| Verdict box on Results | the headline (a vendor name, "Tie", "No Eligible Vendor", or for one vendor "Not Every Required Item Met") in the display face, off-white, **no chip** |
+| Verdict box on Results | the headline (a vendor name, "Tie", "No Eligible Vendor", or for one vendor "More Information Needed") in the display face, off-white, **no chip**; "based on public evidence" in small italics at its bottom-right |
 | Run History, run switcher (the engine's gate result per run) | red chip "Does Not Pass" |
 | Verdict when every required gate is met | green chip "Passes" |
 | Deciding factor | red tag "Deciding Factor" plus 2px `#D92D20` card border |
 | Simulated run | amber dot (`#B86E00`) plus the words "Simulated · Text Only" |
 | Required, Preferred | the group containers (Teal, Mint); a category, not a result, and never a tag on a card or column |
 | Viewing Now | Mist background, Deep Teal text; navigation state, so brand colors |
-| Not Checked Yet (a buyer requirement with no run behind it) | neutral chip (Cloud, Ink text) with a dash; not a result, so no status color |
+| TBD (a requirement with no run behind it) | neutral chip (Cloud, Ink text) with a dash, "TBD"; not a result, so no status color |
+| Deciding factor in Evidence (a Required requirement not fully met) | red tag "Deciding Factor" plus 2 px `#D92D20` row outline |
 | Eligible / Not Eligible (Results header row) | Mist tag with Deep Teal text / neutral tag |
 
 ---
