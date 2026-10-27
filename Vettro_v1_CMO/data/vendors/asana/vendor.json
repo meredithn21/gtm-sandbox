@@ -1,0 +1,31 @@
+{
+  "name": "Asana",
+  "synthetic": false,
+  "date_collected": "2026-10-24",
+  "role": "test",
+  "notes": "The client in the product story (the CMO's company).",
+  "collection_method": "Fetched with curl (no JavaScript), visible text extracted from the HTML. Scripts, navigation, headers, and footers removed.",
+  "pages": {
+    "pricing.md": {
+      "url": "https://asana.com/pricing",
+      "notes": "Kept the plan cards (monthly-billing view), AI pricing, add-ons, and FAQ. Dropped the duplicate annual-billing plan cards and the long feature comparison table."
+    },
+    "trust.md": {
+      "url": "https://asana.com/trust",
+      "notes": "Full page."
+    },
+    "trust_center.md": {
+      "url": "https://trustcenter.asana.com/",
+      "notes": "Full page. Reached via a redirect from https://asana.com/security. Hosted by Conveyor."
+    },
+    "developer_docs.md": {
+      "url": "https://developers.asana.com/docs/overview",
+      "notes": "Full page."
+    }
+  },
+  "excluded": {
+    "https://status.asana.com/": "Uptime figures are drawn as graphics, so no uptime numbers appear in the page text.",
+    "https://asana.com/terms/privacy-statement": "6,300 words, written for consumers. Data-handling claims for buyers are on the trust page.",
+    "https://asana.com/apps": "13,000-word list of app directory entries. Integration evidence is on the developer docs page."
+  }
+}

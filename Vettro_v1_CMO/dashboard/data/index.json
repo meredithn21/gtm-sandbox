@@ -1,0 +1,136 @@
+{
+ "generated": "2026-10-26T02:03:22+00:00",
+ "rules": [
+  {
+   "id": "security_cert",
+   "question": "Which independent security certifications do you hold, and where is the evidence?",
+   "must_have": true
+  },
+  {
+   "id": "pricing",
+   "question": "How is the product priced for a team of 50?",
+   "must_have": true
+  },
+  {
+   "id": "integration_docs",
+   "question": "Where is the integration documentation?",
+   "must_have": false
+  },
+  {
+   "id": "uptime",
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "must_have": false
+  },
+  {
+   "id": "data_handling",
+   "question": "Where is our data stored, and can we export or delete it?",
+   "must_have": true
+  }
+ ],
+ "vendors": [
+  {
+   "folder": "asana",
+   "name": "Asana",
+   "role": "test",
+   "synthetic": false
+  },
+  {
+   "folder": "monday",
+   "name": "monday.com",
+   "role": "practice",
+   "synthetic": false
+  },
+  {
+   "folder": "smartsheet",
+   "name": "Smartsheet",
+   "role": "test",
+   "synthetic": false
+  },
+  {
+   "folder": "teamwork",
+   "name": "Teamwork.com",
+   "role": "test",
+   "synthetic": false
+  },
+  {
+   "folder": "workfront",
+   "name": "Adobe Workfront",
+   "role": "test",
+   "synthetic": false
+  }
+ ],
+ "runs": [
+  {
+   "run_id": "20261024T200506Z_asana_7be356",
+   "file": "runs/20261024T200506Z_asana_7be356.json",
+   "vendor": "Asana",
+   "vendor_folder": "asana",
+   "timestamp": "2026-10-24T20:05:06+00:00",
+   "decision": "rejected",
+   "gave_up_round": 5,
+   "rules": {
+    "security_cert": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": true
+    },
+    "pricing": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": true
+    },
+    "integration_docs": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": false
+    },
+    "uptime": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false
+    },
+    "data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true
+    }
+   }
+  },
+  {
+   "run_id": "20261024T193546Z_asana_75f352",
+   "file": "runs/20261024T193546Z_asana_75f352.json",
+   "vendor": "Asana",
+   "vendor_folder": "asana",
+   "timestamp": "2026-10-24T19:35:46+00:00",
+   "decision": "rejected",
+   "gave_up_round": 5,
+   "rules": {
+    "security_cert": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": true
+    },
+    "pricing": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": true
+    },
+    "integration_docs": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": false
+    },
+    "uptime": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false
+    },
+    "data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true
+    }
+   }
+  }
+ ]
+}

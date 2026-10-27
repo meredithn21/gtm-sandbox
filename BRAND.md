@@ -1,6 +1,6 @@
 # Vettro brand instructions for Claude Code
 
-Follow this file whenever you build or change anything that carries the Vettro brand: web pages, the Friction Report, components, emails, slides, docs and exports. If a request conflicts with this file, say so and ask before breaking a rule.
+Follow this file whenever you build or change anything that carries the Vettro brand: web pages, the Results page and Approval Memo, components, emails, slides, docs and exports. If a request conflicts with this file, say so and ask before breaking a rule.
 
 Source of truth: the Vettro brand guidelines canvas (https://claude.ai/artifact/QAwywhJvjSrEDwGuyUo15J), pages 01 Logo, 02 Favicon, 03 Color, 04 Typography, 05 Status indicators, 06 Motion. Tokens below are copied from it. Do not invent values. If something is not defined here, use the nearest defined token and flag the gap in your summary.
 
@@ -10,7 +10,7 @@ To load it automatically, save this file in the repo as `BRAND.md` and add a lin
 
 ## 1. Brand in one paragraph
 
-Vettro is a product that shows whether a vendor's public website gives an AI buyer enough proof to shortlist it. The logo is the wordmark VETTR with the O drawn as a robot head (teal head, visor with two eyes, antenna): the AI buyer is built into the name. The look is calm and evidence-first: mostly quiet ground, Midnight Ink text, teal as the single signal, a wide squared display face for titles and a quiet text face for everything people read.
+Vettro is a product that tells a software buyer whether a vendor has proven, on its public pages, that it meets the buyer's rules, with a quote and a link for every answer. The logo is the wordmark VETTR with the O drawn as a robot head (teal head, visor with two eyes, antenna): the AI buyer is built into the name. The look is calm and evidence-first: mostly quiet ground, Midnight Ink text, teal as the single signal, a wide squared display face for titles and a quiet text face for everything people read.
 
 Write the product name as **Vettro** in running text. Never "VETTRO", "vettro" or "Vettr0".
 
@@ -120,9 +120,9 @@ Approved text pairings (WCAG 2.x contrast):
 
 **Never:** white text on teal (2.1:1), teal text on white or Paper (2.1:1), a second accent family (no violet, gold or blue), gradients, or new colors invented to fit a mood.
 
-**Group containers (report rules).** The report groups its rules in two rounded rectangles: **Required** gates on a Vettro Teal fill, **Preferred** gates on a Bright Mint fill (16 px radius, 20 px padding). The same two containers appear in Requirements, Insights, Evidence, the Competition table's group header row and the PDF. These are the only large teal and mint fills allowed, and they mean "category", never "result". Inside them: Midnight Ink text only, and white cards holding the rule name, its status chip and any flags. Never place status chips, Deep Teal, Slate or white text directly on the teal or mint fill. Layout details are in `REPORT-LAYOUT.md`.
+**Tier containers (requirements).** Requirements are grouped in rounded rectangles by tier: **Required** on a Vettro Teal fill, **Preferred** on a Bright Mint fill, **Industry-Specific** on a Mist fill with a 2 px Deep Teal edge (16 px radius). They appear in the Results ranking table, the Evidence section, the Approval Memo and the Methods gate groups. Apart from the navigation and footer bands, these are the only large teal and mint fills allowed, and they mean "category", never "result". Each container names its tier in its header text, so the meaning never rests on color. Inside them: Midnight Ink text only, and white row bars or cards holding the requirement name, its status chip and its proof. Never place status chips, Deep Teal, Slate or white text directly on the teal or mint fill. Small tier tags on Get Started's locked gate rows use the same Teal and Mint with Ink text. Layout details are in `REPORT-LAYOUT.md`.
 
-**Gate terms and order.** In anything a person reads, the two groups are **Required** and **Preferred**, never "Must-Have" or "Nice-to-Have" (internal data keys such as `must_have` stay as they are). The labels and the one fixed order live in `GROUP_LABELS` and `GATE_ORDER` in `dashboard/helpers.js`: Required: Data Handling, Security Cert, Pricing; Preferred: Integration Docs, Uptime. Every list, table and PDF uses that order; never reorder by status or by deciding factor.
+**Tier terms and order.** In anything a person reads, the tiers are **Required**, **Preferred** and **Industry-Specific**, never "Must-Have" or "Nice-to-Have" (internal data keys such as `must_have` stay as they are). The labels and the one fixed order live in `GROUP_LABELS` and `GATE_ORDER` in `dashboard/helpers.js`: Required: Data Handling, Security Cert, Pricing; Preferred: Integration Docs, Uptime. Every list, table and PDF uses that order; never reorder by status or by deciding factor.
 
 Rough proportion on a page or slide: Paper and White about 55%, Ink about 22%, Teal about 11%, Mist about 8%, Deep Teal and Mint about 4%.
 
@@ -130,7 +130,7 @@ Rough proportion on a page or slide: Paper and White about 55%, Ink about 22%, T
 
 ---
 
-## 6. Status indicators (Friction Report)
+## 6. Status indicators (Results)
 
 Three status colors, used only for report results. They sit beside the brand colors and never replace them.
 
@@ -146,7 +146,7 @@ Rules:
 1. **Icon, word and color, always together.** A status is never bare colored text or a dot alone, except the amber dot beside "Simulated · Text Only".
 2. **Chip** (results): pill, padding 4px 10px, Manrope 700 13/18px, 14px icon with 2px stroke, 6px gap. **Tag** (categories and flags): 6px radius, padding 2px 8px, Manrope 700 12/18px.
 3. Colored text appears only as the Text shade on its own Tint. Never use the Solid shade for text.
-4. Status color is small and contained: chips, tags, one 2px border on a deciding-factor card. Never a page fill, a panel fill, a button, a link or a headline. The big verdict word in the Overview's verdict box ("Not Met", or "Passes") is set in off-white on the dark panel, with **no chip in the verdict box**; the deciding rule and scoreboard below it carry the detail.
+4. Status color is small and contained: chips, tags, one 2px border on a deciding-factor card. Never a page fill, a panel fill, a button, a link or a headline. The verdict headline on Results is set in off-white on the dark panel, with **no chip in the verdict box**; the line under it and the ranking table carry the detail.
 5. Red is for failing verdicts and the deciding factor only. Do not use it for form errors, delete buttons or generic warnings.
 6. Teal never means "met". A result is green with a check.
 7. No fourth status: no blue info state, no purple, no gold.
@@ -159,15 +159,16 @@ Where each appears in the report:
 |---|---|
 | Rule met | green chip "Met" |
 | Rule partially met | amber chip "Partial" (never "Partial · Not Met") |
-| Verdict box on the Overview | the word "Not Met" in the display face, off-white, **no chip** |
-| Run History, Competition result, run switcher | red chip "Does Not Pass" |
+| Verdict box on Results | the headline (a vendor name, "Tie", "No Eligible Vendor", or for one vendor "More Information Needed") in the display face, off-white, **no chip**; "based on public evidence" in small italics at its bottom-right |
+| Run History, run switcher (the engine's gate result per run) | red chip "Does Not Pass" |
 | Verdict when every required gate is met | green chip "Passes" |
 | Deciding factor | red tag "Deciding Factor" plus 2px `#D92D20` card border |
-| Fix first | red tag "Fix First" |
-| Draft fix | amber tag "Draft · Needs Marketer Approval" |
 | Simulated run | amber dot (`#B86E00`) plus the words "Simulated · Text Only" |
 | Required, Preferred | the group containers (Teal, Mint); a category, not a result, and never a tag on a card or column |
 | Viewing Now | Mist background, Deep Teal text; navigation state, so brand colors |
+| TBD (a requirement with no run behind it) | neutral chip (Cloud, Ink text) with a dash, "TBD"; not a result, so no status color |
+| Deciding factor in Evidence (a Required requirement not fully met) | red tag "Deciding Factor" plus 2 px `#D92D20` row outline |
+| Eligible / Not Eligible (Results header row) | Mist tag with Deep Teal text / neutral tag |
 
 ---
 

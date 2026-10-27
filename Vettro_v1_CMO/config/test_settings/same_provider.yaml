@@ -1,0 +1,13 @@
+# Test setup: buyer and seller on the same provider, to test same-model bias.
+# The guide's first cut if time runs short.
+buyer:
+  provider: claude_cli
+  model: null
+seller:
+  provider: claude_cli
+  model: null
+
+temperature: 0.0
+max_rounds: 6
+top_k: 3
+repeats: 3
