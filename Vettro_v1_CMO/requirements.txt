@@ -1,0 +1,4 @@
+# Pin versions after the first run that works.
+pyyaml
+rank-bm25
+# Add later only if we switch to the APIs: anthropic, openai

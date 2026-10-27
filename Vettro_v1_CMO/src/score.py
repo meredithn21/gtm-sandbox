@@ -1,0 +1,105 @@
+"""Coverage, the round the buyer gave up, and the density score. Plain arithmetic only.
+
+No number here is reported by a model about itself. Everything is counted from
+the buyer's verdicts and the quote checker's results in the run file.
+
+A rule is "met" only if the buyer said "pass" AND at least one quote was verified.
+Coverage is met rules over all rules, with must-haves and nice-to-haves reported
+separately. The buyer gives up at the first must-have that is not met ("partial"
+counts as not met), and shortlists only if every must-have is met.
+
+Usage (score a saved run):  python -m src.score runs/<run_id>.json
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+
+
+def rule_met(round_: dict) -> bool:
+    check = round_.get("quote_check")
+    return round_.get("verdict") == "pass" and check is not None and check["verified_count"] > 0
+
+
+def _coverage(rounds: list[dict]) -> dict:
+    met = sum(rule_met(r) for r in rounds)
+    total = len(rounds)
+    return {"met": met, "total": total, "share": round(met / total, 3) if total else None}
+
+
+def density_score(pages: dict[str, str] | None = None) -> dict:
+    """Slot for the information-density score.
+
+    Not defined yet: Interviewer 2 agrees the definition first, then it is coded here.
+    The guide suggests counting specific things (named standards, numbers with units,
+    specific features) per 100 words. It is a heuristic we define, not a measured fact.
+    The dashboard expects "value" and the low-specificity sentences to highlight.
+    """
+    return {
+        "defined": False,
+        "definition": None,
+        "value": None,
+        "low_specificity_sentences": [],
+    }
+
+
+def score_run(run: dict, pages: dict[str, str] | None = None) -> dict:
+    rounds = run["rounds"]
+    must = [r for r in rounds if r["must_have"]]
+    nice = [r for r in rounds if not r["must_have"]]
+    complete = all(r.get("verdict") is not None for r in rounds)
+    gave_up_round = next((r["round"] for r in must if not rule_met(r)), None)
+    checks = [r["quote_check"] for r in rounds if r.get("quote_check")]
+
+    return {
+        "rule_coverage": _coverage(rounds),
+        "must_have_coverage": _coverage(must),
+        "nice_to_have_coverage": _coverage(nice),
+        "rules": [
+            {"round": r["round"], "rule_id": r["rule_id"], "must_have": r["must_have"],
+             "verdict": r.get("verdict"), "met": rule_met(r)}
+            for r in rounds
+        ],
+        "verdict_counts": {
+            **{v: sum(r.get("verdict") == v for r in rounds) for v in ("pass", "partial", "fail", "unverified")},
+            "no_verdict": sum(r.get("verdict") is None for r in rounds),
+        },
+        "gave_up_round": gave_up_round,
+        "decision": "shortlisted" if complete and gave_up_round is None else "rejected",
+        "complete": complete,
+        # Items a person should look at: replies whose quotes didn't all verify.
+        # Improvement steps are added to this count in report.py and run_tests.py.
+        "review_items": sum(c["status"] in ("unsupported", "partially_supported") for c in checks),
+        "density": density_score(pages),
+    }
+
+
+def main() -> None:
+    from src.ingest import load_vendor
+    from src.verify import check_reply
+
+    run = json.loads(open(sys.argv[1]).read())
+    pages = load_vendor(run["vendor_folder"])["pages"]
+    for r in run["rounds"]:
+        # Runs saved before the quote checker existed have no per-round check.
+        if "quote_check" not in r and r["seller"]["reply"] is not None:
+            r["quote_check"] = check_reply(r["seller"]["reply"], pages)
+
+    s = score_run(run, pages)
+    fmt = lambda c: f"{c['met']}/{c['total']}" + (f" ({c['share']:.0%})" if c["share"] is not None else "")
+    print(f"{run['run_id']}  ({run['vendor']})\n")
+    for rule in s["rules"]:
+        kind = "must-have" if rule["must_have"] else "nice     "
+        print(f"  {rule['round']}. {rule['rule_id']:17} {kind}  {str(rule['verdict']):10}  {'met' if rule['met'] else 'not met'}")
+    print(f"\nRule coverage:     {fmt(s['rule_coverage'])}")
+    print(f"  Must-haves:      {fmt(s['must_have_coverage'])}")
+    print(f"  Nice-to-haves:   {fmt(s['nice_to_have_coverage'])}")
+    print(f"Gave up at round:  {s['gave_up_round'] or '-'}")
+    print(f"Decision:          {s['decision']}")
+    print(f"Review items:      {s['review_items']}")
+    print(f"Density:           {'not defined yet' if not s['density']['defined'] else s['density']['value']}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,25 @@
+{
+  "name": "monday.com",
+  "synthetic": false,
+  "date_collected": "2026-10-24",
+  "role": "practice",
+  "notes": "Practice vendor: used only to tune the keyword baseline. Excluded from all scored tests.",
+  "collection_method": "Mixed; see each page.",
+  "pages": {
+    "pricing.md": {
+      "url": "https://monday.com/pricing",
+      "method": "Fetched with curl (no JavaScript); visible text extracted from the HTML with tools/html_to_text.py. Scripts, navigation, headers, and footers removed.",
+      "notes": "Kept the work-management plan cards and FAQ; dropped the duplicate plan set, other products' tabs, and feature lists."
+    },
+    "trust_center.md": {
+      "url": "https://monday.com/trustcenter",
+      "method": "curl was blocked or the content needs JavaScript, so the page was opened in a real browser and its rendered text (document innerText) copied out. The saved file was checked against a SHA-256 hash computed in the browser to confirm it is word for word; the page title was then added as the first line.",
+      "notes": "Without JavaScript the page is navigation only; certifications appear only after rendering."
+    },
+    "developer_docs.md": {
+      "url": "https://developer.monday.com/api-reference/docs/basics",
+      "method": "Fetched with curl (no JavaScript); visible text extracted from the HTML with tools/html_to_text.py. Scripts, navigation, headers, and footers removed.",
+      "notes": "Full page. Starts with a line written for AI agents pointing to llms.txt."
+    }
+  }
+}

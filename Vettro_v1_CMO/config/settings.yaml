@@ -1,0 +1,13 @@
+# Which tool plays each agent. Providers: claude_cli, codex_cli (later: anthropic_api, openai_api).
+# model: null uses the tool's default model.
+buyer:
+  provider: codex_cli
+  model: null
+seller:
+  provider: claude_cli
+  model: null
+
+temperature: 0.0   # applied by the API providers only; the CLIs don't expose it
+max_rounds: 6
+top_k: 3          # passages the seller sees per question
+repeats: 3         # every test case runs at least this many times

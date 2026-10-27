@@ -1,0 +1,117 @@
+# AI-to-AI GTM Sandbox
+
+A text-only simulator: a seller agent answers a buyer agent's rulebook questions from one vendor's public pages, code checks every quote, scoring is deterministic, and a static dashboard shows the Friction Report.
+
+## Setup
+
+Needs Python 3.11+, plus the Claude Code and Codex CLIs installed and signed in (subscription plans; no API keys yet).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Check both models answer:
+
+```bash
+python -m src.llm
+```
+
+## Run one simulation
+
+```bash
+python -m src.simulate asana
+```
+
+Runs one round per rule (buyer asks, seller answers from the top 3 passages, buyer judges), prints a summary, and saves the full run to `runs/`. Every seller quote is checked against its cited page in code, and a must-have counts only if the buyer passes it and at least one quote is verified.
+
+Recheck the quotes in a saved run:
+
+```bash
+python -m src.verify runs/<run_id>.json
+```
+
+Score a saved run (coverage, gave-up round, decision):
+
+```bash
+python -m src.score runs/<run_id>.json
+```
+
+## Test runs and the test table
+
+Show the plan and its size (no model calls):
+
+```bash
+python -m src.run_tests
+```
+
+Run it. Each case is about 10 model calls; the full plan (4 test vendors x 2 setups x 3 repeats) is 24 cases:
+
+```bash
+python -m src.run_tests --yes
+```
+
+Smaller runs: `--vendors asana teamwork`, `--setups different_providers`, `--repeats 1`. Each batch goes in `results/<batch_id>/`: `test_table.csv` (Input | Expected result | Observed result | Baseline result | Consequence | Revision, plus cost, seconds, review items), `metrics.json` (task success, accuracy, false passes and fails, stability, cost, latency, review burden), and `runs.json`. The Revision column is for the team to fill in.
+
+After hand labels or the baseline change, redo a batch's table without new model calls:
+
+```bash
+python -m src.run_tests --rebuild results/<batch_id>
+```
+
+Expected results come from `data/gold_labels.csv` (vendor column = folder name) through the same decision rule as the sandbox. The keyword baseline appears once `check_vendor` exists in `src/baseline.py`; its docstring describes the interface. Setups live in `config/test_settings/`; practice vendors are never included.
+
+## Dashboard (Vettro · Friction Report)
+
+Rebuild the dashboard data from every saved run, then serve the folder and open http://localhost:8000:
+
+```bash
+python -m src.report
+```
+
+```bash
+python -m http.server 8000 -d dashboard
+```
+
+Views:
+- **Header:** the logo and tagline, then a pinned teal band with **Home · Get Started · Friction Findings · Methods** and **About** at the right. On phones the band has a Menu button, and tapping the logo also opens the menu.
+- **Home** (the default page): hero, what the report tells you, how it works, plans and FAQ. Plan and call-to-action buttons go to **Get Started** (blank for now). Placeholder prices live in `PRICES` in `dashboard/app.js`. **Sample Report** opens a page with the Asana report as a PDF (`dashboard/sample/`).
+- **Methods:** the five gates (Required, then Preferred, in the fixed order), what the agent looks for in each, and what the ratings mean; kept in step with `config/buyer_manifest.yaml`.
+- **Friction Findings** (the run report): Verdict and Ranking panels side by side (where this vendor ranks against the others: passes first, then required gates met, then rules met; ties share a rank), Requirements (rules grouped into Required and Preferred, in one fixed order), Insights (improvement steps and your plan), Evidence (every quote behind each result, checked against its cited page), and run details (collapsed). An "On this page" list sits in a left pane on desktop. Layout rules, and the items removed on purpose, are in `REPORT-LAYOUT.md`.
+- **Generate Full Report** and **Customize Report** (pinned at the bottom of the left pane, which collapses with Hide): a PDF with every recommended step and every gate included (saved decisions are not changed), and a jump to Insights.
+- **Your Plan** (inside Insights on Friction Findings): the steps added to the improvement plan, the skipped steps with their reasons, and **Generate Plan PDF**. Old `#plan` and `#evidence` links open Friction Findings.
+- **Competition** (a section on Friction Findings, under Insights; there are no tabs): one row per vendor (its latest run) with a column per rule (under Required and Preferred group headers) and the result, sorted by rank (the same ranking as Friction Findings; the practice vendor last). The row for the vendor in the report you're viewing is highlighted in Mist and tagged "This Report".
+- **Run history**: every saved run, newest first. Open it from **All runs** in the run switcher, right-aligned under the teal band on Friction Findings, which also lists the five most recent runs.
+- **About** (right end of the teal band): placeholder page with the class, group and elevator pitch.
+
+Insights has up to three improvement steps for each required gate that isn't met, one per missing part. Each gate's parts, keywords, and step text are in `config/buyer_manifest.yaml`; a part counts as present when a verified quote contains one of its keywords. Every other gate (met, or Preferred) is one row with its result chip and an Add to Plan button; added, it appears in the plan and PDF as one line with its name and chip. Each step starts as "To Review." The reviewer clicks **Add to Plan**, or **Skip** with a reason (already on the site, not a priority now, or can't change it). Clicking Skip shows the reasons and an optional note; **Skip Step** records it. Once every step has a decision, **Generate Plan PDF** opens the browser's print dialog for an improvement plan (choose Save as PDF); the PDF lists every added and skipped step with its reason and note. Decisions are saved in that browser only. (The review_log.json export button was removed; the export function is still in `dashboard/app.js` but not connected to any button.)
+
+## Tests
+
+```bash
+python -m unittest discover tests
+```
+
+Includes fabricated quotes the checker must catch, and the harmful-error case end to end: a seller invents a certification, a fooled buyer passes it, and the vendor must still be rejected. These tests make no model calls.
+
+## Configuration
+
+- `config/settings.yaml`: which tool plays buyer and seller, rounds, passages per question, repeats
+- `config/buyer_manifest.yaml`: the buyer rulebook (placeholder rules for now)
+
+## Data status
+
+Five real vendors, all public pages collected 2026-10-24. Each folder's `vendor.json` records URLs, collection method, and what was cut.
+
+| Vendor | Role |
+|---|---|
+| Asana | Test (the client in the product story) |
+| Teamwork.com, Smartsheet, Adobe Workfront | Test (Asana's competitors, same rulebook) |
+| monday.com | Practice: used only to tune the keyword baseline, never in scored tests |
+
+See `docs/data_decision_table.md`.
+
+## Known limits
+
+See `docs/limitations.md`.
