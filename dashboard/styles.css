@@ -102,8 +102,9 @@ html { scroll-padding-top: calc(var(--subbar-h) + 8px); }
 .sim-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--vt-part-solid); }
 
 /* ---------- Layout ---------- */
-body { background: var(--vt-paper); }
-main { max-width: 1200px; margin: 0 auto; padding: 32px 16px 56px; }
+/* The footer band sits at the bottom of the window on short pages: the page is a column and main takes the slack. */
+body { background: var(--vt-paper); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px 16px 56px; }
 main:focus { outline: none; }
 .stack { display: grid; gap: 24px; }
 .card { background: var(--vt-white); border: 1px solid var(--vt-line); border-radius: var(--vt-radius-card); padding: 28px; min-width: 0; }
@@ -545,7 +546,7 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
 /* ---------- Plan PDF (printed from #print-root only while generating) ---------- */
 @media print {
   @page { size: Letter; margin: 0.75in; }
-  body.printing-plan { background: var(--vt-white); }
+  body.printing-plan { display: block; background: var(--vt-white); }
   body.printing-plan > :not(#print-root) { display: none !important; }
   body.printing-plan #print-root { display: block; }
   #print-root, #print-root * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -753,3 +754,12 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
   .gs-card, .dark-card { padding: 20px; }
   .gs-actions .btn-dark, .gs-actions .btn-wait, .gs-actions .btn-ready { width: 100%; }
 }
+
+/* ---------- Footer band: the navigation band's color and height (one token, --subbar-h) ---------- */
+.footband { background: var(--vt-teal); color: var(--vt-ink); }
+.footband-inner {
+  max-width: 1200px; height: var(--subbar-h); margin: 0 auto; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  font: 600 15px/20px var(--vt-font-text); white-space: nowrap;
+}
+@media (max-width: 599px) { .footband-inner > :last-child { display: none; } }   /* one line, so the band keeps its height */
