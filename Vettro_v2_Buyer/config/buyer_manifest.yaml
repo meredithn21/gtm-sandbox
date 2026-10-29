@@ -1,0 +1,117 @@
+buyer_profile: "Example only - replace with interview findings"
+# Must-have gates list their required parts. A part counts as present when a verified quote
+# contains one of its keywords (whole words, any case). Each part's step is the fixed text
+# shown when that part is missing. Keywords and steps are placeholders for the evaluation lead.
+rules:
+  - id: security_cert
+    question: "Which independent security certifications do you hold, and where is the evidence?"
+    must_have: true
+    evidence: "A named certification with a report or trust-center page"
+    parts:
+      - id: named_cert
+        name: "Named certification"
+        keywords: ["soc 2", "soc 3", "iso 27001", "iso/iec 27001", "iso 27017", "iso 27018", "fedramp", "tx-ramp", "tx_ramp", "pci dss", "csa star", "hipaa"]
+        step: "Name each independent certification you hold, such as SOC 2 Type 2 or ISO 27001, in plain text on a public security page."
+      - id: report_access
+        name: "Report or trust center"
+        keywords: ["report", "reports", "trust center", "trust portal", "attestation", "audit"]
+        step: "Say where buyers can get the audit report, such as a trust-center page or a request form, in plain text on that page."
+  - id: pricing
+    question: "How is the product priced for a team of 50?"
+    must_have: true
+    evidence: "Prices or a clear pricing formula"
+    parts:
+      - id: unit_price
+        name: "Price per user or seat"
+        keywords: ["$", "€", "£", "usd", "eur"]
+        step: "Publish the price per user or per seat, with the currency, on the pricing page."
+      - id: billing_terms
+        name: "Billing terms"
+        keywords: ["billed", "annual", "annually", "monthly", "per month", "per year", "yearly"]
+        step: "State the billing terms next to the price: monthly or annual, and any minimum commitment."
+      - id: team_fit
+        name: "Fit for a team of 50"
+        keywords: ["user", "users", "seat", "seats", "team", "teams", "volume"]
+        step: "Show which plan fits a team of 50, including any seat limits or volume pricing."
+  - id: integration_docs
+    question: "Where is the integration documentation?"
+    must_have: false
+    evidence: "Public docs with specific steps or an API reference"
+  - id: uptime
+    question: "What uptime do you commit to, and is it backed by an SLA?"
+    must_have: false
+    evidence: "A stated uptime percentage, which plans it covers, and an SLA or status page"
+  - id: data_handling
+    question: "Where is our data stored, and can we export or delete it?"
+    must_have: true
+    evidence: "Named data regions, plus documented export and deletion"
+    parts:
+      - id: regions
+        name: "Data regions"
+        keywords: ["region", "regions", "data center", "data centers", "datacenter", "datacenters", "data residency", "hosted in", "stored in"]
+        step: "Name the regions or countries where customer data is stored, in plain text on a public page."
+      - id: export
+        name: "Data export"
+        keywords: ["export", "exports", "exporting", "download your data"]
+        step: "Document how customers export their data, and in which formats, on a public help or trust page."
+      - id: deletion
+        name: "Data deletion"
+        keywords: ["delete", "deletes", "deleted", "deletion", "erase", "erasure", "purge"]
+        step: "Document how and when customer data is deleted, including on request and after cancellation."
+
+# ---------- Buyer-side checklist (class demo) ----------
+# Extra requirements a buyer can add on the Get Started page, defined like the gates above
+# (id, question, evidence) plus a tier: required, preferred or industry. They sit in their own
+# list so today's runs and scoring are unchanged: simulate.py reads only `rules`.
+# Every seeded item below is a PLACEHOLDER for the team to replace.
+# `plain` is the wording the plain-language summary uses ("has not shown <plain>").
+buyer_requirements:
+  - id: trust_center
+    name: "Public trust center"
+    question: "Do you publish a public trust center, and where can we find it?"
+    evidence: "A public trust-center page"
+    plain: "a public trust center"
+    tier: preferred
+    placeholder: true
+  - id: pen_test_summary
+    name: "Annual third-party penetration test summary"
+    question: "Do you publish a summary of an annual third-party penetration test, and where can we find it?"
+    evidence: "A summary of a penetration test run by an outside firm in the last 12 months"
+    plain: "a yearly summary of outside security testing"
+    tier: preferred
+    placeholder: true
+  - id: status_page
+    name: "Public status page"
+    question: "Do you publish a public status page, and where can we find it?"
+    evidence: "A public page showing current service status and past incidents"
+    plain: "a public page showing whether the service is running"
+    tier: preferred
+    placeholder: true
+  # Industry-specific items are on/off checkboxes on the Get Started page (off by default); the only way to add
+  # an Industry-Specific requirement. Added rows can be Required or Preferred only.
+  - id: health_agreement
+    name: "HIPAA-compliant"   # checks that the vendor will sign a Business Associate Agreement
+    question: "Will you sign a Business Associate Agreement for protected health information, and where is this documented?"
+    evidence: "A public statement that the vendor signs Business Associate Agreements"
+    plain: "that it will sign an agreement covering patient health information"
+    tier: industry
+    placeholder: true
+  - id: student_records
+    name: "FERPA-compliant"   # checks that the vendor limits use of student records
+    question: "How do you limit the use of student education records, and where is this documented?"
+    evidence: "A public statement limiting how student records are used and shared"
+    plain: "how it limits the use of student records"
+    tier: industry
+    placeholder: true
+
+# Most requirements a buyer can add on top of the standard requirements (the five gates; placeholder).
+added_requirement_limit: 10
+
+# The Results verdict. Edit here to change how vendors are judged and ranked on the Results page.
+# Tiers: required, preferred, industry. A vendor is eligible only when it meets every requirement
+# in `eligible_when_all_met`. Eligible vendors rank by `rank_eligible_by` (most met first, in order);
+# the rest follow, ranked by `rank_others_by`. Equal on every count = a tie.
+verdict_rule:
+  eligible_when_all_met: required
+  rank_eligible_by: [preferred, industry]
+  rank_others_by: [required, preferred, industry]

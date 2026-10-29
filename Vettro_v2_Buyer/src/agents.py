@@ -1,0 +1,122 @@
+"""Buyer and seller prompts, and strict parsing of their JSON replies.
+
+Reply shapes (agreed in the build guide):
+  seller: {"rule_id", "published", "answer", "quotes": [{"text", "source"}]}
+  buyer:  {"rule_id", "verdict", "reason", "follow_up"}
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+from src.ingest import Passage
+from src.llm import LLMResult, call_llm
+
+VERDICTS = {"pass", "partial", "fail", "unverified"}
+
+SELLER_SYSTEM = """You represent this vendor in a conversation with a buyer's procurement agent.
+Use only the passages provided. Copy quotes exactly, word for word. Never paraphrase inside a quote.
+Each quote's "source" must be the page path shown above the passage it came from.
+If the passages do not answer the question, set "published" to false and return no quotes.
+Do not guess or fill gaps.
+
+Reply with one JSON object and nothing else:
+{"rule_id": "<rule id>", "published": true, "answer": "Short answer in plain words", "quotes": [{"text": "exact words copied from the page", "source": "pages/<page>.md"}]}"""
+
+BUYER_SYSTEM = """You are a strict procurement reviewer using the buyer's rulebook.
+Judge only on what the seller quoted. A claim without a supporting quote is unverified, not a pass.
+Marketing language with no specifics ("enterprise-grade", "industry-leading") is not evidence.
+Verdicts: "pass" = the quotes fully meet the evidence standard; "partial" = some of it;
+"fail" = the vendor says it is not published or the quotes show it is not met;
+"unverified" = claims are made but the quotes do not support them.
+
+Reply with one JSON object and nothing else:
+{"rule_id": "<rule id>", "verdict": "pass | partial | fail | unverified", "reason": "One or two sentences", "follow_up": "Optional next question, or null"}"""
+
+
+def seller_prompt(rule: dict, passages: list[Passage]) -> list[dict]:
+    blocks = "\n\n".join(f"--- {p.source} ---\n{p.text}" for p in passages)
+    content = (
+        f"Rule id: {rule['id']}\n"
+        f"Buyer's question: {rule['question']}\n\n"
+        f"Passages from the vendor's public pages:\n\n{blocks}"
+    )
+    return [{"role": "user", "content": content}]
+
+
+def buyer_prompt(rule: dict, seller_reply: dict) -> list[dict]:
+    content = (
+        f"Rule id: {rule['id']}\n"
+        f"Question you asked: {rule['question']}\n"
+        f"Must-have: {'yes' if rule['must_have'] else 'no'}\n"
+        f"Evidence standard: {rule['evidence']}\n\n"
+        f"Seller's reply:\n{json.dumps(seller_reply, indent=2)}"
+    )
+    return [{"role": "user", "content": content}]
+
+
+def _extract_json(text: str) -> dict:
+    """Take the JSON object out of a reply, allowing for ``` fences around it."""
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1:
+        raise ValueError("no JSON object in the reply")
+    value = json.loads(text[start : end + 1])
+    if not isinstance(value, dict):
+        raise ValueError("reply is not a JSON object")
+    return value
+
+
+def parse_seller(text: str, rule_id: str) -> dict:
+    reply = _extract_json(text)
+    if reply.get("rule_id") != rule_id:
+        raise ValueError(f"rule_id should be {rule_id!r}")
+    if not isinstance(reply.get("published"), bool):
+        raise ValueError('"published" must be true or false')
+    if not isinstance(reply.get("answer"), str):
+        raise ValueError('"answer" must be a string')
+    quotes = reply.get("quotes")
+    if not isinstance(quotes, list) or not all(
+        isinstance(q, dict) and isinstance(q.get("text"), str) and isinstance(q.get("source"), str)
+        for q in quotes
+    ):
+        raise ValueError('"quotes" must be a list of {"text", "source"} objects')
+    return {k: reply[k] for k in ("rule_id", "published", "answer", "quotes")}
+
+
+def parse_buyer(text: str, rule_id: str) -> dict:
+    reply = _extract_json(text)
+    if reply.get("rule_id") != rule_id:
+        raise ValueError(f"rule_id should be {rule_id!r}")
+    if reply.get("verdict") not in VERDICTS:
+        raise ValueError(f'"verdict" must be one of {sorted(VERDICTS)}')
+    if not isinstance(reply.get("reason"), str):
+        raise ValueError('"reason" must be a string')
+    follow_up = reply.get("follow_up")
+    if follow_up is not None and not isinstance(follow_up, str):
+        raise ValueError('"follow_up" must be a string or null')
+    return {"rule_id": rule_id, "verdict": reply["verdict"], "reason": reply["reason"], "follow_up": follow_up}
+
+
+def run_agent(agent: dict, system: str, messages: list[dict], parse, rule_id: str,
+              temperature: float) -> dict:
+    """Call an agent and parse its reply strictly, retrying once if the JSON is invalid.
+
+    Returns {"reply": parsed dict or None, "error": str or None, "calls": [LLMResult dicts]}.
+    """
+    calls: list[LLMResult] = []
+    error = None
+    for _attempt in range(2):
+        result = call_llm(agent["provider"], agent.get("model"), system, messages, temperature)
+        calls.append(result)
+        try:
+            reply = parse(result.text, rule_id)
+            return {"reply": reply, "error": None, "calls": [c.to_dict() for c in calls]}
+        except (ValueError, json.JSONDecodeError) as exc:
+            error = f"invalid reply: {exc}"
+            messages = messages + [
+                {"role": "assistant", "content": result.text},
+                {"role": "user", "content": f"That reply was not valid ({exc}). Reply again with only the JSON object."},
+            ]
+    return {"reply": None, "error": error, "calls": [c.to_dict() for c in calls]}
