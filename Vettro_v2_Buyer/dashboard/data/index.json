@@ -1,0 +1,224 @@
+{
+ "generated": "2026-10-27T02:16:57+00:00",
+ "rules": [
+  {
+   "id": "security_cert",
+   "question": "Which independent security certifications do you hold, and where is the evidence?",
+   "must_have": true
+  },
+  {
+   "id": "pricing",
+   "question": "How is the product priced for a team of 50?",
+   "must_have": true
+  },
+  {
+   "id": "integration_docs",
+   "question": "Where is the integration documentation?",
+   "must_have": false
+  },
+  {
+   "id": "uptime",
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "must_have": false
+  },
+  {
+   "id": "data_handling",
+   "question": "Where is our data stored, and can we export or delete it?",
+   "must_have": true
+  }
+ ],
+ "buyer_requirements": [
+  {
+   "id": "trust_center",
+   "name": "Public trust center",
+   "question": "Do you publish a public trust center, and where can we find it?",
+   "evidence": "A public trust-center page",
+   "plain": "a public trust center",
+   "tier": "preferred",
+   "placeholder": true
+  },
+  {
+   "id": "pen_test_summary",
+   "name": "Annual third-party penetration test summary",
+   "question": "Do you publish a summary of an annual third-party penetration test, and where can we find it?",
+   "evidence": "A summary of a penetration test run by an outside firm in the last 12 months",
+   "plain": "a yearly summary of outside security testing",
+   "tier": "preferred",
+   "placeholder": true
+  },
+  {
+   "id": "status_page",
+   "name": "Public status page",
+   "question": "Do you publish a public status page, and where can we find it?",
+   "evidence": "A public page showing current service status and past incidents",
+   "plain": "a public page showing whether the service is running",
+   "tier": "preferred",
+   "placeholder": true
+  },
+  {
+   "id": "health_agreement",
+   "name": "HIPAA-compliant",
+   "question": "Will you sign a Business Associate Agreement for protected health information, and where is this documented?",
+   "evidence": "A public statement that the vendor signs Business Associate Agreements",
+   "plain": "that it will sign an agreement covering patient health information",
+   "tier": "industry",
+   "placeholder": true
+  },
+  {
+   "id": "student_records",
+   "name": "FERPA-compliant",
+   "question": "How do you limit the use of student education records, and where is this documented?",
+   "evidence": "A public statement limiting how student records are used and shared",
+   "plain": "how it limits the use of student records",
+   "tier": "industry",
+   "placeholder": true
+  }
+ ],
+ "added_requirement_limit": 10,
+ "verdict_rule": {
+  "eligible_when_all_met": "required",
+  "rank_eligible_by": [
+   "preferred",
+   "industry"
+  ],
+  "rank_others_by": [
+   "required",
+   "preferred",
+   "industry"
+  ]
+ },
+ "vendors": [
+  {
+   "folder": "asana",
+   "name": "Asana",
+   "role": "test",
+   "synthetic": false,
+   "pages": {
+    "pages/pricing.md": "https://asana.com/pricing",
+    "pages/trust.md": "https://asana.com/trust",
+    "pages/trust_center.md": "https://trustcenter.asana.com/",
+    "pages/developer_docs.md": "https://developers.asana.com/docs/overview"
+   }
+  },
+  {
+   "folder": "monday",
+   "name": "monday.com",
+   "role": "practice",
+   "synthetic": false,
+   "pages": {
+    "pages/pricing.md": "https://monday.com/pricing",
+    "pages/trust_center.md": "https://monday.com/trustcenter",
+    "pages/developer_docs.md": "https://developer.monday.com/api-reference/docs/basics"
+   }
+  },
+  {
+   "folder": "smartsheet",
+   "name": "Smartsheet",
+   "role": "test",
+   "synthetic": false,
+   "pages": {
+    "pages/pricing.md": "https://www.smartsheet.com/pricing",
+    "pages/trust.md": "https://www.smartsheet.com/trust",
+    "pages/security.md": "https://www.smartsheet.com/trust/security",
+    "pages/developer_docs.md": "https://developers.smartsheet.com/"
+   }
+  },
+  {
+   "folder": "teamwork",
+   "name": "Teamwork.com",
+   "role": "test",
+   "synthetic": false,
+   "pages": {
+    "pages/pricing.md": "https://www.teamwork.com/pricing/",
+    "pages/security.md": "https://www.teamwork.com/security/",
+    "pages/developer_docs.md": "https://apidocs.teamwork.com/"
+   }
+  },
+  {
+   "folder": "workfront",
+   "name": "Adobe Workfront",
+   "role": "test",
+   "synthetic": false,
+   "pages": {
+    "pages/pricing.md": "https://business.adobe.com/products/workfront/pricing.html",
+    "pages/trust_center.md": "https://www.adobe.com/trust.html",
+    "pages/compliance_list.md": "https://www.adobe.com/trust/compliance/compliance-list.html",
+    "pages/developer_docs.md": "https://experienceleague.adobe.com/en/docs/workfront/using/adobe-workfront-api/api-general-information/api-basics"
+   }
+  }
+ ],
+ "runs": [
+  {
+   "run_id": "20261024T200506Z_asana_7be356",
+   "file": "runs/20261024T200506Z_asana_7be356.json",
+   "vendor": "Asana",
+   "vendor_folder": "asana",
+   "timestamp": "2026-10-24T20:05:06+00:00",
+   "decision": "rejected",
+   "gave_up_round": 5,
+   "rules": {
+    "security_cert": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": true
+    },
+    "pricing": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": true
+    },
+    "integration_docs": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": false
+    },
+    "uptime": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false
+    },
+    "data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true
+    }
+   }
+  },
+  {
+   "run_id": "20261024T193546Z_asana_75f352",
+   "file": "runs/20261024T193546Z_asana_75f352.json",
+   "vendor": "Asana",
+   "vendor_folder": "asana",
+   "timestamp": "2026-10-24T19:35:46+00:00",
+   "decision": "rejected",
+   "gave_up_round": 5,
+   "rules": {
+    "security_cert": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": true
+    },
+    "pricing": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": true
+    },
+    "integration_docs": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": false
+    },
+    "uptime": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false
+    },
+    "data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true
+    }
+   }
+  }
+ ]
+}

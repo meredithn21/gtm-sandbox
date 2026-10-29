@@ -1,0 +1,34 @@
+{
+  "name": "Adobe Workfront",
+  "synthetic": false,
+  "date_collected": "2026-10-24",
+  "role": "test",
+  "competitor_of": "Asana",
+  "collection_method": "Mixed; see each page.",
+  "pages": {
+    "pricing.md": {
+      "url": "https://business.adobe.com/products/workfront/pricing.html",
+      "method": "curl was blocked or the content needs JavaScript, so the page was opened in a real browser and its rendered text (document innerText) copied out. The saved file was checked against a SHA-256 hash computed in the browser to confirm it is word for word; the page title was then added as the first line.",
+      "notes": "Plan names and features only; no prices ('Get pricing', 'Contact sales'). The 'Download pricing PDF' link opens an embedded viewer with no readable text."
+    },
+    "trust_center.md": {
+      "url": "https://www.adobe.com/trust.html",
+      "method": "curl was blocked or the content needs JavaScript, so the page was opened in a real browser and its rendered text (document innerText) copied out. The saved file was checked against a SHA-256 hash computed in the browser to confirm it is word for word; the page title was then added as the first line.",
+      "notes": "Adobe-wide, not Workfront-specific. Its 'hosting locations' link for Experience Cloud redirects back to this page."
+    },
+    "compliance_list.md": {
+      "url": "https://www.adobe.com/trust/compliance/compliance-list.html",
+      "method": "curl was blocked or the content needs JavaScript, so the page was opened in a real browser and its rendered text (document innerText) copied out. The saved file was checked against a SHA-256 hash computed in the browser to confirm it is word for word; the page title was then added as the first line.",
+      "notes": "Workfront is named only in footnote [3], as part of Adobe Experience Cloud; certifications are listed under Experience Cloud."
+    },
+    "developer_docs.md": {
+      "url": "https://experienceleague.adobe.com/en/docs/workfront/using/adobe-workfront-api/api-general-information/api-basics",
+      "method": "Fetched with curl (no JavaScript); visible text extracted from the HTML with tools/html_to_text.py. Scripts, navigation, headers, and footers removed.",
+      "notes": "Kept the overview, limits, REST basics, and authentication; dropped the detailed request reference."
+    }
+  },
+  "excluded": {
+    "https://business.adobe.com/products/workfront/security.html": "No response to curl; no Workfront-specific security page found from the product site.",
+    "https://www.adobe.com/trust/experience-cloud-security.html": "Redirects to the trust center home page."
+  }
+}

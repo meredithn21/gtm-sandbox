@@ -1,0 +1,118 @@
+:root {
+  /* brand */
+  --vt-teal: #4BC6A8;
+  --vt-mint: #8FE3CB;
+  --vt-ink: #100E19;
+  --vt-deep-teal: #0B6B58;
+  --vt-mist: #E7F7F2;
+
+  /* neutrals */
+  --vt-white: #FFFFFF;
+  --vt-paper: #FAFAFD;
+  --vt-slate: #55535F;
+  --vt-line: #E4E3EA;
+  --vt-line-strong: #D4D2DC;
+  --vt-cloud: #F1F0F5;
+  --vt-offwhite: #F5F5F5;
+
+  /* status, light */
+  --vt-met-text: #0F6B36;   --vt-met-tint: #E3F5EA;   --vt-met-solid: #2E9E5B;
+  --vt-part-text: #8A4A06;  --vt-part-tint: #FDF0D0;  --vt-part-solid: #B86E00;
+  --vt-fail-text: #B3261E;  --vt-fail-tint: #FDE8E6;  --vt-fail-solid: #D92D20;
+
+  /* type */
+  --vt-font-display: 'Michroma', Verdana, sans-serif;
+  --vt-font-text: 'Manrope', system-ui, sans-serif;
+  --vt-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* radii */
+  --vt-radius-tag: 6px;
+  --vt-radius-control: 10px;
+  --vt-radius-card: 16px;
+  --vt-radius-hero: 24px;
+
+  /* motion */
+  --vt-dur-instant: 100ms;
+  --vt-dur-fast: 150ms;
+  --vt-dur-base: 200ms;
+  --vt-dur-slow: 300ms;
+  --vt-dur-stagger: 50ms;
+  --vt-dur-scan: 1600ms;
+  --vt-dur-blink: 2000ms;
+  --vt-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --vt-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --vt-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --vt-ease-scan: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* status, dark: apply on any Midnight Ink surface */
+.vt-dark {
+  --vt-met-text: #7FDCA5;   --vt-met-tint: #14301F;
+  --vt-part-text: #F6C760;  --vt-part-tint: #3A2C0C;
+  --vt-fail-text: #FF9C94;  --vt-fail-tint: #3E1815;
+}
+
+body {
+  margin: 0;
+  background: var(--vt-paper);
+  color: var(--vt-ink);
+  font: 400 17px/27px var(--vt-font-text);
+}
+
+.vt-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  font: 700 13px/18px var(--vt-font-text); white-space: nowrap;
+}
+.vt-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: var(--vt-radius-tag);
+  font: 700 12px/18px var(--vt-font-text); white-space: nowrap;
+}
+.vt-met  { background: var(--vt-met-tint);  color: var(--vt-met-text); }
+.vt-part { background: var(--vt-part-tint); color: var(--vt-part-text); }
+.vt-fail { background: var(--vt-fail-tint); color: var(--vt-fail-text); }
+.vt-neutral { background: var(--vt-line); color: var(--vt-ink); }
+
+.vt-btn {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 0 22px; border-radius: var(--vt-radius-control);
+  background: var(--vt-teal); color: var(--vt-ink);
+  font: 700 15px/20px var(--vt-font-text); border: 0; cursor: pointer;
+}
+.vt-btn-secondary {
+  background: var(--vt-white); border: 1px solid var(--vt-line-strong);
+}
+.vt-card {
+  background: var(--vt-white); border: 1px solid var(--vt-line);
+  border-radius: var(--vt-radius-card);
+}
+
+/* motion */
+.vt-btn {
+  transition: filter var(--vt-dur-instant) var(--vt-ease-standard),
+              transform var(--vt-dur-instant) var(--vt-ease-standard);
+}
+.vt-btn:hover { filter: brightness(0.94); }
+.vt-btn:active { transform: translateY(1px); }
+.vt-chip, .vt-tag {
+  transition: background-color var(--vt-dur-fast) var(--vt-ease-standard),
+              color var(--vt-dur-fast) var(--vt-ease-standard);
+}
+/* reveal: set style="--i:0" to "--i:7" on siblings, never higher */
+.vt-reveal {
+  animation: vt-reveal var(--vt-dur-base) var(--vt-ease-enter) both;
+  animation-delay: calc(var(--i, 0) * var(--vt-dur-stagger));
+}
+@keyframes vt-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+.vt-loader { display: inline-flex; align-items: center; gap: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-reveal { animation: vt-fade 100ms linear both; animation-delay: 0s; }
+  @keyframes vt-fade { from { opacity: 0; } to { opacity: 1; } }
+  .vt-btn, .vt-chip, .vt-tag { transition: none; }
+  .vt-btn:active { transform: none; }
+}

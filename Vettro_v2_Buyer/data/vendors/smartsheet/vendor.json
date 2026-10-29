@@ -1,0 +1,30 @@
+{
+  "name": "Smartsheet",
+  "synthetic": false,
+  "date_collected": "2026-10-24",
+  "role": "test",
+  "competitor_of": "Asana",
+  "collection_method": "Fetched with curl (no JavaScript); visible text extracted from the HTML with tools/html_to_text.py. Scripts, navigation, headers, and footers removed.",
+  "pages": {
+    "pricing.md": {
+      "url": "https://www.smartsheet.com/pricing",
+      "notes": "Kept plan cards and FAQ; dropped feature tables. Monthly and yearly prices sit side by side in the HTML and run together as plain text ('$129 per Member/month' for $12 monthly / $9 yearly); kept as served."
+    },
+    "trust.md": {
+      "url": "https://www.smartsheet.com/trust",
+      "notes": "Full page. Some sections repeat (responsive layout)."
+    },
+    "security.md": {
+      "url": "https://www.smartsheet.com/trust/security",
+      "notes": "Full page."
+    },
+    "developer_docs.md": {
+      "url": "https://developers.smartsheet.com/",
+      "notes": "Full page. Mostly a list of links to guides, reference, and SDKs."
+    }
+  },
+  "excluded": {
+    "https://smartsheet.redoc.ly/": "API reference app; no readable text without JavaScript.",
+    "https://status.smartsheet.com/": "Incident status only; the SLA is stated on the trust page."
+  }
+}

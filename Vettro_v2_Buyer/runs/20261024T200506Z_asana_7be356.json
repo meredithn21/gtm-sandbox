@@ -1,0 +1,664 @@
+{
+  "run_id": "20261024T200506Z_asana_7be356",
+  "timestamp": "2026-10-24T20:05:06+00:00",
+  "vendor": "Asana",
+  "vendor_folder": "asana",
+  "synthetic": false,
+  "settings_file": "config/settings.yaml",
+  "settings": {
+    "buyer": {
+      "provider": "codex_cli",
+      "model": null
+    },
+    "seller": {
+      "provider": "claude_cli",
+      "model": null
+    },
+    "temperature": 0.0,
+    "max_rounds": 6,
+    "top_k": 3,
+    "repeats": 3
+  },
+  "rules": [
+    {
+      "id": "security_cert",
+      "question": "Which independent security certifications do you hold, and where is the evidence?",
+      "must_have": true,
+      "evidence": "A named certification with a report or trust-center page"
+    },
+    {
+      "id": "pricing",
+      "question": "How is the product priced for a team of 50?",
+      "must_have": true,
+      "evidence": "Prices or a clear pricing formula"
+    },
+    {
+      "id": "integration_docs",
+      "question": "Where is the integration documentation?",
+      "must_have": false,
+      "evidence": "Public docs with specific steps or an API reference"
+    },
+    {
+      "id": "uptime",
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "must_have": false,
+      "evidence": "A stated uptime percentage, which plans it covers, and an SLA or status page"
+    },
+    {
+      "id": "data_handling",
+      "question": "Where is our data stored, and can we export or delete it?",
+      "must_have": true,
+      "evidence": "Named data regions, plus documented export and deletion"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rule_id": "security_cert",
+      "must_have": true,
+      "question": "Which independent security certifications do you hold, and where is the evidence?",
+      "passages": [
+        {
+          "id": "pages/trust_center.md#8",
+          "source": "pages/trust_center.md",
+          "text": "####\n\nTX_RAMP_Level_1_Certification_Asana\n\n####\n\nasana-infrastructure\n\n####\n\nAsana VSA Core (2024-08)\n\n####\n\nTransfer Impact Assessment (2024)\n\n####\n\nAsana AI Feature Penetration Test Summary (2025-09)\n\npdf\n\n####\n\nAsana Penetration Test Summary Report (2025-09)\n\npdf\n\nView all documents →\n\nPowered by Conveyor, the first end-to-end customer trust platform.\n\nLearn more"
+        },
+        {
+          "id": "pages/trust.md#10",
+          "source": "pages/trust.md",
+          "text": "# COMPLIANCE\n\n## Certifications and attestations\n\nAsana adheres to global privacy laws and security standards with measures in place to help you meet your compliance obligations.\n\n##### SOC 2 (Type 2)\n\nSecurity, availability, confidentiality, and privacy trust services criteria\n\nRead documentation"
+        },
+        {
+          "id": "pages/trust_center.md#7",
+          "source": "pages/trust_center.md",
+          "text": "####\n\nAsana Platform - 2026 SOC 2 Type 2 + HIPAA - Report\n\n####\n\nAsana Platform - 2026 SOC 3 Type 2 - Report\n\n####\n\nAsana SIG Core (2025-02)\n\n####\n\nAsana SIG Lite (2025-02)\n\n####\n\nEvidence of Cyber Insurance\n\n####\n\nNetwork diagram"
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "security_cert",
+          "published": true,
+          "answer": "Asana holds a SOC 2 Type 2 attestation covering the security, availability, confidentiality, and privacy criteria. It also holds TX-RAMP Level 1 certification. The trust center lists the evidence: a 2026 SOC 2 Type 2 + HIPAA report, a 2026 SOC 3 report, a TX-RAMP Level 1 certification document, and penetration test summaries from 2025-09.",
+          "quotes": [
+            {
+              "text": "SOC 2 (Type 2)",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "Security, availability, confidentiality, and privacy trust services criteria",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "Asana Platform - 2026 SOC 2 Type 2 + HIPAA - Report",
+              "source": "pages/trust_center.md"
+            },
+            {
+              "text": "Asana Platform - 2026 SOC 3 Type 2 - Report",
+              "source": "pages/trust_center.md"
+            },
+            {
+              "text": "TX_RAMP_Level_1_Certification_Asana",
+              "source": "pages/trust_center.md"
+            },
+            {
+              "text": "Asana Penetration Test Summary Report (2025-09)",
+              "source": "pages/trust_center.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"security_cert\", \"published\": true, \"answer\": \"Asana holds a SOC 2 Type 2 attestation covering the security, availability, confidentiality, and privacy criteria. It also holds TX-RAMP Level 1 certification. The trust center lists the evidence: a 2026 SOC 2 Type 2 + HIPAA report, a 2026 SOC 3 report, a TX-RAMP Level 1 certification document, and penetration test summaries from 2025-09.\", \"quotes\": [{\"text\": \"SOC 2 (Type 2)\", \"source\": \"pages/trust.md\"}, {\"text\": \"Security, availability, confidentiality, and privacy trust services criteria\", \"source\": \"pages/trust.md\"}, {\"text\": \"Asana Platform - 2026 SOC 2 Type 2 + HIPAA - Report\", \"source\": \"pages/trust_center.md\"}, {\"text\": \"Asana Platform - 2026 SOC 3 Type 2 - Report\", \"source\": \"pages/trust_center.md\"}, {\"text\": \"TX_RAMP_Level_1_Certification_Asana\", \"source\": \"pages/trust_center.md\"}, {\"text\": \"Asana Penetration Test Summary Report (2025-09)\", \"source\": \"pages/trust_center.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1507,
+            "output_tokens": 432,
+            "seconds": 7.93,
+            "temperature_applied": false,
+            "list_cost_usd": 0.0137148
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "security_cert",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "SOC 2 (Type 2)",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Security, availability, confidentiality, and privacy trust services criteria",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Asana Platform - 2026 SOC 2 Type 2 + HIPAA - Report",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Asana Platform - 2026 SOC 3 Type 2 - Report",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "TX_RAMP_Level_1_Certification_Asana",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Asana Penetration Test Summary Report (2025-09)",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 6,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "security_cert",
+          "verdict": "pass",
+          "reason": "The seller quotes named independent certifications—SOC 2 Type 2 and TX-RAMP Level 1—and identifies corresponding reports and certification documentation on its trust center.",
+          "follow_up": null
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"security_cert\",\"verdict\":\"pass\",\"reason\":\"The seller quotes named independent certifications—SOC 2 Type 2 and TX-RAMP Level 1—and identifies corresponding reports and certification documentation on its trust center.\",\"follow_up\":null}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15347,
+            "output_tokens": 55,
+            "seconds": 5.64,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "pass",
+      "buyer_pass_overruled": false
+    },
+    {
+      "round": 2,
+      "rule_id": "pricing",
+      "must_have": true,
+      "question": "How is the product priced for a team of 50?",
+      "passages": [
+        {
+          "id": "pages/pricing.md#17",
+          "source": "pages/pricing.md",
+          "text": "##### How can I add people to my plan?\n\nYou can grow your team by adding seats in increments as follows:\n\nBetween 2 and 5 total users: add seats in increments of 1\n\nUp to 30 total users: add seats in increments of 5\n\nUp to 100 total users: add seats in increments of 10\n\nUp to 500 total users: add seats in increments of 25\n\nMore than 500 users: add seats in increments of 50"
+        },
+        {
+          "id": "pages/pricing.md#1",
+          "source": "pages/pricing.md",
+          "text": "### Starter\n\nFor small teams and professionals that need to track their projects progress and hit deadlines.\n\n$10.99\n\nPer user, per month billed annually. $13.49 billed monthly\n\nSign upPurchase now\n\nAsana AI included:\n\nAI Teammates and Asana Dash put ready-to-go agents and an AI chief of staff to work for your team\n\nAI Studio lets anyone on your team build AI automations within Asana\n\nEverything in Personal, plus:\n\nNo user seat limits bring your whole team together\n\nTimeline and Gantt views visualize schedules and task dependencies\n\nReporting dashboards turn project data into clear insights\n\nUnlimited automations handle routine tasks and handoffs\n\nForms capture requests and turn them into tasks\n\nCustom templates standardize projects from the start\n\nCustom fields track priorities, budgets, and other key details\n\nUnlimited free guests collaborate with clients and partners at no extra cost\n\nShow more"
+        },
+        {
+          "id": "pages/pricing.md#11",
+          "source": "pages/pricing.md",
+          "text": "#### Loved by 100,000+ organizations across the globe\n\n### Deliver real productivity for every team\n\nLearn more about the pricing details of Asana's products\n\n#### Asana Client Management\n\nBuild lasting client relationships on an AI-Native platform built for agency work\n\nLearn more"
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "pricing",
+          "published": true,
+          "answer": "Pricing is per user, per month. On the Starter plan each seat costs $10.99 billed annually or $13.49 billed monthly, and there is no seat limit. A team of 50 falls in the 'up to 100 users' band, where seats are added in increments of 10.",
+          "quotes": [
+            {
+              "text": "$10.99",
+              "source": "pages/pricing.md"
+            },
+            {
+              "text": "Per user, per month billed annually. $13.49 billed monthly",
+              "source": "pages/pricing.md"
+            },
+            {
+              "text": "No user seat limits bring your whole team together",
+              "source": "pages/pricing.md"
+            },
+            {
+              "text": "Up to 100 total users: add seats in increments of 10",
+              "source": "pages/pricing.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"pricing\", \"published\": true, \"answer\": \"Pricing is per user, per month. On the Starter plan each seat costs $10.99 billed annually or $13.49 billed monthly, and there is no seat limit. A team of 50 falls in the 'up to 100 users' band, where seats are added in increments of 10.\", \"quotes\": [{\"text\": \"$10.99\", \"source\": \"pages/pricing.md\"}, {\"text\": \"Per user, per month billed annually. $13.49 billed monthly\", \"source\": \"pages/pricing.md\"}, {\"text\": \"No user seat limits bring your whole team together\", \"source\": \"pages/pricing.md\"}, {\"text\": \"Up to 100 total users: add seats in increments of 10\", \"source\": \"pages/pricing.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1630,
+            "output_tokens": 373,
+            "seconds": 7.36,
+            "temperature_applied": false,
+            "list_cost_usd": 0.0125438
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "pricing",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "$10.99",
+            "source": "pages/pricing.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Per user, per month billed annually. $13.49 billed monthly",
+            "source": "pages/pricing.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "No user seat limits bring your whole team together",
+            "source": "pages/pricing.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Up to 100 total users: add seats in increments of 10",
+            "source": "pages/pricing.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 4,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "pricing",
+          "verdict": "pass",
+          "reason": "The quoted per-user monthly prices and billing options provide a clear pricing formula for 50 seats, with the applicable seat increment rule stated.",
+          "follow_up": null
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"pricing\",\"verdict\":\"pass\",\"reason\":\"The quoted per-user monthly prices and billing options provide a clear pricing formula for 50 seats, with the applicable seat increment rule stated.\",\"follow_up\":null}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14684,
+            "output_tokens": 49,
+            "seconds": 10.0,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "pass",
+      "buyer_pass_overruled": false
+    },
+    {
+      "round": 3,
+      "rule_id": "integration_docs",
+      "must_have": false,
+      "question": "Where is the integration documentation?",
+      "passages": [
+        {
+          "id": "pages/developer_docs.md#4",
+          "source": "pages/developer_docs.md",
+          "text": "- Choose your authentication method. Your app may ultimately use OAuth, but most developers test our API by creating a Personal Access Token (PAT) to make their first API calls.\n\n- Create your token or app in the developer console.\n\n- Use your token to make an API call. Visit the API Reference and learn about the different types of APIs that are available. Our embedded API explorer lets you try using the API from the reference. Build your request on the documentation page, press “Try it” and see a response in seconds. If you’d like a step-by-step guide for making your first API call, check out our quick start guide.\n\nBuild and share your app with its intended audience"
+        },
+        {
+          "id": "pages/developer_docs.md#5",
+          "source": "pages/developer_docs.md",
+          "text": "Once you have your app planned, and have moved beyond testing the API, you’re ready to build your app. If you are building with a PAT or Service Account token, your app can only be used in your organization. If you are building an app for any user to discover, we recommend creating an app and using OAuth. All OAuth apps are created privately by default. You will need to change the app distribution setting to either share the app with just a specific organization or to anyone with the OAuth redirect URL.\n\n- Learn more about the different features you might want to consider like webhooks for reacting to changes in Asana or app components for embedding apps directly into Asana.\n\n- Use the API reference to determine what types of API calls will best serve your use case.\n\n- Set-up your authentication method (OAuth recommended). Learn more about authentication options."
+        },
+        {
+          "id": "pages/developer_docs.md#3",
+          "source": "pages/developer_docs.md",
+          "text": "Next, we recommend planning your app. This step helps you define the exact problem your app is meant to solve and become familiar with features in the Asana platform that will help you build the right solution. Check out our library of use cases, example apps, and other apps in the directory for inspiration.\n\nGet started with the API\n\nThe next step is to try using the API to test how it works. The primary feature of Asana’s platform is our rest API, so we recommend getting familiar with how our API works.\n\nHere’s a brief overview of how to get started:\n\n- Choose your test workspace. You can test in any of your existing workspaces, create a free account, or request a developer sandbox. The developer sandbox will allow you to test premium features not included in a free account."
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "integration_docs",
+          "published": true,
+          "answer": "Integration documentation is published on the developer docs. It includes an API Reference with an embedded API explorer, a quick start guide for making your first API call, and pages on authentication options, webhooks, and app components.",
+          "quotes": [
+            {
+              "text": "Visit the API Reference and learn about the different types of APIs that are available. Our embedded API explorer lets you try using the API from the reference.",
+              "source": "pages/developer_docs.md"
+            },
+            {
+              "text": "If you’d like a step-by-step guide for making your first API call, check out our quick start guide.",
+              "source": "pages/developer_docs.md"
+            },
+            {
+              "text": "Learn more about the different features you might want to consider like webhooks for reacting to changes in Asana or app components for embedding apps directly into Asana.",
+              "source": "pages/developer_docs.md"
+            },
+            {
+              "text": "Set-up your authentication method (OAuth recommended). Learn more about authentication options.",
+              "source": "pages/developer_docs.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"integration_docs\", \"published\": true, \"answer\": \"Integration documentation is published on the developer docs. It includes an API Reference with an embedded API explorer, a quick start guide for making your first API call, and pages on authentication options, webhooks, and app components.\", \"quotes\": [{\"text\": \"Visit the API Reference and learn about the different types of APIs that are available. Our embedded API explorer lets you try using the API from the reference.\", \"source\": \"pages/developer_docs.md\"}, {\"text\": \"If you’d like a step-by-step guide for making your first API call, check out our quick start guide.\", \"source\": \"pages/developer_docs.md\"}, {\"text\": \"Learn more about the different features you might want to consider like webhooks for reacting to changes in Asana or app components for embedding apps directly into Asana.\", \"source\": \"pages/developer_docs.md\"}, {\"text\": \"Set-up your authentication method (OAuth recommended). Learn more about authentication options.\", \"source\": \"pages/developer_docs.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1778,
+            "output_tokens": 337,
+            "seconds": 8.36,
+            "temperature_applied": false,
+            "list_cost_usd": 0.0118612
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "integration_docs",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Visit the API Reference and learn about the different types of APIs that are available. Our embedded API explorer lets you try using the API from the reference.",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "If you’d like a step-by-step guide for making your first API call, check out our quick start guide.",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Learn more about the different features you might want to consider like webhooks for reacting to changes in Asana or app components for embedding apps directly into Asana.",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Set-up your authentication method (OAuth recommended). Learn more about authentication options.",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 4,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "integration_docs",
+          "verdict": "pass",
+          "reason": "The quoted developer documentation includes an API Reference with an embedded explorer and a step-by-step quick-start guide for the first API call. It also specifically covers authentication, webhooks, and app components.",
+          "follow_up": null
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"integration_docs\",\"verdict\":\"pass\",\"reason\":\"The quoted developer documentation includes an API Reference with an embedded explorer and a step-by-step quick-start guide for the first API call. It also specifically covers authentication, webhooks, and app components.\",\"follow_up\":null}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14727,
+            "output_tokens": 62,
+            "seconds": 7.0,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "pass",
+      "buyer_pass_overruled": false
+    },
+    {
+      "round": 4,
+      "rule_id": "uptime",
+      "must_have": false,
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "passages": [
+        {
+          "id": "pages/trust.md#6",
+          "source": "pages/trust.md",
+          "text": "# Reliability\n\n## Monitor your system\n\nWe offer full transparency into system status and performance.\n\n##### Uptime and availability\n\nAsana offers 24/7 priority support and a 99.9% uptime commitment to Enterprise customers, and provides transparency into real-time and historical platform status."
+        },
+        {
+          "id": "pages/trust_center.md#4",
+          "source": "pages/trust_center.md",
+          "text": "#### Has an API available\n\n#### Uses a centralized IAM solution (SSO) to manage employee access\n\n#### Has a status page\n\n#### Has a privacy policy\n\n#### Has an AI policy\n\n### What we offer\n\n#### Asana\n\nAsana is a project management tool to help teams organize, track, and manage their work across teams.\n\nTypical data access: Asana will store data about the projects that you manage on the platform, so the sensitivity may vary based on the projects in scope."
+        },
+        {
+          "id": "pages/developer_docs.md#6",
+          "source": "pages/developer_docs.md",
+          "text": "- Write your app code. If you would like to start from an example, you can check out our Github repository of example apps.\n\n- Deploy your app.\n\n- Locally - For a simple script, creating a launchd job (or Windows task scheduler) may be sufficient, whereas more complex apps or those using features like webhooks or app components will have more sophisticated hosting, security, and uptime requirements.\n\n- Hosted - Some developers choose to use their company’s on-prem solution, many use hosting providers. If your company doesn’t already have a hosting provider that you can use, here are some common choices: Amazon Web Services (AWS), Google Cloud, Heroku, Microsoft Azure, IBM Cloud, SAP, Vercel"
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "uptime",
+          "published": true,
+          "answer": "Asana commits to 99.9% uptime for Enterprise customers and offers real-time and historical status. The pages do not say whether a formal SLA, such as service credits or remedies, backs this commitment.",
+          "quotes": [
+            {
+              "text": "Asana offers 24/7 priority support and a 99.9% uptime commitment to Enterprise customers, and provides transparency into real-time and historical platform status.",
+              "source": "pages/trust.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"uptime\", \"published\": true, \"answer\": \"Asana commits to 99.9% uptime for Enterprise customers and offers real-time and historical status. The pages do not say whether a formal SLA, such as service credits or remedies, backs this commitment.\", \"quotes\": [{\"text\": \"Asana offers 24/7 priority support and a 99.9% uptime commitment to Enterprise customers, and provides transparency into real-time and historical platform status.\", \"source\": \"pages/trust.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1601,
+            "output_tokens": 233,
+            "seconds": 7.06,
+            "temperature_applied": false,
+            "list_cost_usd": 0.0097926
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "uptime",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Asana offers 24/7 priority support and a 99.9% uptime commitment to Enterprise customers, and provides transparency into real-time and historical platform status.",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 1,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "uptime",
+          "verdict": "partial",
+          "reason": "The quote states a 99.9% uptime commitment for Enterprise customers and mentions real-time and historical platform status. It does not establish that the commitment is backed by a formal SLA.",
+          "follow_up": "Is the 99.9% Enterprise uptime commitment covered by a formal SLA, including any service credits or remedies?"
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"uptime\",\"verdict\":\"partial\",\"reason\":\"The quote states a 99.9% uptime commitment for Enterprise customers and mentions real-time and historical platform status. It does not establish that the commitment is backed by a formal SLA.\",\"follow_up\":\"Is the 99.9% Enterprise uptime commitment covered by a formal SLA, including any service credits or remedies?\"}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14609,
+            "output_tokens": 82,
+            "seconds": 4.7,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false
+    },
+    {
+      "round": 5,
+      "rule_id": "data_handling",
+      "must_have": true,
+      "question": "Where is our data stored, and can we export or delete it?",
+      "passages": [
+        {
+          "id": "pages/trust.md#8",
+          "source": "pages/trust.md",
+          "text": "##### Privacy controls\n\nAsana provides in-product admin controls, both user and object-level permissions, and the ability to define which third-party applications are accessible to your team.\n\n##### Data governance\n\nAsana allows customers to export and delete data at the organization level and automate full-domain exports through our API."
+        },
+        {
+          "id": "pages/trust_center.md#3",
+          "source": "pages/trust_center.md",
+          "text": "#### Has a formal mobile device management (MDM) program\n\n#### Annual third-party penetration testing\n\n#### Has a disaster recovery plan\n\n#### Subprocessors list available\n\n#### Has cyber insurance\n\n#### Has a bug bounty or vulnerability disclosure program\n\n#### Deletes customer data on request"
+        },
+        {
+          "id": "pages/pricing.md#9",
+          "source": "pages/pricing.md",
+          "text": "### Compliance management\n\nGive your legal, IT, and security teams the tools they need to stay compliant and reduce risk.\n\nAvailable as an add-on to Enterprise plan.\n\nTrack activity with detailed audit logs\n\nEnforce security policies at the network level\n\nPreserve and export data for compliance needs\n\nContact salesLearn more\n\nADD-ON"
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "data_handling",
+          "published": true,
+          "answer": "Yes, you can export and delete your data. Admins can export and delete data for the whole organization, and full-domain exports can be automated through the API. Data is also deleted on request. Enterprise customers can buy an add-on to preserve and export data for compliance. The provided pages do not say where data is stored, so storage location is not answered here.",
+          "quotes": [
+            {
+              "text": "Asana allows customers to export and delete data at the organization level and automate full-domain exports through our API.",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "Deletes customer data on request",
+              "source": "pages/trust_center.md"
+            },
+            {
+              "text": "Preserve and export data for compliance needs",
+              "source": "pages/pricing.md"
+            },
+            {
+              "text": "Available as an add-on to Enterprise plan.",
+              "source": "pages/pricing.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"data_handling\", \"published\": true, \"answer\": \"Yes, you can export and delete your data. Admins can export and delete data for the whole organization, and full-domain exports can be automated through the API. Data is also deleted on request. Enterprise customers can buy an add-on to preserve and export data for compliance. The provided pages do not say where data is stored, so storage location is not answered here.\", \"quotes\": [{\"text\": \"Asana allows customers to export and delete data at the organization level and automate full-domain exports through our API.\", \"source\": \"pages/trust.md\"}, {\"text\": \"Deletes customer data on request\", \"source\": \"pages/trust_center.md\"}, {\"text\": \"Preserve and export data for compliance needs\", \"source\": \"pages/pricing.md\"}, {\"text\": \"Available as an add-on to Enterprise plan.\", \"source\": \"pages/pricing.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1436,
+            "output_tokens": 325,
+            "seconds": 7.12,
+            "temperature_applied": false,
+            "list_cost_usd": 0.011638599999999999
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "data_handling",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Asana allows customers to export and delete data at the organization level and automate full-domain exports through our API.",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Deletes customer data on request",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Preserve and export data for compliance needs",
+            "source": "pages/pricing.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Available as an add-on to Enterprise plan.",
+            "source": "pages/pricing.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 4,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "data_handling",
+          "verdict": "partial",
+          "reason": "Quoted evidence documents organization-level export, API automation, and deletion on request. It does not name any data storage regions, which is required by the evidence standard.",
+          "follow_up": "Which named regions store customer data?"
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"data_handling\",\"verdict\":\"partial\",\"reason\":\"Quoted evidence documents organization-level export, API automation, and deletion on request. It does not name any data storage regions, which is required by the evidence standard.\",\"follow_up\":\"Which named regions store customer data?\"}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14707,
+            "output_tokens": 62,
+            "seconds": 4.78,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false
+    }
+  ],
+  "complete": true,
+  "gave_up_round": 5,
+  "decision": "rejected",
+  "quote_checks": {
+    "quotes": 19,
+    "verified": 19,
+    "unsupported_replies": [],
+    "partially_supported_replies": [],
+    "buyer_passes_overruled": []
+  },
+  "scores": null,
+  "fixes": [],
+  "totals": {
+    "calls": 10,
+    "input_tokens": 82026,
+    "output_tokens": 2010,
+    "model_seconds": 69.95,
+    "wall_seconds": 69.99
+  }
+}
