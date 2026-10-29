@@ -117,21 +117,3 @@ class Rulebook(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class BuyerConfigTest(unittest.TestCase):
-    def test_buyer_requirements_are_placeholders_with_a_tier(self):
-        from src.report import buyer_config
-        config = buyer_config()
-        self.assertTrue(config["buyer_requirements"])
-        for item in config["buyer_requirements"]:
-            self.assertTrue(item["placeholder"])
-            self.assertIn(item["tier"], ("required", "preferred", "industry"))
-            for key in ("id", "name", "question", "evidence", "plain"):
-                self.assertTrue(item[key], key)
-        self.assertEqual(config["verdict_rule"]["eligible_when_all_met"], "required")
-
-    def test_buyer_requirements_are_not_engine_rules(self):
-        from src.report import buyer_config, yaml_rules
-        rule_ids = {r["id"] for r in yaml_rules()}
-        self.assertFalse(rule_ids & {item["id"] for item in buyer_config()["buyer_requirements"]})

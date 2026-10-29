@@ -1,30 +1,20 @@
-// Reads saved runs from data/ and renders Vettro's buyer-side demo: Results, the Approval Memo and the
-// Get Started checklist. No build step, no framework. Nothing the buyer enters is stored between visits.
-// Display and verdict logic (rule names, status chips, ranking, summary, vendor questions) live in helpers.js.
+// Reads saved runs from data/ and renders the Friction Report, a Vettro feature. No build step, no framework.
+// Review decisions are kept in this browser (localStorage).
+// Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
 const {
-  GROUP_LABELS, GATE_ORDER, byGateOrder, pageName, siteName, ruleName, ruleStatus, verdictLabel, runCounts, parseRoute,
-  stepDecision, planModel, ordinal, TIER_KEY, TIER_LEGEND, defaultChecklist, buyerRequirements, resultsModel, teamSummary, vendorQuestions, questionEmail,
+  GROUP_LABELS, GATE_ORDER, byGateOrder, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
+  SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
 } = window.Dash;
 
-const REVIEW_KEY = "gtm-sandbox-reviews";  // v1 plan decisions; kept per the project rules, no longer written
+const REVIEW_KEY = "gtm-sandbox-reviews";
 // The first view is the default route. "sample" and "history" have no header link: one is reached from Home, the other from the run switcher.
-const VIEWS = ["home", "get-started", "results", "methods", "sample", "history", "about"];
-const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", results: "Results · Vettro", methods: "Methods · Vettro",
-  sample: "Sample Memo · Vettro", history: "Run History · Vettro", about: "About · Vettro" };
-// The three plans on Home, in display order: change prices and wording here only. No card is highlighted.
-const PLANS = [
-  { name: "IT Service Firms", price: "$300", unit: "per month", button: "Start: $300/month",
-    bestFor: "IT service firms and security consultants.",
-    get: "A web app with client-branded reports. 25 vendor reviews included, then $8 each." },
-  { name: "Regulated Firms", price: "$9K–$18K", unit: "per year", button: "Start: $9K–$18K/year",
-    bestFor: "Regulated firms with 500 to 5,000 staff.",
-    get: "An annual contract with 300 vendor reviews and ongoing monitoring. Jira or ServiceNow add-on." },
-  { name: "Smaller IT Teams", price: "$2–$4", unit: "per agent per month", button: "Start: $2–$4/agent/month",
-    bestFor: "Smaller IT teams.",
-    get: "An Atlassian Marketplace app." },
-];
-const SAMPLE_PDF = "sample/vettro-sample-approval-memo-asana.pdf";
+const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", "about"];
+const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", report: "Friction Findings · Vettro", methods: "Methods · Vettro",
+  sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About · Vettro" };
+// Placeholder prices: change them here and every price and button on the site follows.
+const PRICES = { oneTime: "$1", monthly: "$1" };
+const SAMPLE_PDF = "sample/vettro-sample-friction-report-asana.pdf";
 const RECENT_RUNS = 5;  // runs listed in the run switcher; "All Runs" opens Run History
 
 let INDEX = null;
@@ -55,7 +45,7 @@ const ICON_PATHS = {
   clock: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`;
-const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash", unchecked: "dash" };
+const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash" };
 
 function chip(kind, iconName, label) {
   // Where a narrow card makes a chip wrap, "Not Met" stays together and the break falls after the dot.
@@ -67,7 +57,15 @@ function statusChip(rule) {
 }
 const verdictChip = (decision) => decision === "shortlisted"
   ? chip("met", "check", verdictLabel(decision)) : chip("not-met", "x", verdictLabel(decision));
+const decidingFlag = `<span class="tag tag-fail">${icon("flag")}Deciding Factor</span>`;
 
+// Browser storage can be missing or blocked (private windows, cleared data), so every access is guarded.
+function loadReviews() {
+  try { return JSON.parse(localStorage.getItem(REVIEW_KEY)) || {}; } catch { return {}; }
+}
+function saveReviews(all) {
+  try { localStorage.setItem(REVIEW_KEY, JSON.stringify(all)); return true; } catch { return false; }
+}
 
 async function getJSON(path) {
   const res = await fetch(path, { cache: "no-store" });
@@ -83,9 +81,7 @@ async function getReport(runId) {
   return reports[runId];
 }
 
-// ---------- Results (buyer side): Verdict, Summary for your team, the ranking table, questions, the memo ----------
-// The verdict rule is `verdict_rule` in config/buyer_manifest.yaml; resultsModel() in helpers.js applies it.
-// The Approval Memo reuses the same verdict, summary and table builders, so the page and the memo can't drift apart.
+// ---------- Friction Findings (run report): orient, then verdict, then rules, fixes and evidence (REPORT-LAYOUT.md) ----------
 
 const longWhen = (iso) => {
   const d = new Date(iso);
@@ -95,377 +91,63 @@ const longWhen = (iso) => {
 };
 const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const listNames = (names) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-const rankLabel = (v) => `${v.tied ? "Tied " : ""}${ordinal(v.rank)}`;
 
-// Session-only state: kept in these variables for this visit, never in localStorage or cookies.
-let buyerSession = null;                  // from Get Started: { vendors: [4 raw inputs], checklist }
-let summaryEdit = { key: null, text: null };  // the buyer's edited summary, while the vendors and requirements stay the same
-let memoChoices = {};                     // vendor folder -> "full" | "summary" | "omit"
-let copyTexts = {};                       // copy button key -> the plain text it copies
-
-const runComplete = (run) => Object.values(run.rules || {}).every((x) => x.verdict !== null && x.verdict !== undefined);
-
-// Every vendor's latest complete run (the practice vendor is left out). A run picked in the run switcher
-// stands in for its own vendor's latest run.
-async function loadResults() {
-  const meta = Object.fromEntries((INDEX.vendors || []).map((v) => [v.folder, v]));
-  const latest = {};
-  for (const run of INDEX.runs) if (!latest[run.vendor_folder] && runComplete(run)) latest[run.vendor_folder] = run;
-  const picked = INDEX.runs.find((x) => x.run_id === currentRunId);
-  if (picked && runComplete(picked)) latest[picked.vendor_folder] = picked;
-  const runs = Object.values(latest).filter((run) => meta[run.vendor_folder]?.role !== "practice");
-  const loaded = await Promise.all(runs.map((run) => getReport(run.run_id)));
-  const vendors = runs.map((run, i) => ({
-    folder: run.vendor_folder, name: meta[run.vendor_folder]?.name || run.vendor, run_id: run.run_id,
-    timestamp: run.timestamp, pages: meta[run.vendor_folder]?.pages || {}, report: loaded[i],
-  }));
-  return resultsModel(vendors, buyerRequirements(INDEX, buyerSession?.checklist), INDEX.verdict_rule);
-}
-
-// The vendors the Verdict names (the winner, everyone in a tie, the closest, or the one vendor checked).
-const namedInVerdict = (model) => model.verdict.kind === "none" ? model.verdict.closest : model.verdict.vendors;
-
-function verdictCopy(model) {
-  const v = model.verdict;
-  const n = model.requirements.filter((r) => r.tier === "must").length;
-  const pref = model.requirements.filter((r) => r.tier === "nice").length;
-  const names = (list) => listNames(list.map((x) => x.name));
-  if (v.kind === "empty") return { head: "No Results Yet", line: "No vendor has a complete run yet." };
-  if (v.kind === "single") {
-    const x = v.vendors[0];
-    return x.eligible
-      ? { head: "Meets Every Required Item", line: `${x.name} meets all ${n} Required requirements.` }
-      : { head: "More Information Needed", line: `${x.name} meets ${x.counts.must.met} of ${n} Required requirements.` };
-  }
-  if (v.kind === "winner") {
-    const x = v.vendors[0];
-    return { head: x.name, line: `The best fit for your requirements: it meets every Required requirement${pref ? `, plus ${x.counts.nice.met} of ${pref} Preferred` : ""}.` };
-  }
-  if (v.kind === "tie") return { head: "Tie", line: `${names(v.vendors)} each meet every Required requirement and are equal on the rest.` };
-  return { head: "No Eligible Vendor", line: `No vendor meets every Required requirement. Closest: ${names(v.closest)}, with ${v.closest[0].counts.must.met} of ${n} met.` };
-}
-
-const summaryKey = (model) => JSON.stringify([model.vendors.map((v) => v.run_id), model.requirements.map((r) => [r.id, r.name, r.tier])]);
-// The summary as the buyer left it: their edit while the inputs are unchanged, otherwise the generated text.
-function currentSummary(model) {
-  if (summaryEdit.key !== summaryKey(model)) summaryEdit = { key: summaryKey(model), text: null };
-  return summaryEdit.text ?? teamSummary(model);
-}
-
-// Status chip for one cell. The buyer's own items have no run behind them yet: a neutral "TBD" chip.
-function cellChip(cell) {
-  if (cell.status.key === "unchecked") return chip("neutral", "dash", cell.status.label);
-  return chip(cell.status.key, STATUS_ICON[cell.status.key], cell.status.label);
-}
-
-// A cited page by name, linked to the public page when the vendor's file records its URL.
-function pageLink(v, source, { showUrl = false } = {}) {
-  const url = v.pages[String(source || "").split("#")[0]];
-  const name = esc(pageName(source));
-  if (!url) return `<span class="src-link">${name}</span>`;
-  return `<a class="src-link" href="${esc(url)}" target="_blank" rel="noopener">${name}${showUrl ? ` (${esc(siteName(url))})` : ""}<span class="sr-only"> (opens in a new tab)</span></a>`;
-}
-const quoteRow = (v, q, opts) => `
-          <li class="${q.verified ? "ok" : "bad"}">
-            <span class="q-icon" role="img" aria-label="${q.verified ? "Found on the cited page" : "Not found on the cited page"}">${icon(q.verified ? "check" : "x")}</span>
-            <span class="q-text mono">“${esc(q.text)}”${q.verified ? "" : `<span class="q-why">Not found on the cited page.</span>`}</span>
-            <span class="q-source">${pageLink(v, q.source, opts)}</span>
-          </li>`;
-const noProof = (cell) => cell.checked
-  ? (cell.published === false ? "The vendor's public pages don't cover this." : "No quote was given.")
-  : "Added after this run, so not checked yet.";
-
-// The verdict box, shared by the Results page and the memo: headline, one line, and "based on public
-// evidence" in small italics at its bottom-right corner.
-function verdictBox(model, { animate = false, id = "h-verdict" } = {}) {
-  const v = verdictCopy(model);
+// Context lines: right-aligned at the top of the page, just above the Verdict box; Friction Findings only.
+function contextBlock(r, animate) {
   return `
-      <div class="dark-box verdict${animate ? " vt-reveal" : ""}" style="--i:0">
-        <h2 id="${id}" class="headline" tabindex="-1">${esc(v.head)}</h2>
-        <p class="lede">${esc(v.line)}</p>
-        <p class="verdict-disclaimer">based on public evidence</p>
-      </div>`;
-}
-
-// The ranking table: products across the top, requirements down the side, one rounded container per tier.
-// Each data cell is a compact status chip only (a dash when there is no result); the proof is in Evidence.
-// Grid with subgrid, exposed to screen readers as a table with row and column headers. Shared with the memo.
-function rankingTable(model, { labelledBy = "h-ranking" } = {}) {
-  const vs = model.vendors;
-  const head = `
-      <div class="rt-head" role="rowgroup">
-        <div class="rt-row rt-headrow" role="row">
-          <div class="rt-cell rt-first" role="columnheader">Requirement</div>
-          ${vs.map((v) => `
-          <div class="rt-cell rt-vendor" role="columnheader">
-            <span class="rt-rank">${rankLabel(v)}</span>
-            <span class="rt-vname">${esc(v.name)}</span>
-            ${v.eligible ? `<span class="tag tag-accent">Eligible</span>` : `<span class="tag">Not Eligible</span>`}
-          </div>`).join("")}
-        </div>
-      </div>`;
-  const groups = model.tiers.map((t) => {
-    const reqs = model.requirements.filter((r) => r.tier === t);
-    const rows = reqs.map((req) => `
-        <div class="rt-row rt-req" role="row">
-          <div class="rt-cell rt-first" role="rowheader">
-            <span class="rt-reqname">${esc(req.name)}</span>
-            ${req.kind === "gate" ? "" : `<span class="tag">Your Requirement</span>`}
-          </div>
-          ${vs.map((v) => {
-            const cell = v.cells[req.id];
-            return `<div class="rt-cell rt-status" role="cell">${cell ? cellChip(cell) : `<span class="rt-empty" aria-label="No result">–</span>`}</div>`;
-          }).join("")}
-        </div>`).join("");
-    return `
-      <div class="rt-group rt-group-${t}" role="rowgroup">
-        <div class="rt-row rt-tierrow" role="row">
-          <div class="rt-cell rt-first" role="rowheader"><strong>${GROUP_LABELS[t]}:</strong> ${esc(TIER_LEGEND[t])}</div>
-          ${vs.map((v) => `<div class="rt-cell rt-count" role="cell">${v.counts[t].met} of ${v.counts[t].total} met</div>`).join("")}
-        </div>${rows}
-      </div>`;
-  }).join("");
-  return `
-    <div class="rt" role="table" aria-labelledby="${labelledBy}" style="--cols:${vs.length}">${head}${groups}
-    </div>`;
-}
-
-function contextBlock(model, animate) {
-  const newest = model.vendors.map((v) => v.timestamp).sort().pop();
-  const n = model.vendors.length;
-  return `
-    <div class="context-block strip-inner${animate ? " vt-reveal" : ""}" style="--i:1">
-      <span><strong>${n} ${n === 1 ? "Vendor" : "Vendors"} Checked</strong></span>
-      ${newest ? `<span>Latest run ${esc(longWhen(newest))}</span>` : ""}
+    <div class="context-block strip-inner${animate ? " vt-reveal" : ""}" style="--i:2">
+      <span><strong>AI Buyer for: ${esc(r.vendor)}</strong></span>
+      <span>${esc(longWhen(r.timestamp))}</span>
       <span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · Text Only</span>
     </div>`;
 }
 
-function verdictSection(model, animate) {
-  const summary = currentSummary(model);
-  copyTexts.summary = summary;
+// Verdict and ranking: two Midnight Ink panels side by side (Verdict left, 2:1), each titled above its box.
+function rankPanel(r, animate) {
+  const rank = rankVendors(INDEX);
+  const me = rank.ranked ? rank.entries.find((e) => e.folder === r.vendor_folder) : null;
+  let big, line;
+  if (!rank.ranked) { big = "Not Ranked"; line = "Run at least 2 vendors to compare."; }
+  else if (!me) { big = "Not Ranked"; line = `${esc(r.vendor)}'s latest run is incomplete or a practice run.`; }
+  else {
+    big = `${me.tied ? "Tied " : ""}${ordinal(me.rank)}`;
+    line = `of ${rank.total} vendors${me.run_id === r.run_id ? "" : `, based on ${esc(r.vendor)}'s latest run`}`;
+  }
   return `
-  <section class="panels verdict-wrap" id="sec-verdict" aria-labelledby="h-verdict">
-    <div class="panel">
-      <p class="label panel-label">Verdict</p>
-      ${verdictBox(model, { animate })}
-    </div>
-    ${model.verdict.kind === "empty" ? "" : `
-    <section class="summary-card" aria-labelledby="h-summary">
-      <div class="summary-head">
-        <h3 id="h-summary">Editable Summary for Your Team</h3>
-        <div class="summary-actions">
-          <button type="button" class="link-btn" data-act="reset-summary">Reset</button>
-          <button type="button" data-copy="summary"><span class="copy-label">Copy</span><span class="sr-only"> the summary</span></button>
-        </div>
-      </div>
-      <label class="sr-only" for="team-summary">Editable summary for your team</label>
-      <textarea id="team-summary" class="summary-text" rows="4" aria-describedby="summary-help">${esc(summary)}</textarea>
-      <p class="muted small" id="summary-help">Plain language for leadership and the teams who asked for the software. Edit it here; the Approval Memo uses your text.</p>
-    </section>`}
-  </section>`;
-}
-
-function rankingSection(model) {
-  const rule = INDEX.verdict_rule;  // config/buyer_manifest.yaml
-  return `
-  <section class="ranking-section" id="sec-ranking" aria-labelledby="h-ranking">
-    <div class="page-head">
-      <h2 id="h-ranking">Ranking</h2>
-      <p class="sub">A vendor is eligible only when it meets every ${GROUP_LABELS[TIER_KEY[rule.eligible_when_all_met]]} requirement. Eligible vendors rank by ${rule.rank_eligible_by.map((t) => GROUP_LABELS[TIER_KEY[t]]).join(", then ")} requirements met; ties share a rank. The quotes behind each result are in Evidence, below.</p>
-    </div>
-    <div class="rt-frame">
-      <div class="rt-scroll">${rankingTable(model)}</div>
+  <section class="panel rank-panel" aria-labelledby="h-rank">
+    <p class="label panel-label" id="h-rank">Ranking</p>
+    <div class="dark-box rank-box${animate ? " vt-reveal" : ""}" style="--i:1">
+      <p class="rank-num">${big}</p>
+      <p class="rank-of">${line}</p>
+      <p class="rank-how">Ranked by required gates met, then rules met. Ties share a rank.</p>
+      ${me ? `<a class="dark-link" href="#sec-competition" data-jump="sec-competition">See the Comparison ↓</a>` : ""}
     </div>
   </section>`;
 }
 
-// ---------- Evidence: one accordion row per requirement, per vendor (styled after the v1 Evidence section) ----------
-
-const decidingFlag = `<span class="tag tag-fail">${icon("flag")}Deciding Factor</span>`;
-let evidenceVendor = null;  // the vendor tab shown, for this visit only
-
-function quoteChip(v) {
-  const quotes = Object.values(v.cells).flatMap((c) => c.quotes);
-  const found = quotes.filter((q) => q.verified).length;
-  const all = quotes.length > 0 && found === quotes.length;
-  return chip(all ? "met" : "partial", all ? "check" : "half", `${found} of ${quotes.length} Quotes Verified`);
-}
-
-// The tier containers for one vendor. Interactive (Results): each row is a button with aria-expanded,
-// collapsed except the first requirement not fully met. Static (memo): every row fully expanded.
-function evidenceTiers(model, v, { interactive = true, idp = "ev" } = {}) {
-  const firstGap = model.requirements.find((r) => !v.cells[r.id].met);
-  return model.tiers.map((t) => {
-    const reqs = model.requirements.filter((r) => r.tier === t);
-    const met = reqs.filter((r) => v.cells[r.id].met).length;
-    const items = reqs.map((req) => {
-      const cell = v.cells[req.id];
-      const deciding = t === "must" && !cell.met;
-      const open = !interactive || req === firstGap;
-      const bodyId = `${idp}-${req.id}`;
-      const n = cell.quotes.length;
-      const head = `
-            <span class="status-dot dot-${cell.status.key}" aria-hidden="true">${icon(STATUS_ICON[cell.status.key] || "dash")}</span>
-            <span class="ev-name">${esc(req.name)}</span>
-            <span class="muted small">${n} ${n === 1 ? "quote" : "quotes"}</span>
-            ${deciding ? decidingFlag : ""}
-            <span class="push">${cellChip(cell)}</span>
-            ${interactive ? `<span class="chev" aria-hidden="true"></span>` : ""}`;
-      const body = `
-          ${n ? `<ul class="quote-list">${cell.quotes.map((q) => quoteRow(v, q, { showUrl: !interactive })).join("")}</ul>` : `<p class="muted ev-none">${noProof(cell)}</p>`}
-          ${cell.rule?.buyer_reason ? `<p class="buyer-note"><span class="label">Buyer's Note (Model Text)</span> ${esc(cell.rule.buyer_reason)}</p>` : ""}`;
-      return interactive ? `
-        <div class="ev-item${deciding ? " deciding" : ""}">
-          <h4 class="ev-h"><button type="button" class="ev-toggle" aria-expanded="${open}" aria-controls="${bodyId}">${head}</button></h4>
-          <div class="ev-body" id="${bodyId}"${open ? "" : " hidden"}>${body}</div>
-        </div>` : `
-        <div class="ev-item${deciding ? " deciding" : ""}">
-          <h4 class="ev-h ev-static">${head}</h4>
-          <div class="ev-body">${body}</div>
-        </div>`;
-    }).join("");
-    return `
-      <section class="group group-${t}" aria-labelledby="${idp}-g-${t}">
-        <div class="group-head"><h3 id="${idp}-g-${t}">${GROUP_LABELS[t]}</h3><span class="group-count">${met} of ${reqs.length} met</span></div>
-        <div class="ev-items">${items}</div>
-      </section>`;
-  }).join("");
-}
-
-function evidenceSection(model) {
-  const vs = model.vendors;
-  const active = vs.find((v) => v.folder === evidenceVendor) || vs[0];  // vendors are in rank order: the top-ranked first
+function verdictPanel(r, animate) {
+  const v = r.verdict;
+  const q = quoteCounts(r.rules);
+  const s = verdictSummary(r);
   return `
-  <section class="evidence-section" id="sec-evidence" aria-labelledby="h-evidence">
-    <div class="page-head">
-      <h2 id="h-evidence">Evidence</h2>
-      <p class="sub">Every quote below was checked against the page it cites.</p>
-      <span class="ev-chip">${quoteChip(active)}</span>
-    </div>
-    <div class="ev-tabs" role="tablist" aria-label="Vendors">${vs.map((v, i) => `
-      <button type="button" role="tab" class="ev-tab" id="ev-tab-${i}" aria-selected="${v === active}" aria-controls="ev-panel-${i}" tabindex="${v === active ? 0 : -1}" data-i="${i}">${esc(v.name)}</button>`).join("")}
-    </div>
-    ${vs.map((v, i) => `
-    <div class="ev-panel" role="tabpanel" id="ev-panel-${i}" aria-labelledby="ev-tab-${i}"${v === active ? "" : " hidden"}>
-      <div class="group-stack">${evidenceTiers(model, v, { idp: `ev${i}` })}</div>
-    </div>`).join("")}
-  </section>`;
-}
-
-function wireEvidence(model) {
-  const tabs = [...app.querySelectorAll(".ev-tab")];
-  const show = (tab, focus) => {
-    tabs.forEach((t) => {
-      const on = t === tab;
-      t.setAttribute("aria-selected", String(on));
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
-    });
-    const v = model.vendors[tab.dataset.i];
-    evidenceVendor = v.folder;
-    app.querySelector(".ev-chip").innerHTML = quoteChip(v);
-    if (focus) tab.focus();
-  };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => show(tab));
-    tab.addEventListener("keydown", (e) => {
-      const go = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (go === undefined) return;
-      e.preventDefault();
-      show(tabs[(go + tabs.length) % tabs.length], true);
-    });
-  });
-  app.querySelectorAll(".ev-toggle").forEach((btn) => btn.addEventListener("click", () => {
-    const open = btn.getAttribute("aria-expanded") !== "true";
-    btn.setAttribute("aria-expanded", String(open));
-    document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
-  }));
-}
-
-function questionsSection(model) {
-  const cards = model.vendors.map((v, i) => {
-    const qs = vendorQuestions(model, v);
-    const key = `email-${i}`;
-    copyTexts[key] = questionEmail(v.name, qs);
-    qs.forEach((q, j) => { copyTexts[`${key}-${j}`] = q.text; });
-    const body = qs.length ? `
-        <div class="email">
-          <p class="email-subject"><span class="label">Subject</span>Questions from our review of ${esc(v.name)}</p>
-          <p>Hello [Contact name], we are reviewing ${esc(v.name)} and have a few questions.</p>
-          <ol class="email-questions">${qs.map((q, j) => `
-            <li>
-              <p><span class="email-about">${esc(q.name)}</span>${esc(q.text)}</p>
-              <button type="button" class="link-btn copy-one" data-copy="${key}-${j}"><span class="copy-label">Copy</span><span class="sr-only"> question ${j + 1} for ${esc(v.name)}</span></button>
-            </li>`).join("")}
-          </ol>
-          <p>Thank you for your help. We look forward to your reply.</p>
-          <p>Best regards,<br>[Your name]</p>
-        </div>` : `<p class="no-questions">${chip("met", "check", "No open questions")}</p>`;
-    return `
-      <article class="card q-card" aria-labelledby="q-h-${i}">
-        <div class="q-head">
-          <h3 id="q-h-${i}">${esc(v.name)}</h3>
-          <span class="muted small">${qs.length} ${qs.length === 1 ? "question" : "questions"}</span>
-          ${qs.length ? `<button type="button" class="q-copy-all" data-copy="${key}"><span class="copy-label">Copy Email</span><span class="sr-only"> for ${esc(v.name)}</span></button>` : ""}
-        </div>${body}
-      </article>`;
-  }).join("");
-  return `
-  <section class="questions-section" id="sec-questions" aria-labelledby="h-questions">
-    <div class="page-head">
-      <h2 id="h-questions">Questions for the Vendor</h2>
-      <p class="sub">One draft question for every requirement a vendor has not fully met, based on what its public pages did or did not show. Copy them into an email and edit as you like; Vettro never sends anything.</p>
-    </div>
-    <div class="q-cards">${cards}</div>
-  </section>`;
-}
-
-const MEMO_CHOICES = [["full", "Full Details"], ["summary", "Summary"], ["omit", "Omit"]];
-// A vendor's memo choice. The vendors the Verdict names can never be omitted.
-function memoChoice(model, v) {
-  const c = memoChoices[v.folder] || "full";
-  return c === "omit" && namedInVerdict(model).includes(v) ? "full" : c;
-}
-
-function memoSection(model) {
-  const named = namedInVerdict(model);
-  const options = model.vendors.map((v, i) => {
-    const locked = named.includes(v);
-    const current = memoChoice(model, v);
-    return `
-        <div class="memo-opt" role="radiogroup" aria-labelledby="mo-${i}"${locked ? ` aria-describedby="mh-${i}"` : ""}>
-          <span class="memo-opt-name" id="mo-${i}">${esc(v.name)}</span>
-          <div class="seg">${MEMO_CHOICES.map(([value, label]) => {
-            const off = locked && value === "omit";
-            return `<label class="seg-item${off ? " is-off" : ""}"><input type="radio" name="memo-${i}" value="${value}" data-folder="${esc(v.folder)}"${current === value ? " checked" : ""}${off ? " disabled" : ""}><span>${label}</span></label>`;
-          }).join("")}</div>
-          ${locked ? `<p class="memo-hint" id="mh-${i}">Named in the Verdict, so it stays in the memo.</p>` : ""}
-        </div>`;
-  }).join("");
-  return `
-  <section class="memo-section" id="sec-memo" aria-labelledby="h-memo">
-    <div class="page-head">
-      <h2 id="h-memo">Approval Memo</h2>
-      <p class="sub">The Verdict, your summary and the ranking table, then a section for each vendor at the level of detail you choose. Every vendor stays in the ranking table, and the choices never change who wins.</p>
-    </div>
-    <div class="memo-wrap">
-      <fieldset class="card memo-options">
-        <legend class="memo-legend">Memo Options</legend>
-        <p class="muted small">Full Details: every quote and link, plus the vendor questions. Summary: results and tier counts. Omit: no section.</p>
-        ${options}
-      </fieldset>
-      <div class="memo-export">
-        <button type="button" class="primary" id="export-memo">Export Approval Memo</button>
-        <p class="muted small">In the print dialog, choose Save as PDF.</p>
-      </div>
+  <section class="panel verdict-panel" aria-labelledby="h-hero">
+    <p class="label panel-label">Verdict</p>
+    <div class="dark-box verdict${animate ? " vt-reveal" : ""}" style="--i:0">
+      <h2 id="h-hero" class="headline" tabindex="-1">${verdictWord(v.decision)}</h2>
+      <p class="lede">${esc(s.sentence)}</p>
+      <button type="button" class="see-why" aria-expanded="false" aria-controls="why-text">See Why ${icon("caret")}</button>
+      <div id="why-text" class="why-text" hidden><p>${esc(decidingSentence(r))}</p></div>
+      <ul class="scoreboard">
+        <li><span class="num">${v.must_have_coverage.met} of ${v.must_have_coverage.total}</span><span class="lbl">Required Met</span></li>
+        <li><span class="num">${v.rule_coverage.met} of ${v.rule_coverage.total}</span><span class="lbl">Rules Met</span></li>
+        <li><span class="num">${q.verified}/${q.total}</span><span class="lbl">Quotes Verified</span></li>
+      </ul>
     </div>
   </section>`;
 }
 
+const SECTIONS = [["sec-verdict", "Verdict"], ["sec-rules", "Requirements"], ["sec-fix", "Insights"], ["sec-competition", "Competition"], ["sec-evidence", "Evidence"], ["sec-details", "Run Details"]];
 // "On this page": a left pane on desktop, a compact row under the verdict on narrow screens.
-const SECTIONS = [["sec-verdict", "Verdict"], ["sec-ranking", "Ranking"], ["sec-evidence", "Evidence"], ["sec-questions", "Questions"], ["sec-memo", "Approval Memo"]];
 function sectionIndex() {
   return `
   <nav class="section-index" aria-label="On this page">
@@ -485,9 +167,9 @@ function wireSectionIndex() {
     mark(a.dataset.jump);
     const target = document.getElementById(a.dataset.jump);
     target.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-    const heading = target.querySelector("h1, h2");
+    const heading = target.querySelector(".run-details summary") || target.querySelector("h1, h2");
     if (heading) {
-      heading.setAttribute("tabindex", "-1");
+      if (!heading.matches("summary")) heading.setAttribute("tabindex", "-1");
       heading.focus({ preventScroll: true });
     }
   }));
@@ -506,32 +188,314 @@ function wireSectionIndex() {
   SECTIONS.forEach(([id]) => { const el = document.getElementById(id); if (el) spy.observe(el); });
 }
 
+// A Required (teal) or Preferred (mint) container: its label, "{x} of {y} met", then white cards inside.
+function groupShell(kind, id, rules, inner, attrs = "") {
+  const met = rules.filter((x) => x.met).length;
+  return `
+    <section class="group group-${kind}" aria-labelledby="${id}"${attrs}>
+      <div class="group-head"><h3 id="${id}">${GROUP_LABELS[kind]}</h3><span class="group-count">${met} of ${rules.length} met</span></div>
+      ${inner}
+    </section>`;
+}
+
+// The page's rules split into the two groups, each in the canonical gate order.
+const splitRules = (r) => ({ must: byGateOrder(r.rules.filter((x) => x.must_have)), nice: byGateOrder(r.rules.filter((x) => !x.must_have)) });
+
+function groupBox(kind, title, rules, met, r, deciding, i, animate) {
+  if (!rules.length) return "";
+  const cards = rules.map((x) => `
+      <li class="rule-card${x.rule_id === deciding ? " deciding" : ""}">
+        ${x.rule_id === deciding ? `<div class="rule-top">${decidingFlag}</div>` : ""}
+        <a class="rule-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</a>
+        ${statusChip(x)}
+      </li>`).join("");
+  return `
+    <section class="group group-${kind}${animate ? " vt-reveal" : ""}" aria-labelledby="g-${kind}" style="--i:${i}; --n:${rules.length}">
+      <div class="group-head"><h3 id="g-${kind}">${title}</h3><span class="group-count">${met} of ${rules.length} met</span></div>
+      <ul class="group-cards">${cards}</ul>
+    </section>`;
+}
+
+function groupedRules(r, animate) {
+  const g = ruleGroups(r);
+  return `
+  <section class="rules-section" id="sec-rules" aria-labelledby="h-rules">
+    <h2 id="h-rules">Requirements</h2>
+    <p class="sub">A vendor passes only when it meets every required gate.</p>
+    <div class="groups${animate ? " animate-groups" : ""}" style="--max:${Math.max(g.must.length, g.nice.length)}">
+      ${groupBox("must", GROUP_LABELS.must, g.must, g.mustMet, r, g.deciding, 2, animate)}
+      ${groupBox("nice", GROUP_LABELS.nice, g.nice, g.niceMet, r, g.deciding, 3, animate)}
+    </div>
+    <p class="next"><a class="text-link" href="#sec-evidence" data-jump="sec-evidence">See the Evidence ↓</a></p>
+  </section>`;
+}
+
+// The PDF's rule summary: Required and Preferred containers, cards in the canonical order; the deciding rule is flagged.
+function pdfRuleGroups(r) {
+  const deciding = decidingRule(r);
+  const cards = (rules) => rules.map((x) => {
+    const isDeciding = deciding && deciding.rule_id === x.rule_id;
+    return `
+      <article class="rule-card${isDeciding ? " deciding" : ""}">
+        ${isDeciding ? `<div class="rule-top">${decidingFlag}</div>` : ""}
+        <h4>${esc(ruleName(x.rule_id))}</h4>
+        ${statusChip(x)}
+      </article>`;
+  }).join("");
+  const g = splitRules(r);
+  return `
+    <div class="pd-rules">
+      ${["must", "nice"].filter((k) => g[k].length).map((k) => groupShell(k, `pd-g-${k}`, g[k],
+        `<div class="pd-cards" style="grid-template-columns: repeat(${g[k].length}, minmax(0, 1fr))">${cards(g[k])}</div>`,
+        ` style="flex: ${g[k].length} 1 0"`)).join("")}
+    </div>`;
+}
+
+// ---------- Improvement steps: Add to plan, or Skip with a reason ----------
+
+function decisionChip(entry) {
+  const d = stepDecision(entry);
+  if (d.status === "In plan") return `${chip("plan", "check", "Added to Plan")}`;
+  if (d.status === "Skipped") {
+    return chip("skipped", "skip", `Skipped · ${SKIP_REASONS[d.skip_reason]}`);
+  }
+  return chip("neutral", "circle", "To Review");
+}
+
+function decisionButtons(entry) {
+  const d = stepDecision(entry);
+  if (d.status === "In plan") return `<button type="button" data-act="unplan" class="primary">Added to Plan · Remove</button>`;
+  if (d.status === "Skipped") return `<button type="button" data-act="restore">Restore</button>`;
+  return `<button type="button" data-act="plan" class="primary">Add to Plan</button>
+          <button type="button" data-act="skip" aria-expanded="false">Skip</button>`;
+}
+
+// Pick a reason, add an optional note, then confirm. A skip without a reason is never recorded.
+function skipRow(s) {
+  return `
+          <div class="skip-row" hidden role="group" aria-label="Skip this step">
+            <span class="skip-label">Skip Because:</span>
+            ${Object.entries(SKIP_REASONS).map(([key, label]) =>
+              `<button type="button" class="reason" data-act="pick-reason" data-reason="${key}" aria-pressed="false"><span class="pressed-ico">${icon("check")}</span>${esc(label)}</button>`).join("")}
+            <label class="note">Note (Optional)<input type="text" value="${esc(s.note || "")}"></label>
+            <div class="skip-confirm">
+              <button type="button" class="primary" data-act="confirm-skip" aria-disabled="true">Skip Step</button>
+              <button type="button" class="link-btn" data-act="cancel-skip">Cancel</button>
+            </div>
+          </div>`;
+}
+
+function stepItem(step, n, s) {
+  const text = s.edited_text || step.text;
+  return `
+      <li class="step" data-step="${esc(step.id)}">
+        <span class="step-num" aria-hidden="true">${n}</span>
+        <div class="step-body">
+          <div class="step-head">
+            ${step.part_name ? `<span class="label">Missing: ${esc(titleCase(step.part_name))}</span>` : `<span class="label">Not Quotable Yet</span>`}
+            ${decisionChip(s)}
+          </div>
+          <p class="fix-text">${esc(text)}</p>
+          ${s.edited_text ? `<p class="muted small">Edited by reviewer. Original: ${esc(step.text)}</p>` : ""}
+          ${s.note && stepDecision(s).status !== "To review" ? `<p class="muted small step-note">Note: ${esc(s.note)}</p>` : ""}
+          <div class="actions">
+            ${decisionButtons(s)}
+          </div>
+          ${stepDecision(s).status === "To review" ? skipRow(s) : ""}
+        </div>
+      </li>`;
+}
+
+function planButton(r, mine, where) {
+  const can = canGeneratePlan(r, mine);
+  const id = `plan-why-${where}`;
+  const generated = mine._meta?.plan_generated_at;
+  return `
+    <div class="plan-gen">
+      <button type="button" class="primary gen-plan" aria-disabled="${can.ok ? "false" : "true"}" aria-describedby="${id}">Generate Plan PDF</button>
+      <span class="small ${can.ok ? "muted" : "plan-alert"}" id="${id}">${can.ok ? "In the print dialog, choose Save as PDF." : esc(can.reason)}</span>
+      ${generated ? `<span class="muted small block plan-last">Last plan generated ${esc(when(generated))}.</span>` : ""}
+    </div>`;
+}
+
+function whatToFix(r) {
+  const mine = loadReviews()[r.run_id] || {};
+  // A result chip that opens the rule's card in the Evidence section below.
+  const evidenceChip = (x) => `<a class="chip-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}"><span class="sr-only">See the evidence for ${esc(ruleName(x.rule_id))}: </span>${statusChip(x)}</a>`;
+  const progress = reviewProgress(r, mine);
+  const fixFor = (id) => r.improvements.find((g) => g.rule_id === id && g.steps.length);
+  // An unmet required gate gets its steps; every other gate gets one row with its result chip.
+  const gateItem = (x) => {
+    const g = fixFor(x.rule_id);
+    if (!g) {
+      // Only an agent error gets a note; a met gate shows just its chip.
+      const note = x.verdict === null || x.verdict === undefined ? `<span class="muted small">No verdict: an agent error, so re-run this gate</span>` : "";
+      const added = stepDecision(mine[gateKey(x.rule_id)]).status === "In plan";
+      return `
+    <li class="gate-row" data-step="${esc(gateKey(x.rule_id))}">
+      <span class="gate-row-name">${esc(ruleName(x.rule_id))}</span>
+      <span class="done-note">${evidenceChip(x)}${note}
+        ${added ? `<button type="button" data-act="unplan" class="primary">Added to Plan · Remove</button>`
+                : `<button type="button" data-act="plan">Add to Plan</button>`}</span>
+    </li>`;
+    }
+    const count = progress.gates.find((p) => p.rule_id === g.rule_id);
+    return `
+    <li class="fix gate">
+      <div class="fix-head">
+        <h4 class="gate-title">${esc(ruleName(g.rule_id))}</h4>
+        <span class="tag tag-fail">Fix First</span>
+        <span class="muted small">${count.decided} of ${count.total} decided</span>
+        ${statusChip(x)}
+      </div>
+      <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, mine[st.id] || {})).join("")}</ol>
+      <details class="why"><summary>Why the Buyer Agent Flagged It</summary><p><span class="label">Buyer's Note (Model Text)</span> ${esc(g.buyer_reason || "—")}</p></details>
+    </li>`;
+  };
+  const g = splitRules(r);
+  const anyFix = r.improvements.some((x) => x.steps.length);
+  const groups = ["must", "nice"].filter((k) => g[k].length)
+    .map((k) => groupShell(k, `fx-g-${k}`, g[k], `<ul class="gate-items">${g[k].map(gateItem).join("")}</ul>`)).join("");
+  return `
+  <section class="card" id="sec-fix" aria-labelledby="h-fix">
+    <h2 id="h-fix">Insights</h2>
+    <p class="sub">For each required gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Add each step to your plan, or skip it with a reason.</p>
+    ${anyFix ? "" : `<p class="muted">Nothing to fix: every required gate was met.</p>`}
+    <div class="group-stack">${groups}</div>
+    ${planArea(r, mine)}
+    <p class="muted small save-note" id="save-note">Decisions are saved in this browser only.</p>
+  </section>`;
+}
+
+function density(r) {
+  const d = r.density;
+  const body = d.defined
+    ? `<p class="big">${esc(d.value)}</p><p class="muted">${esc(d.definition)}</p>
+       ${d.low_specificity_sentences.length ? `<ul class="plain">${d.low_specificity_sentences.map((s) => `<li><mark>${esc(s)}</mark></li>`).join("")}</ul>` : ""}`
+    : "";
+  if (!body) return "";  // not defined yet, so nothing to show
+  return `<section class="card dashed" aria-labelledby="h-density"><h2 id="h-density">Information Density</h2>${body}</section>`;
+}
+
+function runDetails(r) {
+  const d = r.run_details;
+  const source = r.synthetic ? "Synthetic data, marked as such." : "Real public pages collected for this run.";
+  const practice = r.role === "practice" ? " Practice vendor: never ranked." : "";
+  return `
+  <details class="card run-details">
+    <summary><h2 id="h-details">Run Details</h2>${icon("caret")}</summary>
+    <p class="muted">${source}${practice}</p>
+    <dl class="details">
+      <div><dt>Model Calls</dt><dd>${d.calls}</dd></div>
+      <div><dt>Tokens</dt><dd>${d.input_tokens.toLocaleString()} in · ${d.output_tokens.toLocaleString()} out</dd></div>
+      <div><dt>Time</dt><dd>${d.wall_seconds} s</dd></div>
+      <div><dt>Estimated Cost</dt><dd>${d.list_cost_usd === null ? "—" : `$${d.list_cost_usd}`}</dd></div>
+    </dl>
+  </details>`;
+}
+
+
 const live = document.getElementById("live");
 function announce(message) {
   live.textContent = "";
   setTimeout(() => { live.textContent = message; }, 50);  // a fresh change so screen readers repeat it
 }
 
-// Copy to the clipboard only: nothing is sent anywhere. Falls back to a hidden text box where the clipboard API is blocked.
-async function copyText(text, btn) {
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; } catch {
-    const box = Object.assign(document.createElement("textarea"), { value: text });
-    box.setAttribute("readonly", "");
-    box.style.cssText = "position:fixed;opacity:0;pointer-events:none";
-    document.body.append(box);
-    box.select();
-    try { ok = document.execCommand("copy"); } catch { ok = false; }
-    box.remove();
+// Save one step's change, re-render, announce it, and put focus back on that step.
+async function record(r, stepId, change, message) {
+  const all = loadReviews();
+  const mine = all[r.run_id] || (all[r.run_id] = {});
+  const prev = mine[stepId] || {};
+  // The note lives in the Skip row, so it is read only while that row is open.
+  const noteInput = app.querySelector(`[data-step="${CSS.escape(stepId)}"] .skip-row:not([hidden]) .note input`);
+  const entry = { ...prev, ...change, note: noteInput ? noteInput.value.trim() : (prev.note || ""), reviewed_at: new Date().toISOString() };
+  if (entry.status !== "Skipped") entry.skip_reason = null;
+  if (!entry.status) delete entry.status;
+  mine[stepId] = entry;
+  const ok = saveReviews(all);
+  await render();
+  const p = reviewProgress(r, mine);
+  announce(`${message} ${p.decided} of ${p.total} ${p.total === 1 ? "step" : "steps"} decided.`);
+  const saveNote = document.getElementById("save-note");
+  if (saveNote) {
+    saveNote.textContent = ok ? "Saved in this browser." : "This browser won't save decisions, so they'll be lost when you leave the page.";
   }
-  announce(ok ? "Copied." : "Couldn't copy. Select the text and copy it instead.");
-  const label = btn?.querySelector(".copy-label");
-  if (label && ok) {
-    const was = label.dataset.was || label.textContent;
-    label.dataset.was = was;
-    label.textContent = "Copied";
-    setTimeout(() => { label.textContent = was; }, 1600);
-  }
+  const again = app.querySelector(`[data-step="${CSS.escape(stepId)}"] button[data-act]`);
+  (again || app).focus({ preventScroll: true });
+}
+
+function wireSteps(r) {
+  app.querySelectorAll("[data-step]").forEach((card) => {
+    const id = card.dataset.step;
+    const row = card.querySelector(".skip-row");
+    const skipBtn = card.querySelector('button[data-act="skip"]');
+    const planBtn = card.querySelector('button[data-act="plan"]');
+    const confirm = card.querySelector('button[data-act="confirm-skip"]');
+    card.querySelectorAll("button[data-act]").forEach((btn) => btn.addEventListener("click", () => {
+      const act = btn.dataset.act;
+      if (act === "plan") return record(r, id, { status: "In plan" }, "Added to plan.");
+      if (act === "unplan") return record(r, id, { status: null }, "Removed from plan.");
+      if (act === "restore") return record(r, id, { status: null }, "Restored to review.");
+      if (act === "pick-reason") {
+        row.querySelectorAll(".reason").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        row.dataset.reason = btn.dataset.reason;
+        confirm.setAttribute("aria-disabled", "false");
+        return;
+      }
+      if (act === "confirm-skip") {
+        const reason = row.dataset.reason;
+        if (!reason) return;
+        return record(r, id, { status: "Skipped", skip_reason: reason }, `Skipped: ${SKIP_REASONS[reason]}.`);
+      }
+      if (act === "skip" || act === "cancel-skip") {
+        const open = act === "skip" && row.hidden;  // Skip toggles the row
+        row.hidden = !open;
+        skipBtn.setAttribute("aria-expanded", String(open));
+        // While skipping, Skip takes the primary color and Add to plan steps back.
+        skipBtn.classList.toggle("primary", open);
+        planBtn.classList.toggle("primary", !open);
+        (open ? row.querySelector(".reason") : skipBtn).focus();
+        return;
+      }
+    }));
+  });
+  app.querySelectorAll(".gen-plan").forEach((btn) => btn.addEventListener("click", () => {
+    if (btn.getAttribute("aria-disabled") === "true") return;
+    generatePlan(r);
+  }));
+}
+
+// review_log.json export. Not wired to any button since the export button was removed; kept for a later decision.
+function exportLog(r, mine) {
+  const model = planModel(r, mine);
+  const log = {
+    run_id: r.run_id,
+    vendor: r.vendor,
+    exported_at: new Date().toISOString(),
+    plan_generated_at: mine._meta?.plan_generated_at || null,
+    plan_order: model.order,
+    decisions: r.improvements.flatMap((g) => g.steps.map((st, i) => {
+      const e = mine[st.id] || {};
+      const d = stepDecision(e);
+      return {
+        step_id: st.id,
+        rule_id: g.rule_id,
+        must_have: g.must_have,
+        step_number: i + 1,
+        part: st.part,
+        original_step: st.text,
+        final_step: e.edited_text || st.text,
+        status: d.status,
+        skip_reason: d.skip_reason,
+        note: e.note || "",
+        reviewed_at: e.reviewed_at || null,
+      };
+    })),
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(log, null, 2)], { type: "application/json" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: "review_log.json" });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // Left pane collapse (desktop only): a per-viewer preference, so browser storage is fine; it fails safe to open.
@@ -555,11 +519,9 @@ function wirePaneToggle() {
   });
 }
 
-function renderResults(model) {
+function renderReport(r) {
   const animate = animateNow;
-  copyTexts = {};
   app.classList.toggle("animate", animate);
-  const empty = model.verdict.kind === "empty";
   app.innerHTML = `
     <div class="overview${paneCollapsed() ? " pane-collapsed" : ""}">
       <aside class="side-pane">
@@ -567,157 +529,264 @@ function renderResults(model) {
           ${paneToggle()}
           ${sectionIndex()}
         </div>
+        <div class="report-actions">
+          <button type="button" class="primary" id="full-report">Generate Full Report</button>
+          <a class="button button-secondary" href="#sec-fix" data-jump="sec-fix">Customize Report</a>
+        </div>
       </aside>
       <div class="report-top">
-        <h1>Results</h1>
-        ${contextBlock(model, animate)}
+        <h1>Friction Findings</h1>
+        ${contextBlock(r, animate)}
       </div>
-      ${verdictSection(model, animate)}
-      ${empty ? "" : rankingSection(model) + evidenceSection(model) + questionsSection(model) + memoSection(model)}
+      <div class="panels" id="sec-verdict">${verdictPanel(r, animate)}${rankPanel(r, animate)}</div>
+      ${groupedRules(r, animate)}
+      ${whatToFix(r)}
+      ${competitionSection()}
+      ${evidenceSection(r)}
+      <section class="details-section" id="sec-details" aria-label="Run Details">${density(r)}${runDetails(r)}</section>
     </div>`;
   animateNow = false;
   wireSectionIndex();
+  const why = app.querySelector(".see-why");
+  why.addEventListener("click", () => {
+    const open = why.getAttribute("aria-expanded") !== "true";
+    why.setAttribute("aria-expanded", String(open));
+    document.getElementById("why-text").hidden = !open;
+  });
+  document.getElementById("full-report").addEventListener("click", () => generatePlan(r, { full: true }));
   wirePaneToggle();
-  wireResults(model);
+  // Rule names (Requirements) and result chips (Insights) open that rule's evidence below without leaving the page.
+  app.querySelectorAll("a[data-rule]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    openEvidenceRule(a.dataset.rule);
+  }));
+  wireSteps(r);
+  wireScrollCues();
+  placeGroupFrames();
+  document.fonts.ready.then(placeGroupFrames);
 }
 
-function wireResults(model) {
-  const box = document.getElementById("team-summary");
-  if (box) {
-    box.addEventListener("input", () => { summaryEdit = { key: summaryKey(model), text: box.value }; copyTexts.summary = box.value; });
-    app.querySelector('[data-act="reset-summary"]').addEventListener("click", () => {
-      summaryEdit = { key: summaryKey(model), text: null };
-      box.value = copyTexts.summary = teamSummary(model);
-      announce("Summary reset to the generated text.");
+// Competition group frames: one rounded outline per group, from the top of its pill to below the last row.
+// Measured from the table, so they scroll with their columns and slide under the pinned Rank and Vendor.
+function placeGroupFrames() {
+  app.querySelectorAll(".compare-wrap").forEach((wrap) => {
+    const base = wrap.getBoundingClientRect();
+    const bottom = wrap.querySelector("tr.frame-pad").getBoundingClientRect().bottom;
+    wrap.querySelectorAll(".col-frame").forEach((frame) => {
+      const pill = wrap.querySelector(`[data-frame="${frame.dataset.frameFor}"]`);
+      if (!pill) { frame.hidden = true; return; }
+      const r = pill.getBoundingClientRect();
+      Object.assign(frame.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${bottom - r.top}px` });
     });
-  }
-  app.querySelectorAll("button[data-copy]").forEach((btn) => btn.addEventListener("click", () => copyText(copyTexts[btn.dataset.copy] || "", btn)));
-  app.querySelectorAll(".memo-opt input").forEach((input) => input.addEventListener("change", () => { memoChoices[input.dataset.folder] = input.value; }));
-  document.getElementById("export-memo")?.addEventListener("click", () => printMemo(model));
-  wireEvidence(model);
-  wireScrollCue();
+  });
+  clipGroupFrames();
 }
 
-// The table scrolls inside its frame: an edge fade shows more columns to the right, a line marks the
-// pinned requirement column once scrolled.
-function wireScrollCue() {
-  const frame = app.querySelector(".rt-frame");
-  if (!frame) return;
-  const box = frame.querySelector(".rt-scroll");
-  const update = () => {
-    frame.classList.toggle("more-right", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
-    frame.classList.toggle("scrolled", box.scrollLeft > 0);
-  };
-  box.addEventListener("scroll", update, { passive: true });
-  new ResizeObserver(update).observe(box);
-  update();
+// While the table scrolls, cut each frame off where the pinned columns end, so no outline shows through them.
+function clipGroupFrames() {
+  app.querySelectorAll(".compare-wrap").forEach((wrap) => {
+    const pinned = wrap.querySelector("thead tr:last-child .pin-2");
+    if (!pinned) return;
+    const edge = pinned.getBoundingClientRect().right;
+    wrap.querySelectorAll(".col-frame").forEach((frame) => {
+      const cut = Math.max(0, edge - frame.getBoundingClientRect().left);
+      frame.style.clipPath = cut ? `inset(-4px -4px -4px ${cut}px)` : "";
+    });
+  });
 }
 
-// ---------- Approval Memo: assembled from the same builders, printed by the browser ----------
+// Wide tables scroll inside their card: an edge fade shows there is more to the right, and a line
+// marks the pinned Rank and Vendor columns once the table has scrolled.
+function wireScrollCues() {
+  app.querySelectorAll(".scroll-frame").forEach((frame) => {
+    const box = frame.querySelector(".scroll");
+    const update = () => {
+      frame.classList.toggle("more-right", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+      frame.classList.toggle("scrolled", box.scrollLeft > 0);
+      clipGroupFrames();
+    };
+    box.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(() => { update(); placeGroupFrames(); }).observe(box.querySelector("table") || box);
+    update();
+  });
+}
+
+// ---------- Plan area (inside Insights): steps in the plan, skipped steps, the plan PDF ----------
+
+function planArea(r, mine) {
+  const model = planModel(r, mine);
+  const p = reviewProgress(r, mine);
+  const row = (id) => r.rules.find((x) => x.rule_id === id);
+  const n = model.order.length + model.inPlan.filter((g) => g.kind === "line").length;
+  const inPlan = model.inPlan.map((g) => g.kind === "line" ? `
+    <li class="plan-gate plan-line" data-step="${esc(gateKey(g.rule_id))}">
+      <div class="fix-head"><h4>${esc(ruleName(g.rule_id))}</h4>${statusChip(row(g.rule_id))}</div>
+      <div class="actions"><button type="button" data-act="unplan">Remove</button></div>
+    </li>` : `
+    <li class="plan-gate">
+      <div class="fix-head"><h4>${esc(ruleName(g.rule_id))}</h4>${statusChip(row(g.rule_id))}</div>
+      <ol class="plan-steps">${g.steps.map((s) => `
+        <li data-step="${esc(s.step_id)}">
+          <p class="fix-text">${esc(s.text)}${s.edited ? ` <span class="tag">Edited</span>` : ""}</p>
+          ${s.note ? `<p class="muted small">Note: ${esc(s.note)}</p>` : ""}
+          <div class="actions"><button type="button" data-act="unplan">Remove</button></div>
+        </li>`).join("")}</ol>
+    </li>`).join("");
+  const skipped = model.skipped.map((s) => `
+    <li data-step="${esc(s.step_id)}">
+      <div class="skip-item">
+        <div>
+          <span class="muted small">${esc(ruleName(s.rule_id))}</span>
+          <p class="fix-text">${esc(s.text)}</p>
+          ${chip("skipped", "skip", s.reason_label)}
+          ${s.note ? `<p class="muted small">Note: ${esc(s.note)}</p>` : ""}
+        </div>
+        <button type="button" data-act="restore">Restore</button>
+      </div>
+    </li>`).join("");
+  return `
+    <section class="plan-area" aria-labelledby="h-plan">
+      <div class="plan-area-head">
+        <h3 id="h-plan">Your Plan</h3>
+        <span class="badge" aria-label="${n} ${n === 1 ? "item" : "items"} added to the plan">${n}</span>
+        ${p.total ? `<span class="muted small">${p.decided} of ${p.total} ${p.total === 1 ? "step" : "steps"} decided</span>` : ""}
+      </div>
+      ${inPlan ? `<ul class="plain plan-list">${inPlan}</ul>` : `<p class="muted">Nothing added yet. Add steps or gates from the cards above.</p>`}
+      ${skipped ? `<h4 class="skipped-head">Skipped</h4><ul class="plain skip-list">${skipped}</ul>` : ""}
+      ${planButton(r, mine, "fix")}
+    </section>`;
+}
+
+// ---------- Plan PDF: assembled by code, printed by the browser ----------
 
 const isoDate = (iso) => {
   const d = new Date(iso);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-function memoVendor(model, v, choice, i) {
-  const counts = model.tiers.map((t) => `${GROUP_LABELS[t]} ${v.counts[t].met} of ${v.counts[t].total} met`).join(" · ");
-  const head = `
-      <h2>${rankLabel(v)} · ${esc(v.name)}</h2>
-      <p class="memo-counts">${v.eligible ? "Eligible" : "Not eligible"} · ${counts}</p>`;
-  if (choice === "summary") {
-    return `
-    <section class="memo-vendor memo-summary-only">${head}
-      <ul class="memo-statuses">${model.requirements.map((req) => `<li><span>${esc(req.name)}</span>${cellChip(v.cells[req.id])}</li>`).join("")}</ul>
-    </section>`;
-  }
-  const qs = vendorQuestions(model, v);
-  // The same evidence as the Results page's Evidence section, every row expanded.
+function planDocument(r, mine, generated, opts = {}) {
+  const { heading = "Improvement Plan", intro = "", showSkipped = true } = opts;
+  const model = planModel(r, mine);
+  const v = r.verdict;
+  const row = (id) => r.rules.find((x) => x.rule_id === id);
+  const gates = model.inPlan.map((g) => g.kind === "line" ? `
+    <section class="pd-gate pd-line"><div class="pd-gate-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div></section>` : `
+    <section class="pd-gate">
+      <div class="pd-gate-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div>
+      ${g.buyer_reason ? `<p class="pd-reason"><span class="label">Buyer's Note (Model Text)</span>${esc(g.buyer_reason)}</p>` : ""}
+      <ol class="pd-steps">${g.steps.map((s) => `
+        <li><p>${esc(s.text)}</p>${s.note ? `<p class="pd-note">Reviewer's note: ${esc(s.note)}</p>` : ""}</li>`).join("")}</ol>
+    </section>`).join("");
+  const skipped = model.skipped.map((s) => `
+    <li><p><strong>${esc(ruleName(s.rule_id))}:</strong> ${esc(s.text)}</p>
+      <p class="pd-note">Reason: ${esc(s.reason_label)}${s.note ? `. Reviewer's note: ${esc(s.note)}` : ""}</p></li>`).join("");
   return `
-    <section class="memo-vendor memo-full">${head}
-      <p class="memo-quotes">${quoteChip(v)}</p>
-      <div class="group-stack">${evidenceTiers(model, v, { interactive: false, idp: `memo${i}` })}</div>
-      <h3>Questions for the Vendor</h3>
-      ${qs.length ? `<pre class="memo-email">${esc(questionEmail(v.name, qs))}</pre>` : `<p>No open questions.</p>`}
-    </section>`;
-}
-
-function memoDocument(model, generated) {
-  const newest = model.vendors.map((x) => x.timestamp).sort().pop();
-  const sections = model.vendors.map((x, i) => [x, memoChoice(model, x), i]).filter(([, c]) => c !== "omit")
-    .map(([x, c, i]) => memoVendor(model, x, c, i)).join("");
-  return `
-    <article class="pd memo">
+    <article class="pd">
       <header class="pd-head">
         <img class="pd-logo" src="brand/logo-light.svg" alt="Vettro" width="144">
-        <h1>Approval Memo</h1>
-        <p class="pd-meta">${model.vendors.length} ${model.vendors.length === 1 ? "vendor" : "vendors"} checked: ${esc(listNames(model.vendors.map((x) => x.name)))} · latest run ${esc(when(newest))}</p>
+        <h1>${heading}</h1>
+        <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}</p>
       </header>
-      <section class="memo-sec memo-verdict">
-        <p class="label">Verdict</p>
-        ${verdictBox(model, { id: "memo-verdict" })}
-      </section>
-      <section class="memo-sec">
-        <h2>Editable Summary for Your Team</h2>
-        <p class="memo-summary">${esc(currentSummary(model))}</p>
-      </section>
-      <section class="memo-sec memo-ranking">
-        <h2 id="memo-ranking">Ranking</h2>
-        ${rankingTable(model, { labelledBy: "memo-ranking" })}
-      </section>
-      ${sections}
+      ${pdfRuleGroups(r)}
+      <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} required met · ${v.rule_coverage.met} of ${v.rule_coverage.total} rules met</p>
+      ${intro ? `<p class="pd-intro">${intro}</p>` : ""}
+      <h2>In the Plan</h2>
+      ${gates || `<p>Nothing was added.</p>`}
+      ${showSkipped ? `<h2>Skipped</h2>
+      ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p>No steps were skipped.</p>`}` : ""}
       <footer class="pd-foot">
-        <p>Simulated buyer, text only, based on each vendor's public pages. Requirements added after a run show as TBD. A human reviewer makes the final call.</p>
+        <p>Simulated buyer and seller, text only. Steps are fixed text from the rulebook, with reviewer edits. Nothing here was published or scored. Confirm each change against the live site.</p>
         <p>Generated ${esc(generated.toLocaleDateString([], { dateStyle: "long" }))}.</p>
       </footer>
     </article>`;
 }
 
-async function printMemo(model) {
-  const root = document.getElementById("print-root");
+// Full report: every step and every gate counted as "Add to Plan" for this document only; saved decisions are not touched.
+function allStepsInPlan(r, mine) {
+  const out = {};
+  for (const g of r.improvements) for (const st of g.steps) out[st.id] = { ...(mine[st.id] || {}), status: "In plan", skip_reason: null };
+  for (const x of r.rules) out[gateKey(x.rule_id)] = { status: "In plan" };  // gates without steps: one line each
+  return out;
+}
+
+async function generatePlan(r, { full = false } = {}) {
+  const all = loadReviews();
+  const mine = all[r.run_id] || (all[r.run_id] = {});
   const generated = new Date();
-  root.innerHTML = memoDocument(model, generated);
+  if (!full) {
+    mine._meta = { ...(mine._meta || {}), plan_generated_at: generated.toISOString() };
+    saveReviews(all);
+  }
+  const root = document.getElementById("print-root");
+  root.innerHTML = full
+    ? planDocument(r, allStepsInPlan(r, mine), generated, {
+        heading: "Full Report", showSkipped: false,
+        intro: "Every recommended step is included, whatever was decided in Insights." })
+    : planDocument(r, mine, generated);
   await Promise.all([document.fonts.ready, ...[...root.querySelectorAll("img")].map((img) => img.decode().catch(() => {}))]);
   const title = document.title;
-  document.title = `Vettro Approval Memo, ${isoDate(generated)}`;
-  document.body.classList.add("printing-memo");
+  document.title = `Vettro ${full ? "Full Report" : "Improvement Plan"}, ${r.vendor}, ${isoDate(r.timestamp)}`;
+  document.body.classList.add("printing-plan");
   window.addEventListener("afterprint", () => {
     document.title = title;
-    document.body.classList.remove("printing-memo");
+    document.body.classList.remove("printing-plan");
     root.innerHTML = "";
+    render();
   }, { once: true });
   window.print();
 }
 
-// review_log.json export from the v1 improvement plan. The step review UI is gone (see Vettro_v1_CMO/);
-// the function and the localStorage key are kept, unwired, per the project rules.
-function loadReviews() {
-  try { return JSON.parse(localStorage.getItem(REVIEW_KEY)) || {}; } catch { return {}; }
-}
-function exportLog(r, mine = loadReviews()[r.run_id] || {}) {
-  const model = planModel(r, mine);
-  const log = {
-    run_id: r.run_id,
-    vendor: r.vendor,
-    exported_at: new Date().toISOString(),
-    plan_generated_at: mine._meta?.plan_generated_at || null,
-    plan_order: model.order,
-    decisions: r.improvements.flatMap((g) => g.steps.map((st, i) => {
-      const e = mine[st.id] || {};
-      const d = stepDecision(e);
-      return {
-        step_id: st.id, rule_id: g.rule_id, must_have: g.must_have, step_number: i + 1, part: st.part,
-        original_step: st.text, final_step: e.edited_text || st.text, status: d.status, skip_reason: d.skip_reason,
-        note: e.note || "", reviewed_at: e.reviewed_at || null,
-      };
-    })),
-  };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(log, null, 2)], { type: "application/json" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: "review_log.json" });
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+// ---------- Evidence ----------
+
+function quoteItems(rule) {
+  if (!rule.quotes.length) {
+    return `<p class="muted">${rule.published === false ? "The seller said this is not published on the vendor's pages." : "No quotes were given."}</p>`;
+  }
+  return `<ul class="quote-list">${rule.quotes.map((q) => `
+    <li class="${q.verified ? "ok" : "bad"}">
+      <span class="q-icon" role="img" aria-label="${q.verified ? "Verified on the cited page" : "Not verified"}">${icon(q.verified ? "check" : "x")}</span>
+      <span class="q-text mono">“${esc(q.text)}”${q.verified ? "" : `<span class="q-why">Not verified: ${esc(q.reason)}</span>`}</span>
+      <span class="q-source">${esc(pageName(q.source))}</span>
+    </li>`).join("")}</ul>`;
 }
 
+// Evidence: every quote per rule, checked against its cited page; on the Friction Findings page under Insights.
+function evidenceSection(r) {
+  const q = quoteCounts(r.rules);
+  const deciding = decidingRule(r);
+  const card = (x) => {
+    const s = ruleStatus(x);
+    const isDeciding = deciding && deciding.rule_id === x.rule_id;
+    return `
+    <details class="card evidence-card${isDeciding ? " deciding" : ""}">
+      <summary class="ev-head">
+        <span class="status-dot dot-${s.key}" aria-hidden="true">${icon(STATUS_ICON[s.key])}</span>
+        <h4 id="ev-${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</h4>
+        <span class="muted small">${x.quotes.length} ${x.quotes.length === 1 ? "quote" : "quotes"}</span>
+        ${isDeciding ? decidingFlag : ""}
+        <span class="push">${statusChip(x)}</span>
+        <span class="chev" aria-hidden="true"></span>
+      </summary>
+      <div class="ev-body">
+        ${quoteItems(x)}
+        ${x.buyer_reason ? `<p class="buyer-note${isDeciding ? " pull" : ""}"><span class="label">Buyer's Note (Model Text)</span> ${esc(x.buyer_reason)}</p>` : ""}
+      </div>
+    </details>`;
+  };
+  const g = splitRules(r);
+  const cards = ["must", "nice"].filter((k) => g[k].length)
+    .map((k) => groupShell(k, `ev-g-${k}`, g[k], `<div class="ev-cards">${g[k].map(card).join("")}</div>`)).join("");
+  const allOk = q.total > 0 && q.verified === q.total;
+  return `
+  <section class="evidence-section" id="sec-evidence" aria-labelledby="h-evidence">
+    <div class="page-head">
+      <h2 id="h-evidence">Evidence</h2>
+      <p class="sub">Every quote below was checked against the page it cites.</p>
+      ${chip(allOk ? "met" : "partial", allOk ? "check" : "half", `${q.verified} of ${q.total} Quotes Verified`)}
+    </div>
+    <div class="group-stack">${cards}</div>
+  </section>`;
+}
 
 // ---------- Run history ----------
 
@@ -728,15 +797,15 @@ function renderHistory() {
     return `
     <li class="h-row${viewing ? " viewing" : ""}">
       <div class="h-main">
-        <div class="h-title"><strong>${esc(run.vendor)}</strong>${viewing ? `<span class="tag tag-accent">In Results</span>` : ""}</div>
+        <div class="h-title"><strong>${esc(run.vendor)}</strong>${viewing ? `<span class="tag tag-accent">Viewing Now</span>` : ""}</div>
         <div class="muted small">${esc(when(run.timestamp))}</div>
       </div>
       ${verdictChip(run.decision)}
       <dl class="h-stats">
         <div><dt>Required Met</dt><dd>${c.mustMet}/${c.mustTotal}</dd></div>
-        <div><dt>Gates Met</dt><dd>${c.met}/${c.total}</dd></div>
+        <div><dt>Rules Met</dt><dd>${c.met}/${c.total}</dd></div>
       </dl>
-      <a class="button" href="#results/${encodeURIComponent(run.run_id)}" aria-label="Use the ${esc(run.vendor)} run from ${esc(when(run.timestamp))} in Results">Open in Results</a>
+      <a class="button" href="#report/${encodeURIComponent(run.run_id)}" aria-label="Open report for ${esc(run.vendor)}, ${esc(when(run.timestamp))}">Open Report</a>
     </li>`;
   }).join("");
   app.innerHTML = `
@@ -751,88 +820,143 @@ function renderHistory() {
     </div>`;
 }
 
+// ---------- Competition (on Friction Findings, under Insights): one row per vendor, sorted by rank ----------
+
+function competitionSection() {
+  const rows = standings(INDEX);
+  const ranked = rows.some((x) => x.rank !== null);
+  const mine = INDEX.runs.find((x) => x.run_id === currentRunId)?.vendor_folder;  // the vendor this report is about
+  const rules = byGateOrder(INDEX.rules, (rule) => rule.id);
+  const head = rules.map((rule) => `<th scope="col" class="gate-col">${esc(ruleName(rule.id))}</th>`).join("");
+  // Group row: one Required and one Preferred container over their gate columns.
+  const span = (kind) => {
+    const n = rules.filter((rule) => (kind === "must") === Boolean(rule.must_have)).length;
+    return n ? `<th scope="colgroup" colspan="${n}" class="col-group"><span class="col-group-box group-${kind}" data-frame="${kind}">${GROUP_LABELS[kind]}</span></th>` : "";
+  };
+  const body = rows.map((v) => {
+    const isMine = v.folder === mine;
+    const rank = v.rank === null ? "—" : `${v.tied ? "Tied " : ""}${ordinal(v.rank)}`;
+    const cells = rules.map((rule) => {
+      const cell = v.run?.rules[rule.id];
+      return cell ? `<td class="gate-col">${statusChip(cell)}</td>` : `<td class="gate-col muted">—</td>`;
+    }).join("");
+    const result = v.run ? verdictChip(v.run.decision) : `<span class="muted">Not run yet</span>`;
+    return `
+    <tr${isMine ? ' class="is-mine"' : ""}>
+      <td class="rank-cell pin pin-1">${rank}</td>
+      <th scope="row" class="pin pin-2">${esc(v.name)}${v.role === "practice" ? ` <span class="tag">Practice</span>` : ""}${isMine ? ` <span class="tag tag-accent">This Report</span>` : ""}</th>
+      ${cells}
+      <td>${result}</td>
+    </tr>`;
+  }).join("");
+  return `
+  <section class="competition-section" id="sec-competition" aria-labelledby="h-competition">
+    <div class="page-head">
+      <h2 id="h-competition">Competition</h2>
+      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then required gates met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is a practice vendor and is never ranked.</p>
+    </div>
+    <div class="card"><div class="scroll-frame"><div class="scroll"><div class="compare-wrap"><table class="compare">
+      <thead>
+        <tr class="group-row"><td class="pin pin-1"></td><td class="pin pin-2"></td>${span("must")}${span("nice")}<td></td></tr>
+        <tr><th scope="col" class="pin pin-1">Rank</th><th scope="col" class="pin pin-2">Vendor</th>${head}<th scope="col">Result</th></tr>
+      </thead>
+      <tbody>${body}<tr class="frame-pad" aria-hidden="true"><td colspan="${rules.length + 3}"></td></tr></tbody>
+    </table>${["must", "nice"].map((k) => `<div class="col-frame col-frame-${k}" data-frame-for="${k}" aria-hidden="true"></div>`).join("")}</div></div></div></div>
+  </section>`;
+}
+
 // ---------- Home ----------
 
 const getStartedButton = (label, secondary = false) =>
   `<a class="button${secondary ? " button-secondary" : ""}" href="#get-started">${esc(label)}</a>`;
 const leadList = (items) => `<ul class="lead-list">${items.map(([lead, text]) => `<li><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>`;
 
-function planCard(plan) {
+function planCard(name, price, unit, rows, button) {
   return `
       <article class="card plan-card">
-        <h3>${esc(plan.name)}</h3>
-        <p class="plan-price"><span class="plan-amount">${esc(plan.price)}</span> <span class="muted">${esc(plan.unit)}</span></p>
-        <dl class="plan-rows">${[["Best For", plan.bestFor], ["What You Get", plan.get]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-        ${getStartedButton(plan.button)}
+        <h3>${esc(name)}</h3>
+        <p class="plan-price"><span class="plan-amount">${esc(price)}</span> <span class="muted">${esc(unit)}</span></p>
+        <dl class="plan-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        ${getStartedButton(button)}
       </article>`;
 }
 
 const FAQ = [
-  ["Does Vettro make the decision for us?", "No. Vettro shows whether each vendor has proven it meets your rules, based on the text of its public pages. A person on your team makes the final call."],
-  ["What does it look at?", "Each vendor's public website only. A requirement counts as met when the proof is on a public page, in plain text."],
-  ["Who writes the questions for the vendor?", "They are drafted from your requirements and from what each vendor's pages did or did not show. Edit them before you send anything; Vettro never sends email."],
-  ["What if we disagree with a finding?", "Every result links to the quote behind it, so you can open the vendor's page and check it yourself."],
-  ["Can I share the results with my team?", "Yes. Copy the plain-language summary into an email or a slide, or export the Approval Memo as a PDF."],
-  ["Which should I choose?", "IT Service Firms is for consultants who review vendors for clients. Regulated Firms is an annual contract with ongoing monitoring. Smaller IT Teams is an Atlassian Marketplace app."],
+  ["Is this what a real buyer's agent would decide?", "No. The report is a simulation based on the text of your public pages. It shows whether the proof an agent would look for is there, not what any specific buyer concluded."],
+  ["What does it look at?", "Your public website only. A gate counts as met when the evidence is on a public page, in plain text."],
+  ["Who writes the recommended fixes?", "They come from the rulebook as fixed text. A model does not write them, so the advice stays consistent from report to report."],
+  ["What if we disagree with a finding?", "Every finding links to the quote behind it. You can skip any step and record a reason."],
+  ["Can I share the results with my team?", "Yes. Build your plan from the steps you accept and export it as a PDF. Your plan decisions are saved in your browser only."],
+  ["Which should I choose?", "Choose the one-time report if you want a baseline. Choose unlimited reporting if you plan to fix the gaps and confirm they're closed."],
 ];
 
 function renderHome() {
   app.innerHTML = `
     <div class="page home">
       <section class="hero" aria-labelledby="h-home">
-        <h1 id="h-home">Should we approve this vendor? Get the answer with receipts.</h1>
-        <p class="hero-sub">Vettro checks each vendor's public pages against your rules and tells you whether the vendor has proven it meets them. Every answer comes with a quote and a link, so you can see what the vendor has shown and what it has not proven.</p>
+        <h1 id="h-home">An AI agent is already shortlisting your category. Make sure it picks you.</h1>
+        <p class="hero-sub">Software buyers now send AI agents to screen vendors before anyone talks to sales, and never make it into your funnel. Vettro's Friction Report shows whether your public website gives that agent enough proof to put you on the shortlist, and exactly what to fix if it doesn't.</p>
         <div class="hero-actions">
           <a class="button" href="#methods">Our Methods</a>
-          <a class="button button-secondary" href="#sample">Sample Memo</a>
+          <a class="button button-secondary" href="#sample">Sample Report</a>
         </div>
-        <p class="hero-note">Every answer is tied to a quote and a link from the vendor's own public pages.</p>
+        <p class="hero-note">Every finding is tied to a quote from your own public pages.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="h-gap">
-        <h2 id="h-gap">Vendor Claims Are Easy. Proof Is Harder.</h2>
-        <p class="sub">A sales call can say yes to everything. A vendor's public pages are where it puts its commitments in writing.</p>
-        <p>Before you approve a purchase, someone has to confirm where data is stored, which certifications the vendor holds, what it will cost and how the service is backed. That usually means hours in trust centers, pricing pages and help docs, then explaining the answer to people who never saw those pages.</p>
-        <p>The gap between what a vendor says and what it has shown in public is what Vettro checks.</p>
+        <h2 id="h-gap">The Shortlist Is Being Built Without You</h2>
+        <p class="sub">Your pipeline reports show the deals you were considered for. They can't show the ones you were never considered for.</p>
+        <p>When a buyer's AI agent screens vendors, it reads public pages: pricing, security, documentation, trust centers. If it can't find proof for something the buyer requires, it doesn't ask. It moves on to the next vendor. No form fill, no demo request, nothing for your team to follow up on.</p>
+        <p>That gap between what your product does and what your website proves is <strong>friction</strong>. Vettro measures it.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="h-tells">
-        <h2 id="h-tells">What You Get From Vettro</h2>
-        <p class="sub">One Results page and an Approval Memo, built to be read in a few minutes and forwarded to the people who sign off.</p>
+        <h2 id="h-tells">What Vettro's Friction Report Tells You</h2>
+        <p class="sub">One page, built to be read in a few minutes and forwarded to the people who can act on it.</p>
         <ul class="tile-grid">${[
-          ["A clear verdict and ranking.", "Which vendor meets every Required item on your checklist, a tie, or none, with the closest named, and how up to four vendors compare."],
-          ["Your checklist, not ours.", "Our standard requirements are always checked. Add your own in plain language and mark each Required or Preferred."],
-          ["Receipts for every answer.", "Each result shows the quote behind it and links to the vendor's page, so anyone can check it."],
-          ["Questions for each vendor.", "Where a vendor has not proven something, Vettro drafts a polite question you can copy into an email."],
-          ["Explain your pick in plain language.", "Vettro equips you to explain your recommendation in plain language. Every result comes with a short summary you can share with leadership and the teams who asked for the software."],
-          ["An Approval Memo.", "Export the verdict, the ranking and the vendor details you choose as a PDF."],
+          ["A clear verdict.", "Passes or Not Met, with the single rule that decided it, so you know the first thing to fix."],
+          ["Five gates, grouped by what matters.", "Three Required and two Preferred. A vendor passes only when it clears every Required gate."],
+          ["Evidence you can check.", "Every finding links to a quote taken from your own public pages, and each quote is verified against the page it cites."],
+          ["Fixes, not just scores.", "For each Required gate that falls short, up to three specific action steps. Review the suggested steps and decide what to add to your action plan."],
+          ["Your rank against competitors.", "See how your public proof compares with the vendors you're actually up against."],
+          ["A plan you can hand off.", "Export your decisions as a PDF for your web, product, and security teams."],
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
 
       <section class="page-sec" aria-labelledby="h-how">
         <h2 id="h-how">How It Works</h2>
         <ol class="how-steps">${[
-          ["Enter the vendors and your checklist.", "Up to four vendors. We combine our minimum standards with your requirements and preferences."],
-          ["Vettro reads each vendor's public pages.", "A simulated buyer checks each requirement against what the vendor has published, in plain text."],
-          ["You get the verdict, the receipts and the questions.", "Review the Results, copy the summary, and export an Approval Memo for the people who sign off."],
+          ["Vettro reads your site the way any buyer's agent does.", "We simulate an AI buyer reviewing your public, text-based pages."],
+          ["Vettro checks what it finds against a fixed rulebook.", "Five gates, the same for every vendor, so results are comparable and repeatable."],
+          ["You get the verdict, the proof, and the fixes.", "Review the report, build your plan, and send it to the people who can change the pages."],
         ].map(([lead, text], i) => `<li class="card how-step"><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
       </section>
 
       <section class="page-sec" aria-labelledby="h-defend">
         <h2 id="h-defend">Findings You Can Defend in a Meeting</h2>
-        <p class="sub">AI-generated analysis is easy to doubt. Vettro is designed so you don't have to take our word for it.</p>
+        <p class="sub">AI-generated analysis is easy to doubt. The Friction Report is designed so you don't have to take our word for it.</p>
         <ul class="tile-grid tile-grid-2">${[
-          ["Every quote is checked.", "Each quote is matched against the page it cites, and anything that can't be found there is flagged."],
-          ["The verdict follows written rules.", "Who is eligible and how vendors rank come from one rule your team can read and change, not from a model's opinion."],
-          ["Interpretation is labeled.", "Where a model adds a note, Vettro marks it as model text and keeps it apart from the evidence."],
-          ["A person makes the call.", "Results are marked as simulated and text-only, and a human reviewer makes the final decision."],
+          ["Every quote is checked.", "Each quote is verified against the page it cites, and the report shows the count (for example, 19 of 19)."],
+          ["Fixes come from a rulebook, not a large language model.", "Recommended steps are fixed text, so the same gap always gets the same advice."],
+          ["Interpretation is labeled.", "Where a model adds a note, the report marks it as model text and keeps it apart from the evidence."],
+          ["We say what the report is.", "Results are marked as simulated and text-only, so nobody mistakes them for a live buyer's decision."],
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
 
       <section class="page-sec" aria-labelledby="h-plans">
-        <h2 id="h-plans">Choose Your Plan</h2>
-        <p class="sub">Pick the plan that fits how your team buys software.</p>
-        <div class="plans">${PLANS.map(planCard).join("")}
+        <h2 id="h-plans">Start With One Report, or Keep Checking</h2>
+        <p class="sub">Get a single report to see where you stand today. Or subscribe, fix what you find, and re-run until the gaps close.</p>
+        <div class="plans">
+          ${planCard("One-Time Friction Report", PRICES.oneTime, "one time", [
+            ["Best For", "Seeing where you stand today."],
+            ["What You Get", "One full report: verdict, five gates, verified evidence, fixes, and a plan PDF."],
+            ["Re-Run After You Fix", "Not included."],
+          ], `Get My Report: ${PRICES.oneTime}`)}
+          ${planCard("Unlimited Reporting", PRICES.monthly, "per month", [
+            ["Best For", "Fixing, re-running, and tracking progress."],
+            ["What You Get", "Everything in the one-time report, run as often as you like."],
+            ["Re-Run After You Fix", "Unlimited."],
+          ], `Start Unlimited: ${PRICES.monthly}/month`)}
         </div>
       </section>
 
@@ -847,112 +971,69 @@ function renderHome() {
       </section>
 
       <section class="hero closing" aria-labelledby="h-close">
-        <h2 id="h-close">See What Each Vendor Has Proven.</h2>
-        <p class="hero-sub">Vendor claims are easy to make. With Vettro you can see which ones are backed by public proof, and what to ask about the rest.</p>
+        <h2 id="h-close">See What the Agent Can't Find.</h2>
+        <p class="hero-sub">You can't see the shortlists you're left off. With Vettro you can see why. Get your Friction Report and know which gap to close first.</p>
         <div class="hero-actions">
-          ${getStartedButton("Get Started")}
+          ${getStartedButton(`Get My Friction Report: ${PRICES.oneTime}`)}
+          ${getStartedButton(`Start Unlimited Reporting: ${PRICES.monthly}/month`, true)}
         </div>
       </section>
     </div>`;
 }
 
 // ---------- Get Started: a front-end demo. Nothing is sent, checked or stored. ----------
-// The vendors and the checklist live in `buyerSession` only (never localStorage or cookies),
+// The sites entered on the form live in this variable only (never localStorage or cookies),
 // so a reload or a direct visit starts fresh.
 
-const VENDOR_SLOTS = 4;
-// Added rows are Required or Preferred; Industry-Specific items come only from the checkboxes.
-const TIER_CHOICES = [["required", "Required"], ["preferred", "Preferred"]];
-const LOCK_ICON = '<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+let demoSites = null;  // { product, slots: [4 raw inputs], comparisons: [filled ones] } from the last run, or null
+const COMPARISON_SLOTS = 4;
 
 const fieldTag = (required) => `<span class="field-tag${required ? " field-tag-required" : ""}">${required ? "Required" : "Optional"}</span>`;
-const addedLimit = () => INDEX.added_requirement_limit || 10;
-
-function session() {
-  if (!buyerSession) buyerSession = { vendors: Array(VENDOR_SLOTS).fill(""), checklist: defaultChecklist(INDEX) };
-  // A row can no longer be Industry-Specific (that tier is the checkboxes only): such a row moves to Preferred.
-  buyerSession.checklist.items.forEach((x) => { if (x.tier !== "required") x.tier = "preferred"; });
-  return buyerSession;
-}
 
 function renderGetStarted(sub) {
   if (sub === "running") return renderRunning();
-  const s = session();
-  const items = s.checklist.items;
-  const limit = addedLimit();
-  const vendorField = (i) => `
+  const saved = demoSites || { product: "", slots: [] };
+  const comparisonField = (i) => `
           <div class="gs-field">
             <div class="gs-label-row">
-              <label for="gs-vendor-${i}" class="gs-field-label">Vendor<span class="sr-only"> ${i} of ${VENDOR_SLOTS}</span></label>
+              <label for="gs-comp-${i}" class="gs-field-label">Comparison<span class="sr-only"> ${i} of ${COMPARISON_SLOTS}</span></label>
               ${fieldTag(i === 1)}
             </div>
-            <input id="gs-vendor-${i}" class="gs-input" type="text" autocomplete="off" placeholder="Vendor name or https://vendor.com" value="${esc(s.vendors[i - 1] || "")}">
+            <input id="gs-comp-${i}" class="gs-input" type="url" inputmode="url" autocomplete="off" placeholder="https://comparison-site.com" value="${esc(saved.slots[i - 1] || "")}">
           </div>`;
-  const tierSelect = (id, value, label) => `
-              <select id="${id}" class="gs-select" aria-label="${esc(label)}">${TIER_CHOICES.map(([v, l]) => `<option value="${v}"${v === value ? " selected" : ""}>${l}</option>`).join("")}</select>`;
-  const gates = byGateOrder(INDEX.rules, (r) => r.id).map((r) => `
-              <li class="gs-locked">
-                <span class="gs-lock">${LOCK_ICON}<span class="sr-only">Locked:</span></span>
-                <span class="gs-req-name">${esc(ruleName(r.id))}</span>
-                <span class="tag ${r.must_have ? "tag-must" : "tag-nice"}">${GROUP_LABELS[r.must_have ? "must" : "nice"]}</span>
-              </li>`).join("");
-  const rows = items.map((x, i) => `
-              <li class="gs-req" data-i="${i}">
-                <label class="sr-only" for="gs-req-${i}">Requirement ${i + 1}</label>
-                <input id="gs-req-${i}" class="gs-input gs-req-text" type="text" value="${esc(x.text)}" maxlength="140">
-                ${tierSelect(`gs-req-tier-${i}`, x.tier, `Tier for requirement ${i + 1}`)}
-                <button type="button" class="link-btn" data-remove="${i}">Remove<span class="sr-only"> requirement ${i + 1}</span></button>
-                ${x.seeded ? `<span class="tag gs-example">Example</span>` : ""}
-              </li>`).join("");
-  const industry = (INDEX.buyer_requirements || []).filter((x) => x.tier === "industry").map((x) => `
-              <label class="gs-check"><input type="checkbox" data-industry="${esc(x.id)}"${s.checklist.industry[x.id] ? " checked" : ""}><span>${esc(x.name)}</span></label>`).join("");
-  const full = items.length >= limit;
   app.innerHTML = `
     <div class="gs">
       <header class="gs-head">
-        <h1>Check Vendors Against Your Checklist</h1>
-        <p>Enter the vendors you're considering and the rules they have to meet. Vettro reads each vendor's public pages, checks them against the standard requirements and your own, and builds your Results: a verdict, a ranking with receipts, and questions for each vendor.</p>
+        <span class="plan-badge">Unlimited Reporting Plan</span>
+        <h1>Compare Your Site Against Other Sites</h1>
+        <p>Enter the websites to compare. Vettro reads each site's public pages the way a buyer's AI agent would, checks them against the same five gates, and builds your Friction Findings and Competition ranking.</p>
       </header>
       <div class="gs-cols">
         <form class="gs-form" id="gs-form" novalidate>
-          <section class="gs-card" aria-labelledby="gs-vendors-h">
-            <h2 id="gs-vendors-h" class="gs-title">Vendors to Check</h2>
-            <p class="gs-help">Add one vendor to check it on its own, or two to four to compare them. Use a name or a website.</p>
-            <div class="gs-fields">${Array.from({ length: VENDOR_SLOTS }, (_, i) => vendorField(i + 1)).join("")}</div>
-          </section>
-          <section class="gs-card" aria-labelledby="gs-check-h">
-            <h2 id="gs-check-h" class="gs-title">Your Checklist</h2>
-            <p class="gs-help">The standard requirements are always checked. Add your own requirements in plain language and choose a tier for each.</p>
-            <h3 class="gs-sub" id="gs-gates-h">Standard Requirements</h3>
-            <ul class="gs-list" aria-labelledby="gs-gates-h">${gates}</ul>
-            <h3 class="gs-sub" id="gs-reqs-h">Your Requirements</h3>
-            <p class="gs-help gs-count" id="gs-req-count">${items.length} of ${limit} added. The examples are placeholders: edit or remove them.</p>
-            ${items.length ? `<ul class="gs-list" aria-labelledby="gs-reqs-h">${rows}</ul>` : ""}
-            <div class="gs-add">
-              <label for="gs-new" class="gs-field-label">Add Another Requirement</label>
-              <div class="gs-add-row">
-                <input id="gs-new" class="gs-input" type="text" maxlength="140" placeholder="For example: must store data in the US" aria-describedby="gs-req-count"${full ? " disabled" : ""}>
-                ${tierSelect("gs-new-tier", "required", "Tier for the new requirement")}
-                <button type="button" id="gs-add" aria-describedby="gs-req-count"${full ? " disabled" : ""}>Add</button>
-              </div>
-              ${full ? `<p class="gs-help gs-limit">You've reached the limit of ${limit}. Remove one to add another.</p>` : ""}
+          <section class="gs-card gs-product">
+            <div class="gs-label-row">
+              <label for="gs-product" class="gs-title">Your Product</label>
+              ${fieldTag(true)}
             </div>
-            <fieldset class="gs-industry">
-              <legend class="gs-sub">Industry-Specific (Optional)</legend>
-              <p class="gs-help">Switch on any that apply to your sector. These are placeholders.</p>
-              ${industry}
-            </fieldset>
+            <p class="gs-help" id="gs-product-help">The website for the product you want shortlisted. Use the page where buyers learn about it.</p>
+            <input id="gs-product" class="gs-input gs-input-strong" type="url" inputmode="url" autocomplete="url" placeholder="https://yourcompany.com" aria-describedby="gs-product-help" value="${esc(saved.product)}">
+          </section>
+          <section class="gs-card" aria-labelledby="gs-comp-h">
+            <h2 id="gs-comp-h" class="gs-title">Your Comparisons</h2>
+            <p class="gs-help">Add up to four. Only the first is required.</p>
+            <div class="gs-fields">${Array.from({ length: COMPARISON_SLOTS }, (_, i) => comparisonField(i + 1)).join("")}</div>
           </section>
           <div class="gs-actions">
-            <button type="submit" class="btn-dark" id="gs-run" disabled>Check My Vendors</button>
+            <p class="gs-help" id="gs-run-help">The button turns on once your product and your first comparison are filled in.</p>
+            <button type="submit" class="btn-dark" id="gs-run" aria-describedby="gs-run-help" disabled>Run My Friction Report</button>
           </div>
         </form>
         <aside class="gs-side dark-card" aria-labelledby="gs-next-h">
           <h2 id="gs-next-h">What Happens Next</h2>
           <ol class="next-steps">${[
-            ["We read each vendor's site.", "Only public, text-based pages are collected."],
-            ["A simulated buyer checks your checklist.", "The standard requirements plus your own, the same for every vendor."],
-            ["You get your Results.", "A verdict, a ranking with a quote and a link for every answer, and questions for each vendor."],
+            ["We read each site.", "Only public, text-based pages are collected."],
+            ["A simulated buyer checks five gates.", "The same rulebook for every site."],
+            ["You get your report.", "Verdict, evidence, fixes, and your rank against the comparisons you entered."],
           ].map(([lead, text], i) => `<li><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
         </aside>
       </div>
@@ -960,93 +1041,38 @@ function renderGetStarted(sub) {
   wireGetStarted();
 }
 
-// The run button turns on once the first vendor has any text. No other checks, no requests.
-function wireGetStarted() {
-  const s = session();
-  const form = document.getElementById("gs-form");
-  const run = document.getElementById("gs-run");
-  const first = document.getElementById("gs-vendor-1");
-  const update = () => { run.disabled = !first.value.trim(); };
-  const rerender = (focusId) => {
-    const y = window.scrollY;
-    renderGetStarted();
-    window.scrollTo(0, y);
-    document.getElementById(focusId)?.focus({ preventScroll: true });
-  };
-  form.addEventListener("input", (e) => {
-    const t = e.target;
-    const vendor = t.id.match(/^gs-vendor-(\d)$/);
-    if (vendor) s.vendors[vendor[1] - 1] = t.value;
-    const row = t.closest(".gs-req");
-    if (row && t.classList.contains("gs-req-text")) Object.assign(s.checklist.items[row.dataset.i], { text: t.value, seeded: false });
-    update();
-  });
-  form.addEventListener("change", (e) => {
-    const t = e.target;
-    const row = t.closest(".gs-req");
-    if (row && t.tagName === "SELECT") s.checklist.items[row.dataset.i].tier = t.value;
-    if (t.dataset.industry) s.checklist.industry[t.dataset.industry] = t.checked;
-  });
-  form.querySelectorAll("[data-remove]").forEach((btn) => btn.addEventListener("click", () => {
-    const i = Number(btn.dataset.remove);
-    const [gone] = s.checklist.items.splice(i, 1);
-    announce(`Removed ${gone.text || "the requirement"}.`);
-    rerender(s.checklist.items.length ? `gs-req-${Math.min(i, s.checklist.items.length - 1)}` : "gs-new");
-  }));
-  const input = document.getElementById("gs-new");
-  const add = () => {
-    const text = input.value.trim();
-    if (!text) { input.focus(); return; }
-    if (s.checklist.items.length >= addedLimit()) return;
-    s.checklist.items.push({ text, tier: document.getElementById("gs-new-tier").value, seeded: false });
-    announce(`Added ${text}.`);
-    rerender(s.checklist.items.length >= addedLimit() ? `gs-req-${s.checklist.items.length - 1}` : "gs-new");
-  };
-  document.getElementById("gs-add").addEventListener("click", add);
-  input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!first.value.trim()) return;
-    location.hash = "#get-started/running";
-  });
-  update();
-}
+// ---------- Get Started, screen 2: Report running. A still demo state: nothing advances on its own. ----------
 
-// ---------- Get Started, screen 2: checking vendors. A still demo state: nothing advances on its own. ----------
-
-// Switch to true to show the finished state: "View Results" becomes a teal link to Results.
+// Switch to true to show the finished state: "View Friction Findings" becomes a teal link to the report.
 const DEMO_REPORT_READY = false;
-const SAMPLE_VENDORS = ["vendor-one.com", "vendor-two.com", "vendor-three.com"];
+const SAMPLE_SITES = { product: "yourcompany.com", comparisons: ["comparison-one.com", "comparison-two.com"] };
 
 function renderRunning() {
-  document.title = "Checking Vendors · Vettro";
-  const entered = (buyerSession?.vendors || []).map((x) => x.trim()).filter(Boolean);
-  const names = (entered.length ? entered : SAMPLE_VENDORS).map(siteName);
-  const rows = names.map((name, i) => ({
-    name,
-    status: names.length > 1 && i === 0 ? ["met", "check", "Done"]
-      : i === (names.length > 1 ? 1 : 0) ? ["partial", "half", "Checking Requirements"] : ["neutral", "clock", "Queued"],
-  }));
+  document.title = "Report Running · Vettro";
+  const sites = demoSites || SAMPLE_SITES;
+  const rows = [
+    { name: siteName(sites.product), product: true, status: ["met", "check", "Done"] },
+    ...sites.comparisons.map((url, i) => ({ name: siteName(url), status: i === 0 ? ["partial", "half", "Checking Gates"] : ["neutral", "clock", "Queued"] })),
+  ];
   const total = rows.length;
-  const done = rows.filter((r) => r.status[2] === "Done").length;
-  const reqCount = buyerRequirements(INDEX, buyerSession?.checklist).length;
+  const done = 1;
   const view = DEMO_REPORT_READY
-    ? `<a class="button btn-ready" href="#results">View Results</a>`
-    : `<button type="button" class="btn-wait" disabled>View Results</button>`;
+    ? `<a class="button btn-ready" href="#report">View Friction Findings</a>`
+    : `<button type="button" class="btn-wait" disabled>View Friction Findings</button>`;
   app.innerHTML = `
     <div class="gs">
       <header class="gs-head">
-        <h1>Checking Your Vendors</h1>
-        <p>Each vendor's site is read, then checked against your ${reqCount} requirements. Results open together when every vendor is done.</p>
+        <h1>Running Your Friction Report</h1>
+        <p>Each site is read, then checked against the five gates. Results open together when every site is done.</p>
       </header>
       <div class="gs-run">
         <section class="dark-card gs-progress" aria-labelledby="gs-prog-h">
           <div class="gs-prog-head">
             <h2 id="gs-prog-h">Progress</h2>
-            <span class="gs-prog-count">${done} of ${total} vendors complete</span>
+            <span class="gs-prog-count">${done} of ${total} sites complete</span>
           </div>
           <div class="gs-prog-row">
-            <div class="gs-bar" role="progressbar" aria-label="Vendors complete" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${done} of ${total} vendors complete">
+            <div class="gs-bar" role="progressbar" aria-label="Sites complete" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${done} of ${total} sites complete">
               <span class="gs-bar-fill" style="width: ${(done / total) * 100}%"></span>
             </div>
             <!-- The shared eye-scan loader (BRAND.md section 9): the animation and its reduced-motion pulse live inside the SVG file. -->
@@ -1056,9 +1082,9 @@ function renderRunning() {
         <p class="gs-thanks">Our agents are hard at work. Thank you for your patience.</p>
       </div>
       <section class="gs-card" aria-labelledby="gs-sites-h">
-        <h2 id="gs-sites-h" class="gs-title">Vendors in This Check</h2>
+        <h2 id="gs-sites-h" class="gs-title">Sites in This Report</h2>
         <ul class="gs-sites">${rows.map((r) => `
-          <li class="gs-site">
+          <li class="gs-site${r.product ? " is-product" : ""}">
             <span class="gs-site-name">${esc(r.name)}</span>
             ${chip(r.status[0], r.status[1], r.status[2])}
           </li>`).join("")}
@@ -1068,24 +1094,42 @@ function renderRunning() {
     </div>`;
 }
 
-// ---------- Sample: an Approval Memo for the current runs, as a PDF; reached only from Home ----------
+// The run button turns on once the product and the first comparison have any text. No other checks, no requests.
+function wireGetStarted() {
+  const form = document.getElementById("gs-form");
+  const run = document.getElementById("gs-run");
+  const product = document.getElementById("gs-product");
+  const first = document.getElementById("gs-comp-1");
+  const ready = () => Boolean(product.value.trim() && first.value.trim());
+  const update = () => { run.disabled = !ready(); };
+  form.addEventListener("input", update);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!ready()) return;
+    const slots = Array.from({ length: COMPARISON_SLOTS }, (_, i) => document.getElementById(`gs-comp-${i + 1}`).value.trim());
+    demoSites = { product: product.value.trim(), slots, comparisons: slots.filter(Boolean) };
+    location.hash = "#get-started/running";
+  });
+  update();
+}
+
+// ---------- Sample report: the current Asana report as a PDF; reached only from Home ----------
 
 function renderSample() {
   app.innerHTML = `
     <div class="page sample">
       <div class="page-title-row">
-        <h1>Sample Approval Memo</h1>
+        <h1>Sample Report</h1>
         <a class="button button-secondary" href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the PDF</a>
       </div>
-      <p class="sub">An Approval Memo for Asana with the default checklist, from a simulated, text-only run.</p>
-      <object class="sample-pdf card" data="${SAMPLE_PDF}" type="application/pdf" aria-label="Sample Approval Memo for Asana (PDF)">
-        <p>Your browser can't show the PDF here. <a href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the sample memo</a>.</p>
+      <p class="sub">A Friction Report for Asana, from a simulated, text-only run.</p>
+      <object class="sample-pdf card" data="${SAMPLE_PDF}" type="application/pdf" aria-label="Sample Friction Report for Asana (PDF)">
+        <p>Your browser can't show the PDF here. <a href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the sample report</a>.</p>
       </object>
     </div>`;
 }
 
-
-// ---------- Methods: the standard requirements and preferred features, and how they're judged; checked against config/buyer_manifest.yaml ----------
+// ---------- Methods: the gates and how they're rated; checked against config/buyer_manifest.yaml ----------
 
 const GATE_COPY = {
   data_handling: {
@@ -1095,7 +1139,7 @@ const GATE_COPY = {
       "How customers export their data, and in which formats.",
       "How and when customer data is deleted, including on request and after cancellation.",
     ],
-    short: "They document export and deletion but never say where the data lives. An agent can't assume a region, so the requirement stays unmet.",
+    short: "They document export and deletion but never say where the data lives. An agent can't assume a region, so the gate stays unmet.",
   },
   security_cert: {
     question: "Is there independent proof that the vendor is secure?",
@@ -1141,21 +1185,14 @@ function gateCard(id) {
         </article>`;
 }
 
-// Section titles and counts for the two engine tiers on Methods.
-const METHODS_GROUPS = {
-  must: { title: "Standard Requirements", unit: ["requirement", "requirements"] },
-  nice: { title: "Preferred Features", unit: ["feature", "features"] },
-};
-
 function methodsGroup(kind, intro) {
   const ids = GATE_ORDER[kind];
-  const g = METHODS_GROUPS[kind];
   return `
       <section class="page-sec" aria-labelledby="m-${kind}">
-        <h2 id="m-${kind}">${g.title}</h2>
+        <h2 id="m-${kind}">${GROUP_LABELS[kind]} Gates</h2>
         <p class="sub">${esc(intro)}</p>
         <div class="group group-${kind} methods-group">
-          <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${ids.length} ${g.unit[ids.length === 1 ? 0 : 1]}</span></div>
+          <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${ids.length} gates</span></div>
           <div class="methods-cards" style="--n:${ids.length}">${ids.map(gateCard).join("")}</div>
         </div>
       </section>`;
@@ -1167,43 +1204,40 @@ function renderMethods() {
       <h1>Methods</h1>
 
       <section class="page-sec" aria-labelledby="m-how">
-        <h2 id="m-how">Requirements and Preferences</h2>
-        <p class="sub">Vettro checks five things every software buyer needs to know, plus the requirements and preferences you add, and asks one question of each: does the vendor's public website prove it?</p>
+        <h2 id="m-how">How the Gates Work</h2>
+        <p class="sub">A buyer's AI agent can only shortlist what it can verify. Vettro checks five things it looks for, called gates, and asks one question of each: does your public website prove it?</p>
         <ul class="tile-grid tile-grid-2">${[
-          ["The same standards for every vendor.", "That keeps results comparable between vendors and between runs."],
-          ["Three standard requirements, two preferred features.", "A vendor is eligible only when it meets every Required item. Preferred features add detail and help rank vendors that qualify."],
-          ["Proof must be on a public page.", "If the evidence isn't published where the agent can read it, it doesn't count, whatever the vendor says elsewhere."],
-          ["Every finding quotes the vendor's own site.", "Each quote is checked against the page it cites, and the result shows whether it was found there."],
-          ["Your requirements are checked alongside ours.", "Requirements and preferences you add on the Get Started page are checked alongside the standard requirements, as Required or Preferred. Industry-specific checks, such as HIPAA-compliant, are added with a checkbox."],
-          ["A person makes the final call.", "Vettro shows what each vendor has and has not proven. A human reviewer makes the final decision."],
+          ["The same five gates for every vendor.", "That keeps results comparable between vendors and between runs."],
+          ["Three Required, two Preferred.", "A vendor passes only when it clears every Required gate. Preferred gates add detail and break ties in the ranking."],
+          ["Proof must be on a public page.", "If the evidence isn't published where an agent can read it, the gate doesn't count, however good the product is."],
+          ["Every finding quotes your own site.", "Each quote is checked against the page it cites, and the report shows whether it was verified."],
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
 
-      ${methodsGroup("must", "Every vendor is checked against these. Miss any one of them and the vendor isn't eligible.")}
-      ${methodsGroup("nice", "These don't decide eligibility on their own. They show how much proof a vendor offers beyond the basics, and they separate vendors that meet every standard requirement.")}
+      ${methodsGroup("must", "Miss any one of these and the verdict is Not Met.")}
+      ${methodsGroup("nice", "These don't decide the verdict on their own. They show how much proof you offer beyond the basics, and they separate vendors who both pass the Required gates.")}
 
       <section class="page-sec" aria-labelledby="m-ratings">
         <h2 id="m-ratings">What the Ratings Mean</h2>
-        <p class="sub">Partial is not a pass. Each requirement has an evidence standard. A requirement is Met only when the buyer agent finds the whole standard and at least one supporting quote is found on the page it cites.</p>
+        <p class="sub">Partial is not a pass. Each gate has an evidence standard. A gate is Met only when the buyer agent finds the whole standard and at least one supporting quote is verified on the page it cites.</p>
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Rating</th><th scope="col">What It Means</th><th scope="col">Effect</th></tr></thead>
           <tbody>
-            <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The whole evidence standard was found on a public page, backed by at least one quote found on that page.</td><td>Counts toward the verdict and the ranking.</td></tr>
-            <tr><th scope="row">${chip("partial", "half", "Partial")}</th><td>Some of the evidence was found, and at least part of the standard is missing.</td><td>Does not count. Results draft a question for the vendor about what's missing.</td></tr>
-            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>The evidence wasn't found, or the quotes offered couldn't be found on the page they cite.</td><td>Does not count.</td></tr>
-            <tr><th scope="row">${chip("neutral", "dash", "TBD")}</th><td>This vendor hasn't been checked yet, so it has no rating.</td><td>Does not count.</td></tr>
+            <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The whole evidence standard was found on a public page, backed by at least one verified quote.</td><td>Counts toward the verdict and the ranking.</td></tr>
+            <tr><th scope="row">${chip("partial", "half", "Partial")}</th><td>Some of the evidence was found, and at least part of the standard is missing.</td><td>Does not count. For a Required gate, the report names what's missing.</td></tr>
+            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>The evidence wasn't found, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
           </tbody>
         </table></div></div>
-        <p>A vendor is eligible only when every Required item is Met. When one isn't, Results name what the vendor has not shown and draft a question to ask.</p>
+        <p>A vendor passes only when all three Required gates are Met. When it doesn't, the verdict is Not Met and the report names the deciding rule, the first gate to fix.</p>
+        <p>When a Required gate falls short, the report lists one step for each missing part, up to three. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="m-limits">
-        <h2 id="m-limits">What Vettro Can and Can't Tell You</h2>
+        <h2 id="m-limits">What the Report Can and Can't Tell You</h2>
         ${leadList([
-          ["It's a simulation.", "Results are marked simulated and text-only. They show whether the proof exists on a vendor's public pages, not whether the product works as described."],
-          ["It reads public text.", "The agent works from the text of each vendor's public pages. A requirement counts only when the proof is written there in plain words."],
-          ["Model notes are labeled.", "Each requirement may carry a short buyer's note written by a model. It sits apart from the quoted evidence and is marked as model text."],
-          ["A person decides.", "The verdict is a starting point for your review. A human reviewer makes the final call."],
+          ["It's a simulation.", "Reports are marked simulated and text-only. They show whether the proof exists on your public pages, not what a particular buyer decided."],
+          ["It reads public text.", "The agent works from the text of your public pages. A gate counts only when the proof is written there in plain words."],
+          ["Model notes are labeled.", "Each gate may carry a short buyer's note written by a model. It sits apart from the quoted evidence and is marked as model text."],
         ])}
       </section>
     </div>`;
@@ -1220,7 +1254,7 @@ function renderAbout() {
       <section class="card" aria-labelledby="h-pitch">
         <span class="label">The Pitch</span>
         <h2 id="h-pitch" class="sr-only">Elevator Pitch</h2>
-        <p class="pull">IT buyers have to decide which software vendors to approve, and vendor claims are easy to make. Vettro checks each vendor's public pages against the buyer's own rules and shows whether the vendor has proven it meets them, with receipts: a quote and a link for every answer. Where a vendor hasn't proven something, Vettro drafts the question to ask, and every result comes with a plain-language summary for leadership.</p>
+        <p class="pull">Software buyers increasingly have an AI agent screen vendors without your sales team ever knowing about it, and our Friction Report shows you whether your public website gives that agent enough proof to shortlist you, and how you rank against your competition, with practical ideas to improve. With Vettro, ensure your product is the obvious choice to an agentic buyer.</p>
       </section>
       <section class="card" aria-labelledby="h-team">
         <h2 id="h-team">Who Built It</h2>
@@ -1233,18 +1267,17 @@ function renderAbout() {
     </div>`;
 }
 
-
 // ---------- Routing: #<view>/<run id> ----------
 
 function setNav(view) {
   const runPath = encodeURIComponent(currentRunId || "");
-  document.getElementById("nav-results").href = `#results/${runPath}`;
-  const active = view === "history" ? "results" : view;  // Run History belongs to Results
+  document.getElementById("nav-report").href = `#report/${runPath}`;
+  const active = view === "history" ? "report" : view;  // Run History belongs to Friction Findings
   document.querySelectorAll("#site-menu a[data-nav]").forEach((a) =>
     a.dataset.nav === active ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.title = PAGE_TITLES[view] || "Vettro";
-  // The run picker belongs to Results and Run History only.
-  document.querySelector(".runbar").hidden = !(view === "results" || view === "history");
+  // The run picker belongs to the report pages only.
+  document.querySelector(".runbar").hidden = !(view === "report" || view === "history");
   const run = INDEX.runs.find((x) => x.run_id === currentRunId);
   document.getElementById("switch-label").textContent = run ? `${run.vendor} · ${shortDate(run.timestamp)}` : "No runs yet";
 }
@@ -1255,9 +1288,9 @@ function runMenuItems() {
   const recent = INDEX.runs.slice(0, RECENT_RUNS).map((run) => {
     const viewing = run.run_id === currentRunId;
     return `
-    <li role="none"><a role="menuitem" href="#results/${encodeURIComponent(run.run_id)}"${viewing ? ' aria-current="true"' : ""}>
+    <li role="none"><a role="menuitem" href="#report/${encodeURIComponent(run.run_id)}"${viewing ? ' aria-current="true"' : ""}>
       <span class="menu-run"><strong>${esc(run.vendor)}</strong><span class="muted small">${esc(when(run.timestamp))}</span></span>
-      <span class="menu-run-status">${viewing ? `<span class="tag tag-accent">In Results</span>` : ""}${verdictChip(run.decision)}</span>
+      <span class="menu-run-status">${viewing ? `<span class="tag tag-accent">Viewing Now</span>` : ""}${verdictChip(run.decision)}</span>
     </a></li>`;
   }).join("");
   return `${recent}<li role="none" class="menu-sep"><a role="menuitem" href="#history">All Runs</a></li>`;
@@ -1375,35 +1408,52 @@ async function withLoader(promise, label) {
 let renderSeq = 0;
 
 async function render() {
-  const seq = ++renderSeq;  // a newer render wins if the view changes while the results are loading
-  // Friction Findings (#report) is now Results; its old sections (#plan, #compare, #evidence) all land there.
-  const old = decodeURIComponent(location.hash).match(/^#(?:report|plan|compare|evidence)\b(?:\/([^/]*))?(?:\/(.*))?/);
-  if (old) history.replaceState(null, "", `#results/${encodeURIComponent(old[1] || currentRunId || "")}${old[2] ? "/ranking" : ""}`);
+  const seq = ++renderSeq;  // a newer render wins if the view changes while a report is loading
+  const old = decodeURIComponent(location.hash).match(/^#plan(?:\/([^/]*))?/);  // the Plan page moved into Insights
+  if (old) history.replaceState(null, "", `#report/${encodeURIComponent(old[1] || currentRunId || "")}`);
+  const oldCompare = /^#compare\b/.test(decodeURIComponent(location.hash));  // Competition moved onto Friction Findings
+  if (oldCompare) history.replaceState(null, "", `#report/${encodeURIComponent(currentRunId || "")}`);
+  const oldEv = decodeURIComponent(location.hash).match(/^#evidence(?:\/([^/]*))?(?:\/([^/]*))?/);  // Evidence moved onto Friction Findings
+  if (oldEv) {
+    const rule = oldEv[2] || "";
+    history.replaceState(null, "", `#report/${encodeURIComponent(oldEv[1] || currentRunId || "")}${rule ? `/${encodeURIComponent(rule)}` : ""}`);
+  }
   const route = parseRoute(decodeURIComponent(location.hash), VIEWS);
   if (route.runId && INDEX.runs.some((r) => r.run_id === route.runId)) currentRunId = route.runId;
   setNav(route.view);
-  if (spy && route.view !== "results") { spy.disconnect(); spy = null; window.removeEventListener("scroll", spyAtBottom); }
+  if (spy && route.view !== "report") { spy.disconnect(); spy = null; window.removeEventListener("scroll", spyAtBottom); }
   if (route.view === "history") return renderHistory();
   if (route.view === "about") return renderAbout();
   if (route.view === "home") return renderHome();
   if (route.view === "get-started") return renderGetStarted(route.runId);  // "#get-started/running" is the second screen
   if (route.view === "methods") return renderMethods();
   if (route.view === "sample") return renderSample();
-  if (!INDEX.runs.length) {
+  if (!currentRunId) {
     app.innerHTML = `<p class="muted">No runs yet. Run <code>python -m src.simulate &lt;vendor&gt;</code>, then <code>python -m src.report</code>.</p>`;
     return;
   }
-  let model;
+  let r;
   try {
-    model = await withLoader(loadResults(), "Loading the results");
+    r = await withLoader(getReport(currentRunId), "Loading the report");
   } catch (e) {
-    if (seq === renderSeq) app.innerHTML = `<p class="error">Could not load the results: ${esc(e.message)}</p>`;
+    if (seq === renderSeq) app.innerHTML = `<p class="error">Could not load this run: ${esc(e.message)}</p>`;
     return;
   }
   if (seq !== renderSeq) return;
-  renderResults(model);
-  // "#results/<run id>/ranking" (and old links to a rule's evidence) open at the ranking table.
-  if (route.anchor) document.getElementById("sec-ranking")?.scrollIntoView({ block: "start" });
+  renderReport(r);
+  if (route.anchor) openEvidenceRule(route.anchor);
+  else if (oldEv) document.getElementById("sec-evidence")?.scrollIntoView({ block: "start" });
+  else if (oldCompare) document.getElementById("sec-competition")?.scrollIntoView({ block: "start" });
+}
+
+// "#report/<run id>/<rule id>": open that rule's evidence and bring it into view.
+function openEvidenceRule(ruleId) {
+  const heading = document.getElementById(`ev-${ruleId}`);
+  const card = heading?.closest("details");
+  if (!card) return;
+  card.open = true;
+  card.scrollIntoView({ block: "start" });
+  card.querySelector("summary").focus({ preventScroll: true });
 }
 
 async function init() {

@@ -1,6 +1,6 @@
 # AI-to-AI GTM Sandbox
 
-A text-only simulator: a seller agent answers a buyer agent's rulebook questions from one vendor's public pages, code checks every quote, scoring is deterministic, and a static dashboard (Vettro) shows buyer-side Results: which vendor has proven it meets the buyer's rules, with a quote and a link for every answer.
+A text-only simulator: a seller agent answers a buyer agent's rulebook questions from one vendor's public pages, code checks every quote, scoring is deterministic, and a static dashboard shows the Friction Report.
 
 ## Setup
 
@@ -62,9 +62,7 @@ python -m src.run_tests --rebuild results/<batch_id>
 
 Expected results come from `data/gold_labels.csv` (vendor column = folder name) through the same decision rule as the sandbox. The keyword baseline appears once `check_vendor` exists in `src/baseline.py`; its docstring describes the interface. Setups live in `config/test_settings/`; practice vendors are never included.
 
-## Dashboard (Vettro: buyer-side demo)
-
-Vettro answers a buyer's question: should we approve this vendor? It shows whether each vendor has proven, on its public pages, that it meets the buyer's rules. Vettro v1 (the seller-side Friction Report) is archived, read-only, in `Vettro_v1_CMO/`.
+## Dashboard (Vettro · Friction Report)
 
 Rebuild the dashboard data from every saved run, then serve the folder and open http://localhost:8000:
 
@@ -77,15 +75,17 @@ python -m http.server 8000 -d dashboard
 ```
 
 Views:
-- **Header and footer:** the logo and tagline, then a pinned teal band with **Home · Get Started · Results · Methods** and **About** at the right (a Menu button on phones). A teal footer band of the same height closes every page.
-- **Home** (the default page): hero, what you get (including the plain-language summary for your team), how it works, Choose Your Plan (IT Service Firms, Regulated Firms, Smaller IT Teams) and FAQ. The plans and prices live in `PLANS` in `dashboard/app.js`. **Sample Memo** opens a sample Approval Memo PDF (`dashboard/sample/`).
-- **Get Started** (front-end demo; nothing is sent or stored): 1 to 4 vendors, the standard requirements (the five gates) as locked rows, the buyer's own requirements (placeholder Preferred items to edit or remove, up to 10, each Required or Preferred) and the Industry-Specific checkboxes (HIPAA-compliant, FERPA-compliant). Kept in memory for the visit only, and used by Results.
-- **Results:** the Verdict (the rule is `verdict_rule` in `config/buyer_manifest.yaml`: eligible only when every Required requirement is met, then ranked by Preferred, then Industry-Specific), the **Editable Summary for Your Team** with Copy and Reset, the ranking table (vendors across the top, requirements in Required, Preferred and Industry-Specific containers, a status chip in every cell), **Evidence** (vendor tabs and an accordion of every quote, with its source page and the buyer's note), **Questions for the Vendor** (an email-ready block per vendor with Copy buttons), and the **Approval Memo** export with per-vendor memo options (Full Details, Summary, Omit). Layout rules, and the items removed on purpose, are in `REPORT-LAYOUT.md`.
-- **Methods:** the five gates (Required, then Preferred), what the agent looks for in each, and what the ratings mean; kept in step with `config/buyer_manifest.yaml`.
-- **Run history**: every saved run, newest first, from **All Runs** in the run switcher (on Results). Opening a run puts it in its vendor's column on Results.
-- **About:** placeholder page with the class, group and pitch.
+- **Header:** the logo and tagline, then a pinned teal band with **Home · Get Started · Friction Findings · Methods** and **About** at the right. On phones the band has a Menu button, and tapping the logo also opens the menu.
+- **Home** (the default page): hero, what the report tells you, how it works, plans and FAQ. Plan and call-to-action buttons go to **Get Started** (blank for now). Placeholder prices live in `PRICES` in `dashboard/app.js`. **Sample Report** opens a page with the Asana report as a PDF (`dashboard/sample/`).
+- **Methods:** the five gates (Required, then Preferred, in the fixed order), what the agent looks for in each, and what the ratings mean; kept in step with `config/buyer_manifest.yaml`.
+- **Friction Findings** (the run report): Verdict and Ranking panels side by side (where this vendor ranks against the others: passes first, then required gates met, then rules met; ties share a rank), Requirements (rules grouped into Required and Preferred, in one fixed order), Insights (improvement steps and your plan), Evidence (every quote behind each result, checked against its cited page), and run details (collapsed). An "On this page" list sits in a left pane on desktop. Layout rules, and the items removed on purpose, are in `REPORT-LAYOUT.md`.
+- **Generate Full Report** and **Customize Report** (pinned at the bottom of the left pane, which collapses with Hide): a PDF with every recommended step and every gate included (saved decisions are not changed), and a jump to Insights.
+- **Your Plan** (inside Insights on Friction Findings): the steps added to the improvement plan, the skipped steps with their reasons, and **Generate Plan PDF**. Old `#plan` and `#evidence` links open Friction Findings.
+- **Competition** (a section on Friction Findings, under Insights; there are no tabs): one row per vendor (its latest run) with a column per rule (under Required and Preferred group headers) and the result, sorted by rank (the same ranking as Friction Findings; the practice vendor last). The row for the vendor in the report you're viewing is highlighted in Mist and tagged "This Report".
+- **Run history**: every saved run, newest first. Open it from **All runs** in the run switcher, right-aligned under the teal band on Friction Findings, which also lists the five most recent runs.
+- **About** (right end of the teal band): placeholder page with the class, group and elevator pitch.
 
-Results use each vendor's latest complete run in `runs/`. The buyer's own requirements are not run by the engine yet, so they show as **TBD** and are never counted as met. To compare vendors, run the engine for more of the vendors in `data/vendors/`.
+Insights has up to three improvement steps for each required gate that isn't met, one per missing part. Each gate's parts, keywords, and step text are in `config/buyer_manifest.yaml`; a part counts as present when a verified quote contains one of its keywords. Every other gate (met, or Preferred) is one row with its result chip and an Add to Plan button; added, it appears in the plan and PDF as one line with its name and chip. Each step starts as "To Review." The reviewer clicks **Add to Plan**, or **Skip** with a reason (already on the site, not a priority now, or can't change it). Clicking Skip shows the reasons and an optional note; **Skip Step** records it. Once every step has a decision, **Generate Plan PDF** opens the browser's print dialog for an improvement plan (choose Save as PDF); the PDF lists every added and skipped step with its reason and note. Decisions are saved in that browser only. (The review_log.json export button was removed; the export function is still in `dashboard/app.js` but not connected to any button.)
 
 ## Tests
 
