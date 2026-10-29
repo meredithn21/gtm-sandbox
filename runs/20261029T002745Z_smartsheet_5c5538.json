@@ -1,0 +1,952 @@
+{
+  "run_id": "20261029T002745Z_smartsheet_5c5538",
+  "timestamp": "2026-10-29T00:27:45+00:00",
+  "vendor": "Smartsheet",
+  "vendor_folder": "smartsheet",
+  "synthetic": false,
+  "settings_file": "config/settings.yaml",
+  "settings": {
+    "buyer": {
+      "provider": "codex_cli",
+      "model": null
+    },
+    "seller": {
+      "provider": "claude_cli",
+      "model": null
+    },
+    "temperature": 0.0,
+    "max_rounds": 6,
+    "top_k": 3,
+    "repeats": 3
+  },
+  "rules": [
+    {
+      "id": "security_cert",
+      "question": "Which independent security certifications do you hold, and where is the evidence?",
+      "must_have": true,
+      "evidence": "A named certification with a report or trust-center page",
+      "parts": [
+        {
+          "id": "named_cert",
+          "name": "Named certification",
+          "keywords": [
+            "soc 2",
+            "soc 3",
+            "iso 27001",
+            "iso/iec 27001",
+            "iso 27017",
+            "iso 27018",
+            "fedramp",
+            "tx-ramp",
+            "tx_ramp",
+            "pci dss",
+            "csa star",
+            "hipaa"
+          ],
+          "step": "Name each independent certification you hold, such as SOC 2 Type 2 or ISO 27001, in plain text on a public security page."
+        },
+        {
+          "id": "report_access",
+          "name": "Report or trust center",
+          "keywords": [
+            "report",
+            "reports",
+            "trust center",
+            "trust portal",
+            "attestation",
+            "audit"
+          ],
+          "step": "Say where buyers can get the audit report, such as a trust-center page or a request form, in plain text on that page."
+        }
+      ]
+    },
+    {
+      "id": "pricing",
+      "question": "How is the product priced for a team of 50?",
+      "must_have": true,
+      "evidence": "Prices or a clear pricing formula",
+      "parts": [
+        {
+          "id": "unit_price",
+          "name": "Price per user or seat",
+          "keywords": [
+            "$",
+            "€",
+            "£",
+            "usd",
+            "eur"
+          ],
+          "step": "Publish the price per user or per seat, with the currency, on the pricing page."
+        },
+        {
+          "id": "billing_terms",
+          "name": "Billing terms",
+          "keywords": [
+            "billed",
+            "annual",
+            "annually",
+            "monthly",
+            "per month",
+            "per year",
+            "yearly"
+          ],
+          "step": "State the billing terms next to the price: monthly or annual, and any minimum commitment."
+        },
+        {
+          "id": "team_fit",
+          "name": "Fit for a team of 50",
+          "keywords": [
+            "user",
+            "users",
+            "seat",
+            "seats",
+            "team",
+            "teams",
+            "volume"
+          ],
+          "step": "Show which plan fits a team of 50, including any seat limits or volume pricing."
+        }
+      ]
+    },
+    {
+      "id": "integration_docs",
+      "question": "Where is the integration documentation?",
+      "must_have": false,
+      "evidence": "Public docs with specific steps or an API reference"
+    },
+    {
+      "id": "uptime",
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "must_have": false,
+      "evidence": "A stated uptime percentage, which plans it covers, and an SLA or status page"
+    },
+    {
+      "id": "data_handling",
+      "question": "Where is our data stored, and can we export or delete it?",
+      "must_have": true,
+      "evidence": "Named data regions, plus documented export and deletion",
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions",
+          "keywords": [
+            "region",
+            "regions",
+            "data center",
+            "data centers",
+            "datacenter",
+            "datacenters",
+            "data residency",
+            "hosted in",
+            "stored in"
+          ],
+          "step": "Name the regions or countries where customer data is stored, in plain text on a public page."
+        },
+        {
+          "id": "export",
+          "name": "Data export",
+          "keywords": [
+            "export",
+            "exports",
+            "exporting",
+            "download your data"
+          ],
+          "step": "Document how customers export their data, and in which formats, on a public help or trust page."
+        },
+        {
+          "id": "deletion",
+          "name": "Data deletion",
+          "keywords": [
+            "delete",
+            "deletes",
+            "deleted",
+            "deletion",
+            "erase",
+            "erasure",
+            "purge"
+          ],
+          "step": "Document how and when customer data is deleted, including on request and after cancellation."
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rule_id": "security_cert",
+      "must_have": true,
+      "question": "Which independent security certifications do you hold, and where is the evidence?",
+      "passages": [
+        {
+          "id": "pages/trust.md#0",
+          "source": "pages/trust.md",
+          "text": "Trust Center | Smartsheet          Skip to main content\n\n# Trust Center\n\nYour security, compliance, and data privacy requirements don't shrink as your business grows — they multiply. Smartsheet is built to meet them — with the governance controls, certifications, auditability, and reliability your organization requires.\n\nRead the whitepaper Contact us"
+        },
+        {
+          "id": "pages/trust.md#10",
+          "source": "pages/trust.md",
+          "text": "####\n\nWhat encryption does Smartsheet use to protect data?\n\nAll data is encrypted in transit using TLS 1.2/1.3 encryption and at rest using AES-256 bit encryption. Smartsheet manages encryption keys by default using AWS issued certificates, enhanced by a private Certificate Authority (CA).\n\nSmartsheet also offers Customer Managed Encryption Keys (CMEK), as a premium capability for organizations that require direct control over their encryption keys."
+        },
+        {
+          "id": "pages/trust.md#13",
+          "source": "pages/trust.md",
+          "text": "####\n\nWhat compliance frameworks does Smartsheet support?\n\nSmartsheet adheres to leading security and compliance frameworks, including SOC 2, ISO 27001, ISO 27701, and FedRAMP. We are also actively pursuing ISO 42001 certification for AI management. Enterprise Plan customers in healthcare can use Smartsheet to receive, maintain, or transmit certain types of Protected Health Information (PHI) after executing a Business Associate Agreement (BAA) with Smartsheet."
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "security_cert",
+          "published": true,
+          "answer": "Our public pages say Smartsheet adheres to SOC 2, ISO 27001, ISO 27701, and FedRAMP, and is working toward ISO 42001. The pages use the word 'adheres to' and do not say these are held certifications. They also do not name the auditors or link to certificates or audit reports, so the provided pages do not show where the evidence is.",
+          "quotes": [
+            {
+              "text": "Smartsheet adheres to leading security and compliance frameworks, including SOC 2, ISO 27001, ISO 27701, and FedRAMP.",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "We are also actively pursuing ISO 42001 certification for AI management.",
+              "source": "pages/trust.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"security_cert\", \"published\": true, \"answer\": \"Our public pages say Smartsheet adheres to SOC 2, ISO 27001, ISO 27701, and FedRAMP, and is working toward ISO 42001. The pages use the word 'adheres to' and do not say these are held certifications. They also do not name the auditors or link to certificates or audit reports, so the provided pages do not show where the evidence is.\", \"quotes\": [{\"text\": \"Smartsheet adheres to leading security and compliance frameworks, including SOC 2, ISO 27001, ISO 27701, and FedRAMP.\", \"source\": \"pages/trust.md\"}, {\"text\": \"We are also actively pursuing ISO 42001 certification for AI management.\", \"source\": \"pages/trust.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1587,
+            "output_tokens": 437,
+            "seconds": 12.06,
+            "temperature_applied": false,
+            "list_cost_usd": 0.021428
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "security_cert",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Smartsheet adheres to leading security and compliance frameworks, including SOC 2, ISO 27001, ISO 27701, and FedRAMP.",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "We are also actively pursuing ISO 42001 certification for AI management.",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 2,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "security_cert",
+          "verdict": "unverified",
+          "reason": "The seller names SOC 2, ISO 27001, ISO 27701, and FedRAMP but only says it “adheres to” these frameworks. No report, certificate, auditor, or trust-center evidence page is provided.",
+          "follow_up": "Please provide trust-center links or current SOC 2 report, ISO certificates, and FedRAMP authorization evidence."
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"security_cert\",\"verdict\":\"unverified\",\"reason\":\"The seller names SOC 2, ISO 27001, ISO 27701, and FedRAMP but only says it “adheres to” these frameworks. No report, certificate, auditor, or trust-center evidence page is provided.\",\"follow_up\":\"Please provide trust-center links or current SOC 2 report, ISO certificates, and FedRAMP authorization evidence.\"}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15308,
+            "output_tokens": 93,
+            "seconds": 6.45,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "unverified",
+      "buyer_pass_overruled": false
+    },
+    {
+      "round": 2,
+      "rule_id": "pricing",
+      "must_have": true,
+      "question": "How is the product priced for a team of 50?",
+      "passages": [
+        {
+          "id": "pages/pricing.md#0",
+          "source": "pages/pricing.md",
+          "text": "Smartsheet Pricing | Smartsheet          Skip to main content\n\n# Flexible plans for any team\n\nChoose the plan that works best for you and manage your projects, programs, and processes — all in one place.\n\nTry for free\n\n## Pricing by plan type\n\nCurrency  AUD (Australian Dollar) CAD (Canadian Dollar) CHF (Swiss Franc) DKK (Danish Krone) EUR (Euro) GBP (British Pound) JPY (Japanese Yen) NOK (Norwegian Krone) NZD (New Zealand Dollar) SEK (Swedish Krona) SGD (Singapore Dollar) USD (US Dollar) ZAR (South African Rand)\n\nPayment  Monthly pricing  Yearly pricing"
+        },
+        {
+          "id": "pages/pricing.md#9",
+          "source": "pages/pricing.md",
+          "text": "####\n\nIs Smartsheet available in regions other than the US?\n\nYes! We offer Smartsheet Regions. Learn more about Smartsheet Regions or contact our sales team.\n\nStill have questions? Let’s talk\n\nContact us"
+        },
+        {
+          "id": "pages/pricing.md#7",
+          "source": "pages/pricing.md",
+          "text": "####\n\nIn which currencies do you accept payment?\n\nAUD (Australian Dollar)\n\nCAD (Canadian Dollar)\n\nCHF (Swiss Franc)\n\nDKK (Danish Krone)\n\nEUR (Euro)\n\nGBP (British Pound)\n\nJPY (Japanese Yen)\n\nNOK (Norwegian Krone)\n\nNZD (New Zealand Dollar)\n\nSEK (Swedish Krona)\n\nSGD (Singapore Dollar)\n\nUSD (US Dollar)\n\nZAR (South African Rand)"
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "pricing",
+          "published": false,
+          "answer": "The provided pages do not say how a team of 50 would be priced. They mention plan types, monthly or yearly payment, and accepted currencies, but give no prices or per-user details.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"pricing\", \"published\": false, \"answer\": \"The provided pages do not say how a team of 50 would be priced. They mention plan types, monthly or yearly payment, and accepted currencies, but give no prices or per-user details.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1629,
+            "output_tokens": 205,
+            "seconds": 6.23,
+            "temperature_applied": false,
+            "list_cost_usd": 0.017124
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "pricing",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "pricing",
+          "verdict": "fail",
+          "reason": "The seller states that pricing for a team of 50 is not published and provides no prices or pricing formula.",
+          "follow_up": "Please provide the pricing or pricing formula for a 50-person team, including any volume discounts and billing terms."
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"pricing\",\"verdict\":\"fail\",\"reason\":\"The seller states that pricing for a team of 50 is not published and provides no prices or pricing formula.\",\"follow_up\":\"Please provide the pricing or pricing formula for a 50-person team, including any volume discounts and billing terms.\"}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14613,
+            "output_tokens": 65,
+            "seconds": 4.12,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false
+    },
+    {
+      "round": 3,
+      "rule_id": "integration_docs",
+      "must_have": false,
+      "question": "Where is the integration documentation?",
+      "passages": [
+        {
+          "id": "pages/developer_docs.md#2",
+          "source": "pages/developer_docs.md",
+          "text": "## Brandfolder\n\n### Brandfolder API Guides\n\n### Brandfolder API Reference\n\n### Brandfolder SDKs: Python\n\n### Brandfolder SDKs: Panel UI SDK\n\n## Resource Management\n\n### Resource Management API Guides\n\n### Resource Management API Reference\n\n## Other Resources\n\n### API & Developers Community\n\nConnect, collaborate, and innovate with fellow developers building on Smartsheet product APIs."
+        },
+        {
+          "id": "pages/developer_docs.md#0",
+          "source": "pages/developer_docs.md",
+          "text": "Smartsheet Developers & API\n\nSkip to content\n\n# Smartsheet Developers & API\n\nExplore API docs, connect to our MCP server, develop faster on SDKs, and join a thriving community building on Smartsheet.\n\n## Smartsheet\n\n### AI & Smartsheet MCP Server"
+        },
+        {
+          "id": "pages/developer_docs.md#1",
+          "source": "pages/developer_docs.md",
+          "text": "### Smartsheet MCP Server Tools\n\n### Smartsheet API Guides\n\n### Smartsheet API Reference\n\n### Smartsheet SDKs\n\nResources\n\nC# (smartsheet-csharp-sdk)\n\nJava (smartsheet-java-sdk)\n\nNode.js (smartsheet-javascript-sdk)\n\nPython (smartsheet-python-sdk)\n\n### Smartsheet API Samples\n\nResources\n\nJava (java-read-write-sheet)\n\nNode.js (node-read-write-sheet)\n\nPython (python-read-write-sheet)\n\nMore Smartsheet samples repositories"
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "integration_docs",
+          "published": true,
+          "answer": "Integration documentation is on the Smartsheet Developers & API page. It includes API guides, an API reference, SDKs (C#, Java, Node.js, Python), sample code, and MCP server docs. Brandfolder and Resource Management have their own API guides and references on the same page.",
+          "quotes": [
+            {
+              "text": "Explore API docs, connect to our MCP server, develop faster on SDKs, and join a thriving community building on Smartsheet.",
+              "source": "pages/developer_docs.md"
+            },
+            {
+              "text": "### Smartsheet API Guides",
+              "source": "pages/developer_docs.md"
+            },
+            {
+              "text": "### Smartsheet API Reference",
+              "source": "pages/developer_docs.md"
+            },
+            {
+              "text": "### Smartsheet SDKs",
+              "source": "pages/developer_docs.md"
+            },
+            {
+              "text": "### Brandfolder API Reference",
+              "source": "pages/developer_docs.md"
+            },
+            {
+              "text": "### Resource Management API Reference",
+              "source": "pages/developer_docs.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"integration_docs\", \"published\": true, \"answer\": \"Integration documentation is on the Smartsheet Developers & API page. It includes API guides, an API reference, SDKs (C#, Java, Node.js, Python), sample code, and MCP server docs. Brandfolder and Resource Management have their own API guides and references on the same page.\", \"quotes\": [{\"text\": \"Explore API docs, connect to our MCP server, develop faster on SDKs, and join a thriving community building on Smartsheet.\", \"source\": \"pages/developer_docs.md\"}, {\"text\": \"### Smartsheet API Guides\", \"source\": \"pages/developer_docs.md\"}, {\"text\": \"### Smartsheet API Reference\", \"source\": \"pages/developer_docs.md\"}, {\"text\": \"### Smartsheet SDKs\", \"source\": \"pages/developer_docs.md\"}, {\"text\": \"### Brandfolder API Reference\", \"source\": \"pages/developer_docs.md\"}, {\"text\": \"### Resource Management API Reference\", \"source\": \"pages/developer_docs.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1564,
+            "output_tokens": 358,
+            "seconds": 6.92,
+            "temperature_applied": false,
+            "list_cost_usd": 0.019664
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "integration_docs",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Explore API docs, connect to our MCP server, develop faster on SDKs, and join a thriving community building on Smartsheet.",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "### Smartsheet API Guides",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "### Smartsheet API Reference",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "### Smartsheet SDKs",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "### Brandfolder API Reference",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "### Resource Management API Reference",
+            "source": "pages/developer_docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 6,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "integration_docs",
+          "verdict": "pass",
+          "reason": "The quoted public developer documentation explicitly includes Smartsheet API Guides and an API Reference, meeting the required evidence standard.",
+          "follow_up": null
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"integration_docs\",\"verdict\":\"pass\",\"reason\":\"The quoted public developer documentation explicitly includes Smartsheet API Guides and an API Reference, meeting the required evidence standard.\" ,\"follow_up\":null}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14812,
+            "output_tokens": 47,
+            "seconds": 4.04,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "pass",
+      "buyer_pass_overruled": false
+    },
+    {
+      "round": 4,
+      "rule_id": "uptime",
+      "must_have": false,
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "passages": [
+        {
+          "id": "pages/trust.md#9",
+          "source": "pages/trust.md",
+          "text": "####\n\nHow does Smartsheet ensure high availability and business continuity?\n\nSmartsheet's Business Continuity/Disaster Recovery implementation maintains current data through the use of three availability zones - essentially, data is backed up to separate AWS regions to ensure business continuity. The punchline? Smartsheet provides a 99.9% Availability SLA."
+        },
+        {
+          "id": "pages/trust.md#3",
+          "source": "pages/trust.md",
+          "text": "### Reliability\n\nSmartsheet is relied on to power everything from sandwich shops to space missions – after all, everyone deserves a platform they can count on. With robust uptime guarantees and multi-level redundancy, you can trust that Smartsheet will be there when you need it."
+        },
+        {
+          "id": "pages/trust.md#6",
+          "source": "pages/trust.md",
+          "text": "### Reliability\n\nSmartsheet is relied on to power everything from sandwich shops to space missions – after all, everyone deserves a platform they can count on. With robust uptime guarantees and multi-level redundancy, you can trust that Smartsheet will be there when you need it."
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "uptime",
+          "published": true,
+          "answer": "Smartsheet commits to 99.9% availability, and this is backed by an Availability SLA. It is supported by multi-level redundancy, including three availability zones and backups to separate AWS regions.",
+          "quotes": [
+            {
+              "text": "Smartsheet provides a 99.9% Availability SLA.",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "Smartsheet's Business Continuity/Disaster Recovery implementation maintains current data through the use of three availability zones - essentially, data is backed up to separate AWS regions to ensure business continuity.",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "With robust uptime guarantees and multi-level redundancy, you can trust that Smartsheet will be there when you need it.",
+              "source": "pages/trust.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"uptime\", \"published\": true, \"answer\": \"Smartsheet commits to 99.9% availability, and this is backed by an Availability SLA. It is supported by multi-level redundancy, including three availability zones and backups to separate AWS regions.\", \"quotes\": [{\"text\": \"Smartsheet provides a 99.9% Availability SLA.\", \"source\": \"pages/trust.md\"}, {\"text\": \"Smartsheet's Business Continuity/Disaster Recovery implementation maintains current data through the use of three availability zones - essentially, data is backed up to separate AWS regions to ensure business continuity.\", \"source\": \"pages/trust.md\"}, {\"text\": \"With robust uptime guarantees and multi-level redundancy, you can trust that Smartsheet will be there when you need it.\", \"source\": \"pages/trust.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1415,
+            "output_tokens": 281,
+            "seconds": 6.98,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016932
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "uptime",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Smartsheet provides a 99.9% Availability SLA.",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Smartsheet's Business Continuity/Disaster Recovery implementation maintains current data through the use of three availability zones - essentially, data is backed up to separate AWS regions to ensure business continuity.",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "With robust uptime guarantees and multi-level redundancy, you can trust that Smartsheet will be there when you need it.",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "uptime",
+          "verdict": "partial",
+          "reason": "The quoted 99.9% Availability SLA meets the stated uptime and SLA evidence requirements. The quotes do not identify which plans are covered, and no status page is provided.",
+          "follow_up": "Which Smartsheet plans are covered by the 99.9% Availability SLA, and what is the public status-page URL?"
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"uptime\",\"verdict\":\"partial\",\"reason\":\"The quoted 99.9% Availability SLA meets the stated uptime and SLA evidence requirements. The quotes do not identify which plans are covered, and no status page is provided.\",\"follow_up\":\"Which Smartsheet plans are covered by the 99.9% Availability SLA, and what is the public status-page URL?\"}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14764,
+            "output_tokens": 83,
+            "seconds": 4.89,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false
+    },
+    {
+      "round": 5,
+      "rule_id": "data_handling",
+      "must_have": true,
+      "question": "Where is our data stored, and can we export or delete it?",
+      "passages": [
+        {
+          "id": "pages/security.md#6",
+          "source": "pages/security.md",
+          "text": "### Governance and admin controls\n\n### Secure external collaboration\n\nRestrict collaboration to trusted domains and users, and require SSO and MFA for external guests, so your security policies apply to everyone, not just employees.\n\n### Data egress and retention policies\n\nControl how data is downloaded, exported, printed, and shared outside your organization and how long content is retained. Smartsheet Safeguard adds granular egress and retention policies for organizations with the most stringent requirements."
+        },
+        {
+          "id": "pages/trust.md#8",
+          "source": "pages/trust.md",
+          "text": "## Enterprise Security FAQ\n\n####\n\nWhere does Smartsheet data reside?\n\nSmartsheet stores customer data on AWS infrastructure across dedicated regional environments. By default, customers are hosted in AWS East, with regional options available via Smartsheet Regions.\n\nBased on the environment you’re using, here’s where your data resides:\n\n- Smartsheet Commercial environment: AWS East regions (Virginia/Ohio)\n\n- Smartsheet Gov environment: AWS GovCloud West region (Oregon)\n\n- Smartsheet EU environment: AWS EU regions (Germany/Ireland)\n\n- Smartsheet AU environment"
+        },
+        {
+          "id": "pages/security.md#3",
+          "source": "pages/security.md",
+          "text": "### Encryption and data protection\n\n### Encryption at rest and in transit\n\nData is secured using industry-standard AES-256 encryption at rest and TLS 1.2/1.3 in transit, ensuring confidentiality and integrity at every stage of the data lifecycle.\n\n### Data residency options\n\nChoose where your data is stored to meet regional compliance and governance requirements with Smartsheet Regions.\n\nPremium"
+        }
+      ],
+      "seller": {
+        "reply": {
+          "rule_id": "data_handling",
+          "published": true,
+          "answer": "Data is stored on AWS. By default customers are hosted in AWS East (Virginia/Ohio). Other environments are AWS GovCloud West (Oregon), AWS EU (Germany/Ireland), and an AU environment. Customers can choose their region through Smartsheet Regions, which is listed as a Premium option. Admins can control how data is downloaded, exported, printed, and shared, and how long content is retained. Smartsheet Safeguard adds more detailed controls. The pages do not say how a customer exports all of its data or has it deleted, so that part is not published.",
+          "quotes": [
+            {
+              "text": "Smartsheet stores customer data on AWS infrastructure across dedicated regional environments. By default, customers are hosted in AWS East, with regional options available via Smartsheet Regions.",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "Smartsheet Commercial environment: AWS East regions (Virginia/Ohio)",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "Smartsheet Gov environment: AWS GovCloud West region (Oregon)",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "Smartsheet EU environment: AWS EU regions (Germany/Ireland)",
+              "source": "pages/trust.md"
+            },
+            {
+              "text": "Choose where your data is stored to meet regional compliance and governance requirements with Smartsheet Regions.",
+              "source": "pages/security.md"
+            },
+            {
+              "text": "Control how data is downloaded, exported, printed, and shared outside your organization and how long content is retained. Smartsheet Safeguard adds granular egress and retention policies for organizations with the most stringent requirements.",
+              "source": "pages/security.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"data_handling\", \"published\": true, \"answer\": \"Data is stored on AWS. By default customers are hosted in AWS East (Virginia/Ohio). Other environments are AWS GovCloud West (Oregon), AWS EU (Germany/Ireland), and an AU environment. Customers can choose their region through Smartsheet Regions, which is listed as a Premium option. Admins can control how data is downloaded, exported, printed, and shared, and how long content is retained. Smartsheet Safeguard adds more detailed controls. The pages do not say how a customer exports all of its data or has it deleted, so that part is not published.\", \"quotes\": [{\"text\": \"Smartsheet stores customer data on AWS infrastructure across dedicated regional environments. By default, customers are hosted in AWS East, with regional options available via Smartsheet Regions.\", \"source\": \"pages/trust.md\"}, {\"text\": \"Smartsheet Commercial environment: AWS East regions (Virginia/Ohio)\", \"source\": \"pages/trust.md\"}, {\"text\": \"Smartsheet Gov environment: AWS GovCloud West region (Oregon)\", \"source\": \"pages/trust.md\"}, {\"text\": \"Smartsheet EU environment: AWS EU regions (Germany/Ireland)\", \"source\": \"pages/trust.md\"}, {\"text\": \"Choose where your data is stored to meet regional compliance and governance requirements with Smartsheet Regions.\", \"source\": \"pages/security.md\"}, {\"text\": \"Control how data is downloaded, exported, printed, and shared outside your organization and how long content is retained. Smartsheet Safeguard adds granular egress and retention policies for organizations with the most stringent requirements.\", \"source\": \"pages/security.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1622,
+            "output_tokens": 702,
+            "seconds": 11.02,
+            "temperature_applied": false,
+            "list_cost_usd": 0.027007999999999997
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "data_handling",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Smartsheet stores customer data on AWS infrastructure across dedicated regional environments. By default, customers are hosted in AWS East, with regional options available via Smartsheet Regions.",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Smartsheet Commercial environment: AWS East regions (Virginia/Ohio)",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Smartsheet Gov environment: AWS GovCloud West region (Oregon)",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Smartsheet EU environment: AWS EU regions (Germany/Ireland)",
+            "source": "pages/trust.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Choose where your data is stored to meet regional compliance and governance requirements with Smartsheet Regions.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Control how data is downloaded, exported, printed, and shared outside your organization and how long content is retained. Smartsheet Safeguard adds granular egress and retention policies for organizations with the most stringent requirements.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 6,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "data_handling",
+          "verdict": "partial",
+          "reason": "Named AWS data regions are documented, including Virginia/Ohio, Oregon, Germany/Ireland, and an AU environment. The quotes document controls over exporting and retention, but do not document how to export all customer data or delete it.",
+          "follow_up": "Please provide documentation for full customer-data export and deletion procedures, including scope and timelines."
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"data_handling\",\"verdict\":\"partial\",\"reason\":\"Named AWS data regions are documented, including Virginia/Ohio, Oregon, Germany/Ireland, and an AU environment. The quotes document controls over exporting and retention, but do not document how to export all customer data or delete it.\",\"follow_up\":\"Please provide documentation for full customer-data export and deletion procedures, including scope and timelines.\"}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14956,
+            "output_tokens": 86,
+            "seconds": 5.57,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false
+    }
+  ],
+  "complete": true,
+  "gave_up_round": 1,
+  "decision": "rejected",
+  "quote_checks": {
+    "quotes": 17,
+    "verified": 17,
+    "unsupported_replies": [],
+    "partially_supported_replies": [],
+    "buyer_passes_overruled": []
+  },
+  "scores": {
+    "rule_coverage": {
+      "met": 1,
+      "total": 5,
+      "share": 0.2
+    },
+    "must_have_coverage": {
+      "met": 0,
+      "total": 3,
+      "share": 0.0
+    },
+    "nice_to_have_coverage": {
+      "met": 1,
+      "total": 2,
+      "share": 0.5
+    },
+    "rules": [
+      {
+        "round": 1,
+        "rule_id": "security_cert",
+        "must_have": true,
+        "verdict": "unverified",
+        "met": false
+      },
+      {
+        "round": 2,
+        "rule_id": "pricing",
+        "must_have": true,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 3,
+        "rule_id": "integration_docs",
+        "must_have": false,
+        "verdict": "pass",
+        "met": true
+      },
+      {
+        "round": 4,
+        "rule_id": "uptime",
+        "must_have": false,
+        "verdict": "partial",
+        "met": false
+      },
+      {
+        "round": 5,
+        "rule_id": "data_handling",
+        "must_have": true,
+        "verdict": "partial",
+        "met": false
+      }
+    ],
+    "verdict_counts": {
+      "pass": 1,
+      "partial": 2,
+      "fail": 1,
+      "unverified": 1,
+      "no_verdict": 0
+    },
+    "gave_up_round": 1,
+    "decision": "rejected",
+    "complete": true,
+    "review_items": 0,
+    "density": {
+      "defined": false,
+      "definition": null,
+      "value": null,
+      "low_specificity_sentences": []
+    }
+  },
+  "improvements": [
+    {
+      "id": "gate-security_cert",
+      "rule_id": "security_cert",
+      "must_have": true,
+      "met": false,
+      "verdict": "unverified",
+      "parts": [
+        {
+          "id": "named_cert",
+          "name": "Named certification"
+        },
+        {
+          "id": "report_access",
+          "name": "Report or trust center"
+        }
+      ],
+      "missing_parts": [
+        "report_access"
+      ],
+      "steps": [
+        {
+          "id": "step-security_cert-report_access",
+          "part": "report_access",
+          "part_name": "Report or trust center",
+          "text": "Say where buyers can get the audit report, such as a trust-center page or a request form, in plain text on that page.",
+          "review_status": "Draft, needs marketer approval"
+        }
+      ],
+      "buyer_reason": "The seller names SOC 2, ISO 27001, ISO 27701, and FedRAMP but only says it “adheres to” these frameworks. No report, certificate, auditor, or trust-center evidence page is provided."
+    },
+    {
+      "id": "gate-pricing",
+      "rule_id": "pricing",
+      "must_have": true,
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "unit_price",
+          "name": "Price per user or seat"
+        },
+        {
+          "id": "billing_terms",
+          "name": "Billing terms"
+        },
+        {
+          "id": "team_fit",
+          "name": "Fit for a team of 50"
+        }
+      ],
+      "missing_parts": [
+        "unit_price",
+        "billing_terms",
+        "team_fit"
+      ],
+      "steps": [
+        {
+          "id": "step-pricing-unit_price",
+          "part": "unit_price",
+          "part_name": "Price per user or seat",
+          "text": "Publish the price per user or per seat, with the currency, on the pricing page.",
+          "review_status": "Draft, needs marketer approval"
+        },
+        {
+          "id": "step-pricing-billing_terms",
+          "part": "billing_terms",
+          "part_name": "Billing terms",
+          "text": "State the billing terms next to the price: monthly or annual, and any minimum commitment.",
+          "review_status": "Draft, needs marketer approval"
+        },
+        {
+          "id": "step-pricing-team_fit",
+          "part": "team_fit",
+          "part_name": "Fit for a team of 50",
+          "text": "Show which plan fits a team of 50, including any seat limits or volume pricing.",
+          "review_status": "Draft, needs marketer approval"
+        }
+      ],
+      "buyer_reason": "The seller states that pricing for a team of 50 is not published and provides no prices or pricing formula."
+    },
+    {
+      "id": "gate-data_handling",
+      "rule_id": "data_handling",
+      "must_have": true,
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions"
+        },
+        {
+          "id": "export",
+          "name": "Data export"
+        },
+        {
+          "id": "deletion",
+          "name": "Data deletion"
+        }
+      ],
+      "missing_parts": [
+        "export",
+        "deletion"
+      ],
+      "steps": [
+        {
+          "id": "step-data_handling-export",
+          "part": "export",
+          "part_name": "Data export",
+          "text": "Document how customers export their data, and in which formats, on a public help or trust page.",
+          "review_status": "Draft, needs marketer approval"
+        },
+        {
+          "id": "step-data_handling-deletion",
+          "part": "deletion",
+          "part_name": "Data deletion",
+          "text": "Document how and when customer data is deleted, including on request and after cancellation.",
+          "review_status": "Draft, needs marketer approval"
+        }
+      ],
+      "buyer_reason": "Named AWS data regions are documented, including Virginia/Ohio, Oregon, Germany/Ireland, and an AU environment. The quotes document controls over exporting and retention, but do not document how to export all customer data or delete it."
+    }
+  ],
+  "totals": {
+    "calls": 10,
+    "input_tokens": 82270,
+    "output_tokens": 2357,
+    "model_seconds": 68.28,
+    "wall_seconds": 68.34
+  }
+}

@@ -1,0 +1,559 @@
+{
+ "run_id": "20261029T002958Z_workfront_99104a",
+ "timestamp": "2026-10-29T00:29:58+00:00",
+ "vendor": "Adobe Workfront",
+ "vendor_folder": "workfront",
+ "role": "test",
+ "synthetic": false,
+ "models": {
+  "seller": "claude-opus-5-5",
+  "buyer": "tool default (not reported)"
+ },
+ "providers": {
+  "seller": "claude_cli",
+  "buyer": "codex_cli"
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_rounds": 6,
+  "top_k": 3
+ },
+ "settings_file": "config/settings.yaml",
+ "verdict": {
+  "decision": "rejected",
+  "gave_up_round": 2,
+  "complete": true,
+  "rule_coverage": {
+   "met": 1,
+   "total": 5,
+   "share": 0.2
+  },
+  "must_have_coverage": {
+   "met": 1,
+   "total": 3,
+   "share": 0.333
+  },
+  "nice_to_have_coverage": {
+   "met": 0,
+   "total": 2,
+   "share": 0.0
+  }
+ },
+ "rules": [
+  {
+   "round": 1,
+   "rule_id": "security_cert",
+   "question": "Which independent security certifications do you hold, and where is the evidence?",
+   "evidence": "A named certification with a report or trust-center page",
+   "must_have": true,
+   "verdict": "pass",
+   "met": true,
+   "published": true,
+   "answer": "The compliance list shows SOC 2 Type 2, SOC 3, ISO 27001:2022, ISO 27017:2015, ISO 27018:2019, ISO 22301:2019, ISO 9001:2015, FedRAMP Tailored and CSA Star Level 2 for Creative Cloud for enterprise. It also lists PCI DSS 4.0 for Adobe Commerce on Cloud and Adobe.com eCommerce, and TPN Gold Shield for Frame.io. Across Adobe, it lists TISAX registration, CMMC Level 1 and a KY3P assessment. The evidence is the Adobe Trust Center compliance list, last updated May 21, 2026. The passages do not include the audit reports or certificates themselves. 'Ready' entries such as HIPAA, GLBA and FERPA are readiness statements, not certifications.",
+   "quotes": [
+    {
+     "text": "Last Updated: May 21, 2026",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Assessed by KY3P (Know Your Third Party)",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Registered, Trusted Information Security Assessment Exchange (TISAX) [6] [7]",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Cybersecurity Maturity Model Certification (CMMC) Level 1",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 2–Type 2 (Security, Availability, & Confidentiality)",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 3 (Security, Availability, & Confidentiality)",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "ISO 9001:2015",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "ISO 27001:2022",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "ISO 27017:2015",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "ISO 27018:2019",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "ISO 22301:2019",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "FedRAMP Tailored",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "CSA Star Level 2",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 2–Type 2 (Security + HIPAA)",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "PCI DSS 4.0 compliant service provider",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "PCI DSS 4.0 compliant merchant",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Trusted Partner Network (TPN) Gold Shield",
+     "source": "pages/compliance_list.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller names multiple independent certifications and provides a cited Adobe Trust Center compliance-list source, including SOC 2 Type 2, ISO 27001:2022, FedRAMP Tailored, and CSA STAR Level 2. The stated source is a trust-center page, which meets the evidence standard even though audit reports are not included.",
+   "follow_up": null,
+   "passages": [
+    "pages/compliance_list.md#0",
+    "pages/compliance_list.md#3",
+    "pages/developer_docs.md#5"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "pricing",
+   "question": "How is the product priced for a team of 50?",
+   "evidence": "Prices or a clear pricing formula",
+   "must_have": true,
+   "verdict": "fail",
+   "met": false,
+   "published": true,
+   "answer": "Prices are not published, so there is no listed price for a team of 50. Workfront comes in three packages (Select, Prime and Ultimate), plus optional add-ons. Pricing for each is customized and requested from Adobe. The pages give no per-user or team-size figures.",
+   "quotes": [
+    {
+     "text": "With three offerings — Select, Prime, and Ultimate — as well as targeted add-ons, Adobe has a plan for any size business.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Get customized Workfront pricing.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Let’s talk about what Adobe Workfront can do for your business.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes state that Workfront pricing is customized and identify package tiers, but provide no prices or pricing formula for a 50-person team.",
+   "follow_up": "What is the quoted price or pricing formula for 50 users, including any required add-ons?",
+   "passages": [
+    "pages/pricing.md#1",
+    "pages/pricing.md#3",
+    "pages/pricing.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "integration_docs",
+   "question": "Where is the integration documentation?",
+   "evidence": "Public docs with specific steps or an API reference",
+   "must_have": false,
+   "verdict": "unverified",
+   "met": false,
+   "published": true,
+   "answer": "Integration documentation is in the Workfront API basics article in the developer docs. It describes the REST-based Workfront API, which is meant to make it simpler to build integrations with Workfront.",
+   "quotes": [
+    {
+     "text": "The goal for the Adobe Workfront API is to simplify building integrations with Workfront by introducing a REST-ful architecture that operates over HTTP.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "A familiarity with the Workfront schema will assist you in understanding the database relationships that can be utilized to pull data out of Workfront for integration purposes.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes establish that a REST API exists and is intended for integrations, but do not provide public documentation with specific integration steps or an API reference.",
+   "follow_up": "Please provide a public URL or quoted excerpt showing API endpoints/reference material or step-by-step integration guidance.",
+   "passages": [
+    "pages/developer_docs.md#0",
+    "pages/trust_center.md#1",
+    "pages/compliance_list.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "uptime",
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "evidence": "A stated uptime percentage, which plans it covers, and an SLA or status page",
+   "must_have": false,
+   "verdict": "fail",
+   "met": false,
+   "published": false,
+   "answer": "The provided pages do not state an uptime commitment or an SLA. The Trust Center mentions availability and links to a system status page, but it gives no uptime percentage and no SLA terms.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no uptime commitment or SLA is published. No quoted uptime percentage, plan coverage, or SLA/status-page evidence is provided.",
+   "follow_up": "Please provide the committed uptime percentage, covered plans, and the applicable SLA or public status page.",
+   "passages": [
+    "pages/compliance_list.md#3",
+    "pages/trust_center.md#0",
+    "pages/pricing.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "data_handling",
+   "question": "Where is our data stored, and can we export or delete it?",
+   "evidence": "Named data regions, plus documented export and deletion",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "The pages don't say where data is stored (no region or data-center location). Export is supported: Data Connect exports Workfront data to your BI tools. Deletion is supported through the API, where DELETE requests remove objects and require a sessionID.",
+   "quotes": [
+    {
+     "text": "Export Workfront data to your BI tools to augment third-party sources or view workflow data over time.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "DELETE - Deletes an object",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Any request that results in writing to or deleting from the database can only be executed if the sessionID=abc123 is included in the URI.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Refine processes safely with secure data storage and customizable sandbox environments that let you test without affecting live systems.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes document export to BI tools and API deletion of objects, but provide no named data region or data-center location. The secure-storage marketing statement does not establish location.",
+   "follow_up": "Which named regions or data-center locations store customer data?",
+   "passages": [
+    "pages/developer_docs.md#6",
+    "pages/developer_docs.md#5",
+    "pages/pricing.md#2"
+   ],
+   "error": null
+  }
+ ],
+ "disqualifications": [
+  {
+   "round": 2,
+   "rule_id": "pricing",
+   "question": "How is the product priced for a team of 50?",
+   "evidence": "Prices or a clear pricing formula",
+   "must_have": true,
+   "verdict": "fail",
+   "met": false,
+   "published": true,
+   "answer": "Prices are not published, so there is no listed price for a team of 50. Workfront comes in three packages (Select, Prime and Ultimate), plus optional add-ons. Pricing for each is customized and requested from Adobe. The pages give no per-user or team-size figures.",
+   "quotes": [
+    {
+     "text": "With three offerings — Select, Prime, and Ultimate — as well as targeted add-ons, Adobe has a plan for any size business.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Get customized Workfront pricing.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Let’s talk about what Adobe Workfront can do for your business.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes state that Workfront pricing is customized and identify package tiers, but provide no prices or pricing formula for a 50-person team.",
+   "follow_up": "What is the quoted price or pricing formula for 50 users, including any required add-ons?",
+   "passages": [
+    "pages/pricing.md#1",
+    "pages/pricing.md#3",
+    "pages/pricing.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "data_handling",
+   "question": "Where is our data stored, and can we export or delete it?",
+   "evidence": "Named data regions, plus documented export and deletion",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "The pages don't say where data is stored (no region or data-center location). Export is supported: Data Connect exports Workfront data to your BI tools. Deletion is supported through the API, where DELETE requests remove objects and require a sessionID.",
+   "quotes": [
+    {
+     "text": "Export Workfront data to your BI tools to augment third-party sources or view workflow data over time.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "DELETE - Deletes an object",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Any request that results in writing to or deleting from the database can only be executed if the sessionID=abc123 is included in the URI.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Refine processes safely with secure data storage and customizable sandbox environments that let you test without affecting live systems.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes document export to BI tools and API deletion of objects, but provide no named data region or data-center location. The secure-storage marketing statement does not establish location.",
+   "follow_up": "Which named regions or data-center locations store customer data?",
+   "passages": [
+    "pages/developer_docs.md#6",
+    "pages/developer_docs.md#5",
+    "pages/pricing.md#2"
+   ],
+   "error": null
+  }
+ ],
+ "density": {
+  "defined": false,
+  "definition": null,
+  "value": null,
+  "low_specificity_sentences": []
+ },
+ "improvements": [
+  {
+   "id": "gate-security_cert",
+   "rule_id": "security_cert",
+   "must_have": true,
+   "met": true,
+   "verdict": "pass",
+   "parts": [
+    {
+     "id": "named_cert",
+     "name": "Named certification"
+    },
+    {
+     "id": "report_access",
+     "name": "Report or trust center"
+    }
+   ],
+   "missing_parts": [
+    "report_access"
+   ],
+   "steps": [],
+   "buyer_reason": "The seller names multiple independent certifications and provides a cited Adobe Trust Center compliance-list source, including SOC 2 Type 2, ISO 27001:2022, FedRAMP Tailored, and CSA STAR Level 2. The stated source is a trust-center page, which meets the evidence standard even though audit reports are not included."
+  },
+  {
+   "id": "gate-pricing",
+   "rule_id": "pricing",
+   "must_have": true,
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "unit_price",
+     "name": "Price per user or seat"
+    },
+    {
+     "id": "billing_terms",
+     "name": "Billing terms"
+    },
+    {
+     "id": "team_fit",
+     "name": "Fit for a team of 50"
+    }
+   ],
+   "missing_parts": [
+    "unit_price",
+    "billing_terms",
+    "team_fit"
+   ],
+   "steps": [
+    {
+     "id": "step-pricing-unit_price",
+     "part": "unit_price",
+     "part_name": "Price per user or seat",
+     "text": "Publish the price per user or per seat, with the currency, on the pricing page.",
+     "review_status": "Draft, needs marketer approval"
+    },
+    {
+     "id": "step-pricing-billing_terms",
+     "part": "billing_terms",
+     "part_name": "Billing terms",
+     "text": "State the billing terms next to the price: monthly or annual, and any minimum commitment.",
+     "review_status": "Draft, needs marketer approval"
+    },
+    {
+     "id": "step-pricing-team_fit",
+     "part": "team_fit",
+     "part_name": "Fit for a team of 50",
+     "text": "Show which plan fits a team of 50, including any seat limits or volume pricing.",
+     "review_status": "Draft, needs marketer approval"
+    }
+   ],
+   "buyer_reason": "The quotes state that Workfront pricing is customized and identify package tiers, but provide no prices or pricing formula for a 50-person team."
+  },
+  {
+   "id": "gate-data_handling",
+   "rule_id": "data_handling",
+   "must_have": true,
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "regions",
+     "name": "Data regions"
+    },
+    {
+     "id": "export",
+     "name": "Data export"
+    },
+    {
+     "id": "deletion",
+     "name": "Data deletion"
+    }
+   ],
+   "missing_parts": [
+    "regions"
+   ],
+   "steps": [
+    {
+     "id": "step-data_handling-regions",
+     "part": "regions",
+     "part_name": "Data regions",
+     "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+     "review_status": "Draft, needs marketer approval"
+    }
+   ],
+   "buyer_reason": "The quotes document export to BI tools and API deletion of objects, but provide no named data region or data-center location. The secure-storage marketing statement does not establish location."
+  }
+ ],
+ "review_burden": {
+  "unverified_replies": 0,
+  "steps": 4,
+  "total": 4
+ },
+ "run_details": {
+  "calls": 10,
+  "input_tokens": 85550,
+  "output_tokens": 2597,
+  "model_seconds": 60.97,
+  "wall_seconds": 61.02,
+  "list_cost_usd": 0.1313,
+  "cost_note": "List-price estimate from Claude calls only; Codex reports none. Not billed per call on subscription plans.",
+  "temperature_applied": false
+ }
+}

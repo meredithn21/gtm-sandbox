@@ -1,0 +1,555 @@
+{
+ "run_id": "20261029T002853Z_teamwork_79597c",
+ "timestamp": "2026-10-29T00:28:53+00:00",
+ "vendor": "Teamwork.com",
+ "vendor_folder": "teamwork",
+ "role": "test",
+ "synthetic": false,
+ "models": {
+  "seller": "claude-opus-5-5",
+  "buyer": "tool default (not reported)"
+ },
+ "providers": {
+  "seller": "claude_cli",
+  "buyer": "codex_cli"
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_rounds": 6,
+  "top_k": 3
+ },
+ "settings_file": "config/settings.yaml",
+ "verdict": {
+  "decision": "rejected",
+  "gave_up_round": 1,
+  "complete": true,
+  "rule_coverage": {
+   "met": 0,
+   "total": 5,
+   "share": 0.0
+  },
+  "must_have_coverage": {
+   "met": 0,
+   "total": 3,
+   "share": 0.0
+  },
+  "nice_to_have_coverage": {
+   "met": 0,
+   "total": 2,
+   "share": 0.0
+  }
+ },
+ "rules": [
+  {
+   "round": 1,
+   "rule_id": "security_cert",
+   "question": "Which independent security certifications do you hold, and where is the evidence?",
+   "evidence": "A named certification with a report or trust-center page",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "The security page lists ISO/IEC 27001:2022 and SOC 2 Type 2 certification. The page only lists these claims. The passages do not include certificates, audit reports, auditor names, or dates. Supporting documents would need to be requested from the vendor.",
+   "quotes": [
+    {
+     "text": "ISO/IEC 27001:2022SOC 2 Type 2 certified",
+     "source": "pages/security.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Learn more about our commitment to best-in-class information security standards below.",
+     "source": "pages/security.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller quotes named ISO/IEC 27001:2022 and SOC 2 Type 2 certifications, but provides no report, certificate, or trust-center evidence beyond a general security page.",
+   "follow_up": "Please provide the trust-center URLs, current ISO certificate, and SOC 2 Type 2 report or auditor attestation.",
+   "passages": [
+    "pages/security.md#3",
+    "pages/security.md#5",
+    "pages/security.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "pricing",
+   "question": "How is the product priced for a team of 50?",
+   "evidence": "Prices or a clear pricing formula",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "Pricing is per user, per month. The only plan shown in these passages is Basics, at 9.99 per user per month billed yearly, with a 14-day free trial and no credit card required. For 50 users, that works out to 499.50 per month billed yearly; this figure is calculated, not published. The passages show an annual billing option that saves 29%, but they do not give the monthly-billing price, other plans, or volume discounts. Users can be added at any time.",
+   "quotes": [
+    {
+     "text": "For small teams needing to deliver projects and track time more reliably",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "/user/month",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "billed yearly",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MonthlyAnnual Save 29%",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "14 day free trial",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "No credit card required",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "You can upgrade your plan, add users, or purchase add-ons at any time.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support per-user/month pricing and annual billing, but do not quote the 9.99 rate or provide a price/formula sufficient to calculate pricing for 50 users.",
+   "follow_up": "Please provide the quoted per-user rate and any applicable volume pricing for 50 users.",
+   "passages": [
+    "pages/pricing.md#8",
+    "pages/pricing.md#12",
+    "pages/pricing.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "integration_docs",
+   "question": "Where is the integration documentation?",
+   "evidence": "Public docs with specific steps or an API reference",
+   "must_have": false,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "Teamwork.com publishes its API documentation on its developer docs page. It covers three APIs: the Teamwork.com API for project management, the Teamwork Desk API for client communication, and the Teamwork Spaces API for content management. Each API also has its own guide.",
+   "quotes": [
+    {
+     "text": "Use our API to integrate Teamwork.com with the tools you love, and create customized, tailored processes that work exactly the way you need them to.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Get started with the Teamwork API for project management.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Get started with the Teamwork Desk API for client communication.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Get started with the Teamwork Spaces API for content management.",
+     "source": "pages/developer_docs.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes establish that public developer documentation and API-specific getting-started guides exist. They do not provide a documentation URL, specific integration steps, or an API reference excerpt.",
+   "follow_up": "Please provide the public developer-docs URL and a link or excerpt showing integration steps or API reference endpoints.",
+   "passages": [
+    "pages/developer_docs.md#0",
+    "pages/developer_docs.md#2",
+    "pages/developer_docs.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "uptime",
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "evidence": "A stated uptime percentage, which plans it covers, and an SLA or status page",
+   "must_have": false,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "Our goal is uptime above 99.9%, and we publish a live uptime report at status.teamwork.com. These pages describe it as a goal, not a contractual SLA, and they do not mention SLA terms such as service credits.",
+   "quotes": [
+    {
+     "text": "Our goal is to maintain an uptime of over 99.9%.",
+     "source": "pages/security.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "You can see the latest uptime report https://status.teamwork.com/.",
+     "source": "pages/security.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted material states an uptime goal above 99.9% and provides a live status page. It does not identify covered plans or provide a contractual SLA.",
+   "follow_up": "Which plans are covered by the 99.9% commitment, and can you provide the SLA terms, including remedies or service credits?",
+   "passages": [
+    "pages/security.md#5",
+    "pages/security.md#2",
+    "pages/pricing.md#7"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "data_handling",
+   "question": "Where is our data stored, and can we export or delete it?",
+   "evidence": "Named data regions, plus documented export and deletion",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "Data can be hosted in the US or the EU. The vendor says you own all the data you store with them, and they won't copy, share, modify, or access it without your consent. The provided pages do not say whether you can export or delete your data.",
+   "quotes": [
+    {
+     "text": "US or EU data hosting",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Every byte of information that you store with us is owned by you. We’ll never copy, share, or modify your data, or access it without your consent.",
+     "source": "pages/security.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller quotes US or EU data hosting, but does not document export or deletion capabilities. Data ownership and access assurances do not establish export or deletion.",
+   "follow_up": "Please provide documentation for data export and deletion, including how customers initiate each.",
+   "passages": [
+    "pages/security.md#1",
+    "pages/developer_docs.md#4",
+    "pages/pricing.md#3"
+   ],
+   "error": null
+  }
+ ],
+ "disqualifications": [
+  {
+   "round": 1,
+   "rule_id": "security_cert",
+   "question": "Which independent security certifications do you hold, and where is the evidence?",
+   "evidence": "A named certification with a report or trust-center page",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "The security page lists ISO/IEC 27001:2022 and SOC 2 Type 2 certification. The page only lists these claims. The passages do not include certificates, audit reports, auditor names, or dates. Supporting documents would need to be requested from the vendor.",
+   "quotes": [
+    {
+     "text": "ISO/IEC 27001:2022SOC 2 Type 2 certified",
+     "source": "pages/security.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Learn more about our commitment to best-in-class information security standards below.",
+     "source": "pages/security.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller quotes named ISO/IEC 27001:2022 and SOC 2 Type 2 certifications, but provides no report, certificate, or trust-center evidence beyond a general security page.",
+   "follow_up": "Please provide the trust-center URLs, current ISO certificate, and SOC 2 Type 2 report or auditor attestation.",
+   "passages": [
+    "pages/security.md#3",
+    "pages/security.md#5",
+    "pages/security.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "pricing",
+   "question": "How is the product priced for a team of 50?",
+   "evidence": "Prices or a clear pricing formula",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "Pricing is per user, per month. The only plan shown in these passages is Basics, at 9.99 per user per month billed yearly, with a 14-day free trial and no credit card required. For 50 users, that works out to 499.50 per month billed yearly; this figure is calculated, not published. The passages show an annual billing option that saves 29%, but they do not give the monthly-billing price, other plans, or volume discounts. Users can be added at any time.",
+   "quotes": [
+    {
+     "text": "For small teams needing to deliver projects and track time more reliably",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "/user/month",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "billed yearly",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MonthlyAnnual Save 29%",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "14 day free trial",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "No credit card required",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "You can upgrade your plan, add users, or purchase add-ons at any time.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support per-user/month pricing and annual billing, but do not quote the 9.99 rate or provide a price/formula sufficient to calculate pricing for 50 users.",
+   "follow_up": "Please provide the quoted per-user rate and any applicable volume pricing for 50 users.",
+   "passages": [
+    "pages/pricing.md#8",
+    "pages/pricing.md#12",
+    "pages/pricing.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "data_handling",
+   "question": "Where is our data stored, and can we export or delete it?",
+   "evidence": "Named data regions, plus documented export and deletion",
+   "must_have": true,
+   "verdict": "partial",
+   "met": false,
+   "published": true,
+   "answer": "Data can be hosted in the US or the EU. The vendor says you own all the data you store with them, and they won't copy, share, modify, or access it without your consent. The provided pages do not say whether you can export or delete your data.",
+   "quotes": [
+    {
+     "text": "US or EU data hosting",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Every byte of information that you store with us is owned by you. We’ll never copy, share, or modify your data, or access it without your consent.",
+     "source": "pages/security.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller quotes US or EU data hosting, but does not document export or deletion capabilities. Data ownership and access assurances do not establish export or deletion.",
+   "follow_up": "Please provide documentation for data export and deletion, including how customers initiate each.",
+   "passages": [
+    "pages/security.md#1",
+    "pages/developer_docs.md#4",
+    "pages/pricing.md#3"
+   ],
+   "error": null
+  }
+ ],
+ "density": {
+  "defined": false,
+  "definition": null,
+  "value": null,
+  "low_specificity_sentences": []
+ },
+ "improvements": [
+  {
+   "id": "gate-security_cert",
+   "rule_id": "security_cert",
+   "must_have": true,
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "named_cert",
+     "name": "Named certification"
+    },
+    {
+     "id": "report_access",
+     "name": "Report or trust center"
+    }
+   ],
+   "missing_parts": [
+    "report_access"
+   ],
+   "steps": [
+    {
+     "id": "step-security_cert-report_access",
+     "part": "report_access",
+     "part_name": "Report or trust center",
+     "text": "Say where buyers can get the audit report, such as a trust-center page or a request form, in plain text on that page.",
+     "review_status": "Draft, needs marketer approval"
+    }
+   ],
+   "buyer_reason": "The seller quotes named ISO/IEC 27001:2022 and SOC 2 Type 2 certifications, but provides no report, certificate, or trust-center evidence beyond a general security page."
+  },
+  {
+   "id": "gate-pricing",
+   "rule_id": "pricing",
+   "must_have": true,
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "unit_price",
+     "name": "Price per user or seat"
+    },
+    {
+     "id": "billing_terms",
+     "name": "Billing terms"
+    },
+    {
+     "id": "team_fit",
+     "name": "Fit for a team of 50"
+    }
+   ],
+   "missing_parts": [
+    "unit_price"
+   ],
+   "steps": [
+    {
+     "id": "step-pricing-unit_price",
+     "part": "unit_price",
+     "part_name": "Price per user or seat",
+     "text": "Publish the price per user or per seat, with the currency, on the pricing page.",
+     "review_status": "Draft, needs marketer approval"
+    }
+   ],
+   "buyer_reason": "Quotes support per-user/month pricing and annual billing, but do not quote the 9.99 rate or provide a price/formula sufficient to calculate pricing for 50 users."
+  },
+  {
+   "id": "gate-data_handling",
+   "rule_id": "data_handling",
+   "must_have": true,
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "regions",
+     "name": "Data regions"
+    },
+    {
+     "id": "export",
+     "name": "Data export"
+    },
+    {
+     "id": "deletion",
+     "name": "Data deletion"
+    }
+   ],
+   "missing_parts": [
+    "regions",
+    "export",
+    "deletion"
+   ],
+   "steps": [
+    {
+     "id": "step-data_handling-regions",
+     "part": "regions",
+     "part_name": "Data regions",
+     "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+     "review_status": "Draft, needs marketer approval"
+    },
+    {
+     "id": "step-data_handling-export",
+     "part": "export",
+     "part_name": "Data export",
+     "text": "Document how customers export their data, and in which formats, on a public help or trust page.",
+     "review_status": "Draft, needs marketer approval"
+    },
+    {
+     "id": "step-data_handling-deletion",
+     "part": "deletion",
+     "part_name": "Data deletion",
+     "text": "Document how and when customer data is deleted, including on request and after cancellation.",
+     "review_status": "Draft, needs marketer approval"
+    }
+   ],
+   "buyer_reason": "The seller quotes US or EU data hosting, but does not document export or deletion capabilities. Data ownership and access assurances do not establish export or deletion."
+  }
+ ],
+ "review_burden": {
+  "unverified_replies": 0,
+  "steps": 5,
+  "total": 5
+ },
+ "run_details": {
+  "calls": 10,
+  "input_tokens": 81560,
+  "output_tokens": 2215,
+  "model_seconds": 63.66,
+  "wall_seconds": 63.71,
+  "list_cost_usd": 0.0963,
+  "cost_note": "List-price estimate from Claude calls only; Codex reports none. Not billed per call on subscription plans.",
+  "temperature_applied": false
+ }
+}
