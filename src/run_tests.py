@@ -8,6 +8,7 @@ Usage:
   python -m src.run_tests --yes                # run it (each case is about 10 model calls)
   python -m src.run_tests --yes --vendors asana --setups different_providers --repeats 1
   python -m src.run_tests --rebuild results/<batch_id>   # redo the table after labels change; no model calls
+  python -m src.run_tests --yes --vendors <v> --rulebook config/rulebooks/baseline_v0.1.yaml   # baseline B0 on a vendor
 
 Definitions (plain arithmetic, set before results are read):
   A rule's sandbox verdict is "pass" only when the rule was met (buyer pass + a verified quote);
@@ -37,8 +38,8 @@ from src.score import rule_met
 ROOT = Path(__file__).resolve().parent.parent
 SETUPS_DIR = ROOT / "config" / "test_settings"
 LABELS = ROOT / "data" / "gold_labels.csv"
-CALLS_PER_CASE = 10          # one seller and one buyer call per rule, 5 rules
-TOKENS_PER_CASE = 82_000     # from the Asana runs on 2026-10-24
+CALLS_PER_RULE = 2           # one seller and one buyer call per rule
+TOKENS_PER_RULE = 16_400     # 82,000 tokens over 5 rules in the Asana runs on 2026-10-24
 COLUMNS = ["Input", "Expected result", "Observed result", "Baseline result", "Consequence", "Revision",
            "list_cost_usd (Claude only)", "seconds", "review items"]
 
@@ -95,11 +96,14 @@ def sandbox_verdicts(run: dict) -> dict[str, str | None]:
 
 
 def decision(rules: list[dict], verdicts: dict[str, str | None]) -> str:
-    """The same decision rule as score.py, applied to any set of per-rule verdicts."""
+    """The same decision rule as score.py, applied to any set of per-rule verdicts.
+    A rule without a tier field (baseline v0.1) is a knockout when it is a must-have."""
     for number, rule in enumerate(rules, start=1):
-        if rule["must_have"] and verdicts.get(rule["id"]) != "pass":
+        knockout = rule.get("knockout", rule["must_have"])
+        if knockout and verdicts.get(rule["id"]) != "pass":
             return f"rejected at round {number} ({rule['id']})"
-    return "shortlisted"
+    gaps = [rule["id"] for rule in rules if rule["must_have"] and verdicts.get(rule["id"]) != "pass"]
+    return f"shortlisted with gaps ({', '.join(gaps)})" if gaps else "shortlisted"
 
 
 def compare(verdicts: dict[str, str | None], labels: dict[str, str]) -> dict:
@@ -240,8 +244,17 @@ def write_outputs(batch_dir: Path, entries: list[dict], labels: dict) -> dict:
     return summary
 
 
+def rules_per_case(vendor: str, setup: Path, rulebook: str | None = None) -> int:
+    from src.ingest import load_vendor
+    from src.rulebook import rules_for_vendor
+
+    meta = load_vendor(vendor)["meta"]
+    return len(rules_for_vendor(vendor, meta, yaml.safe_load(setup.read_text()), rulebook)["rules"])
+
+
 def run_batch(vendors: list[str], setup_files: list[Path], repeats: int | None,
-              results_dir: Path = ROOT / "results", runs_dir: Path = ROOT / "runs") -> Path:
+              results_dir: Path = ROOT / "results", runs_dir: Path = ROOT / "runs",
+              rulebook: str | None = None) -> Path:
     from src.simulate import save_run, simulate
 
     batch_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -253,7 +266,7 @@ def run_batch(vendors: list[str], setup_files: list[Path], repeats: int | None,
         for vendor in vendors:
             for repeat in range(1, n + 1):
                 print(f"[{len(entries) + 1}] {vendor} · {setup.stem} · repeat {repeat}", flush=True)
-                path = save_run(simulate(vendor, setup), runs_dir)
+                path = save_run(simulate(vendor, setup, rulebook), runs_dir)
                 entries.append({"vendor": vendor, "setup": setup.stem, "repeat": repeat,
                                 "run_file": str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)})
                 # Saved after every case, so a stopped batch can still be tabled with --rebuild.
@@ -283,6 +296,7 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, help="override each setup's repeats")
     parser.add_argument("--yes", action="store_true", help="actually run; without it, only the plan is shown")
     parser.add_argument("--rebuild", help="redo the table and metrics for an existing batch folder; no model calls")
+    parser.add_argument("--rulebook", help="run every case on this rulebook (default: picked per vendor)")
     args = parser.parse_args()
 
     if args.rebuild:
@@ -293,9 +307,11 @@ def main() -> None:
 
     vendors, setup_files = test_vendors(args.vendors), setups(args.setups)
     cases = sum((args.repeats or yaml.safe_load(f.read_text()).get("repeats", 3)) * len(vendors) for f in setup_files)
+    rule_runs = sum((args.repeats or yaml.safe_load(f.read_text()).get("repeats", 3)) * rules_per_case(v, f, args.rulebook)
+                    for f in setup_files for v in vendors)
     print(f"Plan: {len(vendors)} vendor(s) {vendors} x {len(setup_files)} setup(s) "
-          f"{[f.stem for f in setup_files]} = {cases} case(s)")
-    print(f"About {cases * CALLS_PER_CASE} model calls and {cases * TOKENS_PER_CASE:,} input tokens of subscription use.")
+          f"{[f.stem for f in setup_files]} = {cases} case(s), {rule_runs} rule rounds")
+    print(f"About {rule_runs * CALLS_PER_RULE} model calls and {rule_runs * TOKENS_PER_RULE:,} input tokens of subscription use.")
     labels = load_labels()
     labeled = {v for v, _ in labels}
     print(f"Hand labels found for: {sorted(labeled & set(vendors)) or 'none'}. "
@@ -303,7 +319,7 @@ def main() -> None:
     if not args.yes:
         print("Nothing was run. Add --yes to run it.")
         return
-    print_summary(run_batch(vendors, setup_files, args.repeats))
+    print_summary(run_batch(vendors, setup_files, args.repeats, rulebook=args.rulebook))
 
 
 def _baseline_built() -> bool:

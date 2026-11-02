@@ -77,7 +77,7 @@ python -m http.server 8000 -d dashboard
 Views:
 - **Header:** the logo and tagline, then a pinned teal band with **Home · Get Started · Friction Findings · Methods** and **About** at the right. On phones the band has a Menu button, and tapping the logo also opens the menu.
 - **Home** (the default page): hero, what the report tells you, how it works, plans and FAQ. Plan and call-to-action buttons go to **Get Started** (blank for now). Placeholder prices live in `PRICES` in `dashboard/app.js`. **Sample Report** opens a page with the Asana report as a PDF (`dashboard/sample/`).
-- **Methods:** the five gates (Required, then Preferred, in the fixed order), what the agent looks for in each, and what the ratings mean; kept in step with `config/buyer_manifest.yaml`.
+- **Methods:** the gates of the regulated rulebook (Required, then Preferred), what the agent looks for in each, and what the ratings and verdicts mean. The card copy comes from each rule's `methods` block in `config/rulebooks/regulated_v0.3.yaml`.
 - **Friction Findings** (the run report): Verdict and Ranking panels side by side (where this vendor ranks against the others: passes first, then required gates met, then rules met; ties share a rank), Requirements (rules grouped into Required and Preferred, in one fixed order), Insights (improvement steps and your plan), Evidence (every quote behind each result, checked against its cited page), and run details (collapsed). An "On this page" list sits in a left pane on desktop. Layout rules, and the items removed on purpose, are in `REPORT-LAYOUT.md`.
 - **Generate Full Report** and **Customize Report** (pinned at the bottom of the left pane, which collapses with Hide): a PDF with every recommended step and every gate included (saved decisions are not changed), and a jump to Insights.
 - **Your Plan** (inside Insights on Friction Findings): the steps added to the improvement plan, the skipped steps with their reasons, and **Generate Plan PDF**. Old `#plan` and `#evidence` links open Friction Findings.
@@ -85,7 +85,7 @@ Views:
 - **Run history**: every saved run, newest first. Open it from **All runs** in the run switcher, right-aligned under the teal band on Friction Findings, which also lists the five most recent runs.
 - **About** (right end of the teal band): placeholder page with the class, group and elevator pitch.
 
-Insights has up to three improvement steps for each required gate that isn't met, one per missing part. Each gate's parts, keywords, and step text are in `config/buyer_manifest.yaml`; a part counts as present when a verified quote contains one of its keywords. Every other gate (met, or Preferred) is one row with its result chip and an Add to Plan button; added, it appears in the plan and PDF as one line with its name and chip. Each step starts as "To Review." The reviewer clicks **Add to Plan**, or **Skip** with a reason (already on the site, not a priority now, or can't change it). Clicking Skip shows the reasons and an optional note; **Skip Step** records it. Once every step has a decision, **Generate Plan PDF** opens the browser's print dialog for an improvement plan (choose Save as PDF); the PDF lists every added and skipped step with its reason and note. Decisions are saved in that browser only. (The review_log.json export button was removed; the export function is still in `dashboard/app.js` but not connected to any button.)
+Insights has up to three improvement steps for each required gate that isn't met, one per missing part. Each gate's parts, keywords, and step text are in the rulebook the run used (`config/rulebooks/`); a part counts as present when a verified quote contains one of its keywords. Every other gate (met, or Preferred) is one row with its result chip and an Add to Plan button; added, it appears in the plan and PDF as one line with its name and chip. Each step starts as "To Review." The reviewer clicks **Add to Plan**, or **Skip** with a reason (already on the site, not a priority now, or can't change it). Clicking Skip shows the reasons and an optional note; **Skip Step** records it. Once every step has a decision, **Generate Plan PDF** opens the browser's print dialog for an improvement plan (choose Save as PDF); the PDF lists every added and skipped step with its reason and note. Decisions are saved in that browser only. (The review_log.json export button was removed; the export function is still in `dashboard/app.js` but not connected to any button.)
 
 ## Tests
 
@@ -98,7 +98,9 @@ Includes fabricated quotes the checker must catch, and the harmful-error case en
 ## Configuration
 
 - `config/settings.yaml`: which tool plays buyer and seller, rounds, passages per question, repeats
-- `config/buyer_manifest.yaml`: the buyer rulebook (placeholder rules for now)
+- `config/rulebooks/baseline_v0.1.yaml`: the original five rules (vendors with no `vertical`, and baseline B0)
+- `config/rulebooks/regulated_v0.3.yaml`: the regulated rulebook, up to 15 rules per vendor (see `docs/rulebook_v0.3.md`)
+- `data/vendors/<vendor>/intake.yaml`: intake rules and not-applicable rules for a regulated vendor (template: `docs/intake_template.yaml`)
 
 ## Data status
 

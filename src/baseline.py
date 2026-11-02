@@ -3,7 +3,7 @@
 Not built yet. To build it, add one function here and run_tests.py picks it up:
 
     def check_vendor(vendor_folder: str) -> dict[str, dict]:
-        # For each rule in config/buyer_manifest.yaml, search every page of the vendor
+        # For each rule in the vendor's rulebook (config/rulebooks/), search every page of the vendor
         # (src.ingest.load_vendor(vendor_folder)["pages"]) with that rule's regex patterns
         # from config/baseline_patterns.yaml. A rule passes if any pattern matches.
         return {

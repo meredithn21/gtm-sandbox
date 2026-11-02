@@ -19,6 +19,13 @@
   "top_k": 3
  },
  "settings_file": "config/settings.yaml",
+ "rulebook": {
+  "path": "config/rulebooks/baseline_v0.1.yaml",
+  "version": "0.1"
+ },
+ "vertical": null,
+ "not_applicable": [],
+ "tier_overrides": {},
  "verdict": {
   "decision": "rejected",
   "gave_up_round": 1,
@@ -37,15 +44,30 @@
    "met": 0,
    "total": 2,
    "share": 0.0
-  }
+  },
+  "knockout_coverage": {
+   "met": 0,
+   "total": 3,
+   "share": 0.0
+  },
+  "gaps": []
  },
  "rules": [
   {
    "round": 1,
    "rule_id": "security_cert",
+   "code": null,
+   "name": null,
+   "stage": null,
+   "pack": null,
+   "tier": "knockout",
+   "fix_owner": null,
+   "time_bound": null,
    "question": "Which independent security certifications do you hold, and where is the evidence?",
    "evidence": "A named certification with a report or trust-center page",
    "must_have": true,
+   "knockout": true,
+   "gated": false,
    "verdict": "partial",
    "met": false,
    "published": true,
@@ -79,9 +101,18 @@
   {
    "round": 2,
    "rule_id": "pricing",
+   "code": null,
+   "name": null,
+   "stage": null,
+   "pack": null,
+   "tier": "knockout",
+   "fix_owner": null,
+   "time_bound": null,
    "question": "How is the product priced for a team of 50?",
    "evidence": "Prices or a clear pricing formula",
    "must_have": true,
+   "knockout": true,
+   "gated": false,
    "verdict": "partial",
    "met": false,
    "published": true,
@@ -150,9 +181,18 @@
   {
    "round": 3,
    "rule_id": "integration_docs",
+   "code": null,
+   "name": null,
+   "stage": null,
+   "pack": null,
+   "tier": "preferred",
+   "fix_owner": null,
+   "time_bound": null,
    "question": "Where is the integration documentation?",
    "evidence": "Public docs with specific steps or an API reference",
    "must_have": false,
+   "knockout": false,
+   "gated": false,
    "verdict": "partial",
    "met": false,
    "published": true,
@@ -200,9 +240,18 @@
   {
    "round": 4,
    "rule_id": "uptime",
+   "code": null,
+   "name": null,
+   "stage": null,
+   "pack": null,
+   "tier": "preferred",
+   "fix_owner": null,
+   "time_bound": null,
    "question": "What uptime do you commit to, and is it backed by an SLA?",
    "evidence": "A stated uptime percentage, which plans it covers, and an SLA or status page",
    "must_have": false,
+   "knockout": false,
+   "gated": false,
    "verdict": "partial",
    "met": false,
    "published": true,
@@ -236,9 +285,18 @@
   {
    "round": 5,
    "rule_id": "data_handling",
+   "code": null,
+   "name": null,
+   "stage": null,
+   "pack": null,
+   "tier": "knockout",
+   "fix_owner": null,
+   "time_bound": null,
    "question": "Where is our data stored, and can we export or delete it?",
    "evidence": "Named data regions, plus documented export and deletion",
    "must_have": true,
+   "knockout": true,
+   "gated": false,
    "verdict": "partial",
    "met": false,
    "published": true,
@@ -270,13 +328,29 @@
    "error": null
   }
  ],
+ "rule_order": [
+  "security_cert",
+  "pricing",
+  "integration_docs",
+  "uptime",
+  "data_handling"
+ ],
  "disqualifications": [
   {
    "round": 1,
    "rule_id": "security_cert",
+   "code": null,
+   "name": null,
+   "stage": null,
+   "pack": null,
+   "tier": "knockout",
+   "fix_owner": null,
+   "time_bound": null,
    "question": "Which independent security certifications do you hold, and where is the evidence?",
    "evidence": "A named certification with a report or trust-center page",
    "must_have": true,
+   "knockout": true,
+   "gated": false,
    "verdict": "partial",
    "met": false,
    "published": true,
@@ -310,9 +384,18 @@
   {
    "round": 2,
    "rule_id": "pricing",
+   "code": null,
+   "name": null,
+   "stage": null,
+   "pack": null,
+   "tier": "knockout",
+   "fix_owner": null,
+   "time_bound": null,
    "question": "How is the product priced for a team of 50?",
    "evidence": "Prices or a clear pricing formula",
    "must_have": true,
+   "knockout": true,
+   "gated": false,
    "verdict": "partial",
    "met": false,
    "published": true,
@@ -381,9 +464,18 @@
   {
    "round": 5,
    "rule_id": "data_handling",
+   "code": null,
+   "name": null,
+   "stage": null,
+   "pack": null,
+   "tier": "knockout",
+   "fix_owner": null,
+   "time_bound": null,
    "question": "Where is our data stored, and can we export or delete it?",
    "evidence": "Named data regions, plus documented export and deletion",
    "must_have": true,
+   "knockout": true,
+   "gated": false,
    "verdict": "partial",
    "met": false,
    "published": true,
@@ -415,6 +507,8 @@
    "error": null
   }
  ],
+ "gaps": [],
+ "retest_watchlist": [],
  "density": {
   "defined": false,
   "definition": null,
@@ -426,6 +520,8 @@
    "id": "gate-security_cert",
    "rule_id": "security_cert",
    "must_have": true,
+   "knockout": true,
+   "fix_owner": null,
    "met": false,
    "verdict": "partial",
    "parts": [
@@ -447,7 +543,8 @@
      "part": "report_access",
      "part_name": "Report or trust center",
      "text": "Say where buyers can get the audit report, such as a trust-center page or a request form, in plain text on that page.",
-     "review_status": "Draft, needs marketer approval"
+     "review_status": "Draft, needs marketer approval",
+     "owner": null
     }
    ],
    "buyer_reason": "The seller quotes named ISO/IEC 27001:2022 and SOC 2 Type 2 certifications, but provides no report, certificate, or trust-center evidence beyond a general security page."
@@ -456,6 +553,8 @@
    "id": "gate-pricing",
    "rule_id": "pricing",
    "must_have": true,
+   "knockout": true,
+   "fix_owner": null,
    "met": false,
    "verdict": "partial",
    "parts": [
@@ -481,7 +580,8 @@
      "part": "unit_price",
      "part_name": "Price per user or seat",
      "text": "Publish the price per user or per seat, with the currency, on the pricing page.",
-     "review_status": "Draft, needs marketer approval"
+     "review_status": "Draft, needs marketer approval",
+     "owner": null
     }
    ],
    "buyer_reason": "Quotes support per-user/month pricing and annual billing, but do not quote the 9.99 rate or provide a price/formula sufficient to calculate pricing for 50 users."
@@ -490,6 +590,8 @@
    "id": "gate-data_handling",
    "rule_id": "data_handling",
    "must_have": true,
+   "knockout": true,
+   "fix_owner": null,
    "met": false,
    "verdict": "partial",
    "parts": [
@@ -517,21 +619,24 @@
      "part": "regions",
      "part_name": "Data regions",
      "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
-     "review_status": "Draft, needs marketer approval"
+     "review_status": "Draft, needs marketer approval",
+     "owner": null
     },
     {
      "id": "step-data_handling-export",
      "part": "export",
      "part_name": "Data export",
      "text": "Document how customers export their data, and in which formats, on a public help or trust page.",
-     "review_status": "Draft, needs marketer approval"
+     "review_status": "Draft, needs marketer approval",
+     "owner": null
     },
     {
      "id": "step-data_handling-deletion",
      "part": "deletion",
      "part_name": "Data deletion",
      "text": "Document how and when customer data is deleted, including on request and after cancellation.",
-     "review_status": "Draft, needs marketer approval"
+     "review_status": "Draft, needs marketer approval",
+     "owner": null
     }
    ],
    "buyer_reason": "The seller quotes US or EU data hosting, but does not document export or deletion capabilities. Data ownership and access assurances do not establish export or deletion."

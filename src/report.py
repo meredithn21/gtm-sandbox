@@ -1,8 +1,10 @@
 """Builds the Friction Report data: improvement steps per gate, and the files the dashboard reads.
 
-Each must-have gate in the rulebook lists its required parts, with keywords and a fixed step
+Each knockout and required gate in the rulebook lists its parts, with keywords and a fixed step
 for each. A part is present when a verified quote contains one of its keywords; every missing
 part of an unmet gate gets its step, at most three per gate. No model writes or picks a step.
+Parts come from the rulebook file the run used (config/rulebooks/), read fresh, plus the vendor's
+intake rules; runs saved before rulebooks were versioned used baseline v0.1.
 Every step starts as "Draft, needs marketer approval"; the dashboard records the marketer's
 Approve / Reject / Edit decision per step and exports it as review_log.json.
 
@@ -23,12 +25,37 @@ MAX_STEPS = 3  # the dashboard has room for three steps per gate
 FALLBACK_STEP = "Make this evidence quotable on a public page."
 
 
-def load_parts(manifest_path: Path = ROOT / "config" / "buyer_manifest.yaml") -> dict[str, list[dict]]:
-    """Required parts per rule id, from the rulebook. Rules without parts are left out."""
+def load_parts(manifest_path: Path | None = None) -> dict[str, list[dict]]:
+    """Parts per rule id, from a rulebook (default: baseline v0.1). Rules without parts are left out."""
     import yaml
 
-    rules = yaml.safe_load(manifest_path.read_text())["rules"]
+    from src.rulebook import BASELINE
+
+    rules = yaml.safe_load(Path(manifest_path or BASELINE).read_text())["rules"]
     return {r["id"]: r["parts"] for r in rules if r.get("parts")}
+
+
+def rulebook_path(run: dict) -> str:
+    """The rulebook a run used; runs saved before rulebooks were versioned used baseline v0.1."""
+    from src.rulebook import BASELINE, rel
+
+    return (run.get("rulebook") or {}).get("path") or rel(BASELINE)
+
+
+def parts_for_run(run: dict) -> dict[str, list[dict]]:
+    """Current parts for every rule in the run: its rulebook file, then the vendor's intake rules,
+    then (for anything no longer in either) the parts saved in the run itself."""
+    from src.rulebook import load_intake
+
+    parts = load_parts(ROOT / rulebook_path(run))
+    if run.get("vertical") and run.get("vendor_folder"):
+        for rule in load_intake(run["vendor_folder"]).get("rules") or []:
+            if rule.get("parts"):
+                parts[rule["id"]] = rule["parts"]
+    for rule in run.get("rules") or []:
+        if rule.get("id") not in parts and rule.get("parts"):
+            parts[rule["id"]] = rule["parts"]
+    return parts
 
 
 def _has_keyword(text: str, keyword: str) -> bool:
@@ -61,10 +88,12 @@ def gate_steps(rule_id: str, met: bool, verdict: str | None, parts: list[dict], 
 
 
 def build_steps(run: dict, parts: dict[str, list[dict]] | None = None) -> list[dict]:
-    """One block per must-have gate, in rulebook order. Nice-to-have rules get no steps."""
-    from src.score import rule_met
+    """One block per gate in the Required group (knockout and required tiers), in run order.
+    Preferred rules get no steps. Each gate and step carries the rule's fix owner."""
+    from src.score import is_knockout, rule_met
 
-    parts = load_parts() if parts is None else parts
+    parts = parts_for_run(run) if parts is None else parts
+    rule_info = {r["id"]: r for r in run.get("rules") or [] if isinstance(r, dict) and r.get("id")}
     gates = []
     for r in run["rounds"]:
         if not r["must_have"]:
@@ -73,15 +102,21 @@ def build_steps(run: dict, parts: dict[str, list[dict]] | None = None) -> list[d
         verified = [q["text"] for q in check.get("quotes", []) if q.get("verified")]
         met = rule_met(r)
         rule_parts = parts.get(r["rule_id"], [])
+        owner = rule_info.get(r["rule_id"], {}).get("fix_owner")
+        steps = gate_steps(r["rule_id"], met, r.get("verdict"), rule_parts, verified)
+        for step in steps:
+            step["owner"] = owner
         gates.append({
             "id": f"gate-{r['rule_id']}",
             "rule_id": r["rule_id"],
             "must_have": True,
+            "knockout": is_knockout(r),
+            "fix_owner": owner,
             "met": met,
             "verdict": r.get("verdict"),
             "parts": [{"id": p["id"], "name": p["name"]} for p in rule_parts],
             "missing_parts": [p["id"] for p in missing_parts(rule_parts, verified)],
-            "steps": gate_steps(r["rule_id"], met, r.get("verdict"), rule_parts, verified),
+            "steps": steps,
             # Context for the reviewer only; it is model text and never part of a step.
             "buyer_reason": (((r.get("buyer") or {}).get("reply")) or {}).get("reason"),
         })
@@ -100,7 +135,7 @@ def _model(round_: dict, role: str, settings: dict) -> str:
 
 def build_report(run: dict, vendor_meta: dict) -> dict:
     """Everything the dashboard shows for one run, in one file."""
-    from src.score import score_run
+    from src.score import is_knockout, score_run
 
     scores = run.get("scores") or score_run(run)
     gates = build_steps(run)  # always from the current rulebook, so old runs get the same step rules
@@ -115,12 +150,22 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
         seller = (r.get("seller") or {}).get("reply") or {}
         buyer = ((r.get("buyer") or {}).get("reply")) or {}
         check = r.get("quote_check") or {}
+        info = rules[r["rule_id"]]
         rule_rows.append({
             "round": r["round"],
             "rule_id": r["rule_id"],
+            "code": info.get("code"),
+            "name": info.get("name"),
+            "stage": info.get("stage"),
+            "pack": info.get("pack"),
+            "tier": info.get("tier") or ("knockout" if r["must_have"] else "preferred"),
+            "fix_owner": info.get("fix_owner"),
+            "time_bound": info.get("time_bound"),
             "question": r["question"],
-            "evidence": rules[r["rule_id"]]["evidence"],
+            "evidence": info["evidence"],
             "must_have": r["must_have"],
+            "knockout": is_knockout(r),
+            "gated": bool(r.get("gated")),
             "verdict": r.get("verdict"),
             "met": next(s["met"] for s in scores["rules"] if s["rule_id"] == r["rule_id"]),
             "published": seller.get("published"),
@@ -144,10 +189,18 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
         "providers": {"seller": run["settings"]["seller"]["provider"], "buyer": run["settings"]["buyer"]["provider"]},
         "settings": {k: run["settings"][k] for k in ("temperature", "max_rounds", "top_k") if k in run["settings"]},
         "settings_file": run.get("settings_file"),
-        "verdict": {k: scores[k] for k in ("decision", "gave_up_round", "complete", "rule_coverage",
-                                           "must_have_coverage", "nice_to_have_coverage")},
+        "rulebook": {"path": rulebook_path(run), "version": (run.get("rulebook") or {}).get("version", "0.1")},
+        "vertical": run.get("vertical"),
+        "not_applicable": run.get("not_applicable", []),
+        "tier_overrides": run.get("tier_overrides", {}),
+        "verdict": {k: scores.get(k) for k in ("decision", "gave_up_round", "complete", "rule_coverage",
+                                               "must_have_coverage", "nice_to_have_coverage", "knockout_coverage", "gaps")},
         "rules": rule_rows,
-        "disqualifications": [row for row in rule_rows if row["must_have"] and not row["met"]],
+        "rule_order": [row["rule_id"] for row in rule_rows],
+        "disqualifications": [row for row in rule_rows if row["knockout"] and not row["met"]],
+        "gaps": [row for row in rule_rows if row["must_have"] and not row["knockout"] and not row["met"]],
+        "retest_watchlist": [{"rule_id": row["rule_id"], "trigger": row["time_bound"]}
+                             for row in rule_rows if row["time_bound"]],
         "density": scores["density"],
         "improvements": gates,
         "review_burden": {
@@ -177,13 +230,14 @@ def _prepare(run: dict, pages: dict[str, str]) -> dict:
         if "quote_check" not in r:
             reply = (r.get("seller") or {}).get("reply")
             r["quote_check"] = check_reply(reply, pages) if reply else None
-    if not run.get("scores"):
-        run["scores"] = score_run(run, pages)
+    if not run.get("scores") or "knockout_coverage" not in run["scores"]:
+        run["scores"] = score_run(run, pages)  # same results; adds the fields tiers introduced
     return run
 
 
 def build_dashboard_data(runs_dir: Path = ROOT / "runs", out_dir: Path = ROOT / "dashboard" / "data") -> dict:
     from src.ingest import VENDORS_DIR, load_vendor
+    from src.rulebook import RULEBOOKS, pick_rulebook, rel
 
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -193,7 +247,8 @@ def build_dashboard_data(runs_dir: Path = ROOT / "runs", out_dir: Path = ROOT / 
     for folder in sorted(p for p in VENDORS_DIR.iterdir() if (p / "vendor.json").exists()):
         meta = json.loads((folder / "vendor.json").read_text())
         vendors.append({"folder": folder.name, "name": meta["name"], "role": meta.get("role", "test"),
-                        "synthetic": meta.get("synthetic", False)})
+                        "synthetic": meta.get("synthetic", False), "vertical": meta.get("vertical"),
+                        "rulebook": rel(pick_rulebook(meta))})
     meta_by_folder = {v["folder"]: v for v in vendors}
 
     runs = []
@@ -206,13 +261,18 @@ def build_dashboard_data(runs_dir: Path = ROOT / "runs", out_dir: Path = ROOT / 
                      "vendor_folder": report["vendor_folder"], "timestamp": report["timestamp"],
                      "decision": report["verdict"]["decision"],
                      "gave_up_round": report["verdict"]["gave_up_round"],
+                     "rulebook": report["rulebook"]["path"],
                      "rules": {row["rule_id"]: {"verdict": row["verdict"], "met": row["met"],
-                                                "must_have": row["must_have"]} for row in report["rules"]}})
+                                                "must_have": row["must_have"], "knockout": row["knockout"]}
+                               for row in report["rules"]}})
 
-    manifest = yaml_rules()
+    from src.rulebook import BASELINE, METHODS
+
     index = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "rules": manifest,
+        "rules": yaml_rules(BASELINE),  # kept for older dashboard code; use "rulebooks"
+        "rulebooks": {rel(path): yaml_rules(path) for path in sorted(RULEBOOKS.glob("*.yaml"))},
+        "methods_rulebook": rel(METHODS),  # the rulebook the Methods page explains
         "vendors": vendors,
         "runs": sorted(runs, key=lambda r: r["timestamp"], reverse=True),
     }
@@ -220,11 +280,16 @@ def build_dashboard_data(runs_dir: Path = ROOT / "runs", out_dir: Path = ROOT / 
     return index
 
 
-def yaml_rules() -> list[dict]:
+def yaml_rules(path: Path) -> list[dict]:
+    """A rulebook's rules for the dashboard, in file order, with group (must_have) and knockout flags."""
     import yaml
 
-    rules = yaml.safe_load((ROOT / "config" / "buyer_manifest.yaml").read_text())["rules"]
-    return [{"id": r["id"], "question": r["question"], "must_have": r["must_have"]} for r in rules]
+    from src.rulebook import normalize_rule
+
+    rules = [normalize_rule(r) for r in yaml.safe_load(Path(path).read_text())["rules"]]
+    return [{"id": r["id"], "code": r.get("code"), "name": r.get("name"), "question": r["question"],
+             "must_have": r["must_have"], "knockout": r["knockout"], "tier": r["tier"],
+             "stage": r.get("stage"), "pack": r.get("pack"), "methods": r.get("methods")} for r in rules]
 
 
 def main() -> None:

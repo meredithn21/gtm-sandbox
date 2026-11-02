@@ -1,9 +1,12 @@
 """The round loop: buyer asks, seller answers from retrieved passages, buyer judges.
 
-One round per rule, up to max_rounds. Every rule runs even after a must-have fails.
+One round per rule, up to max_rounds. Every rule runs even after a knockout fails.
 The decision rule and the gave-up round are computed in code by score.py, not by a model.
+Which rulebook and which rules a vendor gets is decided in src/rulebook.py: a vendor with a
+"vertical" in vendor.json gets the regulated rulebook (up to 15 rules); others get the
+baseline v0.1 rulebook. --rulebook overrides it (for example, to run baseline B0 on any vendor).
 
-Usage:  python -m src.simulate asana [--settings config/settings.yaml]
+Usage:  python -m src.simulate asana [--settings config/settings.yaml] [--rulebook config/rulebooks/baseline_v0.1.yaml]
 """
 
 from __future__ import annotations
@@ -21,17 +24,19 @@ from src.agents import BUYER_SYSTEM, SELLER_SYSTEM, buyer_prompt, parse_buyer, p
 from src.ingest import load_passages
 from src.report import build_steps
 from src.retrieve import Retriever
+from src.rulebook import rules_for_vendor
 from src.score import score_run
 from src.verify import check_reply
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def simulate(vendor: str, settings_path: Path) -> dict:
+def simulate(vendor: str, settings_path: Path, rulebook: Path | str | None = None) -> dict:
     settings = yaml.safe_load(settings_path.read_text())
-    manifest = yaml.safe_load((ROOT / "config" / "buyer_manifest.yaml").read_text())
-    rules = manifest["rules"][: settings["max_rounds"]]
     loaded, passages = load_passages(vendor)
+    book = rules_for_vendor(vendor, loaded["meta"], settings, rulebook)
+    rules = book["rules"]
+    profile = book["buyer_profile"] if book["vertical"] else None
     retriever = Retriever(passages)
     temperature = settings["temperature"]
 
@@ -48,13 +53,15 @@ def simulate(vendor: str, settings_path: Path) -> dict:
             # The buyer judges the seller's reply as given; the quote check runs separately
             # in code, so we can see when the buyer alone would have been fooled.
             quote_check = check_reply(seller["reply"], loaded["pages"])
-            buyer = run_agent(settings["buyer"], BUYER_SYSTEM, buyer_prompt(rule, seller["reply"]),
+            buyer = run_agent(settings["buyer"], BUYER_SYSTEM, buyer_prompt(rule, seller["reply"], profile),
                               parse_buyer, rule["id"], temperature)
         verdict = buyer["reply"]["verdict"] if buyer and buyer["reply"] else None
         rounds.append({
             "round": number,
             "rule_id": rule["id"],
             "must_have": rule["must_have"],
+            "knockout": rule["knockout"],
+            "tier": rule["tier"],
             "question": rule["question"],
             "passages": [{"id": p.id, "source": p.source, "text": p.text} for p in found],
             "seller": seller,
@@ -62,6 +69,7 @@ def simulate(vendor: str, settings_path: Path) -> dict:
             "buyer": buyer,
             "verdict": verdict,
             "buyer_pass_overruled": verdict == "pass" and quote_check["verified_count"] == 0,
+            "gated": bool(buyer and buyer["reply"] and buyer["reply"].get("gated")),
         })
 
     scores = score_run({"rounds": rounds}, loaded["pages"])
@@ -77,6 +85,10 @@ def simulate(vendor: str, settings_path: Path) -> dict:
         "synthetic": loaded["meta"]["synthetic"],
         "settings_file": str(settings_path.relative_to(ROOT)),
         "settings": settings,
+        "rulebook": {"path": book["path"], "version": book["version"]},
+        "vertical": book["vertical"],
+        "not_applicable": book["not_applicable"],
+        "tier_overrides": book["tier_overrides"],
         "rules": rules,
         "rounds": rounds,
         "complete": scores["complete"],
@@ -103,22 +115,26 @@ def simulate(vendor: str, settings_path: Path) -> dict:
 
 def print_summary(run: dict, path: Path) -> None:
     print(f"\nRun {run['run_id']}  ({run['vendor']}, synthetic: {run['synthetic']})")
+    print(f"Rulebook: {run['rulebook']['path']} (v{run['rulebook']['version']})"
+          + (f", vertical {run['vertical']}" if run["vertical"] else ""))
     print(f"Seller: {run['settings']['seller']['provider']}   Buyer: {run['settings']['buyer']['provider']}\n")
     for r in run["rounds"]:
-        must = "must-have" if r["must_have"] else "nice     "
+        must = f"{r['tier']:9}"
         verdict = r["verdict"] or "ERROR"
         check = r["quote_check"]
         quotes = f"{check['verified_count']}/{len(check['quotes'])} verified" if check else "no reply"
         flag = "  OVERRULED: pass without a verified quote" if r["buyer_pass_overruled"] else ""
         reason = r["buyer"]["reply"]["reason"] if r["buyer"] and r["buyer"]["reply"] else (
             (r["buyer"] or r["seller"])["error"])
-        print(f"  {r['round']}. {r['rule_id']:17} {must}  {verdict:10}  {quotes:12}  {reason}{flag}")
+        gated = "  (gated)" if r.get("gated") else ""
+        print(f"  {r['round']:2}. {r['rule_id']:32} {must}  {verdict:10}  {quotes:12}  {reason}{flag}{gated}")
     t, q = run["totals"], run["quote_checks"]
     print(f"\nQuotes verified: {q['verified']}/{q['quotes']}   "
           f"Unsupported replies: {', '.join(q['unsupported_replies']) or 'none'}")
     s = run["scores"]
     print(f"Rule coverage: {s['rule_coverage']['met']}/{s['rule_coverage']['total']}   "
-          f"Must-haves: {s['must_have_coverage']['met']}/{s['must_have_coverage']['total']}")
+          f"Required (incl. knockouts): {s['must_have_coverage']['met']}/{s['must_have_coverage']['total']}   "
+          f"Knockouts: {s['knockout_coverage']['met']}/{s['knockout_coverage']['total']}")
     print(f"Gave up at round: {run['gave_up_round'] or '-'}   "
           f"Decision: {run['decision']}   Complete: {run['complete']}")
     print(f"{t['calls']} model calls, {t['input_tokens']:,} tokens in / {t['output_tokens']:,} out, "
@@ -130,10 +146,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run one buyer-seller simulation for one vendor.")
     parser.add_argument("vendor", help="folder name under data/vendors, e.g. asana")
     parser.add_argument("--settings", default=str(ROOT / "config" / "settings.yaml"))
+    parser.add_argument("--rulebook", help="rulebook path (default: picked from vendor.json)")
     args = parser.parse_args()
 
     print(f"Simulating {args.vendor} ...")
-    run = simulate(args.vendor, Path(args.settings).resolve())
+    run = simulate(args.vendor, Path(args.settings).resolve(), args.rulebook)
     print_summary(run, save_run(run))
 
 

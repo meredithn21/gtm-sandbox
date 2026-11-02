@@ -1,0 +1,50 @@
+# Intake template (rulebook v0.3, Section 6). Copy to data/vendors/<vendor>/intake.yaml after the
+# intake call. The vendor's vendor.json must also say "vertical": "healthcare" or "fintech".
+#
+# Privacy (rulebook Section 11.1): never write customer names, patient data, card data or personal
+# data here. Describe customers by role ("a multi-hospital health system"). This file goes into
+# prompts and reports.
+
+# Rules that do not apply to this vendor. Their slots are filled from the run set's fill_order.
+# Examples: c9_ai_and_customer_data (no AI features), h1_business_associate_agreement and
+# h2_hipaa_scope (no patient data), f1_pci_dss (never handles card data), f2_soc_1_type_ii.
+not_applicable: []
+
+# Tier changes for this vendor only. A reason from the intake call is required.
+tier_overrides: {}
+#  h3_hitrust:
+#    tier: knockout
+#    reason: "Two health systems required HITRUST before contracting."
+
+# Intake rules: requirements this vendor's own customers checked before signing that the rulebook
+# does not already cover. Two go in the run (the "intake" slots); keep at most four.
+# Same fields as the rulebook. Knockout and required rules need parts (keywords and a fixed step).
+rules: []
+#  - id: i1_ehr_integration
+#    code: I1
+#    name: EHR integration evidence
+#    stage: trust
+#    pack: intake
+#    tier: required
+#    applies_when: Always
+#    fix_owner: Product
+#    question: "Which EHR systems do you integrate with, and how?"
+#    evidence: "The named EHR platforms supported, the integration method, and public documentation"
+#    checklist:
+#      - "The named EHR platforms supported"
+#      - "The integration method (for example HL7 v2 or a FHIR API)"
+#      - "Public documentation"
+#    not_enough: "'Integrates with all major EHRs' with none named"
+#    parts:
+#      - id: ehr_named
+#        name: "EHR platforms named"
+#        keywords: ["ehr", "electronic health record"]
+#        step: "Name the EHR platforms you integrate with."
+#      - id: method
+#        name: "Integration method"
+#        keywords: ["hl7", "fhir", "api"]
+#        step: "Describe the integration method."
+#      - id: docs
+#        name: "Public documentation"
+#        keywords: ["documentation", "docs", "developer"]
+#        step: "Link public documentation for the integration."
