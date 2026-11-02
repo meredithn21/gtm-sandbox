@@ -1149,14 +1149,7 @@ function gateBody(g) {
           ${g.short ? `<div><span class="label">Where Vendors Fall Short</span><p>${esc(g.short)}</p></div>` : ""}`;
 }
 
-function gateCard(g) {
-  return `
-        <article class="rule-card gate-card">
-          <h4>${esc(g.name)}</h4>${gateBody(g)}
-        </article>`;
-}
-
-// Required gates: a native <details> per card, closed by default; the title is the toggle (keyboard and
+// Each gate is a native <details>, closed by default; the title is the toggle (keyboard and
 // screen-reader support come with the element), and the chevron turns when it opens.
 function gateAccordion(g) {
   return `
@@ -1167,16 +1160,40 @@ function gateAccordion(g) {
         </details>`;
 }
 
+// Gates with dealbreakers (knockout gates) first: the dealbreakers sit together in a mint "Dealbreakers"
+// box at the top of the left column. The other gates fill the right column from the top, in rulebook
+// order, and the rest follow under the box. Two independent columns, so opening a card only moves the
+// cards below it in its own column. Without dealbreakers it is the plain two-column accordion.
+function methodsCards(gates) {
+  const knock = gates.filter((g) => g.knockout);
+  if (!knock.length) return `<div class="methods-cards methods-acc">${gates.map(gateAccordion).join("")}</div>`;
+  const rest = gates.filter((g) => !g.knockout);
+  // Balance the closed columns: the box is about one card taller than its cards (label and padding).
+  const underBox = Math.max(0, Math.round((rest.length - knock.length - 1) / 2));
+  const right = rest.slice(0, rest.length - underBox);
+  const left = rest.slice(rest.length - underBox);
+  return `
+          <div class="methods-cols">
+            <div class="methods-col">
+              <div class="dealbreakers" role="group" aria-labelledby="dealbreakers-label">
+                <p class="dealbreakers-label" id="dealbreakers-label">Dealbreakers</p>
+                ${knock.map(gateAccordion).join("")}
+              </div>
+              ${left.map(gateAccordion).join("")}
+            </div>
+            <div class="methods-col">${right.map(gateAccordion).join("")}</div>
+          </div>`;
+}
+
 function methodsGroup(kind, gates, intro) {
   if (!gates.length) return "";
-  const accordion = kind === "must";  // the Required box is a two-column accordion; Preferred keeps its cards
   return `
       <section class="page-sec" aria-labelledby="m-${kind}">
         <h2 id="m-${kind}">${GROUP_LABELS[kind]} Gates</h2>
         <p class="sub">${esc(intro)}</p>
         <div class="group group-${kind} methods-group">
           <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${gates.length} ${gates.length === 1 ? "gate" : "gates"}</span></div>
-          <div class="methods-cards${accordion ? " methods-acc" : ""}">${gates.map(accordion ? gateAccordion : gateCard).join("")}</div>
+          ${methodsCards(gates)}
         </div>
       </section>`;
 }
