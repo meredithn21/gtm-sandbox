@@ -7,6 +7,6 @@ seller:
   model: null
 
 temperature: 0.0   # applied by the API providers only; the CLIs don't expose it
-max_rounds: 6
+max_rounds: 15   # rulebook v0.3 runs up to 15 rules per vendor; the baseline has 5
 top_k: 3
 repeats: 3

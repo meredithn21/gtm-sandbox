@@ -6,7 +6,8 @@
   // Title Case for labels (BRAND.md): major words capitalized, short articles, conjunctions and
   // prepositions lowercase unless first or last, both parts of hyphenated words, AI/PDF/ID kept.
   const SMALL_WORDS = new Set(["a", "an", "the", "and", "or", "but", "nor", "of", "in", "on", "to", "by", "for", "at", "as", "vs"]);
-  const KEEP_CAPS = new Set(["AI", "PDF", "ID", "URL"]);
+  // Acronyms in rule names (rulebook v0.3: "F2 SOC 1 Type II", "H1 Business Associate Agreement").
+  const KEEP_CAPS = new Set(["AI", "PDF", "ID", "URL", "SOC", "II", "PCI", "DSS", "HIPAA", "HITRUST", "BAA", "SLA", "API", "EHR"]);
   function titleCase(text) {
     const words = String(text || "").split(/(\s+)/);
     const total = words.filter((w) => w.trim()).length;
@@ -66,19 +67,28 @@
     return { key: "not-met", icon: "✕", label: "Not Met" };
   }
 
-  // The required gate that decided a rejection: the first one not met, in rulebook order.
+  // A rule decides a rejection when it is a knockout. Runs saved before tiers have no knockout
+  // field, and there every must-have was a knockout.
+  const isKnockout = (r) => (r.knockout === undefined ? Boolean(r.must_have) : Boolean(r.knockout));
+
+  // The gate that decided a rejection: the first knockout not met, in run order.
   function decidingRule(report) {
     if (report.verdict.decision !== "rejected") return null;
-    return report.rules.find((r) => r.must_have && !r.met) || null;
+    return report.rules.find((r) => isKnockout(r) && !r.met) || null;
   }
 
+  // shortlisted_with_gaps (rulebook v0.3): every knockout met, a required rule not met.
   function verdictLabel(decision) {
-    return decision === "shortlisted" ? "Passes" : "Does Not Pass";
+    if (decision === "shortlisted") return "Passes";
+    if (decision === "shortlisted_with_gaps") return "Passes With Gaps";
+    return "Does Not Pass";
   }
 
   // The large word in the Overview's verdict box (chips elsewhere keep verdictLabel).
   function verdictWord(decision) {
-    return decision === "shortlisted" ? "Passes" : "Not Met";
+    if (decision === "shortlisted") return "Passes";
+    if (decision === "shortlisted_with_gaps") return "Passes With Gaps";
+    return "Not Met";
   }
 
   function quoteCounts(rules) {
@@ -93,12 +103,17 @@
       return "The run is incomplete: an agent reply was missing, so the vendor can't pass.";
     }
     const rule = decidingRule(report);
+    if (!rule && report.verdict.decision === "shortlisted_with_gaps") {
+      const gaps = report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met);
+      return `The buyer found every knockout gate met, but ${gaps.length} required ${gaps.length === 1 ? "gate is" : "gates are"} not: ${gaps.map((r) => ruleName(r.rule_id)).join(", ")}.`;
+    }
     if (!rule) return "The buyer found every required gate met, each backed by a quote verified on the vendor's page.";
     const name = ruleName(rule.rule_id).toLowerCase();
     const why = rule.verdict === "pass"
       ? "the buyer accepted it, but none of the seller's quotes could be found on the cited page."
       : (rule.buyer_reason || rule.error || "no reason was recorded.");
-    return `The buyer rejected this vendor on ${name}, a required gate: ${why}`;
+    const kind = rule.knockout === undefined ? "a required gate" : "a knockout gate";
+    return `The buyer rejected this vendor on ${name}, ${kind}: ${why}`;
   }
 
   // Required gates met and rules met for a run listed in index.json.
@@ -145,6 +160,11 @@
       return { chip: { key: "not-met", label: "Run Incomplete" }, sentence: decidingSentence(report) };
     }
     const rule = decidingRule(report);
+    if (!rule && report.verdict.decision === "shortlisted_with_gaps") {
+      const gaps = report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met).map((r) => ruleName(r.rule_id));
+      return { chip: { key: "partial", label: "Every Knockout Gate Met" },
+               sentence: `Gaps to fix: ${gaps.join(", ")}.` };
+    }
     if (!rule) return { chip: { key: "met", label: "Every Required Gate Met" }, sentence: "Each required gate is backed by a verified quote." };
     return { chip: { key: "not-met", label: "Failed a Required Gate" }, sentence: `Deciding rule: ${ruleName(rule.rule_id)}.` };
   }
@@ -168,9 +188,10 @@
       .map((run) => {
         const c = runCounts(run);
         return { vendor: run.vendor, folder: run.vendor_folder, run_id: run.run_id,
-                 passes: run.decision === "shortlisted", mustMet: c.mustMet, met: c.met };
+                 passes: run.decision === "shortlisted", mustMet: c.mustMet, met: c.met,
+                 standing: run.decision === "shortlisted" ? 2 : run.decision === "shortlisted_with_gaps" ? 1 : 0 };
       });
-    const key = (e) => [e.passes ? 1 : 0, e.mustMet, e.met];
+    const key = (e) => [e.standing, e.mustMet, e.met];
     const better = (a, b) => { const ka = key(a), kb = key(b); for (let i = 0; i < 3; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i]; return 0; };
     entries.sort(better);
     entries.forEach((e, i) => {
@@ -178,6 +199,31 @@
     });
     entries.forEach((e) => { e.tied = entries.filter((x) => x.rank === e.rank).length > 1; });
     return { ranked: entries.length >= 2, total: entries.length, entries };
+  }
+
+  // Vendors are only compared on the same rulebook. This narrows index.json to one rulebook:
+  // its runs, the vendors tested on it (by run or by default), and its rules as table columns.
+  // Older index files have no rulebooks; they are returned unchanged.
+  function scopeIndex(index, rulebook) {
+    if (!rulebook || !index.rulebooks || !index.rulebooks[rulebook]) return index;
+    const runs = (index.runs || []).filter((r) => (r.rulebook || null) === rulebook);
+    const tested = new Set(runs.map((r) => r.vendor_folder));
+    const vendors = (index.vendors || []).filter((v) => tested.has(v.folder) || v.rulebook === rulebook);
+    return { ...index, runs, vendors, rules: index.rulebooks[rulebook] };
+  }
+
+  // The Methods page: the rules of the rulebook it explains (index.methods_rulebook), split into the
+  // Required and Preferred containers in rulebook order. Each rule carries its front-facing copy
+  // ("methods": headline, looks, short, note); a rule without copy falls back to its question.
+  function methodsModel(index) {
+    const rules = (index.rulebooks && index.rulebooks[index.methods_rulebook]) || index.rules || [];
+    const card = (r) => {
+      const copy = r.methods || {};
+      return { id: r.id, name: r.name ? titleCase(r.name) : ruleName(r.id), knockout: Boolean(r.knockout),
+               headline: copy.headline || r.question, looks: copy.looks || [], short: copy.short || null,
+               note: copy.note || null };
+    };
+    return { must: rules.filter((r) => r.must_have).map(card), nice: rules.filter((r) => !r.must_have).map(card) };
   }
 
   // Competition table order: ranked vendors by rank, then vendors with no qualifying run (not run yet,
@@ -287,7 +333,7 @@
   }
 
   const api = {
-    GROUP_LABELS, GATE_ORDER, byGateOrder, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
+    GROUP_LABELS, GATE_ORDER, byGateOrder, isKnockout, scopeIndex, methodsModel, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
     SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
   };
   root.Dash = api;

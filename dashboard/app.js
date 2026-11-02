@@ -3,7 +3,7 @@
 // Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
 const {
-  GROUP_LABELS, GATE_ORDER, byGateOrder, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
+  GROUP_LABELS, GATE_ORDER, byGateOrder, scopeIndex, methodsModel, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
   SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
 } = window.Dash;
 
@@ -55,8 +55,13 @@ function statusChip(rule) {
   const s = ruleStatus(rule);
   return chip(s.key, STATUS_ICON[s.key], s.label);
 }
-const verdictChip = (decision) => decision === "shortlisted"
-  ? chip("met", "check", verdictLabel(decision)) : chip("not-met", "x", verdictLabel(decision));
+// "Passes With Gaps" (rulebook v0.3) uses the amber Partial style: every knockout met, a required gate not.
+const verdictChip = (decision) => decision === "shortlisted" ? chip("met", "check", verdictLabel(decision))
+  : decision === "shortlisted_with_gaps" ? chip("partial", "half", verdictLabel(decision))
+  : chip("not-met", "x", verdictLabel(decision));
+// Vendors are ranked and compared only against vendors run on the same rulebook as this report.
+const rulebookOf = (runId) => INDEX.runs.find((x) => x.run_id === runId)?.rulebook || null;
+const scopedIndex = (runId) => scopeIndex(INDEX, rulebookOf(runId));
 const decidingFlag = `<span class="tag tag-fail">${icon("flag")}Deciding Factor</span>`;
 
 // Browser storage can be missing or blocked (private windows, cleared data), so every access is guarded.
@@ -104,7 +109,7 @@ function contextBlock(r, animate) {
 
 // Verdict and ranking: two Midnight Ink panels side by side (Verdict left, 2:1), each titled above its box.
 function rankPanel(r, animate) {
-  const rank = rankVendors(INDEX);
+  const rank = rankVendors(scopedIndex(r.run_id));
   const me = rank.ranked ? rank.entries.find((e) => e.folder === r.vendor_folder) : null;
   let big, line;
   if (!rank.ranked) { big = "Not Ranked"; line = "Run at least 2 vendors to compare."; }
@@ -823,10 +828,12 @@ function renderHistory() {
 // ---------- Competition (on Friction Findings, under Insights): one row per vendor, sorted by rank ----------
 
 function competitionSection() {
-  const rows = standings(INDEX);
+  const scope = scopedIndex(currentRunId);
+  const rows = standings(scope);
   const ranked = rows.some((x) => x.rank !== null);
   const mine = INDEX.runs.find((x) => x.run_id === currentRunId)?.vendor_folder;  // the vendor this report is about
-  const rules = byGateOrder(INDEX.rules, (rule) => rule.id);
+  const rules = byGateOrder(scope.rules, (rule) => rule.id);
+  const practice = scope.vendors.filter((v) => v.role === "practice").map((v) => v.name);
   const head = rules.map((rule) => `<th scope="col" class="gate-col">${esc(ruleName(rule.id))}</th>`).join("");
   // Group row: one Required and one Preferred container over their gate columns.
   const span = (kind) => {
@@ -853,7 +860,7 @@ function competitionSection() {
   <section class="competition-section" id="sec-competition" aria-labelledby="h-competition">
     <div class="page-head">
       <h2 id="h-competition">Competition</h2>
-      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then required gates met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."} monday.com is a practice vendor and is never ranked.</p>
+      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then required gates met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."}${practice.length ? ` ${esc(practice.join(", "))} ${practice.length === 1 ? "is a practice vendor" : "are practice vendors"} and never ranked.` : ""}</p>
     </div>
     <div class="card"><div class="scroll-frame"><div class="scroll"><div class="compare-wrap"><table class="compare">
       <thead>
@@ -1129,93 +1136,54 @@ function renderSample() {
     </div>`;
 }
 
-// ---------- Methods: the gates and how they're rated; checked against config/buyer_manifest.yaml ----------
+// ---------- Methods: the gates and how they're rated ----------
+// The gates come from the rulebook the Methods page explains (index.json "methods_rulebook"), using
+// each rule's front-facing "methods" copy. Edit that copy in config/rulebooks/, not here.
 
-const GATE_COPY = {
-  data_handling: {
-    question: "Can a buyer tell what happens to their data?",
-    looks: [
-      "The regions or countries where customer data is stored, named in plain text on a public page.",
-      "How customers export their data, and in which formats.",
-      "How and when customer data is deleted, including on request and after cancellation.",
-    ],
-    short: "They document export and deletion but never say where the data lives. An agent can't assume a region, so the gate stays unmet.",
-  },
-  security_cert: {
-    question: "Is there independent proof that the vendor is secure?",
-    looks: [
-      "Each independent certification named in plain text, such as SOC 2 Type 2 or ISO 27001.",
-      "Where buyers can get the audit report, such as a trust-center page or a request form.",
-    ],
-    short: "They say \"enterprise-grade security\" without naming a certification, or they name one but never say where a buyer can get the report.",
-  },
-  pricing: {
-    question: "Can a buyer work out what it will cost?",
-    looks: [
-      "A published price per user or per seat, with the currency.",
-      "Billing terms next to the price: monthly or annual, and any minimum commitment.",
-      "Which plan fits a team of 50, including any seat limits or volume pricing.",
-    ],
-    short: "Pricing is \"contact sales\", or the plan details are published but a buyer can't tell what a team of 50 would pay.",
-  },
-  integration_docs: {
-    question: "Can a technical buyer see how this fits their stack?",
-    looks: ["Public documentation with specific, step-by-step instructions, or an API reference."],
-    short: "Documentation sits behind a login, or it names an API without specific steps for using it.",
-  },
-  uptime: {
-    question: "Will the product be available when the buyer needs it?",
-    looks: [
-      "A stated uptime percentage.",
-      "Which plans the commitment covers.",
-      "A service-level agreement (SLA) or a status page that backs it up.",
-    ],
-    short: "They state a percentage but don't say which plans it covers, or nothing backs it up with an SLA or a status page.",
-  },
-};
-
-function gateCard(id) {
-  const g = GATE_COPY[id];
+function gateCard(g) {
   return `
         <article class="rule-card gate-card">
-          <h4>${esc(ruleName(id))}</h4>
-          <div><span class="label">The Question</span><p>${esc(g.question)}</p></div>
-          <div><span class="label">What the Agent Looks For</span><ul class="gate-looks">${g.looks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-          <div><span class="label">Where Vendors Fall Short</span><p>${esc(g.short)}</p></div>
+          <h4>${esc(g.name)}</h4>
+          ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If this gate isn't met, the agent drops the vendor from the shortlist.</p>` : ""}
+          ${g.note ? `<p class="gate-note">${esc(g.note)}</p>` : ""}
+          <div><span class="label">The Question</span><p>${esc(g.headline)}</p></div>
+          ${g.looks.length ? `<div><span class="label">What the Agent Looks For</span><ul class="gate-looks">${g.looks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+          ${g.short ? `<div><span class="label">Where Vendors Fall Short</span><p>${esc(g.short)}</p></div>` : ""}
         </article>`;
 }
 
-function methodsGroup(kind, intro) {
-  const ids = GATE_ORDER[kind];
+function methodsGroup(kind, gates, intro) {
+  if (!gates.length) return "";
   return `
       <section class="page-sec" aria-labelledby="m-${kind}">
         <h2 id="m-${kind}">${GROUP_LABELS[kind]} Gates</h2>
         <p class="sub">${esc(intro)}</p>
         <div class="group group-${kind} methods-group">
-          <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${ids.length} gates</span></div>
-          <div class="methods-cards" style="--n:${ids.length}">${ids.map(gateCard).join("")}</div>
+          <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${gates.length} ${gates.length === 1 ? "gate" : "gates"}</span></div>
+          <div class="methods-cards">${gates.map(gateCard).join("")}</div>
         </div>
       </section>`;
 }
 
 function renderMethods() {
+  const gates = methodsModel(INDEX);
   app.innerHTML = `
     <div class="page methods">
       <h1>Methods</h1>
 
       <section class="page-sec" aria-labelledby="m-how">
         <h2 id="m-how">How the Gates Work</h2>
-        <p class="sub">A buyer's AI agent can only shortlist what it can verify. Vettro checks five things it looks for, called gates, and asks one question of each: does your public website prove it?</p>
+        <p class="sub">A buyer's AI agent can only shortlist what it can verify. Vettro checks the things a regulated buying team's agent looks for, called gates, and asks one question of each: does your public website prove it?</p>
         <ul class="tile-grid tile-grid-2">${[
-          ["The same five gates for every vendor.", "That keeps results comparable between vendors and between runs."],
-          ["Three Required, two Preferred.", "A vendor passes only when it clears every Required gate. Preferred gates add detail and break ties in the ranking."],
-          ["Proof must be on a public page.", "If the evidence isn't published where an agent can read it, the gate doesn't count, however good the product is."],
-          ["Every finding quotes your own site.", "Each quote is checked against the page it cites, and the report shows whether it was verified."],
+          ["Built for regulated buyers.", "Every report checks the same core gates, plus the healthcare or fintech gates that apply to you and up to two gates built from what your own customers checked before signing."],
+          ["Fit, then trust, then commercial.", "The agent works the way a buying team does: do you serve organizations like theirs, do you clear their security and compliance bar, then price and availability."],
+          ["Dealbreakers, Required and Preferred.", "Miss a dealbreaker and you're off the shortlist. Miss another Required gate and you stay on it with a gap to fix. Preferred gates add detail and break ties."],
+          ["Every finding quotes your own site.", "Proof counts only when it's on a public page an agent can read. Each quote is checked against the page it cites, and the report shows whether it was verified."],
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
 
-      ${methodsGroup("must", "Miss any one of these and the verdict is Not Met.")}
-      ${methodsGroup("nice", "These don't decide the verdict on their own. They show how much proof you offer beyond the basics, and they separate vendors who both pass the Required gates.")}
+      ${methodsGroup("must", gates.must, "Miss a dealbreaker and the verdict is Not Met. Miss any other Required gate and the verdict is Passes With Gaps.")}
+      ${methodsGroup("nice", gates.nice, "These don't decide the verdict on their own. They show how much proof you offer beyond the basics, and they separate vendors who both clear the Required gates.")}
 
       <section class="page-sec" aria-labelledby="m-ratings">
         <h2 id="m-ratings">What the Ratings Mean</h2>
@@ -1228,7 +1196,14 @@ function renderMethods() {
             <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>The evidence wasn't found, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
           </tbody>
         </table></div></div>
-        <p>A vendor passes only when all three Required gates are Met. When it doesn't, the verdict is Not Met and the report names the deciding rule, the first gate to fix.</p>
+        <div class="card"><div class="scroll"><table class="ratings">
+          <thead><tr><th scope="col">Verdict</th><th scope="col">When</th><th scope="col">What It Means for the Shortlist</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">${verdictChip("shortlisted")}</th><td>Every Required gate is Met.</td><td>The agent can shortlist you on the evidence it found.</td></tr>
+            <tr><th scope="row">${verdictChip("shortlisted_with_gaps")}</th><td>Every dealbreaker is Met, but another Required gate isn't.</td><td>You stay on the list, and the buyer will come back with questions. The report shows what to publish.</td></tr>
+            <tr><th scope="row">${verdictChip("rejected")}</th><td>A dealbreaker isn't Met.</td><td>The agent drops you. The report names the deciding rule, the first gate to fix.</td></tr>
+          </tbody>
+        </table></div></div>
         <p>When a Required gate falls short, the report lists one step for each missing part, up to three. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
       </section>
 
@@ -1237,6 +1212,7 @@ function renderMethods() {
         ${leadList([
           ["It's a simulation.", "Reports are marked simulated and text-only. They show whether the proof exists on your public pages, not what a particular buyer decided."],
           ["It reads public text.", "The agent works from the text of your public pages. A gate counts only when the proof is written there in plain words."],
+          ["It's not an audit.", "The report shows what your public pages say. It is not a security assessment, a compliance certification or legal advice."],
           ["Model notes are labeled.", "Each gate may carry a short buyer's note written by a model. It sits apart from the quoted evidence and is marked as model text."],
         ])}
       </section>

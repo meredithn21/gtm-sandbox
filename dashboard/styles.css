@@ -652,11 +652,13 @@ ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding:
 .lead-list li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--vt-deep-teal); }
 .methods-group { grid-template-rows: auto; }
 .methods-cards { display: grid; gap: 12px; }
-@media (min-width: 1024px) { .methods-cards { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+@media (min-width: 600px) { .methods-cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } }
 .gate-card { gap: 14px; }
 .gate-card h4 { font: 700 20px/28px var(--vt-font-text); }
 .gate-card .label { margin-bottom: 4px; }
 .gate-card p { margin: 0; }
+.gate-card .gate-flag, .gate-card .gate-note { font: 400 15px/23px var(--vt-font-text); }
+.gate-card .gate-note { color: var(--vt-slate); }
 .gate-looks { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 table.ratings th[scope="row"] { width: 1%; white-space: nowrap; }
 table.ratings td { min-width: 180px; }

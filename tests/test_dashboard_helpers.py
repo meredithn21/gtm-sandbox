@@ -332,5 +332,64 @@ class Ranking(unittest.TestCase):
                          ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "101st", "111th"])
 
 
+
+class RulebookV03(unittest.TestCase):
+    """Tiers, the with-gaps verdict and rulebook scoping (rulebook v0.3)."""
+
+    def test_rule_names_keep_acronyms(self):
+        names = run_js('["f2_soc_1_type_ii", "h1_business_associate_agreement", "c9_ai_and_customer_data", "h2_hipaa_scope"].map(D.ruleName)')
+        self.assertEqual(names, ["F2 SOC 1 Type II", "H1 Business Associate Agreement", "C9 AI and Customer Data", "H2 HIPAA Scope"])
+
+    def test_with_gaps_verdict_words(self):
+        self.assertEqual(run_js('[D.verdictWord("shortlisted_with_gaps"), D.verdictLabel("shortlisted_with_gaps")]'),
+                         ["Passes With Gaps", "Passes With Gaps"])
+
+    def test_deciding_rule_is_the_first_knockout_not_met(self):
+        report = {"verdict": {"decision": "rejected", "complete": True}, "rules": [
+            {"rule_id": "c4_data_handling", "must_have": True, "knockout": False, "met": False, "verdict": "partial"},
+            {"rule_id": "h1_business_associate_agreement", "must_have": True, "knockout": True, "met": False,
+             "verdict": "fail", "buyer_reason": "No BAA statement."}]}
+        got = run_js(f"[D.decidingRule({json.dumps(report)}).rule_id, D.decidingSentence({json.dumps(report)})]")
+        self.assertEqual(got[0], "h1_business_associate_agreement")
+        self.assertIn("a knockout gate", got[1])
+
+    def test_with_gaps_sentence_names_the_gaps(self):
+        report = {"verdict": {"decision": "shortlisted_with_gaps", "complete": True}, "rules": [
+            {"rule_id": "c3_security_audit", "must_have": True, "knockout": True, "met": True, "verdict": "pass"},
+            {"rule_id": "c5_encryption", "must_have": True, "knockout": False, "met": False, "verdict": "partial"}]}
+        self.assertIn("C5 Encryption", run_js(f"D.decidingSentence({json.dumps(report)})"))
+        self.assertEqual(run_js(f"D.verdictSummary({json.dumps(report)}).sentence"), "Gaps to fix: C5 Encryption.")
+
+    def test_scope_index_keeps_one_rulebook(self):
+        index = {"rules": [{"id": "pricing"}],
+                 "rulebooks": {"base.yaml": [{"id": "pricing"}], "reg.yaml": [{"id": "c1_vertical_fit"}]},
+                 "vendors": [{"folder": "asana", "rulebook": "base.yaml"}, {"folder": "acme", "rulebook": "reg.yaml"}],
+                 "runs": [{"run_id": "1", "vendor_folder": "asana", "rulebook": "base.yaml", "rules": {}},
+                          {"run_id": "2", "vendor_folder": "acme", "rulebook": "reg.yaml", "rules": {}}]}
+        got = run_js(f'(() => {{ const s = D.scopeIndex({json.dumps(index)}, "reg.yaml"); '
+                     f'return [s.runs.map((r) => r.run_id), s.vendors.map((v) => v.folder), s.rules.map((r) => r.id)]; }})()')
+        self.assertEqual(got, [["2"], ["acme"], ["c1_vertical_fit"]])
+
+    def test_ranking_puts_with_gaps_between_passes_and_rejected(self):
+        index = {"vendors": [{"folder": f, "role": "test"} for f in "abc"], "runs": [
+            {"run_id": "a1", "vendor": "A", "vendor_folder": "a", "decision": "rejected", "rules": {"x": {"must_have": True, "met": True, "verdict": "pass"}}},
+            {"run_id": "b1", "vendor": "B", "vendor_folder": "b", "decision": "shortlisted_with_gaps", "rules": {"x": {"must_have": True, "met": False, "verdict": "partial"}}},
+            {"run_id": "c1", "vendor": "C", "vendor_folder": "c", "decision": "shortlisted", "rules": {"x": {"must_have": True, "met": True, "verdict": "pass"}}}]}
+        self.assertEqual(run_js(f"D.rankVendors({json.dumps(index)}).entries.map((e) => e.folder)"), ["c", "b", "a"])
+
+
+class MethodsPage(unittest.TestCase):
+    def test_methods_model_uses_the_methods_rulebook_and_its_copy(self):
+        index = {"rules": [{"id": "pricing", "must_have": True}], "methods_rulebook": "reg.yaml", "rulebooks": {"reg.yaml": [
+            {"id": "h1_business_associate_agreement", "name": "Business associate agreement", "must_have": True, "knockout": True,
+             "question": "Will you sign a BAA?", "methods": {"headline": "Will you sign a business associate agreement?",
+                                                            "looks": ["A plain statement."], "short": "No BAA.", "note": "Healthcare only."}},
+            {"id": "c13_uptime", "name": "Uptime", "must_have": False, "knockout": False, "question": "What uptime?"}]}}
+        m = run_js(f"D.methodsModel({json.dumps(index)})")
+        self.assertEqual([g["name"] for g in m["must"]], ["Business Associate Agreement"])
+        self.assertTrue(m["must"][0]["knockout"])
+        self.assertEqual(m["must"][0]["headline"], "Will you sign a business associate agreement?")
+        self.assertEqual(m["nice"][0]["headline"], "What uptime?")  # no copy: falls back to the question
+
 if __name__ == "__main__":
     unittest.main()
