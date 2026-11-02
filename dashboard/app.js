@@ -1140,27 +1140,43 @@ function renderSample() {
 // The gates come from the rulebook the Methods page explains (index.json "methods_rulebook"), using
 // each rule's front-facing "methods" copy. Edit that copy in config/rulebooks/, not here.
 
-function gateCard(g) {
+function gateBody(g) {
   return `
-        <article class="rule-card gate-card">
-          <h4>${esc(g.name)}</h4>
           ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If this gate isn't met, the agent drops the vendor from the shortlist.</p>` : ""}
           ${g.note ? `<p class="gate-note">${esc(g.note)}</p>` : ""}
           <div><span class="label">The Question</span><p>${esc(g.headline)}</p></div>
           ${g.looks.length ? `<div><span class="label">What the Agent Looks For</span><ul class="gate-looks">${g.looks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
-          ${g.short ? `<div><span class="label">Where Vendors Fall Short</span><p>${esc(g.short)}</p></div>` : ""}
+          ${g.short ? `<div><span class="label">Where Vendors Fall Short</span><p>${esc(g.short)}</p></div>` : ""}`;
+}
+
+function gateCard(g) {
+  return `
+        <article class="rule-card gate-card">
+          <h4>${esc(g.name)}</h4>${gateBody(g)}
         </article>`;
+}
+
+// Required gates: a native <details> per card, closed by default; the title is the toggle (keyboard and
+// screen-reader support come with the element), and the chevron turns when it opens.
+function gateAccordion(g) {
+  return `
+        <details class="rule-card gate-card gate-acc">
+          <summary class="gate-acc-head"><h4>${esc(g.name)}</h4><span class="chev" aria-hidden="true"></span></summary>
+          <div class="gate-acc-body">${gateBody(g)}
+          </div>
+        </details>`;
 }
 
 function methodsGroup(kind, gates, intro) {
   if (!gates.length) return "";
+  const accordion = kind === "must";  // the Required box is a two-column accordion; Preferred keeps its cards
   return `
       <section class="page-sec" aria-labelledby="m-${kind}">
         <h2 id="m-${kind}">${GROUP_LABELS[kind]} Gates</h2>
         <p class="sub">${esc(intro)}</p>
         <div class="group group-${kind} methods-group">
           <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${gates.length} ${gates.length === 1 ? "gate" : "gates"}</span></div>
-          <div class="methods-cards">${gates.map(gateCard).join("")}</div>
+          <div class="methods-cards${accordion ? " methods-acc" : ""}">${gates.map(accordion ? gateAccordion : gateCard).join("")}</div>
         </div>
       </section>`;
 }
