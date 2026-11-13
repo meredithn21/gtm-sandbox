@@ -5,6 +5,8 @@ for each. A part is present when a verified quote contains one of its keywords; 
 part of an unmet gate gets its step, at most three per gate. No model writes or picks a step.
 Parts come from the rulebook file the run used (config/rulebooks/), read fresh, plus the vendor's
 intake rules; runs saved before rulebooks were versioned used baseline v0.1.
+A missing part whose keywords appear on a collected page the seller wasn't given is a possible
+retrieval gap: its step is held for a page check instead of shown (src/status.py; U3).
 Every step starts as "Draft, needs marketer approval"; the dashboard records the marketer's
 Approve / Reject / Edit decision per step and exports it as review_log.json.
 
@@ -87,25 +89,48 @@ def gate_steps(rule_id: str, met: bool, verdict: str | None, parts: list[dict], 
             for s in steps[:MAX_STEPS]]
 
 
-def build_steps(run: dict, parts: dict[str, list[dict]] | None = None) -> list[dict]:
+def verified_quotes(round_: dict) -> list[str]:
+    return [q["text"] for q in (round_.get("quote_check") or {}).get("quotes", []) if q.get("verified")]
+
+
+def round_gaps(round_: dict, rule_parts: list[dict], passages) -> dict[str, list[str]]:
+    """Missing parts of an unmet rule that may sit in a passage the seller wasn't given."""
+    from src.score import rule_met
+    from src.status import retrieval_gaps
+
+    if rule_met(round_) or round_.get("verdict") is None:
+        return {}
+    surfaced = [p["id"] for p in round_.get("passages", [])]
+    return retrieval_gaps(missing_parts(rule_parts, verified_quotes(round_)), surfaced, passages)
+
+
+def build_steps(run: dict, parts: dict[str, list[dict]] | None = None, passages=None) -> list[dict]:
     """One block per gate in the Required group (knockout and required tiers), in run order.
-    Preferred rules get no steps. Each gate and step carries the rule's fix owner."""
+    Preferred rules get no steps. Each gate and step carries the rule's fix owner. Steps for parts
+    that may not have been retrieved go in held_steps, not steps. passages: every passage of the
+    vendor (loaded from the vendor folder when not given; without them nothing is held)."""
     from src.score import is_knockout, rule_met
+    from src.status import HOLD_REASON, load_passages_for
 
     parts = parts_for_run(run) if parts is None else parts
+    passages = load_passages_for(run) if passages is None else passages
     rule_info = {r["id"]: r for r in run.get("rules") or [] if isinstance(r, dict) and r.get("id")}
     gates = []
     for r in run["rounds"]:
         if not r["must_have"]:
             continue
-        check = r.get("quote_check") or {}
-        verified = [q["text"] for q in check.get("quotes", []) if q.get("verified")]
+        verified = verified_quotes(r)
         met = rule_met(r)
         rule_parts = parts.get(r["rule_id"], [])
         owner = rule_info.get(r["rule_id"], {}).get("fix_owner")
-        steps = gate_steps(r["rule_id"], met, r.get("verdict"), rule_parts, verified)
-        for step in steps:
+        gaps = round_gaps(r, rule_parts, passages)
+        steps, held = [], []
+        for step in gate_steps(r["rule_id"], met, r.get("verdict"), rule_parts, verified):
             step["owner"] = owner
+            if step["part"] in gaps:
+                held.append({**step, "hold_reason": HOLD_REASON, "passages": gaps[step["part"]]})
+            else:
+                steps.append(step)
         gates.append({
             "id": f"gate-{r['rule_id']}",
             "rule_id": r["rule_id"],
@@ -117,6 +142,7 @@ def build_steps(run: dict, parts: dict[str, list[dict]] | None = None) -> list[d
             "parts": [{"id": p["id"], "name": p["name"]} for p in rule_parts],
             "missing_parts": [p["id"] for p in missing_parts(rule_parts, verified)],
             "steps": steps,
+            "held_steps": held,
             # Context for the reviewer only; it is model text and never part of a step.
             "buyer_reason": (((r.get("buyer") or {}).get("reply")) or {}).get("reason"),
         })
@@ -125,6 +151,24 @@ def build_steps(run: dict, parts: dict[str, list[dict]] | None = None) -> list[d
 
 def step_count(gates: list[dict]) -> int:
     return sum(len(g["steps"]) for g in gates)
+
+
+def held_count(gates: list[dict]) -> int:
+    return sum(len(g.get("held_steps") or []) for g in gates)
+
+
+def _vendor_json(run: dict) -> dict:
+    from src.ingest import VENDORS_DIR
+
+    path = VENDORS_DIR / str(run.get("vendor_folder")) / "vendor.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def _rulebook_file(run: dict) -> dict:
+    import yaml
+
+    path = ROOT / rulebook_path(run)
+    return (yaml.safe_load(path.read_text()) or {}) if path.exists() else {}
 
 
 def _model(round_: dict, role: str, settings: dict) -> str:
@@ -136,9 +180,15 @@ def _model(round_: dict, role: str, settings: dict) -> str:
 def build_report(run: dict, vendor_meta: dict) -> dict:
     """Everything the dashboard shows for one run, in one file."""
     from src.score import is_knockout, score_run
+    from src.status import labels_for, load_passages_for, rule_status, uncollected_pages
 
     scores = run.get("scores") or score_run(run)
-    gates = build_steps(run)  # always from the current rulebook, so old runs get the same step rules
+    passages = load_passages_for(run)
+    parts = parts_for_run(run)
+    book = _rulebook_file(run)
+    labels = labels_for(book)
+    vendor_json = _vendor_json(run)
+    gates = build_steps(run, parts, passages)  # always from the current rulebook, so old runs get the same step rules
     rules = {r["id"]: r for r in run["rules"]}
     rounds = run["rounds"]
     calls = [c for r in rounds for role in ("seller", "buyer") if r.get(role) for c in r[role]["calls"]]
@@ -151,6 +201,10 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
         buyer = ((r.get("buyer") or {}).get("reply")) or {}
         check = r.get("quote_check") or {}
         info = rules[r["rule_id"]]
+        met = next(s["met"] for s in scores["rules"] if s["rule_id"] == r["rule_id"])
+        gaps = round_gaps(r, parts.get(r["rule_id"], []), passages)
+        uncollected = uncollected_pages(info, vendor_json, book.get("context_only") or [])
+        status = rule_status(r, met, gaps, uncollected)
         rule_rows.append({
             "round": r["round"],
             "rule_id": r["rule_id"],
@@ -167,7 +221,11 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
             "knockout": is_knockout(r),
             "gated": bool(r.get("gated")),
             "verdict": r.get("verdict"),
-            "met": next(s["met"] for s in scores["rules"] if s["rule_id"] == r["rule_id"]),
+            "met": met,
+            "status": status,
+            "status_label": labels.get(status),
+            "retrieval_gaps": gaps,
+            "uncollected_pages": uncollected,
             "published": seller.get("published"),
             "answer": seller.get("answer"),
             "quotes": check.get("quotes", []),
@@ -206,7 +264,8 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
         "review_burden": {
             "unverified_replies": scores["review_items"],
             "steps": step_count(gates),
-            "total": scores["review_items"] + step_count(gates),
+            "held_steps": held_count(gates),
+            "total": scores["review_items"] + step_count(gates) + held_count(gates),
         },
         "run_details": {
             "calls": len(calls),

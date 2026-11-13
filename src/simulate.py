@@ -64,6 +64,9 @@ def simulate(vendor: str, settings_path: Path, rulebook: Path | str | None = Non
             "tier": rule["tier"],
             "question": rule["question"],
             "passages": [{"id": p.id, "source": p.source, "text": p.text} for p in found],
+            # Which saved pages were searched and which the seller's passages came from.
+            "retrieval": {"pages_searched": sorted(loaded["pages"]),
+                          "surfaced_pages": sorted({p.source for p in found})},
             "seller": seller,
             "quote_check": quote_check,
             "buyer": buyer,
@@ -102,7 +105,7 @@ def simulate(vendor: str, settings_path: Path, rulebook: Path | str | None = Non
             "buyer_passes_overruled": [r["rule_id"] for r in rounds if r["buyer_pass_overruled"]],
         },
         "scores": scores,
-        "improvements": build_steps({"rules": rules, "rounds": rounds}),
+        "improvements": build_steps({"rules": rules, "rounds": rounds, "vendor_folder": vendor}, passages=passages),
         "totals": {
             "calls": len(calls),
             "input_tokens": sum(c["input_tokens"] or 0 for c in calls),
