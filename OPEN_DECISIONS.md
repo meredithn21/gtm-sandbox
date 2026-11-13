@@ -46,7 +46,7 @@ To decide: which rules the mini-score runs ("the generic rules" could mean basel
 
 ## 6. Golden and normal split for the ten fintech vendors
 
-The test set is MX, Akoya, Teller, Method, Quiltt, Pinwheel, Argyle, Atomic, Truv and Rutter, all financial-data integration vendors. `data/test_cases.csv` still has G1–G5 and N1–N5 unnamed, with G4, G5, N4 and N5 marked "healthcare second" (rulebook: golden vendors sell into healthcare or financial services). To decide: which five are golden (labeled by two reviewers before any run), and whether the healthcare slots stay. The brief also asks to confirm each vendor has 50 to 2,000 staff.
+The test set is MX, Akoya, Teller, Method, Quiltt, Pinwheel, Argyle, Atomic, Truv and Rutter, all financial-data integration vendors. `data/test_cases.csv` still has G1–G5 and N1–N5 unnamed, with G4, G5, N4 and N5 marked "healthcare second" (rulebook: golden vendors sell into healthcare or financial services). Split randomly on Nov 13 (seed 20261113, recorded in `data/test_cases.csv`): golden G1–G5 are Akoya, Atomic, Pinwheel, Rutter and Truv; normal N1–N5 are Argyle, Method, MX, Quiltt and Teller. Golden vendors must not be run until both reviewers have labeled them. Still to decide: whether healthcare vendors are added later (the rulebook's golden set allows either vertical; all ten here are fintech). The brief also asks to confirm each vendor has 50 to 2,000 staff.
 
 ## Also found while matching the two documents
 

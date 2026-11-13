@@ -4,7 +4,8 @@
   "date_collected": "2026-11-13",
   "role": "test",
   "vertical": "fintech",
-  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Golden or normal not decided yet.",
+  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Test set: normal (spot-checked by one reviewer after the run).",
+  "test_set": "normal",
   "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (76 hidden text blocks dropped across pages). Same method for every vendor in this set.",
   "pages": {
     "customer_stories.md": {
