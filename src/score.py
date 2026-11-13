@@ -7,13 +7,17 @@ A rule is "met" only if the buyer said "pass" AND at least one quote was verifie
 Coverage is met rules over all rules, with the Required group (knockout and required
 tiers, flagged must_have) and the Preferred group reported separately.
 
-Decision (rulebook v0.3 tiers):
-  rejected               the run is incomplete, or a knockout rule is not met ("partial" counts
-                         as not met). The buyer gives up at the first knockout not met.
-  shortlisted_with_gaps  every knockout is met, but a required rule is not.
+Decision (rulebook v0.3 tiers, Section 2):
+  rejected               the run is incomplete, or a knockout rule's Knockout piece is not Met.
+                         The buyer gives up at the first such knockout.
+  shortlisted_with_gaps  every Knockout piece is Met, but a knockout or required rule is not
+                         fully met (a knockout missing only its other pieces is Partial, a gap).
   shortlisted            every knockout and required rule is met.
-Rounds saved without a tier (baseline v0.1 runs) treat every must-have as a knockout,
-so their decisions are exactly what they were before tiers existed.
+The Knockout piece is Met when the rule is met, or when the buyer said pass or partial, the
+evidence isn't gated, and a verified quote contains one of the piece's knockout keywords
+(the rule's knockout_keywords, else its knockout part's keywords). Rules with no knockout_part,
+and runs saved without rules or tiers (baseline v0.1), use the whole rule as before, so their
+decisions are exactly what they were.
 
 Usage (score a saved run):  python -m src.score runs/<run_id>.json
 """
@@ -31,6 +35,24 @@ def rule_met(round_: dict) -> bool:
 
 def is_knockout(round_: dict) -> bool:
     return bool(round_.get("knockout", round_.get("must_have")))
+
+
+def knockout_piece_met(round_: dict, rule: dict | None) -> bool:
+    """Whether a knockout rule's Knockout piece is Met (rulebook Section 2). Without a knockout_part
+    on the rule, the whole rule decides, as before."""
+    from src.report import _has_keyword
+
+    if rule_met(round_):
+        return True
+    part_id = (rule or {}).get("knockout_part")
+    if not part_id:
+        return False
+    if round_.get("verdict") not in ("pass", "partial") or round_.get("gated"):
+        return False  # rulebook: a Gated knockout that isn't met counts its Knockout piece as not Met
+    part = next((p for p in rule.get("parts") or [] if p["id"] == part_id), {})
+    keywords = rule.get("knockout_keywords") or part.get("keywords") or []
+    quotes = [q["text"] for q in (round_.get("quote_check") or {}).get("quotes", []) if q.get("verified")]
+    return any(_has_keyword(q, k) for q in quotes for k in keywords)
 
 
 def _coverage(rounds: list[dict]) -> dict:
@@ -57,12 +79,14 @@ def density_score(pages: dict[str, str] | None = None) -> dict:
 
 def score_run(run: dict, pages: dict[str, str] | None = None) -> dict:
     rounds = run["rounds"]
+    rules = {r["id"]: r for r in run.get("rules") or [] if isinstance(r, dict) and r.get("id")}
     must = [r for r in rounds if r["must_have"]]
     nice = [r for r in rounds if not r["must_have"]]
     knockouts = [r for r in rounds if is_knockout(r)]
+    piece = {r["rule_id"]: knockout_piece_met(r, rules.get(r["rule_id"])) for r in knockouts}
     complete = all(r.get("verdict") is not None for r in rounds)
-    gave_up_round = next((r["round"] for r in knockouts if not rule_met(r)), None)
-    gaps = [r["rule_id"] for r in must if not is_knockout(r) and not rule_met(r)]
+    gave_up_round = next((r["round"] for r in knockouts if not piece[r["rule_id"]]), None)
+    gaps = [r["rule_id"] for r in must if not rule_met(r) and (not is_knockout(r) or piece[r["rule_id"]])]
     if not complete or gave_up_round is not None:
         decision = "rejected"
     elif gaps:
@@ -78,7 +102,8 @@ def score_run(run: dict, pages: dict[str, str] | None = None) -> dict:
         "knockout_coverage": _coverage(knockouts),
         "rules": [
             {"round": r["round"], "rule_id": r["rule_id"], "must_have": r["must_have"],
-             "knockout": is_knockout(r), "verdict": r.get("verdict"), "met": rule_met(r)}
+             "knockout": is_knockout(r), "verdict": r.get("verdict"), "met": rule_met(r),
+             "knockout_piece_met": piece.get(r["rule_id"])}
             for r in rounds
         ],
         "verdict_counts": {

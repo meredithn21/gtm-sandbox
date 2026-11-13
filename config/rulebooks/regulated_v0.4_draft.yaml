@@ -219,6 +219,7 @@ rules:
     framework: "SOC 2 (AICPA Trust Services Criteria); CAIQ audit and assurance; SIG independent assessments (verify)."
     pages: ["trust_center", "compliance"]
     knockout_part: named_audit   # the piece that disqualifies when not Met
+    knockout_keywords: ["type ii", "type 2", "iso 27001", "iso/iec 27001"]   # a SOC 2 Type I alone doesn't meet it
     parts:
       - id: named_audit
         name: "Audit named with its type"
@@ -732,6 +733,7 @@ rules:
     framework: "PCI DSS v4.0.1 (verify)."
     pages: ["pci", "compliance", "trust_center"]
     knockout_part: pci_scope   # the piece that disqualifies when not Met
+    knockout_keywords: ["service provider", "level 1", "level 2"]   # "PCI compliant" alone doesn't meet it
     tier_note: "Knockout when it applies"
     notes:
       - "If intake confirms that the vendor passes card data straight to a processor and never handles it, F1 is Not applicable. The report recommends saying so publicly and naming the processor. This is a note, not a fix step."

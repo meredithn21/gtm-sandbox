@@ -222,6 +222,7 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
             "gated": bool(r.get("gated")),
             "verdict": r.get("verdict"),
             "met": met,
+            "knockout_piece_met": next(s.get("knockout_piece_met") for s in scores["rules"] if s["rule_id"] == r["rule_id"]),
             "status": status,
             "status_label": labels.get(status),
             "retrieval_gaps": gaps,
@@ -255,8 +256,9 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
                                                "must_have_coverage", "nice_to_have_coverage", "knockout_coverage", "gaps")},
         "rules": rule_rows,
         "rule_order": [row["rule_id"] for row in rule_rows],
-        "disqualifications": [row for row in rule_rows if row["knockout"] and not row["met"]],
-        "gaps": [row for row in rule_rows if row["must_have"] and not row["knockout"] and not row["met"]],
+        "disqualifications": [row for row in rule_rows if row["knockout"] and not row["met"]
+                              and row["knockout_piece_met"] is not True],
+        "gaps": [row for row in rule_rows if row["rule_id"] in (scores.get("gaps") or [])],
         "retest_watchlist": [{"rule_id": row["rule_id"], "trigger": row["time_bound"]}
                              for row in rule_rows if row["time_bound"]],
         "density": scores["density"],
@@ -289,8 +291,14 @@ def _prepare(run: dict, pages: dict[str, str]) -> dict:
         if "quote_check" not in r:
             reply = (r.get("seller") or {}).get("reply")
             r["quote_check"] = check_reply(reply, pages) if reply else None
-    if not run.get("scores") or "knockout_coverage" not in run["scores"]:
-        run["scores"] = score_run(run, pages)  # same results; adds the fields tiers introduced
+    # The Knockout-piece fields come from the run's rulebook file, read fresh, so a saved run is
+    # decided by the current knockout rule; the agents' verdicts and quotes are never changed.
+    current = {r["id"]: r for r in (_rulebook_file(run).get("rules") or [])}
+    for rule in run.get("rules") or []:
+        for key in ("knockout_part", "knockout_keywords"):
+            if key in current.get(rule.get("id"), {}):
+                rule[key] = current[rule["id"]][key]
+    run["scores"] = score_run(run, pages)  # baseline runs (no knockout_part) score exactly as before
     return run
 
 

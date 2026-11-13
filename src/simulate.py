@@ -75,7 +75,7 @@ def simulate(vendor: str, settings_path: Path, rulebook: Path | str | None = Non
             "gated": bool(buyer and buyer["reply"] and buyer["reply"].get("gated")),
         })
 
-    scores = score_run({"rounds": rounds}, loaded["pages"])
+    scores = score_run({"rounds": rounds, "rules": rules}, loaded["pages"])
     checks = [r["quote_check"] for r in rounds if r["quote_check"]]
     calls = [c for r in rounds for agent in (r["seller"], r["buyer"]) if agent for c in agent["calls"]]
 
