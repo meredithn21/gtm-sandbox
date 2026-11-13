@@ -1,0 +1,12 @@
+# Intake for argyle (DRAFT, Nov 13 2026). Written from the vendor's public pages, not from an intake
+# call: confirm every line at intake before the first scored run (rulebook Section 6). Applicability
+# comes from intake answers; the quotes below only explain the draft. Template: docs/intake_template.yaml.
+# Only F1 and F2 were assessed. C9 (AI and customer data) and intake rules I1-I2 are not decided here.
+#
+# F1 applies. trust_center.md lists "PCI DSS 4.0.1", "PCI-DSS v4.0.1 SAQ D Service Provider r2 (2026)" and "Credit card information" among data handled.
+# F2 not applicable (draft). The pages describe reading payroll, income and employment data for verification; none says Argyle moves money or runs payroll for its customers.
+
+status: draft   # not confirmed at intake
+not_applicable: [f2_soc_1_type_ii]
+tier_overrides: {}
+rules: []

@@ -1,0 +1,12 @@
+# Intake for pinwheel (DRAFT, Nov 13 2026). Written from the vendor's public pages, not from an intake
+# call: confirm every line at intake before the first scored run (rulebook Section 6). Applicability
+# comes from intake answers; the quotes below only explain the draft. Template: docs/intake_template.yaml.
+# Only F1 and F2 were assessed. C9 (AI and customer data) and intake rules I1-I2 are not decided here.
+#
+# F1 applies. security.md: "We are also PCI DSS Level 1 compliant." terms_and_policies.md: "To the extent Pinwheel stores, processes, or transmits credit card holder data on behalf of the Customer".
+# F2 applies. industries_lenders.md: "Improve repayments by connecting to the direct deposit"; docs.md describes switching payments to a "credit/debit card or bank account".
+
+status: draft   # not confirmed at intake
+not_applicable: []
+tier_overrides: {}
+rules: []
