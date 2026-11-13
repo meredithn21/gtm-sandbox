@@ -51,10 +51,31 @@ Sources: `docs/Vettro_Rulebook_v0.3_Regulated_Beachhead.docx` and `docs/Vettro_P
 - `data/collection_checklist.csv` (new): 14 page types for each of MX, Akoya, Teller, Method, Quiltt, Pinwheel, Argyle, Atomic, Truv and Rutter (140 rows), with the fintech rules each page feeds. Each homepage URL was checked on Nov 13 (HTTP 200, page title names the company; Atomic's title isn't in its HTML). All other URLs are blank, to be found and collected.
 - Still mention the old vendors: the Sample Report PDF and its page (Asana), history docs (`docs/failure_log*.md`, `limitations.md`, `ai_use_record.md`, `data_decision_table.md`, `system_interaction_map.md`), the failure log entry, and vendor names used as made-up data in `tests/test_dashboard_helpers.py`.
 
+## Pass 4: knockout scoring on the Knockout piece (verdict logic change, approved Nov 13)
+
+- `src/score.py`: a knockout rule now disqualifies only when its **Knockout piece** isn't Met (rulebook Section 2). The piece is Met when the rule is met, or when the buyer said pass or partial, the evidence isn't gated, and a verified quote contains one of the piece's knockout keywords. A knockout missing only its other pieces is a gap ("Shortlisted with gaps"). Rules without `knockout_part`, and baseline v0.1 runs, score exactly as before.
+- Draft rulebook: `knockout_keywords` on C3 (`type ii`, `type 2`, `iso 27001`, `iso/iec 27001`: a SOC 2 Type I alone doesn't meet it) and F1 (`service provider`, `level 1`, `level 2`: "PCI compliant" alone doesn't). H1 uses its `baa_offered` keywords.
+- Gated: following the rulebook literally, a gated knockout that isn't fully met counts its Knockout piece as not Met.
+- `src/report.py` rescores saved runs with the current rulebook's knockout fields (agents' verdicts and quotes unchanged); report rows carry `knockout_piece_met`, and `gaps` and `disqualifications` follow the new rule. `src/simulate.py` passes the rules to scoring.
+- Dashboard: the deciding rule is the first knockout whose Knockout piece isn't met; the "Passes With Gaps" sentence lists the scored gaps, knockouts included. Methods copy: the Dealbreaker line and the verdict table now say "key evidence".
+- Not changed: `src/run_tests.py`'s `decision()` still works on per-rule labels (pass/partial/fail) and treats a partial knockout as a rejection, because labels don't record the Knockout piece. Add a Knockout-piece column to the gold labels if the test table should match.
+
+**First runs on the regulated rulebook (normal five, Nov 13, one run each, 150 model calls, 147/147 quotes verified):**
+
+| Vendor | Before | After |
+|---|---|---|
+| Argyle | Rejected at C3 | Shortlisted with gaps (SOC 2 Type II named; PCI DSS SAQ D service provider) |
+| MX | Rejected at C3 | Rejected at F1 (PCI DSS named without services or level; buyer: unverified) |
+| Teller | Rejected at C3 | Rejected at F1 (PCI DSS not published) |
+| Quiltt | Rejected at C3 | Rejected at C3 (SOC 2 Type II named but the report is gated and no period is given) |
+| Method | Rejected at C3 | Rejected at C3 (no audit found; status Not retrieved) |
+
+These are pipeline checks on the normal set, not accuracy results: nothing is labeled yet, and the buyer model is still the tool default.
+
 ## Still not done
 
 - Search once per evidence piece (the stronger retrieval fix); the live-page check before release; a rerun of Asana.
-- Scoring with the Knockout piece (Partial without disqualifying when only other pieces are missing) is verdict logic and was not changed.
+- Gold labels have no Knockout-piece column, so `run_tests.py` expected results still treat a partial knockout as a rejection.
 - `src/verify.py` still calls the seller's empty reply `not_published` and `src/agents.py` still tells the buyer "fail = the vendor says it is not published"; the status layer maps both to `not_found`.
 - `docs/rulebook_v0.3.md` says the run "gives up at the first knockout not met"; the code and the rulebook run every rule.
 
