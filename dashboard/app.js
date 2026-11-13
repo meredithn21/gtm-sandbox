@@ -1155,7 +1155,7 @@ function renderSample() {
 
 function gateBody(g) {
   return `
-          ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If this gate isn't met, the agent drops the vendor from the shortlist.</p>` : ""}
+          ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If its key evidence is missing, the agent drops the vendor from the shortlist. If only the other details are missing, the gate is Partial and the vendor stays on the list with gaps.</p>` : ""}
           ${g.note ? `<p class="gate-note">${esc(g.note)}</p>` : ""}
           <div><span class="label">The Question</span><p>${esc(g.headline)}</p></div>
           ${g.looks.length ? `<div><span class="label">What the Agent Looks For</span><ul class="gate-looks">${g.looks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
@@ -1246,8 +1246,8 @@ function renderMethods() {
           <thead><tr><th scope="col">Verdict</th><th scope="col">When</th><th scope="col">What It Means for the Shortlist</th></tr></thead>
           <tbody>
             <tr><th scope="row">${verdictChip("shortlisted")}</th><td>Every Required gate is Met.</td><td>The agent can shortlist you on the evidence it found.</td></tr>
-            <tr><th scope="row">${verdictChip("shortlisted_with_gaps")}</th><td>Every dealbreaker is Met, but another Required gate isn't.</td><td>You stay on the list, and the buyer will come back with questions. The report shows what to publish.</td></tr>
-            <tr><th scope="row">${verdictChip("rejected")}</th><td>A dealbreaker isn't Met.</td><td>The agent drops you. The report names the deciding rule, the first gate to fix.</td></tr>
+            <tr><th scope="row">${verdictChip("shortlisted_with_gaps")}</th><td>Every dealbreaker's key evidence is there, but a Required gate isn't fully Met.</td><td>You stay on the list, and the buyer will come back with questions. The report shows what to publish.</td></tr>
+            <tr><th scope="row">${verdictChip("rejected")}</th><td>A dealbreaker's key evidence is missing.</td><td>The agent drops you. The report names the deciding rule, the first gate to fix.</td></tr>
           </tbody>
         </table></div></div>
         <p>When a Required gate falls short, the report lists one step for each missing part, up to three. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
