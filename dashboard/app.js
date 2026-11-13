@@ -329,6 +329,11 @@ function whatToFix(r) {
   const evidenceChip = (x) => `<a class="chip-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}"><span class="sr-only">See the evidence for ${esc(ruleName(x.rule_id))}: </span>${statusChip(x)}</a>`;
   const progress = reviewProgress(r, mine);
   const fixFor = (id) => r.improvements.find((g) => g.rule_id === id && g.steps.length);
+  // Steps held because the evidence may be on a page the seller wasn't given (never shown as fixes).
+  const heldNote = (id) => {
+    const n = (r.improvements.find((g) => g.rule_id === id)?.held_steps || []).length;
+    return n ? `<span class="muted small held-note">${n} ${n === 1 ? "step" : "steps"} held for a page check: the evidence may already be on a collected page the seller wasn't given.</span>` : "";
+  };
   // An unmet required gate gets its steps; every other gate gets one row with its result chip.
   const gateItem = (x) => {
     const g = fixFor(x.rule_id);
@@ -338,7 +343,7 @@ function whatToFix(r) {
       const added = stepDecision(mine[gateKey(x.rule_id)]).status === "In plan";
       return `
     <li class="gate-row" data-step="${esc(gateKey(x.rule_id))}">
-      <span class="gate-row-name">${esc(ruleName(x.rule_id))}</span>
+      <span class="gate-row-name">${esc(ruleName(x.rule_id))}${heldNote(x.rule_id)}</span>
       <span class="done-note">${evidenceChip(x)}${note}
         ${added ? `<button type="button" data-act="unplan" class="primary">Added to Plan · Remove</button>`
                 : `<button type="button" data-act="plan">Add to Plan</button>`}</span>
@@ -354,6 +359,7 @@ function whatToFix(r) {
         ${statusChip(x)}
       </div>
       <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, mine[st.id] || {})).join("")}</ol>
+      ${heldNote(g.rule_id)}
       <details class="why"><summary>Why the Buyer Agent Flagged It</summary><p><span class="label">Buyer's Note (Model Text)</span> ${esc(g.buyer_reason || "—")}</p></details>
     </li>`;
   };
@@ -743,9 +749,16 @@ async function generatePlan(r, { full = false } = {}) {
 
 // ---------- Evidence ----------
 
+// Why the seller had nothing to quote (src/status.py). Runs built before statuses existed say "not found".
+function noEvidenceText(rule) {
+  if (rule.status === "not_retrieved") return "Not retrieved: a collected page the seller wasn't given may hold this. It needs a page check before release.";
+  if (rule.status === "not_collected") return "Not collected: a page this rule needs wasn't saved for this run.";
+  return "Not found in reviewed sources.";
+}
+
 function quoteItems(rule) {
   if (!rule.quotes.length) {
-    return `<p class="muted">${rule.published === false ? "Not found in reviewed sources." : "No quotes were given."}</p>`;
+    return `<p class="muted">${rule.published === false ? noEvidenceText(rule) : "No quotes were given."}</p>`;
   }
   return `<ul class="quote-list">${rule.quotes.map((q) => `
     <li class="${q.verified ? "ok" : "bad"}">

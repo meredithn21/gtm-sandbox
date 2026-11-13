@@ -70,6 +70,10 @@
    "gated": false,
    "verdict": "pass",
    "met": true,
+   "status": "met",
+   "status_label": "Met",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Asana holds a SOC 2 Type 2 attestation covering the security, availability, confidentiality, and privacy criteria. Its trust center also lists a 2026 SOC 2 Type 2 + HIPAA report, a 2026 SOC 3 Type 2 report, and a TX-RAMP Level 1 certification. The evidence is the set of documents on the trust center page and the documentation link on the trust page. Penetration test summaries for 2025-09 are also listed.",
    "quotes": [
@@ -143,6 +147,10 @@
    "gated": false,
    "verdict": "pass",
    "met": true,
+   "status": "met",
+   "status_label": "Met",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Pricing is per user. On the Starter plan, it costs $10.99 per user per month if billed annually, or $13.49 per user per month if billed monthly. Starter has no user seat limit. For a team between 30 and 100 users, seats are added in increments of 10, so a team of 50 fits. The pages do not state a total price for 50 users or list other plans' prices.",
    "quotes": [
@@ -202,6 +210,10 @@
    "gated": false,
    "verdict": "pass",
    "met": true,
+   "status": "met",
+   "status_label": "Met",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Integration documentation is in the developer docs. They cover the API Reference, which includes an embedded API explorer, plus a quick start guide for making your first API call. They also explain authentication options (OAuth recommended, or a Personal Access Token for testing) and features such as webhooks and app components.",
    "quotes": [
@@ -268,6 +280,10 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Asana commits to 99.9% uptime for Enterprise customers and also offers them 24/7 priority support. It provides real-time and historical platform status. The passages do not say whether a formal SLA, such as service credits or contract terms, backs this commitment.",
    "quotes": [
@@ -306,6 +322,17 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "regions": [
+     "pages/pricing.md#3",
+     "pages/pricing.md#22",
+     "pages/trust.md#4",
+     "pages/trust.md#9"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "Yes, you can export and delete your data. Asana supports export and deletion at the organization level, can automate full-domain exports through its API, and deletes customer data on request. An Enterprise compliance add-on also offers data preservation and export. The provided pages do not say where data is stored.",
    "quotes": [
@@ -367,6 +394,17 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "regions": [
+     "pages/pricing.md#3",
+     "pages/pricing.md#22",
+     "pages/trust.md#4",
+     "pages/trust.md#9"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "Yes, you can export and delete your data. Asana supports export and deletion at the organization level, can automate full-domain exports through its API, and deletes customer data on request. An Enterprise compliance add-on also offers data preservation and export. The provided pages do not say where data is stored.",
    "quotes": [
@@ -432,6 +470,7 @@
    ],
    "missing_parts": [],
    "steps": [],
+   "held_steps": [],
    "buyer_reason": "The seller quotes named independent security certifications/attestations, including SOC 2 Type 2 and TX-RAMP Level 1, and identifies report documents on its trust center."
   },
   {
@@ -458,6 +497,7 @@
    ],
    "missing_parts": [],
    "steps": [],
+   "held_steps": [],
    "buyer_reason": "The quoted per-user monthly prices provide a clear pricing formula for a 50-person team, and the quoted seat policy supports 50 users."
   },
   {
@@ -485,14 +525,22 @@
    "missing_parts": [
     "regions"
    ],
-   "steps": [
+   "steps": [],
+   "held_steps": [
     {
      "id": "step-data_handling-regions",
      "part": "regions",
      "part_name": "Data regions",
      "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
      "review_status": "Draft, needs marketer approval",
-     "owner": null
+     "owner": null,
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/pricing.md#3",
+      "pages/pricing.md#22",
+      "pages/trust.md#4",
+      "pages/trust.md#9"
+     ]
     }
    ],
    "buyer_reason": "The quotes document organization-level export, API full-domain exports, and deletion on request. They do not name any data storage regions."
@@ -500,7 +548,8 @@
  ],
  "review_burden": {
   "unverified_replies": 0,
-  "steps": 1,
+  "steps": 0,
+  "held_steps": 1,
   "total": 1
  },
  "run_details": {

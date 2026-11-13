@@ -70,6 +70,20 @@
    "gated": false,
    "verdict": "unverified",
    "met": false,
+   "status": "not_met",
+   "status_label": "Not met",
+   "retrieval_gaps": {
+    "report_access": [
+     "pages/pricing.md#1",
+     "pages/security.md#0",
+     "pages/security.md#5",
+     "pages/security.md#11",
+     "pages/trust.md#2",
+     "pages/trust.md#5",
+     "pages/trust.md#12"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "Our public pages say Smartsheet adheres to SOC 2, ISO 27001, ISO 27701, and FedRAMP, and is working toward ISO 42001. The pages use the word 'adheres to' and do not say these are held certifications. They also do not name the auditors or link to certificates or audit reports, so the provided pages do not show where the evidence is.",
    "quotes": [
@@ -115,6 +129,38 @@
    "gated": false,
    "verdict": "fail",
    "met": false,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "unit_price": [
+     "pages/pricing.md#1",
+     "pages/pricing.md#2"
+    ],
+    "billing_terms": [
+     "pages/pricing.md#1",
+     "pages/pricing.md#2"
+    ],
+    "team_fit": [
+     "pages/developer_docs.md#3",
+     "pages/pricing.md#1",
+     "pages/pricing.md#5",
+     "pages/pricing.md#8",
+     "pages/security.md#0",
+     "pages/security.md#1",
+     "pages/security.md#2",
+     "pages/security.md#4",
+     "pages/security.md#5",
+     "pages/security.md#6",
+     "pages/security.md#10",
+     "pages/trust.md#2",
+     "pages/trust.md#4",
+     "pages/trust.md#5",
+     "pages/trust.md#7",
+     "pages/trust.md#11",
+     "pages/trust.md#12"
+    ]
+   },
+   "uncollected_pages": null,
    "published": false,
    "answer": "The provided pages do not say how a team of 50 would be priced. They mention plan types, monthly or yearly payment, and accepted currencies, but give no prices or per-user details.",
    "quotes": [],
@@ -145,6 +191,10 @@
    "gated": false,
    "verdict": "pass",
    "met": true,
+   "status": "met",
+   "status_label": "Met",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Integration documentation is on the Smartsheet Developers & API page. It includes API guides, an API reference, SDKs (C#, Java, Node.js, Python), sample code, and MCP server docs. Brandfolder and Resource Management have their own API guides and references on the same page.",
    "quotes": [
@@ -218,6 +268,10 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Smartsheet commits to 99.9% availability, and this is backed by an Availability SLA. It is supported by multi-level redundancy, including three availability zones and backups to separate AWS regions.",
    "quotes": [
@@ -270,6 +324,10 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Data is stored on AWS. By default customers are hosted in AWS East (Virginia/Ohio). Other environments are AWS GovCloud West (Oregon), AWS EU (Germany/Ireland), and an AU environment. Customers can choose their region through Smartsheet Regions, which is listed as a Premium option. Admins can control how data is downloaded, exported, printed, and shared, and how long content is retained. Smartsheet Safeguard adds more detailed controls. The pages do not say how a customer exports all of its data or has it deleted, so that part is not published.",
    "quotes": [
@@ -352,6 +410,20 @@
    "gated": false,
    "verdict": "unverified",
    "met": false,
+   "status": "not_met",
+   "status_label": "Not met",
+   "retrieval_gaps": {
+    "report_access": [
+     "pages/pricing.md#1",
+     "pages/security.md#0",
+     "pages/security.md#5",
+     "pages/security.md#11",
+     "pages/trust.md#2",
+     "pages/trust.md#5",
+     "pages/trust.md#12"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "Our public pages say Smartsheet adheres to SOC 2, ISO 27001, ISO 27701, and FedRAMP, and is working toward ISO 42001. The pages use the word 'adheres to' and do not say these are held certifications. They also do not name the auditors or link to certificates or audit reports, so the provided pages do not show where the evidence is.",
    "quotes": [
@@ -397,6 +469,38 @@
    "gated": false,
    "verdict": "fail",
    "met": false,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "unit_price": [
+     "pages/pricing.md#1",
+     "pages/pricing.md#2"
+    ],
+    "billing_terms": [
+     "pages/pricing.md#1",
+     "pages/pricing.md#2"
+    ],
+    "team_fit": [
+     "pages/developer_docs.md#3",
+     "pages/pricing.md#1",
+     "pages/pricing.md#5",
+     "pages/pricing.md#8",
+     "pages/security.md#0",
+     "pages/security.md#1",
+     "pages/security.md#2",
+     "pages/security.md#4",
+     "pages/security.md#5",
+     "pages/security.md#6",
+     "pages/security.md#10",
+     "pages/trust.md#2",
+     "pages/trust.md#4",
+     "pages/trust.md#5",
+     "pages/trust.md#7",
+     "pages/trust.md#11",
+     "pages/trust.md#12"
+    ]
+   },
+   "uncollected_pages": null,
    "published": false,
    "answer": "The provided pages do not say how a team of 50 would be priced. They mention plan types, monthly or yearly payment, and accepted currencies, but give no prices or per-user details.",
    "quotes": [],
@@ -427,6 +531,10 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Data is stored on AWS. By default customers are hosted in AWS East (Virginia/Ohio). Other environments are AWS GovCloud West (Oregon), AWS EU (Germany/Ireland), and an AU environment. Customers can choose their region through Smartsheet Regions, which is listed as a Premium option. Admins can control how data is downloaded, exported, printed, and shared, and how long content is retained. Smartsheet Safeguard adds more detailed controls. The pages do not say how a customer exports all of its data or has it deleted, so that part is not published.",
    "quotes": [
@@ -514,14 +622,25 @@
    "missing_parts": [
     "report_access"
    ],
-   "steps": [
+   "steps": [],
+   "held_steps": [
     {
      "id": "step-security_cert-report_access",
      "part": "report_access",
      "part_name": "Report or trust center",
      "text": "Say where buyers can get the audit report, such as a trust-center page or a request form, in plain text on that page.",
      "review_status": "Draft, needs marketer approval",
-     "owner": null
+     "owner": null,
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/pricing.md#1",
+      "pages/security.md#0",
+      "pages/security.md#5",
+      "pages/security.md#11",
+      "pages/trust.md#2",
+      "pages/trust.md#5",
+      "pages/trust.md#12"
+     ]
     }
    ],
    "buyer_reason": "The seller names SOC 2, ISO 27001, ISO 27701, and FedRAMP but only says it “adheres to” these frameworks. No report, certificate, auditor, or trust-center evidence page is provided."
@@ -553,14 +672,20 @@
     "billing_terms",
     "team_fit"
    ],
-   "steps": [
+   "steps": [],
+   "held_steps": [
     {
      "id": "step-pricing-unit_price",
      "part": "unit_price",
      "part_name": "Price per user or seat",
      "text": "Publish the price per user or per seat, with the currency, on the pricing page.",
      "review_status": "Draft, needs marketer approval",
-     "owner": null
+     "owner": null,
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/pricing.md#1",
+      "pages/pricing.md#2"
+     ]
     },
     {
      "id": "step-pricing-billing_terms",
@@ -568,7 +693,12 @@
      "part_name": "Billing terms",
      "text": "State the billing terms next to the price: monthly or annual, and any minimum commitment.",
      "review_status": "Draft, needs marketer approval",
-     "owner": null
+     "owner": null,
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/pricing.md#1",
+      "pages/pricing.md#2"
+     ]
     },
     {
      "id": "step-pricing-team_fit",
@@ -576,7 +706,27 @@
      "part_name": "Fit for a team of 50",
      "text": "Show which plan fits a team of 50, including any seat limits or volume pricing.",
      "review_status": "Draft, needs marketer approval",
-     "owner": null
+     "owner": null,
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/developer_docs.md#3",
+      "pages/pricing.md#1",
+      "pages/pricing.md#5",
+      "pages/pricing.md#8",
+      "pages/security.md#0",
+      "pages/security.md#1",
+      "pages/security.md#2",
+      "pages/security.md#4",
+      "pages/security.md#5",
+      "pages/security.md#6",
+      "pages/security.md#10",
+      "pages/trust.md#2",
+      "pages/trust.md#4",
+      "pages/trust.md#5",
+      "pages/trust.md#7",
+      "pages/trust.md#11",
+      "pages/trust.md#12"
+     ]
     }
    ],
    "buyer_reason": "The seller states that pricing for a team of 50 is not published and provides no prices or pricing formula."
@@ -625,12 +775,14 @@
      "owner": null
     }
    ],
+   "held_steps": [],
    "buyer_reason": "Named AWS data regions are documented, including Virginia/Ohio, Oregon, Germany/Ireland, and an AU environment. The quotes document controls over exporting and retention, but do not document how to export all customer data or delete it."
   }
  ],
  "review_burden": {
   "unverified_replies": 0,
-  "steps": 6,
+  "steps": 2,
+  "held_steps": 4,
   "total": 6
  },
  "run_details": {

@@ -70,6 +70,10 @@
    "gated": false,
    "verdict": "pass",
    "met": true,
+   "status": "met",
+   "status_label": "Met",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Asana holds a SOC 2 Type 2 attestation covering the security, availability, confidentiality, and privacy criteria. It also holds TX-RAMP Level 1 certification. The trust center lists the evidence: a 2026 SOC 2 Type 2 + HIPAA report, a 2026 SOC 3 report, a TX-RAMP Level 1 certification document, and penetration test summaries from 2025-09.",
    "quotes": [
@@ -143,6 +147,10 @@
    "gated": false,
    "verdict": "pass",
    "met": true,
+   "status": "met",
+   "status_label": "Met",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Pricing is per user, per month. On the Starter plan each seat costs $10.99 billed annually or $13.49 billed monthly, and there is no seat limit. A team of 50 falls in the 'up to 100 users' band, where seats are added in increments of 10.",
    "quotes": [
@@ -202,6 +210,10 @@
    "gated": false,
    "verdict": "pass",
    "met": true,
+   "status": "met",
+   "status_label": "Met",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Integration documentation is published on the developer docs. It includes an API Reference with an embedded API explorer, a quick start guide for making your first API call, and pages on authentication options, webhooks, and app components.",
    "quotes": [
@@ -261,6 +273,10 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Asana commits to 99.9% uptime for Enterprise customers and offers real-time and historical status. The pages do not say whether a formal SLA, such as service credits or remedies, backs this commitment.",
    "quotes": [
@@ -299,6 +315,17 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "regions": [
+     "pages/pricing.md#3",
+     "pages/pricing.md#22",
+     "pages/trust.md#4",
+     "pages/trust.md#9"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "Yes, you can export and delete your data. Admins can export and delete data for the whole organization, and full-domain exports can be automated through the API. Data is also deleted on request. Enterprise customers can buy an add-on to preserve and export data for compliance. The provided pages do not say where data is stored, so storage location is not answered here.",
    "quotes": [
@@ -367,6 +394,17 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "regions": [
+     "pages/pricing.md#3",
+     "pages/pricing.md#22",
+     "pages/trust.md#4",
+     "pages/trust.md#9"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "Yes, you can export and delete your data. Admins can export and delete data for the whole organization, and full-domain exports can be automated through the API. Data is also deleted on request. Enterprise customers can buy an add-on to preserve and export data for compliance. The provided pages do not say where data is stored, so storage location is not answered here.",
    "quotes": [
@@ -439,6 +477,7 @@
    ],
    "missing_parts": [],
    "steps": [],
+   "held_steps": [],
    "buyer_reason": "The seller quotes named independent certifications—SOC 2 Type 2 and TX-RAMP Level 1—and identifies corresponding reports and certification documentation on its trust center."
   },
   {
@@ -465,6 +504,7 @@
    ],
    "missing_parts": [],
    "steps": [],
+   "held_steps": [],
    "buyer_reason": "The quoted per-user monthly prices and billing options provide a clear pricing formula for 50 seats, with the applicable seat increment rule stated."
   },
   {
@@ -492,14 +532,22 @@
    "missing_parts": [
     "regions"
    ],
-   "steps": [
+   "steps": [],
+   "held_steps": [
     {
      "id": "step-data_handling-regions",
      "part": "regions",
      "part_name": "Data regions",
      "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
      "review_status": "Draft, needs marketer approval",
-     "owner": null
+     "owner": null,
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/pricing.md#3",
+      "pages/pricing.md#22",
+      "pages/trust.md#4",
+      "pages/trust.md#9"
+     ]
     }
    ],
    "buyer_reason": "Quoted evidence documents organization-level export, API automation, and deletion on request. It does not name any data storage regions, which is required by the evidence standard."
@@ -507,7 +555,8 @@
  ],
  "review_burden": {
   "unverified_replies": 0,
-  "steps": 1,
+  "steps": 0,
+  "held_steps": 1,
   "total": 1
  },
  "run_details": {

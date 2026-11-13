@@ -70,6 +70,14 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "report_access": [
+     "pages/pricing.md#0"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "The security page lists ISO/IEC 27001:2022 and SOC 2 Type 2 certification. The page only lists these claims. The passages do not include certificates, audit reports, auditor names, or dates. Supporting documents would need to be requested from the vendor.",
    "quotes": [
@@ -115,6 +123,10 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Pricing is per user, per month. The only plan shown in these passages is Basics, at 9.99 per user per month billed yearly, with a 14-day free trial and no credit card required. For 50 users, that works out to 499.50 per month billed yearly; this figure is calculated, not published. The passages show an annual billing option that saves 29%, but they do not give the monthly-billing price, other plans, or volume discounts. Users can be added at any time.",
    "quotes": [
@@ -195,6 +207,10 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Teamwork.com publishes its API documentation on its developer docs page. It covers three APIs: the Teamwork.com API for project management, the Teamwork Desk API for client communication, and the Teamwork Spaces API for content management. Each API also has its own guide.",
    "quotes": [
@@ -254,6 +270,10 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Our goal is uptime above 99.9%, and we publish a live uptime report at status.teamwork.com. These pages describe it as a goal, not a contractual SLA, and they do not mention SLA terms such as service credits.",
    "quotes": [
@@ -299,6 +319,14 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "regions": [
+     "pages/security.md#5"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "Data can be hosted in the US or the EU. The vendor says you own all the data you store with them, and they won't copy, share, modify, or access it without your consent. The provided pages do not say whether you can export or delete your data.",
    "quotes": [
@@ -353,6 +381,14 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "report_access": [
+     "pages/pricing.md#0"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "The security page lists ISO/IEC 27001:2022 and SOC 2 Type 2 certification. The page only lists these claims. The passages do not include certificates, audit reports, auditor names, or dates. Supporting documents would need to be requested from the vendor.",
    "quotes": [
@@ -398,6 +434,10 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": null,
    "published": true,
    "answer": "Pricing is per user, per month. The only plan shown in these passages is Basics, at 9.99 per user per month billed yearly, with a 14-day free trial and no credit card required. For 50 users, that works out to 499.50 per month billed yearly; this figure is calculated, not published. The passages show an annual billing option that saves 29%, but they do not give the monthly-billing price, other plans, or volume discounts. Users can be added at any time.",
    "quotes": [
@@ -478,6 +518,14 @@
    "gated": false,
    "verdict": "partial",
    "met": false,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "regions": [
+     "pages/security.md#5"
+    ]
+   },
+   "uncollected_pages": null,
    "published": true,
    "answer": "Data can be hosted in the US or the EU. The vendor says you own all the data you store with them, and they won't copy, share, modify, or access it without your consent. The provided pages do not say whether you can export or delete your data.",
    "quotes": [
@@ -537,14 +585,19 @@
    "missing_parts": [
     "report_access"
    ],
-   "steps": [
+   "steps": [],
+   "held_steps": [
     {
      "id": "step-security_cert-report_access",
      "part": "report_access",
      "part_name": "Report or trust center",
      "text": "Say where buyers can get the audit report, such as a trust-center page or a request form, in plain text on that page.",
      "review_status": "Draft, needs marketer approval",
-     "owner": null
+     "owner": null,
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/pricing.md#0"
+     ]
     }
    ],
    "buyer_reason": "The seller quotes named ISO/IEC 27001:2022 and SOC 2 Type 2 certifications, but provides no report, certificate, or trust-center evidence beyond a general security page."
@@ -584,6 +637,7 @@
      "owner": null
     }
    ],
+   "held_steps": [],
    "buyer_reason": "Quotes support per-user/month pricing and annual billing, but do not quote the 9.99 rate or provide a price/formula sufficient to calculate pricing for 50 users."
   },
   {
@@ -615,14 +669,6 @@
    ],
    "steps": [
     {
-     "id": "step-data_handling-regions",
-     "part": "regions",
-     "part_name": "Data regions",
-     "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
-     "review_status": "Draft, needs marketer approval",
-     "owner": null
-    },
-    {
      "id": "step-data_handling-export",
      "part": "export",
      "part_name": "Data export",
@@ -639,12 +685,27 @@
      "owner": null
     }
    ],
+   "held_steps": [
+    {
+     "id": "step-data_handling-regions",
+     "part": "regions",
+     "part_name": "Data regions",
+     "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": null,
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/security.md#5"
+     ]
+    }
+   ],
    "buyer_reason": "The seller quotes US or EU data hosting, but does not document export or deletion capabilities. Data ownership and access assurances do not establish export or deletion."
   }
  ],
  "review_burden": {
   "unverified_replies": 0,
-  "steps": 5,
+  "steps": 3,
+  "held_steps": 2,
   "total": 5
  },
  "run_details": {
