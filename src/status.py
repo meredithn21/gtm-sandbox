@@ -66,13 +66,15 @@ def retrieval_gaps(parts: list[dict], surfaced_ids: list[str], passages: list[Pa
 
 def uncollected_pages(rule: dict, vendor_meta: dict, context_only: list[str]) -> list[str] | None:
     """Page ids on the rule's list that the vendor has no saved page for. None when the vendor's
-    pages aren't tagged with types, so collection can't be checked."""
+    pages aren't tagged with types, so collection can't be checked. Types listed in vendor.json's
+    "pages_not_found" were looked for and don't exist publicly, so they are not a collection gap."""
     pages = (vendor_meta or {}).get("pages") or {}
     tagged = [set(info.get("types") or []) for info in pages.values() if isinstance(info, dict)]
     if not any(tagged):
         return None
     have = set().union(*tagged)
-    return [p for p in rule.get("pages") or [] if p not in have and p not in context_only]
+    absent = set((vendor_meta or {}).get("pages_not_found") or [])
+    return [p for p in rule.get("pages") or [] if p not in have and p not in context_only and p not in absent]
 
 
 def rule_status(round_: dict, met: bool, gaps: dict, uncollected: list[str] | None) -> str | None:

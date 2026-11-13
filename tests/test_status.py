@@ -63,6 +63,8 @@ class Statuses(unittest.TestCase):
         self.assertIsNone(uncollected_pages(rule, {"pages": {"trust.md": {"url": "u"}}}, ["status"]))
         meta = {"pages": {"trust.md": {"types": ["trust_center"]}}}
         self.assertEqual(uncollected_pages(rule, meta, ["status"]), ["dpa"])
+        meta["pages_not_found"] = ["dpa"]  # looked for, not published: not a collection gap
+        self.assertEqual(uncollected_pages(rule, meta, ["status"]), [])
 
 
 class HeldSteps(unittest.TestCase):
