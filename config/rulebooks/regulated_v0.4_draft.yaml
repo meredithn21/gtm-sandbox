@@ -78,6 +78,27 @@ statuses:
     when: "Set at intake. Not scored. If the public pages do not say why, the report adds: Not stated publicly; buyers may still ask."
     fix_step: false
 
+# Pages to collect for every vendor (rulebook Section 7). Each rule's `pages` lists these ids.
+# A vendor's vendor.json can tag each saved page with "types": [...] from this list; the report then
+# marks a rule Not collected when one of its pages was not saved. Vendors without types are not checked.
+collection_list:
+  home_solutions: "Home page, industry or solutions pages, use-case pages"
+  customers: "Customers page and case studies"
+  trust_center: "Trust center or security overview"
+  compliance: "Compliance or certifications page"
+  privacy_policy: "Privacy policy"
+  dpa: "Data processing agreement (DPA)"
+  subprocessors: "Subprocessor list"
+  hipaa_baa: "HIPAA or BAA page (healthcare)"
+  pci: "PCI page or AOC request page (fintech)"
+  sla: "SLA or service commitments page"
+  status: "Status page (context only)"
+  pricing: "Pricing and plan comparison page"
+  docs: "Product docs, admin guide, API reference"
+  ai_page: "AI, data use or responsible-AI page"
+  security_contact: "Security contact, vulnerability disclosure or security.txt"
+context_only: [status]   # never makes a rule Not collected
+
 run_sets:
   fintech:
     order: [c1_vertical_fit, c2_vertical_proof, c3_security_audit, c4_data_handling, c5_encryption,
@@ -117,6 +138,7 @@ rules:
       - "The types and sizes of organization served"
     not_enough: "Generic 'for every industry' copy, or a vertical listed only in a logo strip or menu with no explanation"
     framework: "Not a compliance requirement. Screening-stage relevance (Assumption A5)."
+    pages: ["home_solutions"]
     parts:
       - id: vertical_named
         name: "Serves the buyer's vertical"
@@ -155,6 +177,7 @@ rules:
       - "How the vendor handled that customer's regulatory requirements, where stated"
     not_enough: "Logos with no context; testimonials with no organization type; outcomes with no numbers or specifics"
     framework: "Not a compliance requirement. Screening-stage relevance (Assumption A5)."
+    pages: ["customers", "home_solutions"]
     parts:
       - id: named_customers
         name: "Customers in the vertical"
@@ -194,6 +217,8 @@ rules:
       - "How a buyer gets the report (download, trust center, or request with NDA)"
     not_enough: "'Adheres to', 'aligned with', or 'SOC 2 compliant' with no type. A SOC 2 Type I alone is partial. HIPAA is a law, not an audit."
     framework: "SOC 2 (AICPA Trust Services Criteria); CAIQ audit and assurance; SIG independent assessments (verify)."
+    pages: ["trust_center", "compliance"]
+    knockout_part: named_audit   # the piece that disqualifies when not Met
     parts:
       - id: named_audit
         name: "Audit named with its type"
@@ -224,13 +249,17 @@ rules:
         - "How data is deleted, and how long it's kept after the contract ends."
       short: "Export and deletion are documented, but the site never says where the data lives or how long it's kept."
     question: "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?"
-    evidence: "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and retention after the contract ends"
+    evidence: "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends"
     checklist:
       - "Named regions or countries where data is stored, and whether U.S.-only storage is available"
       - "How customers export their data"
-      - "How deletion works, including on request, and how long data is kept after the contract ends"
+      - "How deletion works, including on request, and what happens to data after the contract ends. A stated retention period is reported when found; its absence does not make the piece Not met."
     not_enough: "'Data is stored securely' with no location. An API DELETE method about database objects, not customer data."
     framework: "CAIQ data security and privacy; SOC 2 confidentiality and privacy; HIPAA business associate terms on data at contract end (verify)."
+    pages: ["privacy_policy", "dpa", "trust_center", "docs"]
+    notes:
+      - "Open: whether U.S.-only storage is a scored piece or a note."
+      - "v0.1 decisions kept: named storage regions are enough; customer selection is not required. Export and deletion on request are acceptable when the process is documented. A specific deletion deadline is not required."
     parts:
       - id: regions
         name: "Data regions"
@@ -243,7 +272,7 @@ rules:
       - id: deletion_retention
         name: "Deletion and retention"
         keywords: ["delete", "deletes", "deleted", "deletion", "erase", "erasure", "purge", "retain", "retained", "retention", "after termination", "after cancellation"]
-        step: "Describe how customers request deletion and how long data is kept after the contract ends."
+        step: "Describe how customers request deletion and what happens to their data after the contract ends."
 
   - id: c5_encryption
     code: C5
@@ -268,6 +297,7 @@ rules:
       - "Key management: who holds the keys, and whether customers can manage their own"
     not_enough: "'Bank-level security' or 'military-grade encryption' with no detail"
     framework: "HIPAA Security Rule technical safeguards (45 CFR 164.312); CAIQ cryptography, encryption and key management; SOC 2 logical access (verify)."
+    pages: ["trust_center"]
     parts:
       - id: in_transit
         name: "Encryption in transit"
@@ -305,6 +335,9 @@ rules:
       - "Role-based permissions and audit logs of user activity"
     not_enough: "'Enterprise-grade access controls' with nothing named"
     framework: "HIPAA Security Rule access control, audit controls, authentication (45 CFR 164.312); CAIQ identity and access management, logging and monitoring; SOC 2 logical access (verify)."
+    pages: ["trust_center", "docs", "pricing"]
+    notes:
+      - "If single sign-on or audit logs are only on the top plan, record which plan. That finding also feeds C12."
     parts:
       - id: sso
         name: "Single sign-on"
@@ -341,6 +374,7 @@ rules:
       - "How customers are notified before that list changes"
     not_enough: "'We work with trusted partners.'"
     framework: "CAIQ supply chain management; SIG third-party risk; 2023 Interagency Guidance on Third-Party Relationships (fintech); HIPAA subcontractor agreements (healthcare) (verify)."
+    pages: ["subprocessors", "dpa", "trust_center"]
     parts:
       - id: list
         name: "Subprocessor list"
@@ -374,6 +408,10 @@ rules:
       - "A security contact or channel for reporting issues"
     not_enough: "A status page alone; status pages cover outages, not data incidents"
     framework: "HIPAA Breach Notification Rule (45 CFR 164.410); CAIQ security incident management; SOC 2 system operations (verify)."
+    pages: ["trust_center", "dpa", "security_contact"]
+    notes:
+      - "Open: whether 'as set out in our DPA', with no timeframe on a public page, counts as Met or Partial."
+      - "Healthcare note (verify before freeze): under the HIPAA Breach Notification Rule, a business associate must notify the covered entity without unreasonable delay and no later than 60 days after discovering a breach (45 CFR 164.410)."
     parts:
       - id: process
         name: "Incident response process"
@@ -413,6 +451,8 @@ rules:
       - "Controls to turn AI features off or limit them"
     not_enough: "'We use AI responsibly' with no statement on training use"
     framework: "AI questions in current SIG and CAIQ versions (confirm); NIST AI Risk Management Framework as background."
+    pages: ["ai_page", "privacy_policy", "subprocessors"]
+    tier_note: "Required (Open, Assumption A3)"
     parts:
       - id: training_use
         name: "Training use"
@@ -449,8 +489,11 @@ rules:
       - "How often data is backed up, and where"
       - "A disaster recovery plan, and how often it is tested"
       - "Recovery targets: recovery time and recovery point objectives"
-    not_enough: "'Highly available' with no backup or recovery detail"
     framework: "CAIQ business continuity and operational resilience; SOC 2 availability; HIPAA contingency plan (45 CFR 164.308(a)(7)); 2023 Interagency Guidance (fintech) (verify)."
+    pages: ["trust_center", "sla"]
+    tier_note: "Preferred; Required in fintech"
+    notes:
+      - "Fix steps appear only when the rule is Required (fintech pack)."
     parts:   # used when the tier is required (fintech)
       - id: backups
         name: "Backups"
@@ -488,6 +531,7 @@ rules:
       - "Whether a summary of results is available"
       - "A way to report vulnerabilities (a disclosure policy or security.txt)"
     framework: "CAIQ threat and vulnerability management; SIG security testing (verify)."
+    pages: ["trust_center", "security_contact"]
 
   # ---------------- Stage 3: Commercial ----------------
   - id: c12_pricing_clarity
@@ -513,6 +557,10 @@ rules:
       - "Billing terms (monthly or annual, minimums)"
       - "Which plan fits the buyer's deal size, and whether single sign-on, audit logs or a BAA require a higher plan"
     framework: "Not a compliance requirement."
+    pages: ["pricing"]
+    tier_note: "Preferred (was a v0.1 must-have; Assumption A1)"
+    notes:
+      - "Regulated buyer: contact-sales-only pricing is Partial when the pricing model and plan structure are public."
 
   - id: c13_uptime
     code: C13
@@ -532,6 +580,7 @@ rules:
     question: "What uptime do you commit to, and is it backed by an SLA?"
     evidence: "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement."
     framework: "SOC 2 availability; CAIQ business continuity (verify)."
+    pages: ["sla", "status"]
 
   - id: c14_integration_docs
     code: C14
@@ -549,6 +598,7 @@ rules:
     question: "Where is the integration documentation?"
     evidence: "Public docs with specific steps or an API reference"
     framework: "Not a compliance requirement."
+    pages: ["docs"]
 
   # ---------------- Healthcare pack ----------------
   - id: h1_business_associate_agreement
@@ -575,6 +625,8 @@ rules:
       - "How a customer requests one"
     not_enough: "'HIPAA compliant' with no BAA statement. HIPAA compliance is not a certification and does not say whether a BAA is available."
     framework: "HIPAA business associate contracts (45 CFR 164.502(e), 164.504(e), 164.314(a)) (verify)."
+    pages: ["hipaa_baa", "trust_center", "pricing"]
+    knockout_part: baa_offered   # the piece that disqualifies when not Met
     parts:
       - id: baa_offered
         name: "BAA offered"
@@ -611,6 +663,7 @@ rules:
       - "What the customer must configure on its side (shared responsibility)"
     not_enough: "A blanket 'HIPAA-compliant platform'"
     framework: "HIPAA Security Rule (verify)."
+    pages: ["hipaa_baa", "docs"]
     parts:
       - id: eligible_scope
         name: "Products eligible for patient data"
@@ -640,6 +693,7 @@ rules:
     evidence: "A HITRUST certification named, with assessment type (e1, i1 or r2) and date"
     not_enough: "'Aligned with HITRUST'"
     framework: "HITRUST CSF (verify)."
+    pages: ["trust_center", "compliance"]
     parts:   # used if an intake raises the tier
       - id: hitrust_named
         name: "HITRUST certification and type"
@@ -676,6 +730,11 @@ rules:
       - "The validation date"
     not_enough: "'PCI compliant' with no services or AOC named"
     framework: "PCI DSS v4.0.1 (verify)."
+    pages: ["pci", "compliance", "trust_center"]
+    knockout_part: pci_scope   # the piece that disqualifies when not Met
+    tier_note: "Knockout when it applies"
+    notes:
+      - "If intake confirms that the vendor passes card data straight to a processor and never handles it, F1 is Not applicable. The report recommends saying so publicly and naming the processor. This is a note, not a fix step."
     parts:
       - id: pci_scope
         name: "Services and provider level"
@@ -688,7 +747,7 @@ rules:
       - id: pci_date
         name: "Validation date"
         keywords: ["validated", "valid", "expires", "as of", "2025", "2026"]
-        step: "State the date your PCI DSS compliance was last validated."
+        step: "State the date of your most recent PCI DSS validation."
 
   - id: f2_soc_1_type_ii
     code: F2
@@ -712,6 +771,8 @@ rules:
       - "A SOC 1 Type II report named"
       - "The period it covers and how to get it"
     framework: "AICPA SOC 1 (SSAE 18) (verify)."
+    pages: ["trust_center", "compliance"]
+    tier_note: "Required when it applies"
     parts:
       - id: soc1_named
         name: "SOC 1 report and period"
@@ -745,6 +806,7 @@ rules:
       - "Support for customer audits and regulatory examinations"
       - "A due diligence package or trust center"
     framework: "Interagency Guidance on Third-Party Relationships (2023); FTC Safeguards Rule (16 CFR Part 314) (verify)."
+    pages: ["trust_center"]
     parts:   # used if an intake raises the tier
       - id: questionnaires
         name: "Standard questionnaires"
