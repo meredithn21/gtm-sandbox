@@ -104,13 +104,9 @@ Includes fabricated quotes the checker must catch, and the harmful-error case en
 
 ## Data status
 
-Five real vendors, all public pages collected 2026-10-24. Each folder's `vendor.json` records URLs, collection method, and what was cut.
+No vendors are loaded. The next test set is ten U.S. financial-data integration vendors: MX, Akoya, Teller, Method, Quiltt, Pinwheel, Argyle, Atomic, Truv and Rutter. `data/collection_checklist.csv` lists the pages to collect for each, and which rules use them. Add each vendor as `data/vendors/<folder>/` with `pages/*.md` and a `vendor.json` (`"vertical": "fintech"`, each page's URL and `"types"`).
 
-| Vendor | Role |
-|---|---|
-| Asana | Test (the client in the product story) |
-| Teamwork.com, Smartsheet, Adobe Workfront | Test (Asana's competitors, same rulebook) |
-| monday.com | Practice: used only to tune the keyword baseline, never in scored tests |
+The October 2026 work-management vendors and their five runs are in `archive/2026-10-work-management/`; the unit tests still use their pages as fixtures.
 
 See `docs/data_decision_table.md`.
 

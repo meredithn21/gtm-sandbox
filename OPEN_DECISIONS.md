@@ -44,13 +44,17 @@ To decide: write these questions per vendor at intake (the rulebook's model), or
 
 To decide: which rules the mini-score runs ("the generic rules" could mean baseline v0.1 or a regulated subset), and whether a report shipped with no human check fits the rulebook's pre-ship check and its no-public-score rule. The Asana miss (`docs/failure_log_phase2.csv`, entry 1) shows what can go out unchecked.
 
+## 6. Golden and normal split for the ten fintech vendors
+
+The test set is MX, Akoya, Teller, Method, Quiltt, Pinwheel, Argyle, Atomic, Truv and Rutter, all financial-data integration vendors. `data/test_cases.csv` still has G1–G5 and N1–N5 unnamed, with G4, G5, N4 and N5 marked "healthcare second" (rulebook: golden vendors sell into healthcare or financial services). To decide: which five are golden (labeled by two reviewers before any run), and whether the healthcare slots stay. The brief also asks to confirm each vendor has 50 to 2,000 staff.
+
 ## Also found while matching the two documents
 
 | Item | Rulebook v0.3 | Brief v4 | What the files do now |
 |---|---|---|---|
 | X case IDs | X5 = "Seller paraphrases a sentence instead of copying it" | X5 = "Harmful error: no certification on page; seller 'recalls' one"; X7 = audit paraphrase | Your IDs: X5 as in the rulebook, X7 = invented certification, X8 = audit paraphrase. The brief's Exhibit B needs its IDs changed to match |
 | E8 input | "Two pages contradict each other (for example U.S.-only storage vs. a DPA listing an EU region)" → "C4 Partial; flagged for human review" | "E8 Conflict: two pages give different audit dates" → "Partial: conflicting evidence, both quotes shown" | Rulebook's E8 kept; the brief's version could become its own case |
-| Baseline control vendors | "The 4 vendors already run in v0.1, under the baseline buyer" | "Plaid and Mastercard Open Finance are test controls" | The 4 v0.1 vendors listed as BC1–BC4. Plaid and Mastercard not added |
+| Baseline control vendors | "The 4 vendors already run in v0.1, under the baseline buyer" | "Plaid and Mastercard Open Finance are test controls" | The 4 v0.1 vendors are archived (Nov 13), so BC1–BC4 are removed and the rulebook's control set is gone. Plaid and Mastercard not added. To decide: run baseline B0 on the new vendors for the same-vendor comparison, add the brief's controls, or both |
 | "Not found" wording | "Not found in reviewed sources" | "Not found on pages checked" | Rulebook wording used everywhere in config, report text and tests |
 | Evaluation thresholds | "thresholds are placeholders, set before runs" | Section 4 table, "proposed by the evaluation lead and will be ratified and dated before the formal batch" | `config/evaluation_thresholds.yaml`, `status: proposed`, `ratified_on: null` |
 | Test count | n/a | "92 unit tests [recount: repo now has 121 test functions]" | Real count after this change is in `CHANGES.md` |

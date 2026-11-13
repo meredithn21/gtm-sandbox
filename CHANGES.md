@@ -43,6 +43,14 @@ Sources: `docs/Vettro_Rulebook_v0.3_Regulated_Beachhead.docx` and `docs/Vettro_P
 
 **Tests:** 150 pass (121 before this branch). New: `tests/test_rules_update_v04.py` (draft file, statuses, thresholds, test cases, failure log, rule text, pages, knockout piece, default rulebook) and `tests/test_status.py` (each status, retrieval gaps, held steps, and the Asana regions miss on the saved run).
 
+## Pass 3: archive the old vendors; the new vendor list
+
+- **Archived** to `archive/2026-10-work-management/` (moved, nothing deleted): the five runs from `runs/` and the vendor folders for Asana, Smartsheet, Teamwork.com, Adobe Workfront and monday.com from `data/vendors/`. `dashboard/data/` is rebuilt: 0 runs, 0 vendors. The report and Run History say "No runs yet"; Methods is unchanged.
+- `data/test_cases.csv`: BC1–BC4 removed. OPEN_DECISIONS.md now asks what replaces them, and how the ten new vendors split into golden and normal.
+- Tests that used the archived pages as fixtures (quote check, harmful-error case, test runner, the Asana retrieval miss) read them from the archive through `tests/archive.py`. The rest of the code never reads the archive.
+- `data/collection_checklist.csv` (new): 14 page types for each of MX, Akoya, Teller, Method, Quiltt, Pinwheel, Argyle, Atomic, Truv and Rutter (140 rows), with the fintech rules each page feeds. Each homepage URL was checked on Nov 13 (HTTP 200, page title names the company; Atomic's title isn't in its HTML). All other URLs are blank, to be found and collected.
+- Still mention the old vendors: the Sample Report PDF and its page (Asana), history docs (`docs/failure_log*.md`, `limitations.md`, `ai_use_record.md`, `data_decision_table.md`, `system_interaction_map.md`), the failure log entry, and vendor names used as made-up data in `tests/test_dashboard_helpers.py`.
+
 ## Still not done
 
 - Search once per evidence piece (the stronger retrieval fix); the live-page check before release; a rerun of Asana.
