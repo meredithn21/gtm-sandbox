@@ -77,7 +77,7 @@ python -m http.server 8000 -d dashboard
 Views:
 - **Header:** the logo and tagline, then a pinned teal band with **Home · Get Started · Friction Findings · Methods** and **About** at the right. On phones the band has a Menu button, and tapping the logo also opens the menu.
 - **Home** (the default page): hero, what the report tells you, how it works, plans and FAQ. Plan and call-to-action buttons go to **Get Started** (blank for now). Placeholder prices live in `PRICES` in `dashboard/app.js`. **Sample Report** opens a page with the Asana report as a PDF (`dashboard/sample/`).
-- **Methods:** the gates of the regulated rulebook (Required, then Preferred), what the agent looks for in each, and what the ratings and verdicts mean. The card copy comes from each rule's `methods` block in `config/rulebooks/regulated_v0.3.yaml`.
+- **Methods:** the gates of the regulated rulebook (Required, then Preferred), what the agent looks for in each, and what the ratings and verdicts mean. The card copy comes from each rule's `methods` block in `config/rulebooks/regulated_v0.4_draft.yaml`.
 - **Friction Findings** (the run report): Verdict and Ranking panels side by side (where this vendor ranks against the others: passes first, then required gates met, then rules met; ties share a rank), Requirements (rules grouped into Required and Preferred, in one fixed order), Insights (improvement steps and your plan), Evidence (every quote behind each result, checked against its cited page), and run details (collapsed). An "On this page" list sits in a left pane on desktop. Layout rules, and the items removed on purpose, are in `REPORT-LAYOUT.md`.
 - **Generate Full Report** and **Customize Report** (pinned at the bottom of the left pane, which collapses with Hide): a PDF with every recommended step and every gate included (saved decisions are not changed), and a jump to Insights.
 - **Your Plan** (inside Insights on Friction Findings): the steps added to the improvement plan, the skipped steps with their reasons, and **Generate Plan PDF**. Old `#plan` and `#evidence` links open Friction Findings.
@@ -99,7 +99,7 @@ Includes fabricated quotes the checker must catch, and the harmful-error case en
 
 - `config/settings.yaml`: which tool plays buyer and seller, rounds, passages per question, repeats
 - `config/rulebooks/baseline_v0.1.yaml`: the original five rules (vendors with no `vertical`, and baseline B0)
-- `config/rulebooks/regulated_v0.3.yaml`: the regulated rulebook, up to 15 rules per vendor (see `docs/rulebook_v0.3.md`)
+- `config/rulebooks/regulated_v0.4_draft.yaml`: the regulated rulebook (default), up to 15 rules per vendor (see `docs/rulebook_v0.3.md` and `CHANGES.md`); `regulated_v0.3.yaml` is the previous version
 - `data/vendors/<vendor>/intake.yaml`: intake rules and not-applicable rules for a regulated vendor (template: `docs/intake_template.yaml`)
 
 ## Data status

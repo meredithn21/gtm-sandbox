@@ -221,7 +221,7 @@ class EndToEnd(unittest.TestCase):
 
     def test_regulated_run_records_its_rulebook_and_15_rounds(self):
         run, seen = self.run_with()
-        self.assertEqual(run["rulebook"]["path"], "config/rulebooks/regulated_v0.3.yaml")
+        self.assertEqual(run["rulebook"]["path"], rulebook.rel(REGULATED))
         self.assertEqual(run["vertical"], "healthcare")
         self.assertEqual(len(run["rounds"]), 15)
         self.assertEqual(run["decision"], "shortlisted")

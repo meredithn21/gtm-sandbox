@@ -75,6 +75,32 @@ class DraftRulebook(unittest.TestCase):
                 else:
                     self.assertFalse(r["must_have"], r["code"])  # build_steps skips these
 
+    def test_rule_text_matches_the_rulebook(self):
+        rules = {r["code"]: r for r in self.book["rules"]}
+        self.assertIn("what happens to data after the contract ends", rules["C4"]["checklist"][2])
+        self.assertIn("what happens to their data after the contract ends", rules["C4"]["parts"][2]["step"])
+        self.assertEqual(rules["F1"]["parts"][2]["step"], "State the date of your most recent PCI DSS validation.")
+        self.assertNotIn("not_enough", rules["C10"])
+        self.assertTrue(rules["C8"]["notes"] and rules["C6"]["notes"] and rules["F1"]["notes"] and rules["C4"]["notes"])
+
+    def test_every_rule_lists_pages_from_the_collection_list(self):
+        pages = set(self.book["collection_list"])
+        for r in self.book["rules"]:
+            self.assertTrue(r["pages"], r["code"])
+            self.assertLessEqual(set(r["pages"]), pages, r["code"])
+
+    def test_knockout_rules_name_their_knockout_piece(self):
+        for r in self.book["rules"]:
+            if r["tier"] == "knockout":
+                self.assertIn(r["knockout_part"], [p["id"] for p in r["parts"]], r["code"])
+            else:
+                self.assertNotIn("knockout_part", r, r["code"])
+
+    def test_the_draft_is_the_default_regulated_rulebook(self):
+        from src.rulebook import METHODS, REGULATED
+        self.assertEqual(REGULATED, DRAFT)
+        self.assertEqual(METHODS, DRAFT)
+
     def test_v03_is_unchanged_from_main(self):
         on_main = subprocess.run(["git", "show", "origin/main:config/rulebooks/regulated_v0.3.yaml"],
                                  cwd=ROOT, capture_output=True)
