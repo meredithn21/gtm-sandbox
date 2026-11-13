@@ -1,0 +1,72 @@
+{
+  "name": "Atomic",
+  "synthetic": false,
+  "date_collected": "2026-11-13",
+  "role": "test",
+  "vertical": "fintech",
+  "notes": "atomicfi.com redirects to atomic.financial; its old subpages return Access Denied, so pages were collected from atomic.financial. U.S. financial-data integration vendor (Phase 2 test set). Golden or normal not decided yet.",
+  "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (933 hidden text blocks dropped across pages). Same method for every vendor in this set.",
+  "pages": {
+    "data_security.md": {
+      "url": "https://atomic.financial/data-security/",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "developer_terms.md": {
+      "url": "https://atomic.financial/developer-terms-of-use/",
+      "types": []
+    },
+    "docs.md": {
+      "url": "https://docs.atomicfi.com/",
+      "types": [
+        "docs"
+      ],
+      "notes": "Thin page: 64 words of visible text."
+    },
+    "home.md": {
+      "url": "https://atomic.financial/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "privacy.md": {
+      "url": "https://atomic.financial/online-privacy-policy/",
+      "types": [
+        "privacy_policy"
+      ]
+    },
+    "status.md": {
+      "url": "https://status.atomic.financial/",
+      "types": [
+        "status"
+      ],
+      "notes": "Thin page: 62 words of visible text."
+    },
+    "switch.md": {
+      "url": "https://atomic.financial/switch/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "trust_center.md": {
+      "url": "https://trust.atomic.financial/",
+      "types": [
+        "trust_center"
+      ],
+      "notes": "Gated: the trust center shows only a request-access form. No documents are public. Thin page: 28 words of visible text."
+    }
+  },
+  "pages_not_found": [
+    "ai_page",
+    "compliance",
+    "customers",
+    "dpa",
+    "pci",
+    "pricing",
+    "security_contact",
+    "sla",
+    "subprocessors"
+  ],
+  "pages_not_found_note": "Page types looked for on 2026-11-13 (sitemap, homepage links, trust-center and legal-page links) and not found as a public page."
+}

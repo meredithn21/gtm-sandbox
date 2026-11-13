@@ -1,0 +1,201 @@
+# Method: The future of financial connectivity
+
+Method's Fall Release
+
+Learn more
+
+# The future of financial account connectivity
+
+Method provides connectivity to consumer credit and liability accounts with embedded payments, enabling end-to-end lending experiences, real-time account data intelligence, and one-click checkout.
+
+Book a demo
+
+Total balance
+
+$19,832
+
+4 Accounts
+
+Phone: +1 (125) 347-8902
+
+Name: Sophia Park
+
+Auto loan
+
+Amount due
+
+$1,876
+
+Credit card
+
+Amount due
+
+$2,000
+
+Credit card
+
+Amount due
+
+$200
+
+Mortgage
+
+Amount due
+
+$19,827
+
+CONNECT
+
+## Instantly connect financial accounts with a single auth
+
+Link your users’ credit and liability accounts utilizing multi-factor authentication—no login credentials required.
+
+Personal Information
+
+Enter your legal name and phone number.
+
+Full name
+
+Phone number
+
+(000) 000-0000
+
+I consent to Method’s data use policy
+
+Continue
+
+Passing data to Method
+
+Data passed
+
+The person identified
+
+Fetching liabilities
+
+Liabilites found
+
+### One Auth
+
+Verify and connect your user’s credit and liability accounts across 20,000+ FIs with just their phone.
+
+### Stable connectivity
+
+Access up-to-date information with evergreen connections across all types of liability accounts.
+
+### Reduce security overhead
+
+Never collect sensitive credentials or account information with Method handling data security and privacy compliance.
+
+DATA
+
+## Up-to-date data, directly from the source
+
+Credit Report data is no longer the standard. We connect you directly to every system of record for a real-time view of your users' financial accounts.
+
+Jose purchases a United ticket
+
+Sophia purchased a chai latte
+
+Marco's credit card balance changes
+
+Devan orders a new credit card
+
+Justin opens a new student loan
+
+Sophia connects all her liabilities
+
+Credit Bureaus
+
+Card Networks
+
+3rd Parties
+
+Public Records
+
+Financial Institutions
+
+### Complete Coverage
+
+Access every financial account including student loans, credit cards, personal loans, auto loans, and more with a single auth.
+
+### Comprehensive, Real-Time Data
+
+Retrieve up-to-date information including balances, transactions, due dates, payoff quotes, credit limit, APR ranges, and more.
+
+### Instant Alerts and Attributes
+
+Receive push notifications for balance changes, new accounts, delinquency, and 300+ other data points.
+
+PAY
+
+## Embed liability and bill payment into your experience
+
+Initiate payments to every financial institution and biller in the US—no manual account numbers, payoff amounts, or instructions required.
+
+Real-time payment settlement, reduced compliance hurdles, and instant payment confirmations.
+
+Balance Transfer
+
+Enable users to refinance or consolidate debt by transferring balances across FIs.
+
+Loan Payoff
+
+Empower users to clear balances on student, auto, personal loans, and more.
+
+Bill Pay
+
+Manage payments on common recurring bills like credit cards, student loans, and mortgages.
+
+Happy Money increased coverage to 97% by switching to Method
+
+Read case study
+
+Banks
+
+## With Method’s real-time account connectivity, SoFi users can now pay-off their personal loans at other FIs during loan origination.
+
+Learn more
+
+Products
+
+Connect
+
+Data
+
+Pay
+
+160
+
+financial institutions eligible to receive payoffs
+
+## A powerful view for your entire team
+
+Get started instantly with a dashboard that unlocks the full power of our API for your team—onboard users, pay off balances, reconcile accounts, and more.
+
+Robust access control
+
+No-code API access
+
+Extensive reporting
+
+## Method in the news
+
+Method is making headlines. Read about our latest achievements, news features, and industry insights.
+
+Newsroom
+
+### Announcing Method’s $42M Series B led by Emergence Capital
+
+Method has raised a $42 million Series B led by Emergence Capital with participation from
+
+Company Update
+
+### Method for Commerce: One Connection for the Full Wallet
+
+Companies spend billions of dollars to reduce friction and increase conversion, yet card connection is a frontier that’s hardly been touched, until now.
+
+## Embed financial account connectivity in weeks, not months
+
+Offer the right financial products and design engaging experiences while we take care of the evolving connectivity infrastructure.
+
+Book a demo

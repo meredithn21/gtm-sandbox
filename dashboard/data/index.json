@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-13T23:06:37+00:00",
+ "generated": "2026-11-13T23:19:39+00:00",
  "rules": [
   {
    "id": "security_cert",
@@ -933,6 +933,87 @@
   ]
  },
  "methods_rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
- "vendors": [],
+ "vendors": [
+  {
+   "folder": "akoya",
+   "name": "Akoya",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "argyle",
+   "name": "Argyle",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "atomic",
+   "name": "Atomic",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "method",
+   "name": "Method",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "mx",
+   "name": "MX",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "pinwheel",
+   "name": "Pinwheel",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "quiltt",
+   "name": "Quiltt",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "rutter",
+   "name": "Rutter",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "teller",
+   "name": "Teller",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "truv",
+   "name": "Truv",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  }
+ ],
  "runs": []
 }

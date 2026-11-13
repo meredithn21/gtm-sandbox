@@ -1,0 +1,109 @@
+{
+  "name": "Truv",
+  "synthetic": false,
+  "date_collected": "2026-11-13",
+  "role": "test",
+  "vertical": "fintech",
+  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Golden or normal not decided yet.",
+  "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (688 hidden text blocks dropped across pages). Same method for every vendor in this set.",
+  "pages": {
+    "consumer_lending.md": {
+      "url": "https://truv.com/consumer-lending",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "customer_stories.md": {
+      "url": "https://truv.com/customer-stories",
+      "types": [
+        "customers"
+      ]
+    },
+    "disclosure.md": {
+      "url": "https://truv.com/disclosure",
+      "types": [
+        "security_contact"
+      ]
+    },
+    "docs.md": {
+      "url": "https://docs.truv.com/",
+      "types": [
+        "docs"
+      ]
+    },
+    "docs_data_processing.md": {
+      "url": "https://docs.truv.com/api-reference/data-processing",
+      "types": [
+        "docs"
+      ]
+    },
+    "home.md": {
+      "url": "https://truv.com/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "msa.md": {
+      "url": "https://truv.com/legal/msa",
+      "types": [
+        "sla"
+      ],
+      "notes": "Exhibit A is the Service Level Agreements."
+    },
+    "pricing.md": {
+      "url": "https://truv.com/pricing",
+      "types": [
+        "pricing"
+      ]
+    },
+    "privacy.md": {
+      "url": "https://citadelid-resources.s3.us-west-2.amazonaws.com/privacy-policy.html",
+      "types": [
+        "privacy_policy"
+      ],
+      "notes": "truv.com/privacy embeds the policy in an iframe; this is the iframe's source, the text shown on that page."
+    },
+    "retail_banking.md": {
+      "url": "https://truv.com/retail-banking",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "security_and_privacy.md": {
+      "url": "https://truv.com/commitment-to-security-and-privacy",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "status.md": {
+      "url": "https://status.truv.com/",
+      "types": [
+        "status"
+      ]
+    },
+    "trust_center.md": {
+      "url": "https://trust.truv.com/",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "trust_controls.md": {
+      "url": "https://trust.truv.com/controls",
+      "types": [
+        "compliance"
+      ]
+    },
+    "trust_subprocessors.md": {
+      "url": "https://trust.truv.com/subprocessors",
+      "types": [
+        "subprocessors"
+      ]
+    }
+  },
+  "pages_not_found": [
+    "ai_page",
+    "dpa",
+    "pci"
+  ],
+  "pages_not_found_note": "Page types looked for on 2026-11-13 (sitemap, homepage links, trust-center and legal-page links) and not found as a public page."
+}

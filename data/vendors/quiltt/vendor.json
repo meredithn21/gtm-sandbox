@@ -1,0 +1,86 @@
+{
+  "name": "Quiltt",
+  "synthetic": false,
+  "date_collected": "2026-11-13",
+  "role": "test",
+  "vertical": "fintech",
+  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Golden or normal not decided yet.",
+  "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (81 hidden text blocks dropped across pages). Same method for every vendor in this set.",
+  "pages": {
+    "case_studies.md": {
+      "url": "https://www.quiltt.io/case-studies",
+      "types": [
+        "customers"
+      ],
+      "notes": "Thin page: 66 words of visible text."
+    },
+    "docs.md": {
+      "url": "https://www.quiltt.dev/",
+      "types": [
+        "docs"
+      ]
+    },
+    "for_b2c_underwriting.md": {
+      "url": "https://www.quiltt.io/for/quiltt-for-b2c-underwriting",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "home.md": {
+      "url": "https://www.quiltt.io/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "pricing.md": {
+      "url": "https://www.quiltt.io/pricing",
+      "types": [
+        "pricing"
+      ]
+    },
+    "privacy.md": {
+      "url": "https://www.quiltt.io/policies/privacy-policy",
+      "types": [
+        "privacy_policy"
+      ]
+    },
+    "security_trust.md": {
+      "url": "https://www.quiltt.io/security-trust",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "terms.md": {
+      "url": "https://www.quiltt.io/policies/terms-of-services",
+      "types": []
+    },
+    "trust_center.md": {
+      "url": "https://trust.quiltt.io/",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "trust_controls.md": {
+      "url": "https://trust.quiltt.io/controls",
+      "types": [
+        "compliance"
+      ]
+    },
+    "trust_subprocessors.md": {
+      "url": "https://trust.quiltt.io/subprocessors",
+      "types": [
+        "subprocessors"
+      ],
+      "notes": "Thin page: 76 words of visible text."
+    }
+  },
+  "pages_not_found": [
+    "ai_page",
+    "dpa",
+    "pci",
+    "security_contact",
+    "sla",
+    "status"
+  ],
+  "pages_not_found_note": "Page types looked for on 2026-11-13 (sitemap, homepage links, trust-center and legal-page links) and not found as a public page."
+}

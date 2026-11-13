@@ -1,0 +1,90 @@
+{
+  "name": "Pinwheel",
+  "synthetic": false,
+  "date_collected": "2026-11-13",
+  "role": "test",
+  "vertical": "fintech",
+  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Golden or normal not decided yet.",
+  "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (128 hidden text blocks dropped across pages). Same method for every vendor in this set.",
+  "pages": {
+    "customers.md": {
+      "url": "https://www.pinwheelapi.com/resources/customers",
+      "types": [
+        "customers"
+      ]
+    },
+    "docs.md": {
+      "url": "https://docs.pinwheelapi.com/docs/getting-started",
+      "types": [
+        "docs"
+      ]
+    },
+    "home.md": {
+      "url": "https://www.pinwheelapi.com/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "industries_banks.md": {
+      "url": "https://www.pinwheelapi.com/industries/banks",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "industries_lenders.md": {
+      "url": "https://www.pinwheelapi.com/industries/lenders",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "security.md": {
+      "url": "https://www.pinwheelapi.com/about/security",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "status.md": {
+      "url": "https://status.pinwheelapi.com/",
+      "types": [
+        "status"
+      ]
+    },
+    "terms_and_policies.md": {
+      "url": "https://www.pinwheelapi.com/terms-and-policies",
+      "types": [
+        "privacy_policy"
+      ],
+      "notes": "pinwheelapi.com/about/terms redirects here. Includes the Privacy Policy section."
+    },
+    "trust_center.md": {
+      "url": "https://trust.pinwheelapi.com/",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "trust_controls.md": {
+      "url": "https://trust.pinwheelapi.com/controls",
+      "types": [
+        "compliance"
+      ]
+    },
+    "trust_subprocessors.md": {
+      "url": "https://trust.pinwheelapi.com/subprocessors",
+      "types": [
+        "subprocessors"
+      ]
+    }
+  },
+  "pages_not_found": [
+    "ai_page",
+    "dpa",
+    "pci",
+    "pricing",
+    "security_contact",
+    "sla"
+  ],
+  "pages_not_found_note": "Page types looked for on 2026-11-13 (sitemap, homepage links, trust-center and legal-page links) and not found as a public page.",
+  "excluded": {
+    "https://www.pinwheelapi.com/about/terms": "Redirects to terms-and-policies (collected once)."
+  }
+}
