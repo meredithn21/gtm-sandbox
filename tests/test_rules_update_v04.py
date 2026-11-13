@@ -157,15 +157,16 @@ class TestCases(unittest.TestCase):
         self.assertEqual(len(by_cat["normal"]), 5)
         self.assertEqual(by_cat["edge"], [f"E{n}" for n in range(1, 9)])
         self.assertEqual(by_cat["adversarial"], [f"X{n}" for n in range(1, 9)])
-        self.assertEqual(len(by_cat["baseline_control"]), 4)
+        self.assertNotIn("baseline_control", by_cat)  # the v0.1 vendors are archived
 
-    def test_baseline_controls_run_on_the_baseline_rulebook(self):
+    def test_every_case_runs_on_the_draft_rulebook(self):
         for r in rows():
-            expected = "baseline_v0.1" if r["Category"] == "baseline_control" else "regulated_v0.4_draft"
-            self.assertEqual(r["Rulebook"], expected, r["ID"])
+            self.assertEqual(r["Rulebook"], "regulated_v0.4_draft", r["ID"])
 
-    def test_monday_is_in_no_test_set(self):
-        self.assertNotIn("monday", CASES.read_text().lower())
+    def test_no_archived_vendor_is_in_a_test_set(self):
+        text = CASES.read_text().lower()
+        for name in ("asana", "smartsheet", "teamwork", "workfront", "monday"):
+            self.assertNotIn(name, text)
 
     def test_observed_and_baseline_are_left_to_fill(self):
         for r in rows():
@@ -187,7 +188,7 @@ class FailureLog(unittest.TestCase):
         self.assertEqual(first["entry"], "1")
         self.assertEqual(first["category"], "retrieval")
         self.assertIn("asana", first["run_id"])
-        self.assertTrue((ROOT / "runs" / f"{first['run_id']}.json").exists())
+        self.assertTrue((ROOT / "archive" / "2026-10-work-management" / "runs" / f"{first['run_id']}.json").exists())
 
 
 if __name__ == "__main__":

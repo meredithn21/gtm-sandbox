@@ -5,6 +5,17 @@ import unittest
 from src.ingest import load_vendor
 from src.verify import check_quote, check_reply
 
+
+from tests import archive
+
+
+def setUpModule():
+    archive.start()
+
+
+def tearDownModule():
+    archive.stop()
+
 PAGES = {
     "pages/security.md": "# Security\n\nWe hold SOC 2 Type 2 and ISO/IEC 27001:2022.\n\nWe’re audited annually.",
     "pages/pricing.md": "### Starter\n\n$10.99\n\nPer user,   per month billed annually.",

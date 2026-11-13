@@ -10,6 +10,17 @@ from src.ingest import load_vendor
 from src.simulate import ROOT
 from src.status import HOLD_REASON, labels_for, retrieval_gaps, rule_status, uncollected_pages
 
+
+from tests import archive
+
+
+def setUpModule():
+    archive.start()
+
+
+def tearDownModule():
+    archive.stop()
+
 REGIONS = {"id": "regions", "name": "Data regions", "keywords": ["region", "regions"], "step": "Name the regions."}
 EXPORT = {"id": "export", "name": "Data export", "keywords": ["export"], "step": "Describe export."}
 PASSAGES = [
@@ -71,7 +82,7 @@ class HeldSteps(unittest.TestCase):
 
     def test_the_asana_regions_miss_is_held_on_the_saved_run(self):
         # Failure log entry 1: the regions passage is on the trust page but was not retrieved.
-        run = json.loads((ROOT / "runs" / "20261024T193546Z_asana_75f352.json").read_text())
+        run = json.loads((archive.RUNS / "20261024T193546Z_asana_75f352.json").read_text())
         run = _prepare(run, load_vendor("asana")["pages"])
         report = build_report(run, {})
         gate = next(g for g in report["improvements"] if g["rule_id"] == "data_handling")
