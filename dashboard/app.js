@@ -745,7 +745,7 @@ async function generatePlan(r, { full = false } = {}) {
 
 function quoteItems(rule) {
   if (!rule.quotes.length) {
-    return `<p class="muted">${rule.published === false ? "The seller said this is not published on the vendor's pages." : "No quotes were given."}</p>`;
+    return `<p class="muted">${rule.published === false ? "Not found in reviewed sources." : "No quotes were given."}</p>`;
   }
   return `<ul class="quote-list">${rule.quotes.map((q) => `
     <li class="${q.verified ? "ok" : "bad"}">
