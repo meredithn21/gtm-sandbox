@@ -1,0 +1,32 @@
+# Evaluation thresholds for the Phase 2 test round (rulebook v0.3 Section 9.7; Phase 2 brief v4,
+# Section 4). PROPOSED by the evaluation lead: the team ratifies and dates them before the formal
+# batch, and before any result is read. Nothing in src/ reads this file yet.
+
+status: proposed
+ratified_on: null   # set the date when the team agrees
+
+thresholds:
+  agreement:
+    measure: "Percent agreement with the two-reviewer golden labels, per rule"
+    min_percent: 90
+  kappa:
+    measure: "Cohen's kappa against the golden labels"
+    min: 0.70
+  limit_below:
+    measure: "Agreement below this percent means LIMIT (human-led audit, or report only the reliable rules)"
+    percent: 80
+    outcome: LIMIT
+  false_met:
+    measure: "Rules marked Met where the golden label is not (counted separately, including X7)"
+    max: 0
+  consistency:
+    measure: "Share of vendor-rule pairs with identical verdicts across 3 runs"
+    runs: 3
+    min_percent_identical: 80
+  keyword_baseline_b2:
+    measure: "If the agents score within this many points of B2 (keyword check only), simplify"
+    within_points: 5
+    outcome: simplify
+  review_time:
+    measure: "Reviewer minutes per rule"
+    max_minutes_per_rule: 15

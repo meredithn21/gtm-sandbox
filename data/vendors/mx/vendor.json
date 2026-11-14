@@ -1,0 +1,99 @@
+{
+  "name": "MX",
+  "synthetic": false,
+  "date_collected": "2026-11-13",
+  "role": "test",
+  "vertical": "fintech",
+  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Test set: normal (spot-checked by one reviewer after the run).",
+  "test_set": "normal",
+  "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (705 hidden text blocks dropped across pages). Same method for every vendor in this set.",
+  "pages": {
+    "case_studies.md": {
+      "url": "https://www.mx.com/case-studies/",
+      "types": [
+        "customers"
+      ]
+    },
+    "docs.md": {
+      "url": "https://docs.mx.com/",
+      "types": [
+        "docs"
+      ]
+    },
+    "home.md": {
+      "url": "https://www.mx.com/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "privacy.md": {
+      "url": "https://www.mx.com/privacy/",
+      "types": [
+        "privacy_policy"
+      ]
+    },
+    "security_policy.md": {
+      "url": "https://www.mx.com/security-policy/",
+      "types": [
+        "security_contact"
+      ]
+    },
+    "security_txt.md": {
+      "url": "https://www.mx.com/.well-known/security.txt",
+      "types": [
+        "security_contact"
+      ],
+      "notes": "Thin page: 38 words of visible text."
+    },
+    "status.md": {
+      "url": "https://status.mx.com/",
+      "types": [
+        "status"
+      ],
+      "notes": "Thin page: 66 words of visible text."
+    },
+    "terms.md": {
+      "url": "https://www.mx.com/terms/",
+      "types": []
+    },
+    "trust.md": {
+      "url": "https://www.mx.com/trust/",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "trust_cloud.md": {
+      "url": "https://www.mx.com/trust/protecting-data-in-the-cloud/",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "trust_soc_report.md": {
+      "url": "https://www.mx.com/trust/mx-type-2-soc-3-report/",
+      "types": [
+        "compliance"
+      ]
+    },
+    "use_case_digital_banking.md": {
+      "url": "https://www.mx.com/use-cases/digital-banking/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "vulnerability_disclosure.md": {
+      "url": "https://www.mx.com/vulnerability-disclosure-program/",
+      "types": [
+        "security_contact"
+      ]
+    }
+  },
+  "pages_not_found": [
+    "ai_page",
+    "dpa",
+    "pci",
+    "pricing",
+    "sla",
+    "subprocessors"
+  ],
+  "pages_not_found_note": "Page types looked for on 2026-11-13 (sitemap, homepage links, trust-center and legal-page links) and not found as a public page."
+}

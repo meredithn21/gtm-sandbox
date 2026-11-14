@@ -1,0 +1,78 @@
+{
+  "name": "Rutter",
+  "synthetic": false,
+  "date_collected": "2026-11-13",
+  "role": "test",
+  "vertical": "fintech",
+  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Test set: golden (labeled by two reviewers before any run; do not run until labeled).",
+  "test_set": "golden",
+  "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (316 hidden text blocks dropped across pages). Same method for every vendor in this set.",
+  "pages": {
+    "case_studies.md": {
+      "url": "https://www.rutter.com/case-studies",
+      "types": [
+        "customers"
+      ]
+    },
+    "docs.md": {
+      "url": "https://docs.rutter.com/",
+      "types": [
+        "docs"
+      ],
+      "notes": "Thin page: 61 words of visible text."
+    },
+    "home.md": {
+      "url": "https://www.rutter.com/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "pricing.md": {
+      "url": "https://www.rutter.com/pricing",
+      "types": [
+        "pricing"
+      ]
+    },
+    "solutions_business_underwriting.md": {
+      "url": "https://www.rutter.com/solutions/business-underwriting",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "status.md": {
+      "url": "https://status.rutterapi.com/",
+      "types": [
+        "status"
+      ]
+    },
+    "trust_center.md": {
+      "url": "https://trust.rutter.com/",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "trust_controls.md": {
+      "url": "https://trust.rutter.com/controls",
+      "types": [
+        "compliance"
+      ]
+    },
+    "trust_subprocessors.md": {
+      "url": "https://trust.rutter.com/subprocessors",
+      "types": [
+        "subprocessors"
+      ]
+    }
+  },
+  "pages_not_found": [
+    "ai_page",
+    "dpa",
+    "pci",
+    "security_contact",
+    "sla"
+  ],
+  "pages_not_found_note": "Page types looked for on 2026-11-13 (sitemap, homepage links, trust-center and legal-page links) and not found as a public page.",
+  "excluded": {
+    "https://rutterdocs.s3.us-east-2.amazonaws.com/FW_15501597_4_Rutter+Global+Privacy+Notice.pdf": "Privacy notice is published only as a PDF; not collected (text pages only). Privacy policy is therefore Not collected."
+  }
+}

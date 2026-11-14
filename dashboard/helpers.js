@@ -71,10 +71,11 @@
   // field, and there every must-have was a knockout.
   const isKnockout = (r) => (r.knockout === undefined ? Boolean(r.must_have) : Boolean(r.knockout));
 
-  // The gate that decided a rejection: the first knockout not met, in run order.
+  // The gate that decided a rejection: the first knockout whose Knockout piece isn't met, in run
+  // order. Rows without knockout_piece_met (older runs) count the whole rule, as before.
   function decidingRule(report) {
     if (report.verdict.decision !== "rejected") return null;
-    return report.rules.find((r) => isKnockout(r) && !r.met) || null;
+    return report.rules.find((r) => isKnockout(r) && !r.met && r.knockout_piece_met !== true) || null;
   }
 
   // shortlisted_with_gaps (rulebook v0.3): every knockout met, a required rule not met.
@@ -104,8 +105,8 @@
     }
     const rule = decidingRule(report);
     if (!rule && report.verdict.decision === "shortlisted_with_gaps") {
-      const gaps = report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met);
-      return `The buyer found every knockout gate met, but ${gaps.length} required ${gaps.length === 1 ? "gate is" : "gates are"} not: ${gaps.map((r) => ruleName(r.rule_id)).join(", ")}.`;
+      const ids = report.verdict.gaps || report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met).map((r) => r.rule_id);
+      return `The buyer found the key evidence for every knockout gate, but ${ids.length} required ${ids.length === 1 ? "gate is" : "gates are"} not fully met: ${ids.map((id) => ruleName(id)).join(", ")}.`;
     }
     if (!rule) return "The buyer found every required gate met, each backed by a quote verified on the vendor's page.";
     const name = ruleName(rule.rule_id).toLowerCase();
@@ -161,7 +162,7 @@
     }
     const rule = decidingRule(report);
     if (!rule && report.verdict.decision === "shortlisted_with_gaps") {
-      const gaps = report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met).map((r) => ruleName(r.rule_id));
+      const gaps = (report.verdict.gaps || report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met).map((r) => r.rule_id)).map(ruleName);
       return { chip: { key: "partial", label: "Every Knockout Gate Met" },
                sentence: `Gaps to fix: ${gaps.join(", ")}.` };
     }

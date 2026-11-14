@@ -227,6 +227,7 @@ main:focus { outline: none; }
   padding: 10px 16px; border: 1px solid var(--vt-line); border-radius: var(--radius-inner); background: var(--vt-white);
 }
 .gate-row-name { font-weight: 700; }
+.held-note { display: block; font-weight: 400; }
 .next { display: flex; justify-content: flex-end; margin: 12px 0 0; max-width: none; }
 .text-link { display: inline-flex; align-items: center; min-height: 44px; font: 700 15px/20px var(--vt-font-text); color: var(--vt-deep-teal); }
 

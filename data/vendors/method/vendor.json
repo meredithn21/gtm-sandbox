@@ -1,0 +1,74 @@
+{
+  "name": "Method",
+  "synthetic": false,
+  "date_collected": "2026-11-13",
+  "role": "test",
+  "vertical": "fintech",
+  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Test set: normal (spot-checked by one reviewer after the run).",
+  "test_set": "normal",
+  "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (76 hidden text blocks dropped across pages). Same method for every vendor in this set.",
+  "pages": {
+    "customer_stories.md": {
+      "url": "https://methodfi.com/resources/customer-stories",
+      "types": [
+        "customers"
+      ]
+    },
+    "developer_terms.md": {
+      "url": "https://methodfi.com/legal/terms-of-service-for-developers",
+      "types": []
+    },
+    "docs.md": {
+      "url": "https://docs.methodfi.com/",
+      "types": [
+        "docs"
+      ]
+    },
+    "home.md": {
+      "url": "https://methodfi.com/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "legal_terms.md": {
+      "url": "https://methodfi.com/legal/terms",
+      "types": []
+    },
+    "privacy.md": {
+      "url": "https://methodfi.com/legal/privacy-policy",
+      "types": [
+        "privacy_policy"
+      ]
+    },
+    "security.md": {
+      "url": "https://methodfi.com/security",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "solutions_banks.md": {
+      "url": "https://methodfi.com/solutions/banks",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "solutions_consumer_lenders.md": {
+      "url": "https://methodfi.com/solutions/consumer-lenders",
+      "types": [
+        "home_solutions"
+      ]
+    }
+  },
+  "pages_not_found": [
+    "ai_page",
+    "compliance",
+    "dpa",
+    "pci",
+    "pricing",
+    "security_contact",
+    "sla",
+    "status",
+    "subprocessors"
+  ],
+  "pages_not_found_note": "Page types looked for on 2026-11-13 (sitemap, homepage links, trust-center and legal-page links) and not found as a public page."
+}

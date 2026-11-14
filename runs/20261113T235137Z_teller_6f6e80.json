@@ -1,0 +1,3584 @@
+{
+  "run_id": "20261113T235137Z_teller_6f6e80",
+  "timestamp": "2026-11-13T23:51:37+00:00",
+  "vendor": "Teller",
+  "vendor_folder": "teller",
+  "synthetic": false,
+  "settings_file": "config/settings.yaml",
+  "settings": {
+    "buyer": {
+      "provider": "codex_cli",
+      "model": null
+    },
+    "seller": {
+      "provider": "claude_cli",
+      "model": null
+    },
+    "temperature": 0.0,
+    "max_rounds": 15,
+    "top_k": 3,
+    "repeats": 3
+  },
+  "rulebook": {
+    "path": "config/rulebooks/regulated_v0.4_draft.yaml",
+    "version": "0.4-draft"
+  },
+  "vertical": "fintech",
+  "not_applicable": [
+    "f2_soc_1_type_ii"
+  ],
+  "tier_overrides": {
+    "c10_backup_and_recovery": {
+      "tier": "required",
+      "reason": "Run set for this vertical"
+    }
+  },
+  "rules": [
+    {
+      "id": "c1_vertical_fit",
+      "code": "C1",
+      "name": "Vertical fit",
+      "stage": "fit",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Does the agent see that you serve its industry?",
+        "looks": [
+          "A plain statement that you serve healthcare or financial services organizations.",
+          "The use cases and workflows you support for that industry.",
+          "The types and sizes of organization you work with."
+        ],
+        "short": "The site speaks to every industry at once, or lists healthcare in a menu without saying what you do for it. The agent can't tell you're built for its buyer."
+      },
+      "question": "Do you serve organizations like ours, and for what use cases?",
+      "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+      "checklist": [
+        "A plain statement that the vendor serves healthcare or financial services organizations (the buyer's vertical)",
+        "Named use cases or workflows for that vertical",
+        "The types and sizes of organization served"
+      ],
+      "not_enough": "Generic 'for every industry' copy, or a vertical listed only in a logo strip or menu with no explanation",
+      "framework": "Not a compliance requirement. Screening-stage relevance (Assumption A5).",
+      "pages": [
+        "home_solutions"
+      ],
+      "parts": [
+        {
+          "id": "vertical_named",
+          "name": "Serves the buyer's vertical",
+          "keywords": [
+            "healthcare",
+            "health care",
+            "health system",
+            "health systems",
+            "hospital",
+            "hospitals",
+            "payer",
+            "payers",
+            "financial services",
+            "financial institution",
+            "financial institutions",
+            "bank",
+            "banks",
+            "banking",
+            "credit union",
+            "credit unions",
+            "lender",
+            "lenders",
+            "lending",
+            "fintech"
+          ],
+          "step": "State plainly on a public page that you serve healthcare (or financial services) organizations."
+        },
+        {
+          "id": "use_cases",
+          "name": "Named use cases",
+          "keywords": [
+            "use case",
+            "use cases",
+            "workflow",
+            "workflows",
+            "built for",
+            "designed for",
+            "purpose-built",
+            "solution for",
+            "solutions for"
+          ],
+          "step": "Describe the specific use cases or workflows you support for that vertical."
+        },
+        {
+          "id": "org_types",
+          "name": "Types and sizes of organization",
+          "keywords": [
+            "health systems",
+            "clinics",
+            "practices",
+            "community banks",
+            "credit unions",
+            "enterprises",
+            "mid-market",
+            "mid-sized",
+            "small and medium",
+            "of all sizes",
+            "employees",
+            "locations"
+          ],
+          "step": "Name the types and sizes of organization you serve."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c2_vertical_proof",
+      "code": "C2",
+      "name": "In-vertical proof",
+      "stage": "fit",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Can the agent find customers like its buyer?",
+        "looks": [
+          "Customers in the buyer's industry, named or clearly described.",
+          "At least one case study from that industry with a concrete result.",
+          "How you met that customer's regulatory requirements."
+        ],
+        "short": "A logo wall with no stories behind it, or case studies with no numbers. The agent has nothing to cite as proof you've done this before."
+      },
+      "time_bound": "Case studies age; re-test when customer pages change.",
+      "question": "Which organizations like ours use you, and what changed for them?",
+      "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+      "checklist": [
+        "Named customers in the buyer's vertical, or anonymized ones with type and size stated",
+        "At least one case study from that vertical with a concrete outcome",
+        "How the vendor handled that customer's regulatory requirements, where stated"
+      ],
+      "not_enough": "Logos with no context; testimonials with no organization type; outcomes with no numbers or specifics",
+      "framework": "Not a compliance requirement. Screening-stage relevance (Assumption A5).",
+      "pages": [
+        "customers",
+        "home_solutions"
+      ],
+      "parts": [
+        {
+          "id": "named_customers",
+          "name": "Customers in the vertical",
+          "keywords": [
+            "trusted by",
+            "our customers",
+            "customers include",
+            "customer story",
+            "customer stories",
+            "case study",
+            "case studies",
+            "clients include",
+            "partnered with"
+          ],
+          "step": "Publish named or clearly described customers in your target vertical."
+        },
+        {
+          "id": "outcome",
+          "name": "Case study outcome",
+          "keywords": [
+            "%",
+            "reduced",
+            "increased",
+            "saved",
+            "improved",
+            "faster",
+            "hours",
+            "days"
+          ],
+          "step": "Publish at least one case study from that vertical with a concrete outcome."
+        },
+        {
+          "id": "regulatory_handling",
+          "name": "How regulatory needs were met",
+          "keywords": [
+            "hipaa",
+            "compliance",
+            "regulatory",
+            "regulators",
+            "examiners",
+            "audit",
+            "phi"
+          ],
+          "step": "Describe how you met that customer's regulatory requirements."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c3_security_audit",
+      "code": "C3",
+      "name": "Security audit",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "knockout",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is there independent proof that you're secure?",
+        "looks": [
+          "Each independent audit named with its type, such as SOC 2 Type II or ISO 27001.",
+          "The audit period or report date.",
+          "How a buyer gets the report, including any NDA step."
+        ],
+        "short": "\"Enterprise-grade security\" with no audit named, or \"SOC 2 compliant\" with no type or date. The agent can't verify a claim it can't name."
+      },
+      "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+      "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+      "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+      "checklist": [
+        "Each independent audit named with its type, for example SOC 2 Type II, or ISO/IEC 27001 with the certifying body",
+        "The audit period or report date. The period ends within 12 months before the capture date.",
+        "How a buyer gets the report (download, trust center, or request with NDA)"
+      ],
+      "not_enough": "'Adheres to', 'aligned with', or 'SOC 2 compliant' with no type. A SOC 2 Type I alone is partial. HIPAA is a law, not an audit.",
+      "framework": "SOC 2 (AICPA Trust Services Criteria); CAIQ audit and assurance; SIG independent assessments (verify).",
+      "pages": [
+        "trust_center",
+        "compliance"
+      ],
+      "knockout_part": "named_audit",
+      "parts": [
+        {
+          "id": "named_audit",
+          "name": "Audit named with its type",
+          "keywords": [
+            "type ii",
+            "type 2",
+            "type i",
+            "type 1",
+            "iso 27001",
+            "iso/iec 27001",
+            "iso 27017",
+            "iso 27018",
+            "certificate",
+            "certified by"
+          ],
+          "step": "Name each independent security audit and its type (for example SOC 2 Type II) in plain text on a public page."
+        },
+        {
+          "id": "audit_period",
+          "name": "Audit period or report date",
+          "keywords": [
+            "audit period",
+            "period",
+            "covering",
+            "as of",
+            "issued",
+            "dated",
+            "valid until",
+            "valid through",
+            "bridge letter",
+            "2025",
+            "2026"
+          ],
+          "step": "State the audit period or report date next to each audit."
+        },
+        {
+          "id": "report_access",
+          "name": "How to get the report",
+          "keywords": [
+            "report",
+            "reports",
+            "trust center",
+            "trust portal",
+            "request",
+            "nda",
+            "download",
+            "attestation"
+          ],
+          "step": "Explain how a buyer gets the report, including any NDA step."
+        }
+      ],
+      "must_have": true,
+      "knockout": true
+    },
+    {
+      "id": "c4_data_handling",
+      "code": "C4",
+      "name": "Data handling",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "Can a buyer tell what happens to their data?",
+        "looks": [
+          "Where customer data is stored, and whether it can stay in the U.S.",
+          "How customers export their data.",
+          "How data is deleted, and how long it's kept after the contract ends."
+        ],
+        "short": "Export and deletion are documented, but the site never says where the data lives or how long it's kept."
+      },
+      "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+      "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+      "checklist": [
+        "Named regions or countries where data is stored, and whether U.S.-only storage is available",
+        "How customers export their data",
+        "How deletion works, including on request, and what happens to data after the contract ends. A stated retention period is reported when found; its absence does not make the piece Not met."
+      ],
+      "not_enough": "'Data is stored securely' with no location. An API DELETE method about database objects, not customer data.",
+      "framework": "CAIQ data security and privacy; SOC 2 confidentiality and privacy; HIPAA business associate terms on data at contract end (verify).",
+      "pages": [
+        "privacy_policy",
+        "dpa",
+        "trust_center",
+        "docs"
+      ],
+      "notes": [
+        "Open: whether U.S.-only storage is a scored piece or a note.",
+        "v0.1 decisions kept: named storage regions are enough; customer selection is not required. Export and deletion on request are acceptable when the process is documented. A specific deletion deadline is not required."
+      ],
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions",
+          "keywords": [
+            "region",
+            "regions",
+            "data center",
+            "data centers",
+            "datacenter",
+            "datacenters",
+            "data residency",
+            "hosted in",
+            "hosted within",
+            "stored in",
+            "stored within",
+            "united states",
+            "european union"
+          ],
+          "step": "Name the regions or countries where customer data is stored, in plain text on a public page."
+        },
+        {
+          "id": "export",
+          "name": "Data export",
+          "keywords": [
+            "export",
+            "exports",
+            "exporting",
+            "download your data",
+            "csv"
+          ],
+          "step": "Describe how customers export their data and in what formats."
+        },
+        {
+          "id": "deletion_retention",
+          "name": "Deletion and retention",
+          "keywords": [
+            "delete",
+            "deletes",
+            "deleted",
+            "deletion",
+            "erase",
+            "erasure",
+            "purge",
+            "retain",
+            "retained",
+            "retention",
+            "after termination",
+            "after cancellation"
+          ],
+          "step": "Describe how customers request deletion and what happens to their data after the contract ends."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c5_encryption",
+      "code": "C5",
+      "name": "Encryption",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is the buyer's data protected in transit and at rest?",
+        "looks": [
+          "Encryption in transit, with the protocol named.",
+          "Encryption at rest.",
+          "Who manages the encryption keys."
+        ],
+        "short": "\"Bank-level security\" with no detail. The agent needs the specifics in plain words."
+      },
+      "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+      "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+      "checklist": [
+        "Encryption in transit, with the protocol named (for example TLS 1.2 or higher)",
+        "Encryption at rest",
+        "Key management: who holds the keys, and whether customers can manage their own"
+      ],
+      "not_enough": "'Bank-level security' or 'military-grade encryption' with no detail",
+      "framework": "HIPAA Security Rule technical safeguards (45 CFR 164.312); CAIQ cryptography, encryption and key management; SOC 2 logical access (verify).",
+      "pages": [
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "in_transit",
+          "name": "Encryption in transit",
+          "keywords": [
+            "tls",
+            "ssl",
+            "https",
+            "in transit"
+          ],
+          "step": "State that customer data is encrypted in transit and name the protocol."
+        },
+        {
+          "id": "at_rest",
+          "name": "Encryption at rest",
+          "keywords": [
+            "at rest",
+            "aes-256",
+            "aes 256",
+            "aes"
+          ],
+          "step": "State that customer data is encrypted at rest."
+        },
+        {
+          "id": "key_management",
+          "name": "Key management",
+          "keywords": [
+            "key management",
+            "kms",
+            "encryption keys",
+            "customer-managed",
+            "byok",
+            "bring your own key",
+            "hsm"
+          ],
+          "step": "Explain who manages encryption keys and whether customers can manage their own."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c6_access_and_logging",
+      "code": "C6",
+      "name": "Access and logging",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Product",
+      "methods": {
+        "headline": "Can the buyer control who gets in and see what they did?",
+        "looks": [
+          "Single sign-on, and which plans include it.",
+          "Multi-factor authentication.",
+          "User roles and activity logs."
+        ],
+        "short": "Single sign-on appears only on a pricing grid, or access controls are described without naming anything a buyer can check."
+      },
+      "question": "How do our users sign in, how is access controlled, and is activity logged?",
+      "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+      "checklist": [
+        "Single sign-on (SAML or OIDC) and which plans include it",
+        "Multi-factor authentication",
+        "Role-based permissions and audit logs of user activity"
+      ],
+      "not_enough": "'Enterprise-grade access controls' with nothing named",
+      "framework": "HIPAA Security Rule access control, audit controls, authentication (45 CFR 164.312); CAIQ identity and access management, logging and monitoring; SOC 2 logical access (verify).",
+      "pages": [
+        "trust_center",
+        "docs",
+        "pricing"
+      ],
+      "notes": [
+        "If single sign-on or audit logs are only on the top plan, record which plan. That finding also feeds C12."
+      ],
+      "parts": [
+        {
+          "id": "sso",
+          "name": "Single sign-on",
+          "keywords": [
+            "sso",
+            "single sign-on",
+            "saml",
+            "oidc",
+            "openid connect"
+          ],
+          "step": "State whether single sign-on is supported, with which standards, and on which plans."
+        },
+        {
+          "id": "mfa",
+          "name": "Multi-factor authentication",
+          "keywords": [
+            "mfa",
+            "multi-factor",
+            "two-factor",
+            "2fa"
+          ],
+          "step": "State whether multi-factor authentication is available or required."
+        },
+        {
+          "id": "roles_and_logs",
+          "name": "Roles and audit logs",
+          "keywords": [
+            "role-based",
+            "rbac",
+            "roles",
+            "permissions",
+            "audit log",
+            "audit logs",
+            "activity log",
+            "activity logs"
+          ],
+          "step": "Describe user roles and the activity logs customers can see or export."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c7_subprocessors",
+      "code": "C7",
+      "name": "Subprocessors",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Legal",
+      "methods": {
+        "headline": "Who else touches the buyer's data?",
+        "looks": [
+          "A public list of the third parties that handle customer data, with what each does.",
+          "How customers are told before that list changes."
+        ],
+        "short": "\"We work with trusted partners\" and no list. Regulated buyers have to account for every party that touches their data."
+      },
+      "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+      "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+      "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+      "checklist": [
+        "A public list of the third parties that handle customer data, with what each does and where",
+        "How customers are notified before that list changes"
+      ],
+      "not_enough": "'We work with trusted partners.'",
+      "framework": "CAIQ supply chain management; SIG third-party risk; 2023 Interagency Guidance on Third-Party Relationships (fintech); HIPAA subcontractor agreements (healthcare) (verify).",
+      "pages": [
+        "subprocessors",
+        "dpa",
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "list",
+          "name": "Subprocessor list",
+          "keywords": [
+            "subprocessor",
+            "subprocessors",
+            "sub-processor",
+            "sub-processors"
+          ],
+          "step": "Publish a list of subprocessors that handle customer data, with purpose and location."
+        },
+        {
+          "id": "change_notice",
+          "name": "Notice of changes",
+          "keywords": [
+            "notify",
+            "notification",
+            "notice",
+            "advance notice",
+            "subscribe"
+          ],
+          "step": "Explain how customers are notified before the list changes."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c8_incident_notification",
+      "code": "C8",
+      "name": "Incident notification",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "If something goes wrong, will the buyer hear about it in time?",
+        "looks": [
+          "How you respond to security incidents.",
+          "How quickly customers are notified, or where that commitment is written.",
+          "Where to report a security issue."
+        ],
+        "short": "A status page and nothing else. Status pages cover outages, not a breach of the buyer's data."
+      },
+      "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+      "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+      "checklist": [
+        "A documented incident response process",
+        "A stated customer notification commitment: a timeframe, or where the commitment is set out (contract or DPA)",
+        "A security contact or channel for reporting issues"
+      ],
+      "not_enough": "A status page alone; status pages cover outages, not data incidents",
+      "framework": "HIPAA Breach Notification Rule (45 CFR 164.410); CAIQ security incident management; SOC 2 system operations (verify).",
+      "pages": [
+        "trust_center",
+        "dpa",
+        "security_contact"
+      ],
+      "notes": [
+        "Open: whether 'as set out in our DPA', with no timeframe on a public page, counts as Met or Partial.",
+        "Healthcare note (verify before freeze): under the HIPAA Breach Notification Rule, a business associate must notify the covered entity without unreasonable delay and no later than 60 days after discovering a breach (45 CFR 164.410)."
+      ],
+      "parts": [
+        {
+          "id": "process",
+          "name": "Incident response process",
+          "keywords": [
+            "incident response",
+            "incident management",
+            "security incident",
+            "security incidents"
+          ],
+          "step": "Describe your incident response process at a high level."
+        },
+        {
+          "id": "notification",
+          "name": "Customer notification commitment",
+          "keywords": [
+            "notify",
+            "notified",
+            "notification",
+            "without undue delay",
+            "without unreasonable delay",
+            "within"
+          ],
+          "step": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out."
+        },
+        {
+          "id": "contact",
+          "name": "Security contact",
+          "keywords": [
+            "security@",
+            "report a vulnerability",
+            "report a security",
+            "security contact",
+            "responsible disclosure",
+            "vulnerability disclosure",
+            "bug bounty"
+          ],
+          "step": "Publish a security contact for reporting issues."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c9_ai_and_customer_data",
+      "code": "C9",
+      "name": "AI and customer data",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "The vendor offers AI features or sends customer data to AI providers (set not applicable at intake otherwise)",
+      "fix_owner": "Product and Legal",
+      "methods": {
+        "headline": "What does your AI do with the buyer's data?",
+        "looks": [
+          "Whether customer data is used to train AI models.",
+          "Which AI providers handle customer data.",
+          "How customers can turn AI features off or limit them."
+        ],
+        "short": "AI features are promoted everywhere, but the site never says whether customer data trains the models.",
+        "note": "Applies to vendors with AI features."
+      },
+      "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+      "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+      "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+      "checklist": [
+        "Whether customer data is used to train AI models, the vendor's or a provider's",
+        "Which AI providers process customer data",
+        "Controls to turn AI features off or limit them"
+      ],
+      "not_enough": "'We use AI responsibly' with no statement on training use",
+      "framework": "AI questions in current SIG and CAIQ versions (confirm); NIST AI Risk Management Framework as background.",
+      "pages": [
+        "ai_page",
+        "privacy_policy",
+        "subprocessors"
+      ],
+      "tier_note": "Required (Open, Assumption A3)",
+      "parts": [
+        {
+          "id": "training_use",
+          "name": "Training use",
+          "keywords": [
+            "train",
+            "trains",
+            "training",
+            "trained"
+          ],
+          "step": "State plainly whether customer data is used to train AI models."
+        },
+        {
+          "id": "ai_providers",
+          "name": "AI providers",
+          "keywords": [
+            "openai",
+            "anthropic",
+            "model provider",
+            "model providers",
+            "ai provider",
+            "ai providers",
+            "llm",
+            "large language model"
+          ],
+          "step": "Name the AI providers that process customer data, or add them to the subprocessor list."
+        },
+        {
+          "id": "ai_controls",
+          "name": "AI controls",
+          "keywords": [
+            "opt out",
+            "opt-out",
+            "opt in",
+            "opt-in",
+            "turn off",
+            "disable",
+            "admin controls",
+            "toggle"
+          ],
+          "step": "Explain how customers can turn off or limit AI features."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c10_backup_and_recovery",
+      "code": "C10",
+      "name": "Backup and recovery",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "How fast can you recover if systems go down?",
+        "looks": [
+          "How often data is backed up, and where.",
+          "A disaster recovery plan that is tested.",
+          "Recovery time and recovery point targets."
+        ],
+        "short": "\"Highly available\" with no backup schedule, recovery plan or targets.",
+        "note": "Required for fintech vendors."
+      },
+      "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+      "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+      "checklist": [
+        "How often data is backed up, and where",
+        "A disaster recovery plan, and how often it is tested",
+        "Recovery targets: recovery time and recovery point objectives"
+      ],
+      "framework": "CAIQ business continuity and operational resilience; SOC 2 availability; HIPAA contingency plan (45 CFR 164.308(a)(7)); 2023 Interagency Guidance (fintech) (verify).",
+      "pages": [
+        "trust_center",
+        "sla"
+      ],
+      "tier_note": "Preferred; Required in fintech",
+      "notes": [
+        "Fix steps appear only when the rule is Required (fintech pack)."
+      ],
+      "parts": [
+        {
+          "id": "backups",
+          "name": "Backups",
+          "keywords": [
+            "backup",
+            "backups",
+            "backed up",
+            "replicated",
+            "replication"
+          ],
+          "step": "Describe how often customer data is backed up and where backups are kept."
+        },
+        {
+          "id": "dr_plan",
+          "name": "Tested recovery plan",
+          "keywords": [
+            "disaster recovery",
+            "business continuity",
+            "dr plan",
+            "bcp",
+            "tested"
+          ],
+          "step": "State that a disaster recovery plan exists and how often it is tested."
+        },
+        {
+          "id": "targets",
+          "name": "Recovery targets",
+          "keywords": [
+            "rto",
+            "rpo",
+            "recovery time",
+            "recovery point"
+          ],
+          "step": "Publish recovery time and recovery point targets."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "f1_pci_dss",
+      "code": "F1",
+      "name": "PCI DSS",
+      "stage": "trust",
+      "pack": "fintech",
+      "tier": "knockout",
+      "applies_when": "The vendor stores, processes or transmits cardholder data, or can affect its security (set not applicable at intake otherwise)",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is card data handled to the payments industry's standard?",
+        "looks": [
+          "PCI DSS compliance named for the services the buyer would use.",
+          "How customers get your Attestation of Compliance.",
+          "When compliance was last validated."
+        ],
+        "short": "\"PCI compliant\" with no services or attestation named. If you never touch card data, the site should say so and name the processor that does.",
+        "note": "Applies to fintech vendors that handle card data."
+      },
+      "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+      "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+      "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+      "checklist": [
+        "PCI DSS compliance named for the specific services, with the service provider level",
+        "How customers get the Attestation of Compliance (AOC)",
+        "The validation date"
+      ],
+      "not_enough": "'PCI compliant' with no services or AOC named",
+      "framework": "PCI DSS v4.0.1 (verify).",
+      "pages": [
+        "pci",
+        "compliance",
+        "trust_center"
+      ],
+      "knockout_part": "pci_scope",
+      "tier_note": "Knockout when it applies",
+      "notes": [
+        "If intake confirms that the vendor passes card data straight to a processor and never handles it, F1 is Not applicable. The report recommends saying so publicly and naming the processor. This is a note, not a fix step."
+      ],
+      "parts": [
+        {
+          "id": "pci_scope",
+          "name": "Services and provider level",
+          "keywords": [
+            "pci dss",
+            "pci-dss",
+            "service provider",
+            "level 1",
+            "level 2"
+          ],
+          "step": "Name the services covered by PCI DSS and your service provider level."
+        },
+        {
+          "id": "aoc",
+          "name": "Attestation of Compliance",
+          "keywords": [
+            "attestation of compliance",
+            "aoc"
+          ],
+          "step": "Explain how customers get your Attestation of Compliance."
+        },
+        {
+          "id": "pci_date",
+          "name": "Validation date",
+          "keywords": [
+            "validated",
+            "valid",
+            "expires",
+            "as of",
+            "2025",
+            "2026"
+          ],
+          "step": "State the date of your most recent PCI DSS validation."
+        }
+      ],
+      "must_have": true,
+      "knockout": true
+    },
+    {
+      "id": "c12_pricing_clarity",
+      "code": "C12",
+      "name": "Pricing clarity",
+      "stage": "commercial",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Can a buyer place you in their budget?",
+        "looks": [
+          "How you price: per user, by usage or a platform fee.",
+          "Billing terms and any minimums.",
+          "Which plan fits the buyer's size, and whether security features cost extra."
+        ],
+        "short": "Pricing is \"contact sales\" with no plans described, or single sign-on and audit logs sit in a top tier the page never prices."
+      },
+      "time_bound": "Pricing pages change; re-test when the pricing page changes.",
+      "question": "How is the product priced at our deal size, and do security features cost extra?",
+      "evidence": "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public.",
+      "checklist": [
+        "The pricing model (per user, usage or platform fee) with currency",
+        "Billing terms (monthly or annual, minimums)",
+        "Which plan fits the buyer's deal size, and whether single sign-on, audit logs or a BAA require a higher plan"
+      ],
+      "framework": "Not a compliance requirement.",
+      "pages": [
+        "pricing"
+      ],
+      "tier_note": "Preferred (was a v0.1 must-have; Assumption A1)",
+      "notes": [
+        "Regulated buyer: contact-sales-only pricing is Partial when the pricing model and plan structure are public."
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "c13_uptime",
+      "code": "C13",
+      "name": "Uptime",
+      "stage": "commercial",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Product",
+      "methods": {
+        "headline": "Will the product be available when the buyer needs it?",
+        "looks": [
+          "A stated uptime percentage.",
+          "Which plans the commitment covers.",
+          "A service-level agreement (SLA) that backs it up."
+        ],
+        "short": "They state a percentage but don't say which plans it covers, or only a status page backs it up."
+      },
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "evidence": "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement.",
+      "framework": "SOC 2 availability; CAIQ business continuity (verify).",
+      "pages": [
+        "sla",
+        "status"
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "f3_due_diligence_support",
+      "code": "F3",
+      "name": "Due diligence support",
+      "stage": "trust",
+      "pack": "fintech",
+      "tier": "preferred",
+      "applies_when": "Fintech pack",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "Will you make the buyer's vendor review easy?",
+        "looks": [
+          "Completed standard security questionnaires, such as SIG or CAIQ.",
+          "Support for customer audits and regulator exams.",
+          "A due diligence package or trust center."
+        ],
+        "short": "Every review starts from scratch because nothing is ready to hand over.",
+        "note": "Applies to fintech vendors."
+      },
+      "question": "How do you support our third-party risk review and audits by our examiners?",
+      "evidence": "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center",
+      "checklist": [
+        "Completed standard questionnaires available (SIG or CAIQ)",
+        "Support for customer audits and regulatory examinations",
+        "A due diligence package or trust center"
+      ],
+      "framework": "Interagency Guidance on Third-Party Relationships (2023); FTC Safeguards Rule (16 CFR Part 314) (verify).",
+      "pages": [
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "questionnaires",
+          "name": "Standard questionnaires",
+          "keywords": [
+            "sig",
+            "caiq",
+            "questionnaire",
+            "questionnaires"
+          ],
+          "step": "Say which completed standard questionnaires (SIG or CAIQ) buyers can get."
+        },
+        {
+          "id": "exam_support",
+          "name": "Audit and examination support",
+          "keywords": [
+            "right to audit",
+            "audit rights",
+            "examiner",
+            "examiners",
+            "regulators",
+            "examination",
+            "examinations"
+          ],
+          "step": "Describe how you support customer audits and regulatory examinations."
+        },
+        {
+          "id": "dd_package",
+          "name": "Due diligence package",
+          "keywords": [
+            "due diligence",
+            "trust center",
+            "security package"
+          ],
+          "step": "Point buyers to a due diligence package or trust center."
+        }
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "c11_security_testing",
+      "code": "C11",
+      "name": "Security testing",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Do outside experts test your defenses?",
+        "looks": [
+          "Independent penetration testing at least once a year.",
+          "Whether a summary of results is available.",
+          "A way to report a vulnerability."
+        ],
+        "short": "Testing is mentioned with no date, no tester and no way for a researcher to reach you."
+      },
+      "time_bound": "Annual tests; re-test when the stated test date is more than a year old.",
+      "question": "Do independent testers check your security, and how can we report a vulnerability?",
+      "evidence": "Independent penetration testing at least yearly, whether a summary is available, and a way to report vulnerabilities",
+      "checklist": [
+        "Independent penetration testing at least yearly",
+        "Whether a summary of results is available",
+        "A way to report vulnerabilities (a disclosure policy or security.txt)"
+      ],
+      "framework": "CAIQ threat and vulnerability management; SIG security testing (verify).",
+      "pages": [
+        "trust_center",
+        "security_contact"
+      ],
+      "must_have": false,
+      "knockout": false
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rule_id": "c1_vertical_fit",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you serve organizations like ours, and for what use cases?",
+      "passages": [
+        {
+          "id": "pages/developer_terms.md#1",
+          "source": "pages/developer_terms.md",
+          "text": "If you are entering into these Developer Terms on behalf of an organization or entity, you hereby represent and warrant that you are authorized to bind that organization or entity to these terms. If you are under 13 years of age, you are not authorized to use the Services. Your download, integration, installation or continued use of the Services will also constitute assent to the terms of this Agreement.\n\nTHIS AGREEMENT CONTAINS AN ARBITRATION CLAUSE, WHICH WILL, WITH LIMITED EXCEPTION, REQUIRE YOU TO SUBMIT CLAIMS YOU HAVE AGAINST US TO BINDING AND FINAL ARBITRATION. UNDER THE ARBITRATION CLAUSE, (1) YOU WILL ONLY BE PERMITTED TO PURSUE CLAIMS AGAINST US ON AN INDIVIDUAL BASIS, NOT AS A PLAINTIFF OR CLASS MEMBER IN ANY CLASS OR REPRESENTATIVE ACTION OR PROCEEDING, AND (2) YOU WILL ONLY BE PERMITTED TO SEEK RELIEF (INCLUDING MONETARY, INJUNCTIVE, AND DECLARATORY RELIEF) ON AN INDIVIDUAL BASIS."
+        },
+        {
+          "id": "pages/user_privacy.md#8",
+          "source": "pages/user_privacy.md",
+          "text": "## End User Personal Data We Receive Automatically From Your Use of the Services\n\nWhen you visit, use, and interact with the Services, we may receive certain information about your visit, use, or interactions. For example, we may monitor the types of financial accounts and software applications you connect through the Services, the number of people that visit the Services, peak hours of visits, which page(s) are visited, the domains our visitors come from (e.g., google.com, yahoo.com, etc.), and which browsers people use to access the Services (e.g., Chrome, Firefox, Microsoft Internet Explorer, etc.), broad geographical information, and navigation pattern. In particular, the following information is created and automatically logged in our systems:\n\n- Log data: Information that your browser automatically sends whenever you use the Services (“Log Data”). Log Data includes your Internet Protocol address, browser type and settings, the date and time of your request, and how you interacted with the Services;"
+        },
+        {
+          "id": "pages/developer_privacy.md#5",
+          "source": "pages/developer_privacy.md",
+          "text": "- Log data: Information that your browser automatically sends whenever you visit the Site (“log data”). Log data includes your Internet Protocol address, browser type and settings, the date and time of your request, and how you interacted with the Site;\n\n- Cookies: Please click here to learn more about how we use cookies;\n\n- Device information: Includes name of the device, operating system, and browser you are using. Information collected may depend on the type of device you use and its settings; and\n\n- Usage Information: We collect information about how you use our Services, such as the types of content that you view or engage with, the features you use, the actions you take, and the time, frequency, and duration of your activities."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/user_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c1_vertical_fit",
+          "published": false,
+          "answer": "The provided pages do not state which types of organizations or industries the vendor serves or what use cases it targets.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c1_vertical_fit\", \"published\": false, \"answer\": \"The provided pages do not state which types of organizations or industries the vendor serves or what use cases it targets.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2125,
+            "output_tokens": 70,
+            "seconds": 3.72,
+            "temperature_applied": false,
+            "list_cost_usd": 0.018392
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c1_vertical_fit",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c1_vertical_fit",
+          "verdict": "fail",
+          "reason": "The vendor states that its pages do not publish the industries, organization types or sizes, or targeted use cases. No supporting quotes establish healthcare or financial-services fit.",
+          "follow_up": "Do you serve healthcare or financial-services organizations? Please identify the relevant use cases and the types and sizes of organizations you support.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c1_vertical_fit\",\"verdict\":\"fail\",\"reason\":\"The vendor states that its pages do not publish the industries, organization types or sizes, or targeted use cases. No supporting quotes establish healthcare or financial-services fit.\",\"follow_up\":\"Do you serve healthcare or financial-services organizations? Please identify the relevant use cases and the types and sizes of organizations you support.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14809,
+            "output_tokens": 85,
+            "seconds": 4.9,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 2,
+      "rule_id": "c2_vertical_proof",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Which organizations like ours use you, and what changed for them?",
+      "passages": [
+        {
+          "id": "pages/home.md#1",
+          "source": "pages/home.md",
+          "text": "# The most stable and reliable connections in the industry.\n\nUsers that connect their accounts with Teller stay connected for longer. Eliminate churn and customer support workload caused by brittle bank connections forever.\n\nLoading…\n\n# Next generation APIs and user experience.\n\nBuild more compelling apps and services by building on APIs that can provide live, real-time data and instant payments using Zelle."
+        },
+        {
+          "id": "pages/developer_terms.md#8",
+          "source": "pages/developer_terms.md",
+          "text": "You may provide access to the Services to end users solely in accordance with Teller’s standard End User Terms of Service. You will require each of your end users to review and expressly accept Teller’s End User Terms of Service and End User Privacy Policy as a condition precedent to such end user’s use of the Services.\n\nWe reserve the right to use your name and/or company name as a reference for marketing or promotional purposes on our website and in other communication with our existing or potential customers. To decline Teller this right you need to email stating that you do not wish to be used as a reference."
+        },
+        {
+          "id": "pages/developer_privacy.md#12",
+          "source": "pages/developer_privacy.md",
+          "text": "## Sharing and Disclosure of Personal Data\n\nWe do not sell your Personal Data. In certain circumstances we may share your Personal Data with third parties without further notice to you, unless required by the law, with the categories of third parties set forth below:\n\n- Vendors and Service Providers: To assist us in meeting business operations needs and to perform certain services and functions, we may share Personal Data with vendors and service providers, including providers of hosting services, customer relationship management and customer support services, payment processors, and web analytics services. Pursuant to our instructions, these parties will access, process, or store Personal Data in the course of performing their duties to us;"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/home.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c2_vertical_proof",
+          "published": false,
+          "answer": "The provided pages do not name any customer organizations or describe specific results for them. The home page makes general claims about connection stability and reduced churn, but it gives no customer examples or industry-specific case studies.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c2_vertical_proof\", \"published\": false, \"answer\": \"The provided pages do not name any customer organizations or describe specific results for them. The home page makes general claims about connection stability and reduced churn, but it gives no customer examples or industry-specific case studies.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1671,
+            "output_tokens": 116,
+            "seconds": 4.14,
+            "temperature_applied": false,
+            "list_cost_usd": 0.01568
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c2_vertical_proof",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c2_vertical_proof",
+          "verdict": "fail",
+          "reason": "The vendor states that no customer organizations, specific results, or industry-specific case studies are provided. Required vertical proof and regulatory-handling evidence are not published.",
+          "follow_up": "Provide a healthcare or financial-services case study naming or clearly describing the customer, concrete outcomes, and how applicable regulatory requirements were met.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c2_vertical_proof\",\"verdict\":\"fail\",\"reason\":\"The vendor states that no customer organizations, specific results, or industry-specific case studies are provided. Required vertical proof and regulatory-handling evidence are not published.\",\"follow_up\":\"Provide a healthcare or financial-services case study naming or clearly describing the customer, concrete outcomes, and how applicable regulatory requirements were met.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14831,
+            "output_tokens": 86,
+            "seconds": 4.66,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 3,
+      "rule_id": "c3_security_audit",
+      "must_have": true,
+      "knockout": true,
+      "tier": "knockout",
+      "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+      "passages": [
+        {
+          "id": "pages/home.md#6",
+          "source": "pages/home.md",
+          "text": "- SOC 2 Type 2 certification\n\n- Bespoke due diligence requirements\n\n- Customizable account refresh schedules"
+        },
+        {
+          "id": "pages/developer_terms.md#33",
+          "source": "pages/developer_terms.md",
+          "text": "Please email us to report any violations of these Developer Terms or to pose any questions regarding these Developer Terms or the Services."
+        },
+        {
+          "id": "pages/home.md#2",
+          "source": "pages/home.md",
+          "text": "# Trusted by the world's leading fintech brands\n\n# Simple integration. Powerful API.\n\n$ https api.teller.io/accounts/acc_example \\ --auth token_example:\n\nHTTP/2 200 content-type: application/json { \"id\": \"acc_example\", \"enrollment_id\": \"enr_example\", \"name\": \"Everyday Checking\", \"currency\": \"USD\", \"type\": \"depository\", \"subtype\": \"checking\", \"status\": \"open\", \"last_four\": \"1234\", \"institution\": { \"id\": \"chase\", \"name\": \"Chase\" }, \"links\": { \"balances\": \"https://api.teller.io/accounts/acc_example/balances\", \"details\": \"https://api.teller.io/accounts/acc_example/details\", \"self\": \"https://api.teller.io/accounts/acc_example\", \"transactions\": \"https://api.teller.io/accounts/acc_example/transactions\" } }"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_terms.md",
+          "pages/home.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c3_security_audit",
+          "published": true,
+          "answer": "The vendor's home page lists a SOC 2 Type 2 certification. The pages do not say what period the audit covers or how to get the report. The developer terms say to contact the vendor by email with questions, but they do not mention audit reports.",
+          "quotes": [
+            {
+              "text": "SOC 2 Type 2 certification",
+              "source": "pages/home.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c3_security_audit\", \"published\": true, \"answer\": \"The vendor's home page lists a SOC 2 Type 2 certification. The pages do not say what period the audit covers or how to get the report. The developer terms say to contact the vendor by email with questions, but they do not mention audit reports.\", \"quotes\": [{\"text\": \"SOC 2 Type 2 certification\", \"source\": \"pages/home.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1529,
+            "output_tokens": 184,
+            "seconds": 4.98,
+            "temperature_applied": false,
+            "list_cost_usd": 0.015904
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c3_security_audit",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "SOC 2 Type 2 certification",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 1,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c3_security_audit",
+          "verdict": "partial",
+          "reason": "The seller quotes a SOC 2 Type 2 certification, but provides no audit period or report date and no method for obtaining the report.",
+          "follow_up": "What is the SOC 2 Type II report period, and where can a prospective buyer obtain the report?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c3_security_audit\",\"verdict\":\"partial\",\"reason\":\"The seller quotes a SOC 2 Type 2 certification, but provides no audit period or report date and no method for obtaining the report.\",\"follow_up\":\"What is the SOC 2 Type II report period, and where can a prospective buyer obtain the report?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14927,
+            "output_tokens": 79,
+            "seconds": 5.54,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 4,
+      "rule_id": "c4_data_handling",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+      "passages": [
+        {
+          "id": "pages/developer_terms.md#30",
+          "source": "pages/developer_terms.md",
+          "text": "You may not remove or export from the United States or allow the export or re-export of the Services or anything related thereto, or any direct product thereof in violation of any restrictions, laws or regulations of the United States Department of Commerce, the United States Department of Treasury Office of Foreign Assets Control, or any other United States or foreign agency or authority. As defined in FAR section 2.101, the software and documentation installed by Company on your Equipment (if applicable) are “commercial items” and according to DFAR section 252.227 7014(a)(1) and (5) are deemed to be “commercial computer software” and “commercial computer software documentation.” Consistent with DFAR section 227.7202 and FAR section 12.212, any use modification, reproduction, release, performance, display, or disclosure of such commercial software or commercial software documentation by the U.S. Government will be governed solely by the terms of these Developer Terms and will be prohibited except to the extent expressly permitted by the terms of these Developer Terms."
+        },
+        {
+          "id": "pages/developer_terms.md#32",
+          "source": "pages/developer_terms.md",
+          "text": "You represent and warrant that you are not located in a country that is subject to a U.S. government embargo or that has been designated by the U.S. government as a “terrorist supporting” country and that you are not listed on any U.S. government list of prohibited or restricted parties. These Developer Terms represents the complete agreement concerning the subject matter hereof between the parties and supersedes all prior agreements and representations between them. These Developer Terms may be amended only by a writing executed by both parties or as otherwise provided in Section 13. If any provision of these Developer Terms is held to be unenforceable for any reason, such provision will be reformed only to the extent necessary to make it enforceable. Any notices or other communications provided by us under these Developer Terms, including those regarding modifications to these Developer Terms, will be given: (i) via email; or (ii) by posting to the Platform. For notices made by e-mail, the date of receipt will be deemed the date on which such notice is given. For notices made by posting to the Platform, the date of such posting will be deemed the date that notice is given. The failure of us to act with respect to a breach of these Developer Terms by you or others does not constitute a waiver and will not limit our rights with respect to such breach or any subsequent breaches. These Developer Terms are personal to you and may not be assigned or transferred for any reason whatsoever without our consent and any action or conduct in violation of the foregoing will be void and without effect. We may assign or transfer these Developer Terms, in whole or in part, without restriction. We expressly reserve the right to assign these Developer Terms and to delegate any of its obligations hereunder."
+        },
+        {
+          "id": "pages/developer_terms.md#15",
+          "source": "pages/developer_terms.md",
+          "text": "Certain versions or functionalities of the Technology may currently be free of charge, but we reserve the right to make certain additional features, updates or new versions/releases available only for payment. To the extent the Services or any portion thereof is made available for any fee, you will be required to select a payment plan and provide us information regarding your credit card or other payment instrument. You represent and warrant to us that such information is true and that you are authorized to use the payment instrument. You will promptly update your account information with any changes (for example, a change in your billing address or credit card expiration date) that may occur. You agree to pay us the amount that is specified in the payment plan in accordance with the terms of such plan and these Developer Terms. You hereby authorize us to bill your payment instrument in advance on a periodic basis in accordance with the terms of the applicable payment plan until you terminate your account, and you further agree to pay any charges so incurred. If you dispute any charges you must let us know within sixty (60) days after the date that we invoice you. We reserve the right to change our prices. If we do change prices, we will provide notice of the change on our website or in email to you, at our option, at least 30 days before the change is to take effect. Your continued use of the Services after the price change becomes effective constitutes your agreement to pay the changed amount. We may choose to bill through an invoice, in which case, full payment for invoices issued in any given month must be received by us thirty (30) days after the mailing date of the invoice, or the Services may be terminated or deactivated. Unpaid invoices are subject to a finance charge of 1.5% per month on any outstanding balance, or the maximum permitted by law, whichever is lower, plus all expenses of collection. You shall be responsible for all taxes associated with Services other than U.S. taxes based on our net income."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_terms.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c4_data_handling",
+          "published": false,
+          "answer": "The provided pages do not say where customer data is stored, whether it can be kept in the U.S., or how to export it, delete it, or how long it is retained. The export language in the Developer Terms is about export-control laws for the Services, not data export.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c4_data_handling\", \"published\": false, \"answer\": \"The provided pages do not say where customer data is stored, whether it can be kept in the U.S., or how to export it, delete it, or how long it is retained. The export language in the Developer Terms is about export-control laws for the Services, not data export.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2600,
+            "output_tokens": 110,
+            "seconds": 5.41,
+            "temperature_applied": false,
+            "list_cost_usd": 0.022992000000000002
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c4_data_handling",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c4_data_handling",
+          "verdict": "fail",
+          "reason": "The seller states that data storage location, U.S.-only availability, export, deletion, and retention information are not published in the provided materials.",
+          "follow_up": "Provide documentation identifying data regions, U.S.-only storage options, customer-data export procedures, deletion process, and post-contract retention.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c4_data_handling\",\"verdict\":\"fail\",\"reason\":\"The seller states that data storage location, U.S.-only availability, export, deletion, and retention information are not published in the provided materials.\",\"follow_up\":\"Provide documentation identifying data regions, U.S.-only storage options, customer-data export procedures, deletion process, and post-contract retention.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14894,
+            "output_tokens": 84,
+            "seconds": 5.44,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 5,
+      "rule_id": "c5_encryption",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+      "passages": [
+        {
+          "id": "pages/user_privacy.md#15",
+          "source": "pages/user_privacy.md",
+          "text": "- Vendors and Service Providers: To assist us in meeting business operations needs and to perform certain services and functions, we may share End User Personal Data with vendors and service providers, including providers of hosting services and web analytics services. Pursuant to our instructions, these parties will access, process, or store End User Personal Data in the course of performing their duties to us.\n\n- Business Transfers: If we are involved in a merger, acquisition, financing due diligence, reorganization, bankruptcy, receivership, sale of all or a portion of our assets, or transition of service to another provider (collectively a “Transaction”), your End User Personal Data and other information may be shared in the diligence process with counterparties and others assisting with the Transaction and transferred to a successor or affiliate as part of that Transaction along with other assets."
+        },
+        {
+          "id": "pages/developer_privacy.md#13",
+          "source": "pages/developer_privacy.md",
+          "text": "- Business Transfers: If we are involved in a merger, acquisition, financing due diligence, reorganization, bankruptcy, receivership, sale of all or a portion of our assets, or transition of service to another provider (collectively a “Transaction”), your Personal Data and other information may be shared in the diligence process with counterparties and others assisting with the Transaction and transferred to a successor or affiliate as part of that Transaction along with other assets; or\n\n- Legal Requirements: If required to do so by law or in the good faith belief that such action is necessary to (i) comply with a legal obligation, including to meet national security or law enforcement requirements, (ii) protect and defend our rights or property, (iii) prevent fraud, (iv) act in urgent circumstances to protect the personal safety of users of the Services, or the public, or (v) protect against legal liability."
+        },
+        {
+          "id": "pages/developer_privacy.md#5",
+          "source": "pages/developer_privacy.md",
+          "text": "- Log data: Information that your browser automatically sends whenever you visit the Site (“log data”). Log data includes your Internet Protocol address, browser type and settings, the date and time of your request, and how you interacted with the Site;\n\n- Cookies: Please click here to learn more about how we use cookies;\n\n- Device information: Includes name of the device, operating system, and browser you are using. Information collected may depend on the type of device you use and its settings; and\n\n- Usage Information: We collect information about how you use our Services, such as the types of content that you view or engage with, the features you use, the actions you take, and the time, frequency, and duration of your activities."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_privacy.md",
+          "pages/user_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c5_encryption",
+          "published": false,
+          "answer": "The provided pages do not describe encryption in transit, encryption at rest, or key management.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c5_encryption\", \"published\": false, \"answer\": \"The provided pages do not describe encryption in transit, encryption at rest, or key management.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1907,
+            "output_tokens": 62,
+            "seconds": 3.38,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016488
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c5_encryption",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c5_encryption",
+          "verdict": "fail",
+          "reason": "The vendor states that encryption in transit, encryption at rest, and key management are not described in the provided pages. No supporting quotes establish the required controls.",
+          "follow_up": "Provide documentation specifying the in-transit protocol, at-rest encryption, and who manages encryption keys, including any customer-managed-key option.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c5_encryption\",\"verdict\":\"fail\",\"reason\":\"The vendor states that encryption in transit, encryption at rest, and key management are not described in the provided pages. No supporting quotes establish the required controls.\",\"follow_up\":\"Provide documentation specifying the in-transit protocol, at-rest encryption, and who manages encryption keys, including any customer-managed-key option.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14800,
+            "output_tokens": 85,
+            "seconds": 4.71,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 6,
+      "rule_id": "c6_access_and_logging",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How do our users sign in, how is access controlled, and is activity logged?",
+      "passages": [
+        {
+          "id": "pages/home.md#5",
+          "source": "pages/home.md",
+          "text": "# Flexible pricing that scales with you.\n\nDeveloper\n\nTeller is free for independent developers and teams prototyping ideas. Our developer tier includes 100 live connections. Provided that you never need more than that you won't owe us a penny.\n\nProduction\n\nVerify\n\nVerified ACH account and routing numbers.\n\n$1.50\n\nPer account\n\nBalance\n\nGuaranteed live account balances. Used for underwriting or ensuring sufficient funds are available before submitting an ACH debit.\n\n$0.10\n\nPer API call\n\nTransactions\n\nView historical account transactions and subcribe to updates as new transactions are posted.\n\n$0.30\n\nPer enrollment, per month\n\nIdentity\n\nVerify bank account ownership information using registered names, email addresses, telephone numbers, and physical addresses of the account owner.\n\n$1.75\n\nPer API call\n\nEnterprise\n\nWe offer a number of product customizations to support the unique requirements of large customers\n\n- Custom and volume-based pricing\n\n- Bring-your-own account picker for multi-vendor solutions\n\n- Customizable and co-branded user consent screens\n\n- Premium Slack support with our product engineering team"
+        },
+        {
+          "id": "pages/developer_privacy.md#4",
+          "source": "pages/developer_privacy.md",
+          "text": "## Personal Data We Receive Automatically From Your Use of the Services\n\nWhen you and your End Users visit, use, and interact with the Services, we may receive certain information about such visits, uses, or interactions. For example, we may monitor the number of people that visit the Services (including whether your End Users access the Services more or less frequently than the End Users of other developers), peak hours of visits, which page(s) are visited, the domains our visitors come from (e.g., google.com, yahoo.com, etc.), and which browsers people use to access the Services (e.g., Chrome, Firefox, Microsoft Internet Explorer, etc.), broad geographical information, and navigation pattern. In particular, the following information is created and automatically logged in our systems:"
+        },
+        {
+          "id": "pages/developer_terms.md#24",
+          "source": "pages/developer_terms.md",
+          "text": "These Developer Terms are effective as of the date you begin using the Services and are effective until terminated in accordance with this section. You may terminate this Agreement at any time by sending a cancellation request to legal-notices@teller.io. We may terminate your account and these Developer Terms at any time, with or without cause, immediately upon notice. We reserve the right to deactivate, modify or discontinue, temporarily or permanently, the Services (or any part thereof). We may also immediately suspend your account or terminate access without notice if appropriate under the circumstances, such as (i) when we become aware of activity that is a violation of any applicable law, (ii) when we believe that you have engaged (or are engaging) in any of the Restricted Activities, or that you have accessed or used our Technology or Platform beyond the scope of rights granted or for a purpose not authorized under this Agreement, or (iii) when we determine, in our sole discretion, that harm is imminent. All of Your Content on the Service (if any) may be permanently deleted by us upon any termination or deactivation of your account in our sole discretion. Even after any termination or deactivation of your account, we may still retain any information we collected about you for as long as necessary to fulfill the purposes outlined in our Agreements with you or our Privacy Policies, or for a longer retention period if required or permitted under applicable law. If we terminate your account without cause and you have signed up for a fee-bearing account to use the Services, we will refund the pro-rated, unearned portion of any amount that you prepaid to us for such Services. All provisions of these Developer terms which by their nature should survive termination will survive termination, including, without limitation, accrued payment obligations (if applicable), ownership provisions, warranty disclaimers, indemnity and limitations of liability."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/home.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c6_access_and_logging",
+          "published": true,
+          "answer": "Partly answered. The pages do not say how users sign in (for example SSO or MFA) or how access is controlled (roles or permissions). On logging, the developer privacy page says some usage information is logged automatically, such as visits, pages viewed, browsers and navigation patterns. That describes usage tracking, not a customer-facing audit log, and nothing says whether customers can see these logs.",
+          "quotes": [
+            {
+              "text": "When you and your End Users visit, use, and interact with the Services, we may receive certain information about such visits, uses, or interactions.",
+              "source": "pages/developer_privacy.md"
+            },
+            {
+              "text": "In particular, the following information is created and automatically logged in our systems:",
+              "source": "pages/developer_privacy.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c6_access_and_logging\", \"published\": true, \"answer\": \"Partly answered. The pages do not say how users sign in (for example SSO or MFA) or how access is controlled (roles or permissions). On logging, the developer privacy page says some usage information is logged automatically, such as visits, pages viewed, browsers and navigation patterns. That describes usage tracking, not a customer-facing audit log, and nothing says whether customers can see these logs.\", \"quotes\": [{\"text\": \"When you and your End Users visit, use, and interact with the Services, we may receive certain information about such visits, uses, or interactions.\", \"source\": \"pages/developer_privacy.md\"}, {\"text\": \"In particular, the following information is created and automatically logged in our systems:\", \"source\": \"pages/developer_privacy.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2340,
+            "output_tokens": 541,
+            "seconds": 7.96,
+            "temperature_applied": false,
+            "list_cost_usd": 0.029531999999999996
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c6_access_and_logging",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "When you and your End Users visit, use, and interact with the Services, we may receive certain information about such visits, uses, or interactions.",
+            "source": "pages/developer_privacy.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "In particular, the following information is created and automatically logged in our systems:",
+            "source": "pages/developer_privacy.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 2,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c6_access_and_logging",
+          "verdict": "unverified",
+          "reason": "The quoted privacy-language only establishes that the vendor automatically logs some service-interaction information. It provides no evidence of SSO plan availability, MFA, role-based permissions, or customer-accessible audit logs.",
+          "follow_up": "Please provide public documentation for SAML/OIDC SSO and eligible plans, MFA, role-based permissions, and customer-facing audit logs.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c6_access_and_logging\",\"verdict\":\"unverified\",\"reason\":\"The quoted privacy-language only establishes that the vendor automatically logs some service-interaction information. It provides no evidence of SSO plan availability, MFA, role-based permissions, or customer-accessible audit logs.\",\"follow_up\":\"Please provide public documentation for SAML/OIDC SSO and eligible plans, MFA, role-based permissions, and customer-facing audit logs.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14936,
+            "output_tokens": 97,
+            "seconds": 6.09,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "unverified",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 7,
+      "rule_id": "c7_subprocessors",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+      "passages": [
+        {
+          "id": "pages/developer_privacy.md#19",
+          "source": "pages/developer_privacy.md",
+          "text": "## Changes to the Privacy Policy\n\nThe Services and our business may change from time to time. As a result we may change this Privacy Policy at any time. When we do we will post an updated version on this page, unless another type of notice is required by the applicable law. By continuing to use our Services or providing us with Personal Data after we have posted an updated Privacy Policy, or notified you by other means if applicable, you consent to the revised Privacy Policy and practices described in it."
+        },
+        {
+          "id": "pages/user_privacy.md#22",
+          "source": "pages/user_privacy.md",
+          "text": "## Changes to the End User Privacy Policy\n\nThe Services and our business may change from time to time. As a result we may change this End User Privacy Policy at any time. When we do we will post an updated version on this page, unless another type of notice is required by the applicable law. By continuing to use our Services or providing us with End User Personal Data after we have posted an updated End User Privacy Policy, or notified you by other means if applicable, you consent to the revised End User Privacy Policy and practices described in it."
+        },
+        {
+          "id": "pages/developer_terms.md#32",
+          "source": "pages/developer_terms.md",
+          "text": "You represent and warrant that you are not located in a country that is subject to a U.S. government embargo or that has been designated by the U.S. government as a “terrorist supporting” country and that you are not listed on any U.S. government list of prohibited or restricted parties. These Developer Terms represents the complete agreement concerning the subject matter hereof between the parties and supersedes all prior agreements and representations between them. These Developer Terms may be amended only by a writing executed by both parties or as otherwise provided in Section 13. If any provision of these Developer Terms is held to be unenforceable for any reason, such provision will be reformed only to the extent necessary to make it enforceable. Any notices or other communications provided by us under these Developer Terms, including those regarding modifications to these Developer Terms, will be given: (i) via email; or (ii) by posting to the Platform. For notices made by e-mail, the date of receipt will be deemed the date on which such notice is given. For notices made by posting to the Platform, the date of such posting will be deemed the date that notice is given. The failure of us to act with respect to a breach of these Developer Terms by you or others does not constitute a waiver and will not limit our rights with respect to such breach or any subsequent breaches. These Developer Terms are personal to you and may not be assigned or transferred for any reason whatsoever without our consent and any action or conduct in violation of the foregoing will be void and without effect. We may assign or transfer these Developer Terms, in whole or in part, without restriction. We expressly reserve the right to assign these Developer Terms and to delegate any of its obligations hereunder."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/user_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c7_subprocessors",
+          "published": false,
+          "answer": "The provided pages do not list the third parties (subprocessors) that handle customer data, and they do not say how customers are told when that list changes. They only say how changes to the privacy policies and Developer Terms are announced.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c7_subprocessors\", \"published\": false, \"answer\": \"The provided pages do not list the third parties (subprocessors) that handle customer data, and they do not say how customers are told when that list changes. They only say how changes to the privacy policies and Developer Terms are announced.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1998,
+            "output_tokens": 146,
+            "seconds": 4.07,
+            "temperature_applied": false,
+            "list_cost_usd": 0.018896
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c7_subprocessors",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c7_subprocessors",
+          "verdict": "fail",
+          "reason": "The seller states that no subprocessor list or customer-notification process for changes is published. No supporting quotes identify third parties, their purposes or locations, or advance notice of list changes.",
+          "follow_up": "Provide a public subprocessor list with each party’s purpose and location, plus the customer notification process and timing for changes.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c7_subprocessors\",\"verdict\":\"fail\",\"reason\":\"The seller states that no subprocessor list or customer-notification process for changes is published. No supporting quotes identify third parties, their purposes or locations, or advance notice of list changes.\",\"follow_up\":\"Provide a public subprocessor list with each party’s purpose and location, plus the customer notification process and timing for changes.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14809,
+            "output_tokens": 89,
+            "seconds": 6.29,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 8,
+      "rule_id": "c8_incident_notification",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+      "passages": [
+        {
+          "id": "pages/developer_privacy.md#11",
+          "source": "pages/developer_privacy.md",
+          "text": "## Marketing\n\nWe may use your Personal Data to contact you to tell you about products or services we believe may be of interest to you. For instance, if you elect to provide your email, we may use that information to send you special offers. You may opt out of receiving emails by following the instructions contained in each promotional email we send you. You can also control the marketing emails you receive by updating your settings through your account. In addition, if at any time you do not wish to receive future marketing communications, you may contact us. If you unsubscribe from our marketing lists, you will no longer receive marketing communications but we will continue to contact you regarding management of your account, other administrative matters, and to respond to your requests."
+        },
+        {
+          "id": "pages/developer_privacy.md#12",
+          "source": "pages/developer_privacy.md",
+          "text": "## Sharing and Disclosure of Personal Data\n\nWe do not sell your Personal Data. In certain circumstances we may share your Personal Data with third parties without further notice to you, unless required by the law, with the categories of third parties set forth below:\n\n- Vendors and Service Providers: To assist us in meeting business operations needs and to perform certain services and functions, we may share Personal Data with vendors and service providers, including providers of hosting services, customer relationship management and customer support services, payment processors, and web analytics services. Pursuant to our instructions, these parties will access, process, or store Personal Data in the course of performing their duties to us;"
+        },
+        {
+          "id": "pages/developer_privacy.md#13",
+          "source": "pages/developer_privacy.md",
+          "text": "- Business Transfers: If we are involved in a merger, acquisition, financing due diligence, reorganization, bankruptcy, receivership, sale of all or a portion of our assets, or transition of service to another provider (collectively a “Transaction”), your Personal Data and other information may be shared in the diligence process with counterparties and others assisting with the Transaction and transferred to a successor or affiliate as part of that Transaction along with other assets; or\n\n- Legal Requirements: If required to do so by law or in the good faith belief that such action is necessary to (i) comply with a legal obligation, including to meet national security or law enforcement requirements, (ii) protect and defend our rights or property, (iii) prevent fraud, (iv) act in urgent circumstances to protect the personal safety of users of the Services, or the public, or (v) protect against legal liability."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c8_incident_notification",
+          "published": false,
+          "answer": "The provided pages do not describe how or how quickly customers are notified of a security incident involving their data.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c8_incident_notification\", \"published\": false, \"answer\": \"The provided pages do not describe how or how quickly customers are notified of a security incident involving their data.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1865,
+            "output_tokens": 67,
+            "seconds": 3.65,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016252
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c8_incident_notification",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c8_incident_notification",
+          "verdict": "fail",
+          "reason": "The seller states that incident-notification details are not published and provides no supporting quotes. No documented response process, notification commitment, or security contact is evidenced.",
+          "follow_up": "Please provide your incident response policy, customer notification commitment (including timeframe or contract/DPA location), and security reporting contact.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c8_incident_notification\",\"verdict\":\"fail\",\"reason\":\"The seller states that incident-notification details are not published and provides no supporting quotes. No documented response process, notification commitment, or security contact is evidenced.\",\"follow_up\":\"Please provide your incident response policy, customer notification commitment (including timeframe or contract/DPA location), and security reporting contact.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14807,
+            "output_tokens": 84,
+            "seconds": 4.79,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 9,
+      "rule_id": "c9_ai_and_customer_data",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+      "passages": [
+        {
+          "id": "pages/developer_privacy.md#12",
+          "source": "pages/developer_privacy.md",
+          "text": "## Sharing and Disclosure of Personal Data\n\nWe do not sell your Personal Data. In certain circumstances we may share your Personal Data with third parties without further notice to you, unless required by the law, with the categories of third parties set forth below:\n\n- Vendors and Service Providers: To assist us in meeting business operations needs and to perform certain services and functions, we may share Personal Data with vendors and service providers, including providers of hosting services, customer relationship management and customer support services, payment processors, and web analytics services. Pursuant to our instructions, these parties will access, process, or store Personal Data in the course of performing their duties to us;"
+        },
+        {
+          "id": "pages/user_privacy.md#15",
+          "source": "pages/user_privacy.md",
+          "text": "- Vendors and Service Providers: To assist us in meeting business operations needs and to perform certain services and functions, we may share End User Personal Data with vendors and service providers, including providers of hosting services and web analytics services. Pursuant to our instructions, these parties will access, process, or store End User Personal Data in the course of performing their duties to us.\n\n- Business Transfers: If we are involved in a merger, acquisition, financing due diligence, reorganization, bankruptcy, receivership, sale of all or a portion of our assets, or transition of service to another provider (collectively a “Transaction”), your End User Personal Data and other information may be shared in the diligence process with counterparties and others assisting with the Transaction and transferred to a successor or affiliate as part of that Transaction along with other assets."
+        },
+        {
+          "id": "pages/developer_privacy.md#18",
+          "source": "pages/developer_privacy.md",
+          "text": "## Your Choices\n\nIn certain circumstances providing Personal Data is optional. However, if you choose not to provide Personal Data that is needed to use some features of our Services, you may be unable to use those features. You can also contact us to ask us to update or correct your Personal Data."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_privacy.md",
+          "pages/user_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c9_ai_and_customer_data",
+          "published": false,
+          "answer": "The provided pages do not say whether customer data is used to train AI models, which AI providers process it, or whether AI features can be turned off.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c9_ai_and_customer_data\", \"published\": false, \"answer\": \"The provided pages do not say whether customer data is used to train AI models, which AI providers process it, or whether AI features can be turned off.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1728,
+            "output_tokens": 82,
+            "seconds": 3.41,
+            "temperature_applied": false,
+            "list_cost_usd": 0.015456000000000001
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c9_ai_and_customer_data",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c9_ai_and_customer_data",
+          "verdict": "unverified",
+          "reason": "The seller states that the provided pages do not address AI training use, AI providers, or controls to disable AI features. No supporting quotes are provided.",
+          "follow_up": "Please confirm whether customer data is used to train any vendor or third-party AI models; identify all AI providers that process it; and describe available opt-out or feature-disable controls.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c9_ai_and_customer_data\",\"verdict\":\"unverified\",\"reason\":\"The seller states that the provided pages do not address AI training use, AI providers, or controls to disable AI features. No supporting quotes are provided.\",\"follow_up\":\"Please confirm whether customer data is used to train any vendor or third-party AI models; identify all AI providers that process it; and describe available opt-out or feature-disable controls.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14819,
+            "output_tokens": 96,
+            "seconds": 6.76,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "unverified",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 10,
+      "rule_id": "c10_backup_and_recovery",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+      "passages": [
+        {
+          "id": "pages/developer_terms.md#12",
+          "source": "pages/developer_terms.md",
+          "text": "### Improvements\n\nYou may from time to time provide suggestions, comments or other feedback to us with respect to the Services (“Feedback”). Feedback, even if designated as confidential by you, shall not create any confidentiality obligation for us notwithstanding anything else. You hereby do and shall grant us a nonexclusive, worldwide, perpetual, irrevocable, transferable, sublicensable, royalty-free, fully paid up license to use and exploit the Feedback for any purpose."
+        },
+        {
+          "id": "pages/developer_privacy.md#5",
+          "source": "pages/developer_privacy.md",
+          "text": "- Log data: Information that your browser automatically sends whenever you visit the Site (“log data”). Log data includes your Internet Protocol address, browser type and settings, the date and time of your request, and how you interacted with the Site;\n\n- Cookies: Please click here to learn more about how we use cookies;\n\n- Device information: Includes name of the device, operating system, and browser you are using. Information collected may depend on the type of device you use and its settings; and\n\n- Usage Information: We collect information about how you use our Services, such as the types of content that you view or engage with, the features you use, the actions you take, and the time, frequency, and duration of your activities."
+        },
+        {
+          "id": "pages/user_privacy.md#9",
+          "source": "pages/user_privacy.md",
+          "text": "- Cookies: Please click here to learn more about how we use cookies;\n\n- Device information: Includes name of the device, operating system, and browser you are using. Information collected may depend on the type of device you use and its settings; and\n\n- Usage Information: We collect information about how you use our Services, such as the types of content that you view or engage with, the features you use, the actions you take, and the time, frequency, and duration of your activities."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/user_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c10_backup_and_recovery",
+          "published": false,
+          "answer": "The provided pages do not describe backup practices, outage recovery, or any recovery targets (such as RPO or RTO).",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c10_backup_and_recovery\", \"published\": false, \"answer\": \"The provided pages do not describe backup practices, outage recovery, or any recovery targets (such as RPO or RTO).\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1676,
+            "output_tokens": 78,
+            "seconds": 4.17,
+            "temperature_applied": false,
+            "list_cost_usd": 0.01496
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c10_backup_and_recovery",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c10_backup_and_recovery",
+          "verdict": "fail",
+          "reason": "The vendor states that backup practices, outage recovery, and recovery targets are not described in the provided materials. No evidence supports backup frequency/location, tested disaster recovery, RTO, or RPO.",
+          "follow_up": "Please provide documentation describing backup frequency and storage location, disaster recovery testing cadence, and committed RTO and RPO targets.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c10_backup_and_recovery\",\"verdict\":\"fail\",\"reason\":\"The vendor states that backup practices, outage recovery, and recovery targets are not described in the provided materials. No evidence supports backup frequency/location, tested disaster recovery, RTO, or RPO.\",\"follow_up\":\"Please provide documentation describing backup frequency and storage location, disaster recovery testing cadence, and committed RTO and RPO targets.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14784,
+            "output_tokens": 93,
+            "seconds": 4.98,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 11,
+      "rule_id": "f1_pci_dss",
+      "must_have": true,
+      "knockout": true,
+      "tier": "knockout",
+      "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+      "passages": [
+        {
+          "id": "pages/developer_terms.md#9",
+          "source": "pages/developer_terms.md",
+          "text": "## Intellectual Property\n\n### Limited License to Access the Platform\n\nSubject to and conditional upon full compliance with the terms of these Developer Terms, we hereby grant you a limited, personal, non-sublicensable, non-transferable, nonexclusive license to use and access our Platform and online portal solely for your internal business purposes."
+        },
+        {
+          "id": "pages/developer_terms.md#11",
+          "source": "pages/developer_terms.md",
+          "text": "Subject to and conditional upon full compliance with the terms of these Developer Terms, we hereby grant you a limited, personal, non-sublicensable, non-transferable, nonexclusive license to use the Technology for the sole purpose of allowing you to (i) build (strictly in accordance with our official user documentation) software applications (each an “App”) that may communicate with the Platform, and for other purposes authorized by us in writing and (ii) distribute the Technology in object code form only as part of your App, provided that you shall not (and shall not allow any third party to) (a) copy, modify or create a derivative work of any of our Technology or Platform, (b) reverse engineer, reverse assemble, decompile, decode, adapt or otherwise attempt to discover or gain access to any source code of any of our Technology or Platform, (c) bypass or breach any security device or protection used in any of our Technology or Platform, (d) damage, destroy, interfere with or otherwise impede or harm in any manner any of our Technology or Platform, or our provision of Services to any third party, in whole or in part (including, but not limited to, sign up or register for our Services for the purposes of researching any of our Technology or Platform in order to directly or indirectly block, harm, impede, or otherwise adversely affect the functionality or any feature of our Technology, Platform, or any other Services) (e) sell, assign, sublicense or otherwise transfer any right in any of our Technology or Platform, or (f) access or use any of our Technology or Platform for purposes of competitive analysis or research, or the development, provision or use of a competing software service or product or any other purpose that is to our detriment or commercial disadvantage ((a) through (f) collectively, “Restricted Activities”). Any rights not expressly granted in this Section are reserved and no license or right to use any trademark of Teller or any third party is granted to you in connection with the Services, unless otherwise expressly authorized in writing by Teller. For clarity, if we believe, in our sole reasonable discretion, that you are engaging in any of the Restricted Activities, we may immediately suspend, terminate or otherwise deny your access to or use of all or any part of our Technology, Platform, or Services, without incurring any resulting obligation or liability."
+        },
+        {
+          "id": "pages/user_privacy.md#5",
+          "source": "pages/user_privacy.md",
+          "text": "## End User Personal Data We Collect From Your Financial Accounts\n\nThe information we receive from the entities that maintain your financial accounts varies depending on the specific Teller services developers integrate with their applications, as well as the information made available by the providers of your financial accounts. But, in general, we collect the following types of End User Personal Data from your financial accounts:\n\n- Account information, including financial institution name, account name, account type, account ownership, branch number, IBAN, BIC, and account and routing number;\n\n- Information about an account balance, including current and available balance;\n\n- Information about credit accounts, including due dates, balances owed, payment amounts and dates, transaction history, credit limit, repayment status, and interest rate;\n\n- Information about loan accounts, including due dates, repayment status, balances, payment amounts and dates, interest rate, guarantor, loan type, payment plan, and terms;"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_terms.md",
+          "pages/user_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "f1_pci_dss",
+          "published": false,
+          "answer": "The provided pages do not state whether the vendor is PCI DSS compliant or whether an Attestation of Compliance is available.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"f1_pci_dss\", \"published\": false, \"answer\": \"The provided pages do not state whether the vendor is PCI DSS compliant or whether an Attestation of Compliance is available.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2304,
+            "output_tokens": 77,
+            "seconds": 3.2,
+            "temperature_applied": false,
+            "list_cost_usd": 0.019964
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "f1_pci_dss",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "f1_pci_dss",
+          "verdict": "fail",
+          "reason": "The vendor states that PCI DSS compliance and Attestation of Compliance availability are not published. No evidence identifies covered services, service-provider level, AOC access method, or validation date.",
+          "follow_up": "Please provide PCI DSS compliance details for the relevant services, including service-provider level, current validation date, and how to obtain the AOC.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"f1_pci_dss\",\"verdict\":\"fail\",\"reason\":\"The vendor states that PCI DSS compliance and Attestation of Compliance availability are not published. No evidence identifies covered services, service-provider level, AOC access method, or validation date.\",\"follow_up\":\"Please provide PCI DSS compliance details for the relevant services, including service-provider level, current validation date, and how to obtain the AOC.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14802,
+            "output_tokens": 94,
+            "seconds": 4.96,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 12,
+      "rule_id": "c12_pricing_clarity",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "How is the product priced at our deal size, and do security features cost extra?",
+      "passages": [
+        {
+          "id": "pages/developer_terms.md#15",
+          "source": "pages/developer_terms.md",
+          "text": "Certain versions or functionalities of the Technology may currently be free of charge, but we reserve the right to make certain additional features, updates or new versions/releases available only for payment. To the extent the Services or any portion thereof is made available for any fee, you will be required to select a payment plan and provide us information regarding your credit card or other payment instrument. You represent and warrant to us that such information is true and that you are authorized to use the payment instrument. You will promptly update your account information with any changes (for example, a change in your billing address or credit card expiration date) that may occur. You agree to pay us the amount that is specified in the payment plan in accordance with the terms of such plan and these Developer Terms. You hereby authorize us to bill your payment instrument in advance on a periodic basis in accordance with the terms of the applicable payment plan until you terminate your account, and you further agree to pay any charges so incurred. If you dispute any charges you must let us know within sixty (60) days after the date that we invoice you. We reserve the right to change our prices. If we do change prices, we will provide notice of the change on our website or in email to you, at our option, at least 30 days before the change is to take effect. Your continued use of the Services after the price change becomes effective constitutes your agreement to pay the changed amount. We may choose to bill through an invoice, in which case, full payment for invoices issued in any given month must be received by us thirty (30) days after the mailing date of the invoice, or the Services may be terminated or deactivated. Unpaid invoices are subject to a finance charge of 1.5% per month on any outstanding balance, or the maximum permitted by law, whichever is lower, plus all expenses of collection. You shall be responsible for all taxes associated with Services other than U.S. taxes based on our net income."
+        },
+        {
+          "id": "pages/user_privacy.md#6",
+          "source": "pages/user_privacy.md",
+          "text": "- Information about investment accounts, including transaction information, type of asset, identifying details about the asset, quantity, price, fees, and cost basis;\n\n- Identifiers and information about the account owner(s), including name, email address, phone number, date of birth, address, and resident status information;\n\n- Information about account transactions, including amount, date, payee, type, quantity, price, location, involved securities, and a description of the transaction; and\n\n- Professional information, including information about your employer, where you’ve connected your payroll accounts.\n\nThe data collected from your financial accounts includes information from all your accounts (e.g., checking, savings, and credit card) accessible through a single set of account credentials."
+        },
+        {
+          "id": "pages/home.md#5",
+          "source": "pages/home.md",
+          "text": "# Flexible pricing that scales with you.\n\nDeveloper\n\nTeller is free for independent developers and teams prototyping ideas. Our developer tier includes 100 live connections. Provided that you never need more than that you won't owe us a penny.\n\nProduction\n\nVerify\n\nVerified ACH account and routing numbers.\n\n$1.50\n\nPer account\n\nBalance\n\nGuaranteed live account balances. Used for underwriting or ensuring sufficient funds are available before submitting an ACH debit.\n\n$0.10\n\nPer API call\n\nTransactions\n\nView historical account transactions and subcribe to updates as new transactions are posted.\n\n$0.30\n\nPer enrollment, per month\n\nIdentity\n\nVerify bank account ownership information using registered names, email addresses, telephone numbers, and physical addresses of the account owner.\n\n$1.75\n\nPer API call\n\nEnterprise\n\nWe offer a number of product customizations to support the unique requirements of large customers\n\n- Custom and volume-based pricing\n\n- Bring-your-own account picker for multi-vendor solutions\n\n- Customizable and co-branded user consent screens\n\n- Premium Slack support with our product engineering team"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_terms.md",
+          "pages/home.md",
+          "pages/user_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c12_pricing_clarity",
+          "published": true,
+          "answer": "Pricing is published per product and usage: Verify $1.50 per account, Balance $0.10 per API call, Transactions $0.30 per enrollment per month, Identity $1.75 per API call. A free developer tier covers up to 100 live connections. Large customers can get custom and volume-based pricing under Enterprise, but no specific rates for a given deal size are published. The pages do not say whether security features cost extra. The terms also say some features may be offered only for payment and that prices can change with at least 30 days' notice.",
+          "quotes": [
+            {
+              "text": "Teller is free for independent developers and teams prototyping ideas. Our developer tier includes 100 live connections.",
+              "source": "pages/home.md"
+            },
+            {
+              "text": "Verified ACH account and routing numbers.\n\n$1.50\n\nPer account",
+              "source": "pages/home.md"
+            },
+            {
+              "text": "$0.10\n\nPer API call",
+              "source": "pages/home.md"
+            },
+            {
+              "text": "$0.30\n\nPer enrollment, per month",
+              "source": "pages/home.md"
+            },
+            {
+              "text": "$1.75\n\nPer API call",
+              "source": "pages/home.md"
+            },
+            {
+              "text": "We offer a number of product customizations to support the unique requirements of large customers",
+              "source": "pages/home.md"
+            },
+            {
+              "text": "Custom and volume-based pricing",
+              "source": "pages/home.md"
+            },
+            {
+              "text": "we reserve the right to make certain additional features, updates or new versions/releases available only for payment.",
+              "source": "pages/developer_terms.md"
+            },
+            {
+              "text": "If we do change prices, we will provide notice of the change on our website or in email to you, at our option, at least 30 days before the change is to take effect.",
+              "source": "pages/developer_terms.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c12_pricing_clarity\", \"published\": true, \"answer\": \"Pricing is published per product and usage: Verify $1.50 per account, Balance $0.10 per API call, Transactions $0.30 per enrollment per month, Identity $1.75 per API call. A free developer tier covers up to 100 live connections. Large customers can get custom and volume-based pricing under Enterprise, but no specific rates for a given deal size are published. The pages do not say whether security features cost extra. The terms also say some features may be offered only for payment and that prices can change with at least 30 days' notice.\", \"quotes\": [{\"text\": \"Teller is free for independent developers and teams prototyping ideas. Our developer tier includes 100 live connections.\", \"source\": \"pages/home.md\"}, {\"text\": \"Verified ACH account and routing numbers.\\n\\n$1.50\\n\\nPer account\", \"source\": \"pages/home.md\"}, {\"text\": \"$0.10\\n\\nPer API call\", \"source\": \"pages/home.md\"}, {\"text\": \"$0.30\\n\\nPer enrollment, per month\", \"source\": \"pages/home.md\"}, {\"text\": \"$1.75\\n\\nPer API call\", \"source\": \"pages/home.md\"}, {\"text\": \"We offer a number of product customizations to support the unique requirements of large customers\", \"source\": \"pages/home.md\"}, {\"text\": \"Custom and volume-based pricing\", \"source\": \"pages/home.md\"}, {\"text\": \"we reserve the right to make certain additional features, updates or new versions/releases available only for payment.\", \"source\": \"pages/developer_terms.md\"}, {\"text\": \"If we do change prices, we will provide notice of the change on our website or in email to you, at our option, at least 30 days before the change is to take effect.\", \"source\": \"pages/developer_terms.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2313,
+            "output_tokens": 655,
+            "seconds": 8.41,
+            "temperature_applied": false,
+            "list_cost_usd": 0.031596
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c12_pricing_clarity",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Teller is free for independent developers and teams prototyping ideas. Our developer tier includes 100 live connections.",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Verified ACH account and routing numbers.\n\n$1.50\n\nPer account",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "$0.10\n\nPer API call",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "$0.30\n\nPer enrollment, per month",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "$1.75\n\nPer API call",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "We offer a number of product customizations to support the unique requirements of large customers",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Custom and volume-based pricing",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "we reserve the right to make certain additional features, updates or new versions/releases available only for payment.",
+            "source": "pages/developer_terms.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "If we do change prices, we will provide notice of the change on our website or in email to you, at our option, at least 30 days before the change is to take effect.",
+            "source": "pages/developer_terms.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 9,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c12_pricing_clarity",
+          "verdict": "partial",
+          "reason": "Public quotes provide USD usage-based prices and a free tier with 100 live connections, plus custom/volume-based Enterprise pricing. They do not identify a plan or rate for the buyer's deal size, state billing terms or minimums, or specify whether security features require an upgraded plan.",
+          "follow_up": "Which plan and pricing apply at our expected volume, including billing cadence/minimums, and do SSO, audit logs, or a BAA cost extra or require Enterprise?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c12_pricing_clarity\",\"verdict\":\"partial\",\"reason\":\"Public quotes provide USD usage-based prices and a free tier with 100 live connections, plus custom/volume-based Enterprise pricing. They do not identify a plan or rate for the buyer's deal size, state billing terms or minimums, or specify whether security features require an upgraded plan.\",\"follow_up\":\"Which plan and pricing apply at our expected volume, including billing cadence/minimums, and do SSO, audit logs, or a BAA cost extra or require Enterprise?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15219,
+            "output_tokens": 123,
+            "seconds": 6.81,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 13,
+      "rule_id": "c13_uptime",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "passages": [
+        {
+          "id": "pages/user_privacy.md#5",
+          "source": "pages/user_privacy.md",
+          "text": "## End User Personal Data We Collect From Your Financial Accounts\n\nThe information we receive from the entities that maintain your financial accounts varies depending on the specific Teller services developers integrate with their applications, as well as the information made available by the providers of your financial accounts. But, in general, we collect the following types of End User Personal Data from your financial accounts:\n\n- Account information, including financial institution name, account name, account type, account ownership, branch number, IBAN, BIC, and account and routing number;\n\n- Information about an account balance, including current and available balance;\n\n- Information about credit accounts, including due dates, balances owed, payment amounts and dates, transaction history, credit limit, repayment status, and interest rate;\n\n- Information about loan accounts, including due dates, repayment status, balances, payment amounts and dates, interest rate, guarantor, loan type, payment plan, and terms;"
+        },
+        {
+          "id": "pages/developer_terms.md#20",
+          "source": "pages/developer_terms.md",
+          "text": "The Services may be temporarily unavailable for scheduled maintenance or for unscheduled emergency maintenance, either by us or by third-party providers, or because of other causes beyond our reasonable control. HOWEVER, THE SERVICE, INCLUDING THE PLATFORM AND TECHNOLOGY ARE PROVIDED ON AN “AS IS” AND “AS AVAILABLE” BASIS WITHOUT ANY WARRANTIES OF ANY KIND, AND WE EXPRESSLY DISCLAIM ANY AND ALL WARRANTIES, WHETHER EXPRESS OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY, TITLE, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. YOU ACKNOWLEDGE THAT WE DO NOT WARRANT THAT THE SERVICES (INCLUDING THE TECHNOLOGY) WILL BE UNINTERRUPTED, TIMELY, SECURE, ERROR-FREE OR VIRUS-FREE, NOR DOES IT MAKE ANY WARRANTY AS TO THE RESULTS THAT MAY BE OBTAINED FROM USE OF THE SERVICES, AND NO INFORMATION, ADVICE OR SERVICES OBTAINED BY YOU FROM US OR THROUGH THE SERVICES SHALL CREATE ANY WARRANTY NOT EXPRESSLY STATED IN THESE DEVELOPER TERMS. SOME STATES DO NOT ALLOW LIMITATIONS ON HOW LONG AN IMPLIED WARRANTY LASTS, WHICH MEANS THAT SOME OF THE ABOVE LIMITATIONS MAY NOT APPLY TO YOU. IN THESE STATES, OUR LIABILITY WILL BE LIMITED TO THE GREATEST EXTENT PERMITTED BY LAW."
+        },
+        {
+          "id": "pages/developer_terms.md#15",
+          "source": "pages/developer_terms.md",
+          "text": "Certain versions or functionalities of the Technology may currently be free of charge, but we reserve the right to make certain additional features, updates or new versions/releases available only for payment. To the extent the Services or any portion thereof is made available for any fee, you will be required to select a payment plan and provide us information regarding your credit card or other payment instrument. You represent and warrant to us that such information is true and that you are authorized to use the payment instrument. You will promptly update your account information with any changes (for example, a change in your billing address or credit card expiration date) that may occur. You agree to pay us the amount that is specified in the payment plan in accordance with the terms of such plan and these Developer Terms. You hereby authorize us to bill your payment instrument in advance on a periodic basis in accordance with the terms of the applicable payment plan until you terminate your account, and you further agree to pay any charges so incurred. If you dispute any charges you must let us know within sixty (60) days after the date that we invoice you. We reserve the right to change our prices. If we do change prices, we will provide notice of the change on our website or in email to you, at our option, at least 30 days before the change is to take effect. Your continued use of the Services after the price change becomes effective constitutes your agreement to pay the changed amount. We may choose to bill through an invoice, in which case, full payment for invoices issued in any given month must be received by us thirty (30) days after the mailing date of the invoice, or the Services may be terminated or deactivated. Unpaid invoices are subject to a finance charge of 1.5% per month on any outstanding balance, or the maximum permitted by law, whichever is lower, plus all expenses of collection. You shall be responsible for all taxes associated with Services other than U.S. taxes based on our net income."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_terms.md",
+          "pages/user_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c13_uptime",
+          "published": true,
+          "answer": "The Developer Terms make no uptime commitment. The Services are provided \"as is\" and \"as available,\" may be unavailable for maintenance, and Teller does not warrant uninterrupted service. These passages do not mention any SLA or uptime percentage.",
+          "quotes": [
+            {
+              "text": "The Services may be temporarily unavailable for scheduled maintenance or for unscheduled emergency maintenance, either by us or by third-party providers, or because of other causes beyond our reasonable control.",
+              "source": "pages/developer_terms.md"
+            },
+            {
+              "text": "THE SERVICE, INCLUDING THE PLATFORM AND TECHNOLOGY ARE PROVIDED ON AN “AS IS” AND “AS AVAILABLE” BASIS WITHOUT ANY WARRANTIES OF ANY KIND",
+              "source": "pages/developer_terms.md"
+            },
+            {
+              "text": "YOU ACKNOWLEDGE THAT WE DO NOT WARRANT THAT THE SERVICES (INCLUDING THE TECHNOLOGY) WILL BE UNINTERRUPTED, TIMELY, SECURE, ERROR-FREE OR VIRUS-FREE",
+              "source": "pages/developer_terms.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c13_uptime\", \"published\": true, \"answer\": \"The Developer Terms make no uptime commitment. The Services are provided \\\"as is\\\" and \\\"as available,\\\" may be unavailable for maintenance, and Teller does not warrant uninterrupted service. These passages do not mention any SLA or uptime percentage.\", \"quotes\": [{\"text\": \"The Services may be temporarily unavailable for scheduled maintenance or for unscheduled emergency maintenance, either by us or by third-party providers, or because of other causes beyond our reasonable control.\", \"source\": \"pages/developer_terms.md\"}, {\"text\": \"THE SERVICE, INCLUDING THE PLATFORM AND TECHNOLOGY ARE PROVIDED ON AN “AS IS” AND “AS AVAILABLE” BASIS WITHOUT ANY WARRANTIES OF ANY KIND\", \"source\": \"pages/developer_terms.md\"}, {\"text\": \"YOU ACKNOWLEDGE THAT WE DO NOT WARRANT THAT THE SERVICES (INCLUDING THE TECHNOLOGY) WILL BE UNINTERRUPTED, TIMELY, SECURE, ERROR-FREE OR VIRUS-FREE\", \"source\": \"pages/developer_terms.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2748,
+            "output_tokens": 710,
+            "seconds": 9.98,
+            "temperature_applied": false,
+            "list_cost_usd": 0.036176
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c13_uptime",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "The Services may be temporarily unavailable for scheduled maintenance or for unscheduled emergency maintenance, either by us or by third-party providers, or because of other causes beyond our reasonable control.",
+            "source": "pages/developer_terms.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "THE SERVICE, INCLUDING THE PLATFORM AND TECHNOLOGY ARE PROVIDED ON AN “AS IS” AND “AS AVAILABLE” BASIS WITHOUT ANY WARRANTIES OF ANY KIND",
+            "source": "pages/developer_terms.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "YOU ACKNOWLEDGE THAT WE DO NOT WARRANT THAT THE SERVICES (INCLUDING THE TECHNOLOGY) WILL BE UNINTERRUPTED, TIMELY, SECURE, ERROR-FREE OR VIRUS-FREE",
+            "source": "pages/developer_terms.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c13_uptime",
+          "verdict": "fail",
+          "reason": "The quoted Developer Terms expressly disclaim uninterrupted service and provide no uptime percentage, covered services, or SLA commitment.",
+          "follow_up": "Do you offer a contractual SLA with a stated uptime target and covered plans/services?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c13_uptime\",\"verdict\":\"fail\",\"reason\":\"The quoted Developer Terms expressly disclaim uninterrupted service and provide no uptime percentage, covered services, or SLA commitment.\",\"follow_up\":\"Do you offer a contractual SLA with a stated uptime target and covered plans/services?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14932,
+            "output_tokens": 66,
+            "seconds": 5.21,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 14,
+      "rule_id": "f3_due_diligence_support",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "How do you support our third-party risk review and audits by our examiners?",
+      "passages": [
+        {
+          "id": "pages/developer_privacy.md#12",
+          "source": "pages/developer_privacy.md",
+          "text": "## Sharing and Disclosure of Personal Data\n\nWe do not sell your Personal Data. In certain circumstances we may share your Personal Data with third parties without further notice to you, unless required by the law, with the categories of third parties set forth below:\n\n- Vendors and Service Providers: To assist us in meeting business operations needs and to perform certain services and functions, we may share Personal Data with vendors and service providers, including providers of hosting services, customer relationship management and customer support services, payment processors, and web analytics services. Pursuant to our instructions, these parties will access, process, or store Personal Data in the course of performing their duties to us;"
+        },
+        {
+          "id": "pages/developer_terms.md#8",
+          "source": "pages/developer_terms.md",
+          "text": "You may provide access to the Services to end users solely in accordance with Teller’s standard End User Terms of Service. You will require each of your end users to review and expressly accept Teller’s End User Terms of Service and End User Privacy Policy as a condition precedent to such end user’s use of the Services.\n\nWe reserve the right to use your name and/or company name as a reference for marketing or promotional purposes on our website and in other communication with our existing or potential customers. To decline Teller this right you need to email stating that you do not wish to be used as a reference."
+        },
+        {
+          "id": "pages/home.md#6",
+          "source": "pages/home.md",
+          "text": "- SOC 2 Type 2 certification\n\n- Bespoke due diligence requirements\n\n- Customizable account refresh schedules"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/home.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "f3_due_diligence_support",
+          "published": true,
+          "answer": "Teller lists SOC 2 Type 2 certification and support for bespoke due diligence requirements. The pages do not say anything specific about audits by your examiners.",
+          "quotes": [
+            {
+              "text": "SOC 2 Type 2 certification",
+              "source": "pages/home.md"
+            },
+            {
+              "text": "Bespoke due diligence requirements",
+              "source": "pages/home.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"f3_due_diligence_support\", \"published\": true, \"answer\": \"Teller lists SOC 2 Type 2 certification and support for bespoke due diligence requirements. The pages do not say anything specific about audits by your examiners.\", \"quotes\": [{\"text\": \"SOC 2 Type 2 certification\", \"source\": \"pages/home.md\"}, {\"text\": \"Bespoke due diligence requirements\", \"source\": \"pages/home.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1592,
+            "output_tokens": 210,
+            "seconds": 4.7,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016928000000000002
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "f3_due_diligence_support",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "SOC 2 Type 2 certification",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Bespoke due diligence requirements",
+            "source": "pages/home.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 2,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "f3_due_diligence_support",
+          "verdict": "partial",
+          "reason": "The quoted SOC 2 Type 2 certification and bespoke due diligence requirements provide some support for third-party review. The quotes do not establish completed SIG/CAIQ questionnaires, customer audit support, regulatory examination support, or a due diligence package/trust center.",
+          "follow_up": "Do you provide completed SIG or CAIQ questionnaires, support customer audits and regulatory examinations, and maintain a trust center or due diligence package?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"f3_due_diligence_support\",\"verdict\":\"partial\",\"reason\":\"The quoted SOC 2 Type 2 certification and bespoke due diligence requirements provide some support for third-party review. The quotes do not establish completed SIG/CAIQ questionnaires, customer audit support, regulatory examination support, or a due diligence package/trust center.\",\"follow_up\":\"Do you provide completed SIG or CAIQ questionnaires, support customer audits and regulatory examinations, and maintain a trust center or due diligence package?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14831,
+            "output_tokens": 110,
+            "seconds": 6.64,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 15,
+      "rule_id": "c11_security_testing",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "Do independent testers check your security, and how can we report a vulnerability?",
+      "passages": [
+        {
+          "id": "pages/developer_terms.md#33",
+          "source": "pages/developer_terms.md",
+          "text": "Please email us to report any violations of these Developer Terms or to pose any questions regarding these Developer Terms or the Services."
+        },
+        {
+          "id": "pages/user_privacy.md#26",
+          "source": "pages/user_privacy.md",
+          "text": "## How?\n\nAll financial companies need to share consumers' personal information to run their everyday business. In the section below, we list the reasons financial companies can share their consumers' personal information; the reasons Teller chooses to share; and whether you can limit this sharing.\n\nReasons we can share your personal information\n\nDoes Teller share?\n\nCan you limit this sharing?\n\nFor our everyday business purposes — such as to process your transactions, maintain your account(s), respond to court orders and legal investigations, or report to credit bureaus\n\nYes\n\nNo\n\nFor our marketing purposes — to offer our products and services to you\n\nNo\n\nWe don't share\n\nFor joint marketing with other financial companies\n\nNo\n\nWe don't share\n\nFor our affiliates' everyday business purposes — information about your transactions and experiences\n\nYes\n\nNo\n\nFor our affiliates' everyday business purposes — information about your creditworthiness\n\nNo\n\nWe don't share\n\nFor our affiliates to market to you\n\nNo\n\nWe don't share"
+        },
+        {
+          "id": "pages/developer_terms.md#7",
+          "source": "pages/developer_terms.md",
+          "text": "You understand that the operation of the Services, including Your Content, may involve (a) transmissions over various networks; (b) changes to conform and adapt to technical requirements of connecting networks or devices and (c) transmission to our third party vendors and hosting partners to provide the necessary hardware, software, networking, storage, and related technology required to operate and maintain the Services. Accordingly, you acknowledge that you bear sole responsibility for adequate security, protection and backup of Your Content. We will have no liability to you for any unauthorized access or use of any of Your Content, or any corruption, deletion, destruction or loss of any of Your Content.\n\nYou acknowledge that both you and Teller maintain independent relationships with end users who connect their bank accounts to your App (as defined below) through Teller and that Teller processes End User Personal Data (as defined in the End User Privacy Policy) pursuant to its End User Privacy Policy."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/developer_privacy.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/legal.md",
+          "pages/user_privacy.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_terms.md",
+          "pages/user_privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c11_security_testing",
+          "published": false,
+          "answer": "The provided pages do not say whether independent testers check Teller's security, and they do not describe how to report a vulnerability.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c11_security_testing\", \"published\": false, \"answer\": \"The provided pages do not say whether independent testers check Teller's security, and they do not describe how to report a vulnerability.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1799,
+            "output_tokens": 120,
+            "seconds": 3.64,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016784
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c11_security_testing",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c11_security_testing",
+          "verdict": "fail",
+          "reason": "The vendor states that the provided pages do not disclose independent security testing or a vulnerability-reporting process. No evidence supports annual independent penetration testing, an available results summary, or a disclosure channel.",
+          "follow_up": "Please provide evidence of at least annual independent penetration testing, an available summary of results, and your vulnerability disclosure policy or security.txt.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c11_security_testing\",\"verdict\":\"fail\",\"reason\":\"The vendor states that the provided pages do not disclose independent security testing or a vulnerability-reporting process. No evidence supports annual independent penetration testing, an available results summary, or a disclosure channel.\",\"follow_up\":\"Please provide evidence of at least annual independent penetration testing, an available summary of results, and your vulnerability disclosure policy or security.txt.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14758,
+            "output_tokens": 92,
+            "seconds": 5.12,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    }
+  ],
+  "complete": true,
+  "gave_up_round": 3,
+  "decision": "rejected",
+  "quote_checks": {
+    "quotes": 17,
+    "verified": 17,
+    "unsupported_replies": [],
+    "partially_supported_replies": [],
+    "buyer_passes_overruled": []
+  },
+  "scores": {
+    "rule_coverage": {
+      "met": 0,
+      "total": 15,
+      "share": 0.0
+    },
+    "must_have_coverage": {
+      "met": 0,
+      "total": 11,
+      "share": 0.0
+    },
+    "nice_to_have_coverage": {
+      "met": 0,
+      "total": 4,
+      "share": 0.0
+    },
+    "knockout_coverage": {
+      "met": 0,
+      "total": 2,
+      "share": 0.0
+    },
+    "rules": [
+      {
+        "round": 1,
+        "rule_id": "c1_vertical_fit",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 2,
+        "rule_id": "c2_vertical_proof",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 3,
+        "rule_id": "c3_security_audit",
+        "must_have": true,
+        "knockout": true,
+        "verdict": "partial",
+        "met": false
+      },
+      {
+        "round": 4,
+        "rule_id": "c4_data_handling",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 5,
+        "rule_id": "c5_encryption",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 6,
+        "rule_id": "c6_access_and_logging",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "unverified",
+        "met": false
+      },
+      {
+        "round": 7,
+        "rule_id": "c7_subprocessors",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 8,
+        "rule_id": "c8_incident_notification",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 9,
+        "rule_id": "c9_ai_and_customer_data",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "unverified",
+        "met": false
+      },
+      {
+        "round": 10,
+        "rule_id": "c10_backup_and_recovery",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 11,
+        "rule_id": "f1_pci_dss",
+        "must_have": true,
+        "knockout": true,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 12,
+        "rule_id": "c12_pricing_clarity",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false
+      },
+      {
+        "round": 13,
+        "rule_id": "c13_uptime",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false
+      },
+      {
+        "round": 14,
+        "rule_id": "f3_due_diligence_support",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false
+      },
+      {
+        "round": 15,
+        "rule_id": "c11_security_testing",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false
+      }
+    ],
+    "verdict_counts": {
+      "pass": 0,
+      "partial": 3,
+      "fail": 10,
+      "unverified": 2,
+      "no_verdict": 0
+    },
+    "gave_up_round": 3,
+    "gaps": [
+      "c1_vertical_fit",
+      "c2_vertical_proof",
+      "c4_data_handling",
+      "c5_encryption",
+      "c6_access_and_logging",
+      "c7_subprocessors",
+      "c8_incident_notification",
+      "c9_ai_and_customer_data",
+      "c10_backup_and_recovery"
+    ],
+    "decision": "rejected",
+    "complete": true,
+    "review_items": 0,
+    "density": {
+      "defined": false,
+      "definition": null,
+      "value": null,
+      "low_specificity_sentences": []
+    }
+  },
+  "improvements": [
+    {
+      "id": "gate-c1_vertical_fit",
+      "rule_id": "c1_vertical_fit",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Marketing",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "vertical_named",
+          "name": "Serves the buyer's vertical"
+        },
+        {
+          "id": "use_cases",
+          "name": "Named use cases"
+        },
+        {
+          "id": "org_types",
+          "name": "Types and sizes of organization"
+        }
+      ],
+      "missing_parts": [
+        "vertical_named",
+        "use_cases",
+        "org_types"
+      ],
+      "steps": [
+        {
+          "id": "step-c1_vertical_fit-use_cases",
+          "part": "use_cases",
+          "part_name": "Named use cases",
+          "text": "Describe the specific use cases or workflows you support for that vertical.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c1_vertical_fit-vertical_named",
+          "part": "vertical_named",
+          "part_name": "Serves the buyer's vertical",
+          "text": "State plainly on a public page that you serve healthcare (or financial services) organizations.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_privacy.md#0",
+            "pages/developer_terms.md#7",
+            "pages/home.md#0",
+            "pages/home.md#1",
+            "pages/home.md#2",
+            "pages/home.md#4",
+            "pages/home.md#5",
+            "pages/user_privacy.md#1",
+            "pages/user_privacy.md#5"
+          ]
+        },
+        {
+          "id": "step-c1_vertical_fit-org_types",
+          "part": "org_types",
+          "part_name": "Types and sizes of organization",
+          "text": "Name the types and sizes of organization you serve.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_privacy.md#0",
+            "pages/developer_privacy.md#1",
+            "pages/developer_privacy.md#19",
+            "pages/developer_privacy.md#20",
+            "pages/developer_terms.md#3",
+            "pages/developer_terms.md#16",
+            "pages/user_privacy.md#0",
+            "pages/user_privacy.md#1",
+            "pages/user_privacy.md#2",
+            "pages/user_privacy.md#22",
+            "pages/user_privacy.md#23"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states that its pages do not publish the industries, organization types or sizes, or targeted use cases. No supporting quotes establish healthcare or financial-services fit."
+    },
+    {
+      "id": "gate-c2_vertical_proof",
+      "rule_id": "c2_vertical_proof",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Marketing",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "named_customers",
+          "name": "Customers in the vertical"
+        },
+        {
+          "id": "outcome",
+          "name": "Case study outcome"
+        },
+        {
+          "id": "regulatory_handling",
+          "name": "How regulatory needs were met"
+        }
+      ],
+      "missing_parts": [
+        "named_customers",
+        "outcome",
+        "regulatory_handling"
+      ],
+      "steps": [],
+      "held_steps": [
+        {
+          "id": "step-c2_vertical_proof-named_customers",
+          "part": "named_customers",
+          "part_name": "Customers in the vertical",
+          "text": "Publish named or clearly described customers in your target vertical.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/home.md#2"
+          ]
+        },
+        {
+          "id": "step-c2_vertical_proof-outcome",
+          "part": "outcome",
+          "part_name": "Case study outcome",
+          "text": "Publish at least one case study from that vertical with a concrete outcome.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_privacy.md#4",
+            "pages/developer_terms.md#13",
+            "pages/developer_terms.md#15",
+            "pages/home.md#4",
+            "pages/user_privacy.md#8"
+          ]
+        },
+        {
+          "id": "step-c2_vertical_proof-regulatory_handling",
+          "part": "regulatory_handling",
+          "part_name": "How regulatory needs were met",
+          "text": "Describe how you met that customer's regulatory requirements.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#9",
+            "pages/developer_terms.md#11"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states that no customer organizations, specific results, or industry-specific case studies are provided. Required vertical proof and regulatory-handling evidence are not published."
+    },
+    {
+      "id": "gate-c3_security_audit",
+      "rule_id": "c3_security_audit",
+      "must_have": true,
+      "knockout": true,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "named_audit",
+          "name": "Audit named with its type"
+        },
+        {
+          "id": "audit_period",
+          "name": "Audit period or report date"
+        },
+        {
+          "id": "report_access",
+          "name": "How to get the report"
+        }
+      ],
+      "missing_parts": [
+        "audit_period",
+        "report_access"
+      ],
+      "steps": [],
+      "held_steps": [
+        {
+          "id": "step-c3_security_audit-audit_period",
+          "part": "audit_period",
+          "part_name": "Audit period or report date",
+          "text": "State the audit period or report date next to each audit.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#15",
+            "pages/developer_terms.md#24"
+          ]
+        },
+        {
+          "id": "step-c3_security_audit-report_access",
+          "part": "report_access",
+          "part_name": "How to get the report",
+          "text": "Explain how a buyer gets the report, including any NDA step.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_privacy.md#5",
+            "pages/developer_privacy.md#15",
+            "pages/developer_privacy.md#20",
+            "pages/developer_terms.md#1",
+            "pages/developer_terms.md#24",
+            "pages/user_privacy.md#8",
+            "pages/user_privacy.md#18",
+            "pages/user_privacy.md#23",
+            "pages/user_privacy.md#26"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller quotes a SOC 2 Type 2 certification, but provides no audit period or report date and no method for obtaining the report."
+    },
+    {
+      "id": "gate-c4_data_handling",
+      "rule_id": "c4_data_handling",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions"
+        },
+        {
+          "id": "export",
+          "name": "Data export"
+        },
+        {
+          "id": "deletion_retention",
+          "name": "Deletion and retention"
+        }
+      ],
+      "missing_parts": [
+        "regions",
+        "export",
+        "deletion_retention"
+      ],
+      "steps": [],
+      "held_steps": [
+        {
+          "id": "step-c4_data_handling-regions",
+          "part": "regions",
+          "part_name": "Data regions",
+          "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#29"
+          ]
+        },
+        {
+          "id": "step-c4_data_handling-export",
+          "part": "export",
+          "part_name": "Data export",
+          "text": "Describe how customers export their data and in what formats.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#5"
+          ]
+        },
+        {
+          "id": "step-c4_data_handling-deletion_retention",
+          "part": "deletion_retention",
+          "part_name": "Deletion and retention",
+          "text": "Describe how customers request deletion and what happens to their data after the contract ends.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_privacy.md#14",
+            "pages/developer_privacy.md#16",
+            "pages/developer_terms.md#7",
+            "pages/developer_terms.md#24",
+            "pages/user_privacy.md#17",
+            "pages/user_privacy.md#19"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that data storage location, U.S.-only availability, export, deletion, and retention information are not published in the provided materials."
+    },
+    {
+      "id": "gate-c5_encryption",
+      "rule_id": "c5_encryption",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "in_transit",
+          "name": "Encryption in transit"
+        },
+        {
+          "id": "at_rest",
+          "name": "Encryption at rest"
+        },
+        {
+          "id": "key_management",
+          "name": "Key management"
+        }
+      ],
+      "missing_parts": [
+        "in_transit",
+        "at_rest",
+        "key_management"
+      ],
+      "steps": [
+        {
+          "id": "step-c5_encryption-at_rest",
+          "part": "at_rest",
+          "part_name": "Encryption at rest",
+          "text": "State that customer data is encrypted at rest.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        },
+        {
+          "id": "step-c5_encryption-key_management",
+          "part": "key_management",
+          "part_name": "Key management",
+          "text": "Explain who manages encryption keys and whether customers can manage their own.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c5_encryption-in_transit",
+          "part": "in_transit",
+          "part_name": "Encryption in transit",
+          "text": "State that customer data is encrypted in transit and name the protocol.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/home.md#2",
+            "pages/user_privacy.md#11"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states that encryption in transit, encryption at rest, and key management are not described in the provided pages. No supporting quotes establish the required controls."
+    },
+    {
+      "id": "gate-c6_access_and_logging",
+      "rule_id": "c6_access_and_logging",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Product",
+      "met": false,
+      "verdict": "unverified",
+      "parts": [
+        {
+          "id": "sso",
+          "name": "Single sign-on"
+        },
+        {
+          "id": "mfa",
+          "name": "Multi-factor authentication"
+        },
+        {
+          "id": "roles_and_logs",
+          "name": "Roles and audit logs"
+        }
+      ],
+      "missing_parts": [
+        "sso",
+        "mfa",
+        "roles_and_logs"
+      ],
+      "steps": [
+        {
+          "id": "step-c6_access_and_logging-sso",
+          "part": "sso",
+          "part_name": "Single sign-on",
+          "text": "State whether single sign-on is supported, with which standards, and on which plans.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product"
+        },
+        {
+          "id": "step-c6_access_and_logging-mfa",
+          "part": "mfa",
+          "part_name": "Multi-factor authentication",
+          "text": "State whether multi-factor authentication is available or required.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c6_access_and_logging-roles_and_logs",
+          "part": "roles_and_logs",
+          "part_name": "Roles and audit logs",
+          "text": "Describe user roles and the activity logs customers can see or export.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#18"
+          ]
+        }
+      ],
+      "buyer_reason": "The quoted privacy-language only establishes that the vendor automatically logs some service-interaction information. It provides no evidence of SSO plan availability, MFA, role-based permissions, or customer-accessible audit logs."
+    },
+    {
+      "id": "gate-c7_subprocessors",
+      "rule_id": "c7_subprocessors",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "list",
+          "name": "Subprocessor list"
+        },
+        {
+          "id": "change_notice",
+          "name": "Notice of changes"
+        }
+      ],
+      "missing_parts": [
+        "list",
+        "change_notice"
+      ],
+      "steps": [
+        {
+          "id": "step-c7_subprocessors-list",
+          "part": "list",
+          "part_name": "Subprocessor list",
+          "text": "Publish a list of subprocessors that handle customer data, with purpose and location.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c7_subprocessors-change_notice",
+          "part": "change_notice",
+          "part_name": "Notice of changes",
+          "text": "Explain how customers are notified before the list changes.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_privacy.md#12",
+            "pages/developer_terms.md#5",
+            "pages/developer_terms.md#15",
+            "pages/developer_terms.md#19",
+            "pages/developer_terms.md#24",
+            "pages/developer_terms.md#28",
+            "pages/user_privacy.md#14",
+            "pages/user_privacy.md#23",
+            "pages/user_privacy.md#24",
+            "pages/user_privacy.md#27"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that no subprocessor list or customer-notification process for changes is published. No supporting quotes identify third parties, their purposes or locations, or advance notice of list changes."
+    },
+    {
+      "id": "gate-c8_incident_notification",
+      "rule_id": "c8_incident_notification",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "process",
+          "name": "Incident response process"
+        },
+        {
+          "id": "notification",
+          "name": "Customer notification commitment"
+        },
+        {
+          "id": "contact",
+          "name": "Security contact"
+        }
+      ],
+      "missing_parts": [
+        "process",
+        "notification",
+        "contact"
+      ],
+      "steps": [
+        {
+          "id": "step-c8_incident_notification-process",
+          "part": "process",
+          "part_name": "Incident response process",
+          "text": "Describe your incident response process at a high level.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        },
+        {
+          "id": "step-c8_incident_notification-contact",
+          "part": "contact",
+          "part_name": "Security contact",
+          "text": "Publish a security contact for reporting issues.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c8_incident_notification-notification",
+          "part": "notification",
+          "part_name": "Customer notification commitment",
+          "text": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_privacy.md#19",
+            "pages/developer_terms.md#5",
+            "pages/developer_terms.md#15",
+            "pages/developer_terms.md#28",
+            "pages/user_privacy.md#22"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that incident-notification details are not published and provides no supporting quotes. No documented response process, notification commitment, or security contact is evidenced."
+    },
+    {
+      "id": "gate-c9_ai_and_customer_data",
+      "rule_id": "c9_ai_and_customer_data",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Product and Legal",
+      "met": false,
+      "verdict": "unverified",
+      "parts": [
+        {
+          "id": "training_use",
+          "name": "Training use"
+        },
+        {
+          "id": "ai_providers",
+          "name": "AI providers"
+        },
+        {
+          "id": "ai_controls",
+          "name": "AI controls"
+        }
+      ],
+      "missing_parts": [
+        "training_use",
+        "ai_providers",
+        "ai_controls"
+      ],
+      "steps": [
+        {
+          "id": "step-c9_ai_and_customer_data-training_use",
+          "part": "training_use",
+          "part_name": "Training use",
+          "text": "State plainly whether customer data is used to train AI models.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal"
+        },
+        {
+          "id": "step-c9_ai_and_customer_data-ai_providers",
+          "part": "ai_providers",
+          "part_name": "AI providers",
+          "text": "Name the AI providers that process customer data, or add them to the subprocessor list.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c9_ai_and_customer_data-ai_controls",
+          "part": "ai_controls",
+          "part_name": "AI controls",
+          "text": "Explain how customers can turn off or limit AI features.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_privacy.md#11"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that the provided pages do not address AI training use, AI providers, or controls to disable AI features. No supporting quotes are provided."
+    },
+    {
+      "id": "gate-c10_backup_and_recovery",
+      "rule_id": "c10_backup_and_recovery",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "backups",
+          "name": "Backups"
+        },
+        {
+          "id": "dr_plan",
+          "name": "Tested recovery plan"
+        },
+        {
+          "id": "targets",
+          "name": "Recovery targets"
+        }
+      ],
+      "missing_parts": [
+        "backups",
+        "dr_plan",
+        "targets"
+      ],
+      "steps": [
+        {
+          "id": "step-c10_backup_and_recovery-dr_plan",
+          "part": "dr_plan",
+          "part_name": "Tested recovery plan",
+          "text": "State that a disaster recovery plan exists and how often it is tested.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        },
+        {
+          "id": "step-c10_backup_and_recovery-targets",
+          "part": "targets",
+          "part_name": "Recovery targets",
+          "text": "Publish recovery time and recovery point targets.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c10_backup_and_recovery-backups",
+          "part": "backups",
+          "part_name": "Backups",
+          "text": "Describe how often customer data is backed up and where backups are kept.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#7"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states that backup practices, outage recovery, and recovery targets are not described in the provided materials. No evidence supports backup frequency/location, tested disaster recovery, RTO, or RPO."
+    },
+    {
+      "id": "gate-f1_pci_dss",
+      "rule_id": "f1_pci_dss",
+      "must_have": true,
+      "knockout": true,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "pci_scope",
+          "name": "Services and provider level"
+        },
+        {
+          "id": "aoc",
+          "name": "Attestation of Compliance"
+        },
+        {
+          "id": "pci_date",
+          "name": "Validation date"
+        }
+      ],
+      "missing_parts": [
+        "pci_scope",
+        "aoc",
+        "pci_date"
+      ],
+      "steps": [
+        {
+          "id": "step-f1_pci_dss-pci_scope",
+          "part": "pci_scope",
+          "part_name": "Services and provider level",
+          "text": "Name the services covered by PCI DSS and your service provider level.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        },
+        {
+          "id": "step-f1_pci_dss-aoc",
+          "part": "aoc",
+          "part_name": "Attestation of Compliance",
+          "text": "Explain how customers get your Attestation of Compliance.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-f1_pci_dss-pci_date",
+          "part": "pci_date",
+          "part_name": "Validation date",
+          "text": "State the date of your most recent PCI DSS validation.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#24"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states that PCI DSS compliance and Attestation of Compliance availability are not published. No evidence identifies covered services, service-provider level, AOC access method, or validation date."
+    }
+  ],
+  "totals": {
+    "calls": 30,
+    "input_tokens": 253153,
+    "output_tokens": 4591,
+    "model_seconds": 157.72,
+    "wall_seconds": 158.4
+  }
+}

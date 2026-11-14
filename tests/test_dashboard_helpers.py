@@ -79,6 +79,12 @@ class DashboardHelpers(unittest.TestCase):
         passing = json.dumps({**REPORT, "verdict": {"decision": "shortlisted", "complete": True}})
         self.assertIsNone(run_js(f"D.decidingRule({passing})"))
 
+    def test_deciding_rule_skips_a_knockout_whose_knockout_piece_is_met(self):
+        report = json.dumps({"verdict": {"decision": "rejected", "complete": True, "gaps": ["c3"]}, "rules": [
+            {"rule_id": "c3", "knockout": True, "must_have": True, "met": False, "knockout_piece_met": True},
+            {"rule_id": "f1", "knockout": True, "must_have": True, "met": False, "knockout_piece_met": False}]})
+        self.assertEqual(run_js(f"D.decidingRule({report}).rule_id"), "f1")
+
     def test_deciding_sentence_uses_the_buyer_reason_and_never_mentions_rounds(self):
         sentence = run_js(f"D.decidingSentence({json.dumps(REPORT)})")
         self.assertEqual(sentence, "The buyer rejected this vendor on data handling, a required gate: No regions named.")

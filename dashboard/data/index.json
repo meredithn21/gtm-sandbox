@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-02T02:24:48+00:00",
+ "generated": "2026-11-13T23:54:57+00:00",
  "rules": [
   {
    "id": "security_cert",
@@ -527,259 +527,1002 @@
      "note": "Applies to fintech vendors."
     }
    }
+  ],
+  "config/rulebooks/regulated_v0.4_draft.yaml": [
+   {
+    "id": "c1_vertical_fit",
+    "code": "C1",
+    "name": "Vertical fit",
+    "question": "Do you serve organizations like ours, and for what use cases?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "fit",
+    "pack": "core",
+    "methods": {
+     "headline": "Does the agent see that you serve its industry?",
+     "looks": [
+      "A plain statement that you serve healthcare or financial services organizations.",
+      "The use cases and workflows you support for that industry.",
+      "The types and sizes of organization you work with."
+     ],
+     "short": "The site speaks to every industry at once, or lists healthcare in a menu without saying what you do for it. The agent can't tell you're built for its buyer."
+    }
+   },
+   {
+    "id": "c2_vertical_proof",
+    "code": "C2",
+    "name": "In-vertical proof",
+    "question": "Which organizations like ours use you, and what changed for them?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "fit",
+    "pack": "core",
+    "methods": {
+     "headline": "Can the agent find customers like its buyer?",
+     "looks": [
+      "Customers in the buyer's industry, named or clearly described.",
+      "At least one case study from that industry with a concrete result.",
+      "How you met that customer's regulatory requirements."
+     ],
+     "short": "A logo wall with no stories behind it, or case studies with no numbers. The agent has nothing to cite as proof you've done this before."
+    }
+   },
+   {
+    "id": "c3_security_audit",
+    "code": "C3",
+    "name": "Security audit",
+    "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+    "must_have": true,
+    "knockout": true,
+    "tier": "knockout",
+    "stage": "trust",
+    "pack": "core",
+    "methods": {
+     "headline": "Is there independent proof that you're secure?",
+     "looks": [
+      "Each independent audit named with its type, such as SOC 2 Type II or ISO 27001.",
+      "The audit period or report date.",
+      "How a buyer gets the report, including any NDA step."
+     ],
+     "short": "\"Enterprise-grade security\" with no audit named, or \"SOC 2 compliant\" with no type or date. The agent can't verify a claim it can't name."
+    }
+   },
+   {
+    "id": "c4_data_handling",
+    "code": "C4",
+    "name": "Data handling",
+    "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "trust",
+    "pack": "core",
+    "methods": {
+     "headline": "Can a buyer tell what happens to their data?",
+     "looks": [
+      "Where customer data is stored, and whether it can stay in the U.S.",
+      "How customers export their data.",
+      "How data is deleted, and how long it's kept after the contract ends."
+     ],
+     "short": "Export and deletion are documented, but the site never says where the data lives or how long it's kept."
+    }
+   },
+   {
+    "id": "c5_encryption",
+    "code": "C5",
+    "name": "Encryption",
+    "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "trust",
+    "pack": "core",
+    "methods": {
+     "headline": "Is the buyer's data protected in transit and at rest?",
+     "looks": [
+      "Encryption in transit, with the protocol named.",
+      "Encryption at rest.",
+      "Who manages the encryption keys."
+     ],
+     "short": "\"Bank-level security\" with no detail. The agent needs the specifics in plain words."
+    }
+   },
+   {
+    "id": "c6_access_and_logging",
+    "code": "C6",
+    "name": "Access and logging",
+    "question": "How do our users sign in, how is access controlled, and is activity logged?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "trust",
+    "pack": "core",
+    "methods": {
+     "headline": "Can the buyer control who gets in and see what they did?",
+     "looks": [
+      "Single sign-on, and which plans include it.",
+      "Multi-factor authentication.",
+      "User roles and activity logs."
+     ],
+     "short": "Single sign-on appears only on a pricing grid, or access controls are described without naming anything a buyer can check."
+    }
+   },
+   {
+    "id": "c7_subprocessors",
+    "code": "C7",
+    "name": "Subprocessors",
+    "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "trust",
+    "pack": "core",
+    "methods": {
+     "headline": "Who else touches the buyer's data?",
+     "looks": [
+      "A public list of the third parties that handle customer data, with what each does.",
+      "How customers are told before that list changes."
+     ],
+     "short": "\"We work with trusted partners\" and no list. Regulated buyers have to account for every party that touches their data."
+    }
+   },
+   {
+    "id": "c8_incident_notification",
+    "code": "C8",
+    "name": "Incident notification",
+    "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "trust",
+    "pack": "core",
+    "methods": {
+     "headline": "If something goes wrong, will the buyer hear about it in time?",
+     "looks": [
+      "How you respond to security incidents.",
+      "How quickly customers are notified, or where that commitment is written.",
+      "Where to report a security issue."
+     ],
+     "short": "A status page and nothing else. Status pages cover outages, not a breach of the buyer's data."
+    }
+   },
+   {
+    "id": "c9_ai_and_customer_data",
+    "code": "C9",
+    "name": "AI and customer data",
+    "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "trust",
+    "pack": "core",
+    "methods": {
+     "headline": "What does your AI do with the buyer's data?",
+     "looks": [
+      "Whether customer data is used to train AI models.",
+      "Which AI providers handle customer data.",
+      "How customers can turn AI features off or limit them."
+     ],
+     "short": "AI features are promoted everywhere, but the site never says whether customer data trains the models.",
+     "note": "Applies to vendors with AI features."
+    }
+   },
+   {
+    "id": "c10_backup_and_recovery",
+    "code": "C10",
+    "name": "Backup and recovery",
+    "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+    "must_have": false,
+    "knockout": false,
+    "tier": "preferred",
+    "stage": "trust",
+    "pack": "core",
+    "methods": {
+     "headline": "How fast can you recover if systems go down?",
+     "looks": [
+      "How often data is backed up, and where.",
+      "A disaster recovery plan that is tested.",
+      "Recovery time and recovery point targets."
+     ],
+     "short": "\"Highly available\" with no backup schedule, recovery plan or targets.",
+     "note": "Required for fintech vendors."
+    }
+   },
+   {
+    "id": "c11_security_testing",
+    "code": "C11",
+    "name": "Security testing",
+    "question": "Do independent testers check your security, and how can we report a vulnerability?",
+    "must_have": false,
+    "knockout": false,
+    "tier": "preferred",
+    "stage": "trust",
+    "pack": "core",
+    "methods": {
+     "headline": "Do outside experts test your defenses?",
+     "looks": [
+      "Independent penetration testing at least once a year.",
+      "Whether a summary of results is available.",
+      "A way to report a vulnerability."
+     ],
+     "short": "Testing is mentioned with no date, no tester and no way for a researcher to reach you."
+    }
+   },
+   {
+    "id": "c12_pricing_clarity",
+    "code": "C12",
+    "name": "Pricing clarity",
+    "question": "How is the product priced at our deal size, and do security features cost extra?",
+    "must_have": false,
+    "knockout": false,
+    "tier": "preferred",
+    "stage": "commercial",
+    "pack": "core",
+    "methods": {
+     "headline": "Can a buyer place you in their budget?",
+     "looks": [
+      "How you price: per user, by usage or a platform fee.",
+      "Billing terms and any minimums.",
+      "Which plan fits the buyer's size, and whether security features cost extra."
+     ],
+     "short": "Pricing is \"contact sales\" with no plans described, or single sign-on and audit logs sit in a top tier the page never prices."
+    }
+   },
+   {
+    "id": "c13_uptime",
+    "code": "C13",
+    "name": "Uptime",
+    "question": "What uptime do you commit to, and is it backed by an SLA?",
+    "must_have": false,
+    "knockout": false,
+    "tier": "preferred",
+    "stage": "commercial",
+    "pack": "core",
+    "methods": {
+     "headline": "Will the product be available when the buyer needs it?",
+     "looks": [
+      "A stated uptime percentage.",
+      "Which plans the commitment covers.",
+      "A service-level agreement (SLA) that backs it up."
+     ],
+     "short": "They state a percentage but don't say which plans it covers, or only a status page backs it up."
+    }
+   },
+   {
+    "id": "c14_integration_docs",
+    "code": "C14",
+    "name": "Integration docs",
+    "question": "Where is the integration documentation?",
+    "must_have": false,
+    "knockout": false,
+    "tier": "preferred",
+    "stage": "commercial",
+    "pack": "core",
+    "methods": {
+     "headline": "Can a technical buyer see how this fits their stack?",
+     "looks": [
+      "Public documentation with specific, step-by-step instructions, or an API reference."
+     ],
+     "short": "Documentation sits behind a login, or it names an API without specific steps for using it."
+    }
+   },
+   {
+    "id": "h1_business_associate_agreement",
+    "code": "H1",
+    "name": "Business associate agreement",
+    "question": "Will you sign a business associate agreement, and on which plans?",
+    "must_have": true,
+    "knockout": true,
+    "tier": "knockout",
+    "stage": "trust",
+    "pack": "healthcare",
+    "methods": {
+     "headline": "Will you sign a business associate agreement?",
+     "looks": [
+      "A plain statement that you sign business associate agreements (BAAs).",
+      "Which plans or products a BAA covers.",
+      "How a customer requests one."
+     ],
+     "short": "\"HIPAA compliant\" with no word on a BAA. A healthcare buyer can't share patient data without one.",
+     "note": "Applies to healthcare vendors that handle patient data."
+    }
+   },
+   {
+    "id": "h2_hipaa_scope",
+    "code": "H2",
+    "name": "HIPAA scope",
+    "question": "Which of your products and features may be used with patient data, and what must we configure?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "trust",
+    "pack": "healthcare",
+    "methods": {
+     "headline": "Which parts of your product are cleared for patient data?",
+     "looks": [
+      "Which products and features may be used with patient data.",
+      "What the customer has to set up on their side."
+     ],
+     "short": "A blanket \"HIPAA-compliant platform\" claim that never says which features are covered.",
+     "note": "Applies to healthcare vendors that handle patient data."
+    }
+   },
+   {
+    "id": "h3_hitrust",
+    "code": "H3",
+    "name": "HITRUST",
+    "question": "Do you hold a HITRUST certification, and which type?",
+    "must_have": false,
+    "knockout": false,
+    "tier": "preferred",
+    "stage": "trust",
+    "pack": "healthcare",
+    "methods": {
+     "headline": "Do you hold the certification many health systems ask for?",
+     "looks": [
+      "A HITRUST certification named, with its type and date."
+     ],
+     "short": "\"Aligned with HITRUST\" without a certification behind it.",
+     "note": "Applies to healthcare vendors."
+    }
+   },
+   {
+    "id": "f1_pci_dss",
+    "code": "F1",
+    "name": "PCI DSS",
+    "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+    "must_have": true,
+    "knockout": true,
+    "tier": "knockout",
+    "stage": "trust",
+    "pack": "fintech",
+    "methods": {
+     "headline": "Is card data handled to the payments industry's standard?",
+     "looks": [
+      "PCI DSS compliance named for the services the buyer would use.",
+      "How customers get your Attestation of Compliance.",
+      "When compliance was last validated."
+     ],
+     "short": "\"PCI compliant\" with no services or attestation named. If you never touch card data, the site should say so and name the processor that does.",
+     "note": "Applies to fintech vendors that handle card data."
+    }
+   },
+   {
+    "id": "f2_soc_1_type_ii",
+    "code": "F2",
+    "name": "SOC 1 Type II",
+    "question": "Do you have a SOC 1 Type II report, and what period does it cover?",
+    "must_have": true,
+    "knockout": false,
+    "tier": "required",
+    "stage": "trust",
+    "pack": "fintech",
+    "methods": {
+     "headline": "Can the buyer's auditors rely on your controls?",
+     "looks": [
+      "A SOC 1 Type II report named.",
+      "The period it covers and how to get it."
+     ],
+     "short": "The site names a SOC 2 report but not the SOC 1 that financial-reporting auditors look for.",
+     "note": "Applies to fintech vendors whose service affects financial reporting."
+    }
+   },
+   {
+    "id": "f3_due_diligence_support",
+    "code": "F3",
+    "name": "Due diligence support",
+    "question": "How do you support our third-party risk review and audits by our examiners?",
+    "must_have": false,
+    "knockout": false,
+    "tier": "preferred",
+    "stage": "trust",
+    "pack": "fintech",
+    "methods": {
+     "headline": "Will you make the buyer's vendor review easy?",
+     "looks": [
+      "Completed standard security questionnaires, such as SIG or CAIQ.",
+      "Support for customer audits and regulator exams.",
+      "A due diligence package or trust center."
+     ],
+     "short": "Every review starts from scratch because nothing is ready to hand over.",
+     "note": "Applies to fintech vendors."
+    }
+   }
   ]
  },
- "methods_rulebook": "config/rulebooks/regulated_v0.3.yaml",
+ "methods_rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
  "vendors": [
   {
-   "folder": "asana",
-   "name": "Asana",
+   "folder": "akoya",
+   "name": "Akoya",
    "role": "test",
    "synthetic": false,
-   "vertical": null,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml"
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
   },
   {
-   "folder": "monday",
-   "name": "monday.com",
-   "role": "practice",
-   "synthetic": false,
-   "vertical": null,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml"
-  },
-  {
-   "folder": "smartsheet",
-   "name": "Smartsheet",
+   "folder": "argyle",
+   "name": "Argyle",
    "role": "test",
    "synthetic": false,
-   "vertical": null,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml"
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
   },
   {
-   "folder": "teamwork",
-   "name": "Teamwork.com",
+   "folder": "atomic",
+   "name": "Atomic",
    "role": "test",
    "synthetic": false,
-   "vertical": null,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml"
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
   },
   {
-   "folder": "workfront",
-   "name": "Adobe Workfront",
+   "folder": "method",
+   "name": "Method",
    "role": "test",
    "synthetic": false,
-   "vertical": null,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml"
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "mx",
+   "name": "MX",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "pinwheel",
+   "name": "Pinwheel",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "quiltt",
+   "name": "Quiltt",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "rutter",
+   "name": "Rutter",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "teller",
+   "name": "Teller",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+  },
+  {
+   "folder": "truv",
+   "name": "Truv",
+   "role": "test",
+   "synthetic": false,
+   "vertical": "fintech",
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
   }
  ],
  "runs": [
   {
-   "run_id": "20261029T002958Z_workfront_99104a",
-   "file": "runs/20261029T002958Z_workfront_99104a.json",
-   "vendor": "Adobe Workfront",
-   "vendor_folder": "workfront",
-   "timestamp": "2026-10-29T00:29:58+00:00",
+   "run_id": "20261113T235137Z_teller_6f6e80",
+   "file": "runs/20261113T235137Z_teller_6f6e80.json",
+   "vendor": "Teller",
+   "vendor_folder": "teller",
+   "timestamp": "2026-11-13T23:51:37+00:00",
    "decision": "rejected",
-   "gave_up_round": 2,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml",
+   "gave_up_round": 11,
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
    "rules": {
-    "security_cert": {
-     "verdict": "pass",
-     "met": true,
-     "must_have": true,
-     "knockout": true
-    },
-    "pricing": {
+    "c1_vertical_fit": {
      "verdict": "fail",
      "met": false,
      "must_have": true,
-     "knockout": true
-    },
-    "integration_docs": {
-     "verdict": "unverified",
-     "met": false,
-     "must_have": false,
      "knockout": false
     },
-    "uptime": {
+    "c2_vertical_proof": {
      "verdict": "fail",
      "met": false,
-     "must_have": false,
+     "must_have": true,
      "knockout": false
     },
-    "data_handling": {
-     "verdict": "partial",
-     "met": false,
-     "must_have": true,
-     "knockout": true
-    }
-   }
-  },
-  {
-   "run_id": "20261029T002853Z_teamwork_79597c",
-   "file": "runs/20261029T002853Z_teamwork_79597c.json",
-   "vendor": "Teamwork.com",
-   "vendor_folder": "teamwork",
-   "timestamp": "2026-10-29T00:28:53+00:00",
-   "decision": "rejected",
-   "gave_up_round": 1,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml",
-   "rules": {
-    "security_cert": {
+    "c3_security_audit": {
      "verdict": "partial",
      "met": false,
      "must_have": true,
      "knockout": true
     },
-    "pricing": {
-     "verdict": "partial",
+    "c4_data_handling": {
+     "verdict": "fail",
      "met": false,
      "must_have": true,
-     "knockout": true
-    },
-    "integration_docs": {
-     "verdict": "partial",
-     "met": false,
-     "must_have": false,
      "knockout": false
     },
-    "uptime": {
-     "verdict": "partial",
-     "met": false,
-     "must_have": false,
-     "knockout": false
-    },
-    "data_handling": {
-     "verdict": "partial",
+    "c5_encryption": {
+     "verdict": "fail",
      "met": false,
      "must_have": true,
-     "knockout": true
-    }
-   }
-  },
-  {
-   "run_id": "20261029T002745Z_smartsheet_5c5538",
-   "file": "runs/20261029T002745Z_smartsheet_5c5538.json",
-   "vendor": "Smartsheet",
-   "vendor_folder": "smartsheet",
-   "timestamp": "2026-10-29T00:27:45+00:00",
-   "decision": "rejected",
-   "gave_up_round": 1,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml",
-   "rules": {
-    "security_cert": {
+     "knockout": false
+    },
+    "c6_access_and_logging": {
      "verdict": "unverified",
      "met": false,
      "must_have": true,
-     "knockout": true
+     "knockout": false
     },
-    "pricing": {
+    "c7_subprocessors": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "f1_pci_dss": {
      "verdict": "fail",
      "met": false,
      "must_have": true,
      "knockout": true
     },
-    "integration_docs": {
-     "verdict": "pass",
-     "met": true,
-     "must_have": false,
-     "knockout": false
-    },
-    "uptime": {
+    "c12_pricing_clarity": {
      "verdict": "partial",
      "met": false,
      "must_have": false,
      "knockout": false
     },
-    "data_handling": {
+    "c13_uptime": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    },
+    "f3_due_diligence_support": {
      "verdict": "partial",
      "met": false,
-     "must_have": true,
-     "knockout": true
+     "must_have": false,
+     "knockout": false
+    },
+    "c11_security_testing": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false
     }
    }
   },
   {
-   "run_id": "20261024T200506Z_asana_7be356",
-   "file": "runs/20261024T200506Z_asana_7be356.json",
-   "vendor": "Asana",
-   "vendor_folder": "asana",
-   "timestamp": "2026-10-24T20:05:06+00:00",
+   "run_id": "20261113T234859Z_quiltt_beec2c",
+   "file": "runs/20261113T234859Z_quiltt_beec2c.json",
+   "vendor": "Quiltt",
+   "vendor_folder": "quiltt",
+   "timestamp": "2026-11-13T23:48:59+00:00",
    "decision": "rejected",
-   "gave_up_round": 5,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml",
+   "gave_up_round": 3,
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
    "rules": {
-    "security_cert": {
+    "c1_vertical_fit": {
      "verdict": "pass",
      "met": true,
      "must_have": true,
-     "knockout": true
-    },
-    "pricing": {
-     "verdict": "pass",
-     "met": true,
-     "must_have": true,
-     "knockout": true
-    },
-    "integration_docs": {
-     "verdict": "pass",
-     "met": true,
-     "must_have": false,
      "knockout": false
     },
-    "uptime": {
+    "c2_vertical_proof": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c3_security_audit": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": true
+    },
+    "c4_data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c5_encryption": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c6_access_and_logging": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c7_subprocessors": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "f1_pci_dss": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": true
+    },
+    "c12_pricing_clarity": {
      "verdict": "partial",
      "met": false,
      "must_have": false,
      "knockout": false
     },
-    "data_handling": {
+    "c13_uptime": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    },
+    "f3_due_diligence_support": {
      "verdict": "partial",
      "met": false,
-     "must_have": true,
-     "knockout": true
+     "must_have": false,
+     "knockout": false
+    },
+    "c11_security_testing": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false
     }
    }
   },
   {
-   "run_id": "20261024T193546Z_asana_75f352",
-   "file": "runs/20261024T193546Z_asana_75f352.json",
-   "vendor": "Asana",
-   "vendor_folder": "asana",
-   "timestamp": "2026-10-24T19:35:46+00:00",
+   "run_id": "20261113T234618Z_mx_0f7bfd",
+   "file": "runs/20261113T234618Z_mx_0f7bfd.json",
+   "vendor": "MX",
+   "vendor_folder": "mx",
+   "timestamp": "2026-11-13T23:46:18+00:00",
    "decision": "rejected",
-   "gave_up_round": 5,
-   "rulebook": "config/rulebooks/baseline_v0.1.yaml",
+   "gave_up_round": 11,
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
    "rules": {
-    "security_cert": {
-     "verdict": "pass",
-     "met": true,
+    "c1_vertical_fit": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c2_vertical_proof": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c3_security_audit": {
+     "verdict": "partial",
+     "met": false,
      "must_have": true,
      "knockout": true
     },
-    "pricing": {
-     "verdict": "pass",
-     "met": true,
+    "c4_data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c5_encryption": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c6_access_and_logging": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c7_subprocessors": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "f1_pci_dss": {
+     "verdict": "unverified",
+     "met": false,
      "must_have": true,
      "knockout": true
     },
-    "integration_docs": {
-     "verdict": "pass",
-     "met": true,
+    "c12_pricing_clarity": {
+     "verdict": "fail",
+     "met": false,
      "must_have": false,
      "knockout": false
     },
-    "uptime": {
+    "c13_uptime": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    },
+    "f3_due_diligence_support": {
      "verdict": "partial",
      "met": false,
      "must_have": false,
      "knockout": false
     },
-    "data_handling": {
+    "c11_security_testing": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    }
+   }
+  },
+  {
+   "run_id": "20261113T234325Z_method_8b975a",
+   "file": "runs/20261113T234325Z_method_8b975a.json",
+   "vendor": "Method",
+   "vendor_folder": "method",
+   "timestamp": "2026-11-13T23:43:25+00:00",
+   "decision": "rejected",
+   "gave_up_round": 3,
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
+   "rules": {
+    "c1_vertical_fit": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c2_vertical_proof": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c3_security_audit": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": true
+    },
+    "c4_data_handling": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c5_encryption": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c6_access_and_logging": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c7_subprocessors": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "f1_pci_dss": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": true
+    },
+    "f2_soc_1_type_ii": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c12_pricing_clarity": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    },
+    "c13_uptime": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    },
+    "f3_due_diligence_support": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    }
+   }
+  },
+  {
+   "run_id": "20261113T234046Z_argyle_6c2640",
+   "file": "runs/20261113T234046Z_argyle_6c2640.json",
+   "vendor": "Argyle",
+   "vendor_folder": "argyle",
+   "timestamp": "2026-11-13T23:40:46+00:00",
+   "decision": "shortlisted_with_gaps",
+   "gave_up_round": null,
+   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
+   "rules": {
+    "c1_vertical_fit": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c2_vertical_proof": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c3_security_audit": {
      "verdict": "partial",
      "met": false,
      "must_have": true,
      "knockout": true
+    },
+    "c4_data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c5_encryption": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c6_access_and_logging": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c7_subprocessors": {
+     "verdict": "pass",
+     "met": true,
+     "must_have": true,
+     "knockout": false
+    },
+    "c8_incident_notification": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false
+    },
+    "f1_pci_dss": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": true
+    },
+    "c12_pricing_clarity": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    },
+    "c13_uptime": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    },
+    "f3_due_diligence_support": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false
+    },
+    "c11_security_testing": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false
     }
    }
   }

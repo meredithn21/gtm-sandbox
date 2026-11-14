@@ -14,6 +14,17 @@ from src import run_tests
 from src.run_tests import COLUMNS, compare, decision, sandbox_verdicts
 from tests.test_decision import fake_llm
 
+
+from tests import archive
+
+
+def setUpModule():
+    archive.start()
+
+
+def tearDownModule():
+    archive.stop()
+
 RULES = [
     {"id": "security_cert", "must_have": True},
     {"id": "pricing", "must_have": True},

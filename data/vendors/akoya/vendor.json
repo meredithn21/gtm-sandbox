@@ -1,0 +1,70 @@
+{
+  "name": "Akoya",
+  "synthetic": false,
+  "date_collected": "2026-11-13",
+  "role": "test",
+  "vertical": "fintech",
+  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Test set: golden (labeled by two reviewers before any run; do not run until labeled).",
+  "test_set": "golden",
+  "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (127 hidden text blocks dropped across pages). Same method for every vendor in this set.",
+  "pages": {
+    "docs.md": {
+      "url": "https://docs.akoya.com/guides/api-overview",
+      "types": [
+        "docs"
+      ]
+    },
+    "financial_institutions.md": {
+      "url": "https://akoya.com/financial-institutions",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "fintechs.md": {
+      "url": "https://akoya.com/fintechs",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "home.md": {
+      "url": "https://akoya.com/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "pricing.md": {
+      "url": "https://akoya.com/pricing",
+      "types": [
+        "pricing"
+      ]
+    },
+    "privacy.md": {
+      "url": "https://akoya.com/privacy-policy",
+      "types": [
+        "privacy_policy"
+      ]
+    },
+    "security.md": {
+      "url": "https://akoya.com/security",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "terms.md": {
+      "url": "https://akoya.com/terms-of-use",
+      "types": []
+    }
+  },
+  "pages_not_found": [
+    "ai_page",
+    "compliance",
+    "customers",
+    "dpa",
+    "pci",
+    "security_contact",
+    "sla",
+    "status",
+    "subprocessors"
+  ],
+  "pages_not_found_note": "Page types looked for on 2026-11-13 (sitemap, homepage links, trust-center and legal-page links) and not found as a public page."
+}

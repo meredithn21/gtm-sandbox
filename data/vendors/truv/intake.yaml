@@ -1,0 +1,12 @@
+# Intake for truv (DRAFT, Nov 13 2026). Written from the vendor's public pages, not from an intake
+# call: confirm every line at intake before the first scored run (rulebook Section 6). Applicability
+# comes from intake answers; the quotes below only explain the draft. Template: docs/intake_template.yaml.
+# Only F1 and F2 were assessed. C9 (AI and customer data) and intake rules I1-I2 are not decided here.
+#
+# F1 not applicable (draft). Card mentions are only about how Truv bills its own clients (msa.md) and lending context; no page says Truv's products handle cardholder data.
+# F2 applies. consumer_lending.md: "Payroll-linked repayment automation." and "Guarantee repayment at signing."
+
+status: draft   # not confirmed at intake
+not_applicable: [f1_pci_dss]
+tier_overrides: {}
+rules: []

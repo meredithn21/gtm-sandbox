@@ -1,0 +1,2311 @@
+{
+ "run_id": "20261113T234859Z_quiltt_beec2c",
+ "timestamp": "2026-11-13T23:48:59+00:00",
+ "vendor": "Quiltt",
+ "vendor_folder": "quiltt",
+ "role": "test",
+ "synthetic": false,
+ "models": {
+  "seller": "claude-opus-5-5",
+  "buyer": "tool default (not reported)"
+ },
+ "providers": {
+  "seller": "claude_cli",
+  "buyer": "codex_cli"
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_rounds": 15,
+  "top_k": 3
+ },
+ "settings_file": "config/settings.yaml",
+ "rulebook": {
+  "path": "config/rulebooks/regulated_v0.4_draft.yaml",
+  "version": "0.4-draft"
+ },
+ "vertical": "fintech",
+ "not_applicable": [
+  "f2_soc_1_type_ii"
+ ],
+ "tier_overrides": {
+  "c10_backup_and_recovery": {
+   "tier": "required",
+   "reason": "Run set for this vertical"
+  }
+ },
+ "verdict": {
+  "decision": "rejected",
+  "gave_up_round": 3,
+  "complete": true,
+  "rule_coverage": {
+   "met": 1,
+   "total": 15,
+   "share": 0.067
+  },
+  "must_have_coverage": {
+   "met": 1,
+   "total": 11,
+   "share": 0.091
+  },
+  "nice_to_have_coverage": {
+   "met": 0,
+   "total": 4,
+   "share": 0.0
+  },
+  "knockout_coverage": {
+   "met": 0,
+   "total": 2,
+   "share": 0.0
+  },
+  "gaps": [
+   "c2_vertical_proof",
+   "c4_data_handling",
+   "c5_encryption",
+   "c6_access_and_logging",
+   "c7_subprocessors",
+   "c8_incident_notification",
+   "c9_ai_and_customer_data",
+   "c10_backup_and_recovery"
+  ]
+ },
+ "rules": [
+  {
+   "round": 1,
+   "rule_id": "c1_vertical_fit",
+   "code": "C1",
+   "name": "Vertical fit",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": null,
+   "question": "Do you serve organizations like ours, and for what use cases?",
+   "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "pass",
+   "met": true,
+   "knockout_piece_met": null,
+   "status": "met",
+   "status_label": "Met",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages name fintechs as a target customer, with an Enterprise plan for high-volume fintechs. ACH origination is the one use case given as an example. The pages don't list other verticals, so whether you fit depends on whether you're a fintech or similar financial-data user.",
+   "quotes": [
+    {
+     "text": "For high-volume fintechs who need a deep vendor partnership",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Raw account and routing numbers are available where your use case requires them — ACH origination, for example — as an explicit request rather than a default.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted pages explicitly identify high-volume fintechs as customers and name ACH origination as a relevant use case. They also specify the organization type and scale served: high-volume fintechs.",
+   "follow_up": null,
+   "passages": [
+    "pages/security_trust.md#6",
+    "pages/security_trust.md#5",
+    "pages/pricing.md#4"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "named_customers": [
+     "pages/case_studies.md#0",
+     "pages/home.md#0",
+     "pages/privacy.md#17"
+    ],
+    "outcome": [
+     "pages/for_b2c_underwriting.md#4",
+     "pages/privacy.md#4",
+     "pages/privacy.md#20",
+     "pages/privacy.md#25",
+     "pages/terms.md#7",
+     "pages/terms.md#24",
+     "pages/terms.md#32",
+     "pages/terms.md#36",
+     "pages/terms.md#43",
+     "pages/terms.md#44",
+     "pages/terms.md#46",
+     "pages/terms.md#47",
+     "pages/terms.md#59"
+    ],
+    "regulatory_handling": [
+     "pages/for_b2c_underwriting.md#7",
+     "pages/for_b2c_underwriting.md#9",
+     "pages/for_b2c_underwriting.md#10",
+     "pages/security_trust.md#5",
+     "pages/security_trust.md#6",
+     "pages/security_trust.md#8",
+     "pages/terms.md#7",
+     "pages/terms.md#9",
+     "pages/terms.md#21",
+     "pages/terms.md#31",
+     "pages/terms.md#40",
+     "pages/terms.md#66",
+     "pages/trust_center.md#0",
+     "pages/trust_controls.md#5"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not name any customers or describe results for organizations like yours. They only cover contract terms: infringement remedies, security obligations, and change orders.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that it does not publish customer names or results for comparable organizations. No vertical case study, concrete outcome, or regulatory-handling evidence was quoted.",
+   "follow_up": "Provide a healthcare or financial-services case study naming or clearly describing the customer, measurable outcomes, and how regulatory requirements were handled.",
+   "passages": [
+    "pages/terms.md#50",
+    "pages/terms.md#30",
+    "pages/terms.md#18"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "c3_security_audit",
+   "code": "C3",
+   "name": "Security audit",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+   "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+   "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+   "must_have": true,
+   "knockout": true,
+   "gated": true,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": false,
+   "status": "gated",
+   "status_label": "Gated",
+   "retrieval_gaps": {
+    "audit_period": [
+     "pages/home.md#2",
+     "pages/privacy.md#0",
+     "pages/privacy.md#15",
+     "pages/privacy.md#19",
+     "pages/security_trust.md#1",
+     "pages/security_trust.md#2",
+     "pages/security_trust.md#3",
+     "pages/security_trust.md#12",
+     "pages/terms.md#15",
+     "pages/terms.md#16",
+     "pages/terms.md#33",
+     "pages/terms.md#42",
+     "pages/terms.md#43",
+     "pages/terms.md#44",
+     "pages/terms.md#54",
+     "pages/trust_controls.md#2"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Quiltt holds a SOC 2 Type II attestation. The full report, along with penetration test results and completed security questionnaires, is available under NDA through Quiltt's Trust Center. The pages do not say what audit period the report covers. ISO 27001 appears only as a list label with no status, so these pages do not show it as a held certification.",
+   "quotes": [
+    {
+     "text": "Quiltt maintains a SOC 2 Type II attestation. The full report, penetration test results, and completed security questionnaires are available under NDA through our Trust Center.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Attested. Report available under NDA via the Trust Center.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Our Trust Center hosts the SOC 2 Type II report, penetration test results, security policies, and completed vendor questionnaires, available under NDA.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quiltt quotes a SOC 2 Type II attestation and states the report is available under NDA through its Trust Center. However, no audit period or report date is provided, so recency within the required 12 months cannot be verified.",
+   "follow_up": "What audit period or report date does the SOC 2 Type II report cover?",
+   "passages": [
+    "pages/security_trust.md#8",
+    "pages/security_trust.md#14",
+    "pages/trust_controls.md#5"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "c4_data_handling",
+   "code": "C4",
+   "name": "Data handling",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+   "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "export": [
+     "pages/home.md#5",
+     "pages/home.md#6"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "U.S. and Canadian consumer financial data is stored in the U.S. or Canada as applicable, so U.S. data stays in the U.S. If your infrastructure runs outside North America, U.S.-region hosting or proxying is required. Personal information is kept only as long as needed for the purposes in the privacy notice, and no longer than you have an account unless the law requires or permits longer. After that it is deleted or anonymized; data in backups is isolated until it can be deleted. The pages do not describe how to export your data or how to request deletion. The 'Export Controls' section in the terms covers trade export laws, not data export.",
+   "quotes": [
+    {
+     "text": "U.S. and Canadian consumer financial data is stored in the U.S. or Canada as applicable. If your infrastructure runs outside North America, U.S.-region hosting or proxying is required; we'll review your architecture with you during onboarding.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We will only keep your personal information for as long as it is necessary for the purposes set out in this privacy notice, unless a longer retention period is required or permitted by law (such as tax, accounting, or other legal requirements).",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "No purpose in this notice will require us keeping your personal information for longer than the period of time in which users have an account with us or longer than permitted by applicable law.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "When we have no ongoing legitimate business need to process your personal information, we will either delete or anonymize such information, or, if this is not possible (for example, because your personal information has been stored in backup archives), then we will securely store your personal information and isolate it from any further processing until deletion is possible.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes identify U.S./Canada storage and state U.S. consumer financial data is stored in the U.S.; they also document retention and deletion/anonymization after no ongoing need, including backup handling. No quoted documentation explains customer data export or how a customer requests deletion.",
+   "follow_up": "Please provide documentation for customer data export and the process for requesting deletion, including post-contract handling.",
+   "passages": [
+    "pages/security_trust.md#10",
+    "pages/privacy.md#19",
+    "pages/terms.md#66"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "c5_encryption",
+   "code": "C5",
+   "name": "Encryption",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+   "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Quiltt encrypts data in transit with TLS and data at rest with AES-256. Its pages say only that privileged access to encryption keys is restricted to authorized users with a business need. They do not say who manages the keys, such as whether customer-managed keys or a KMS are used.",
+   "quotes": [
+    {
+     "text": "Quiltt encrypts data in transit with TLS and data at rest with AES-256.",
+     "source": "pages/for_b2c_underwriting.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Every connection between your application, Quiltt, and downstream providers travels over encrypted channels, so account and transaction data is never exposed in plaintext during transfer or storage.",
+     "source": "pages/for_b2c_underwriting.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company's datastores housing sensitive customer data are encrypted at rest.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company restricts privileged access to encryption keys to authorized users with a business need.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes support TLS encryption in transit and AES-256 encryption at rest. They only state that privileged access to encryption keys is restricted; they do not identify who manages keys or whether customer-managed keys are available.",
+   "follow_up": "Who manages the encryption keys, and do you support customer-managed keys (for example, via a customer-controlled KMS)?",
+   "passages": [
+    "pages/for_b2c_underwriting.md#9",
+    "pages/trust_controls.md#4",
+    "pages/trust_controls.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 6,
+   "rule_id": "c6_access_and_logging",
+   "code": "C6",
+   "name": "Access and logging",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Product",
+   "time_bound": null,
+   "question": "How do our users sign in, how is access controlled, and is activity logged?",
+   "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "unverified",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_met",
+   "status_label": "Not met",
+   "retrieval_gaps": {
+    "roles_and_logs": [
+     "pages/trust_controls.md#6"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages only partly answer this. They say passwords for in-scope system components must follow the company's password policy, and mobile devices supporting the service are managed centrally through an MDM system. They do not say how customer users sign in (such as SSO or MFA), how user roles or permissions work, or whether user activity is logged. The visitor sign-in rule covers physical access to data centers and secure areas, not sign-in to the product.",
+   "quotes": [
+    {
+     "text": "The company requires passwords for in-scope system components to be configured according to the company's policy.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company has a mobile device management (MDM) system in place to centrally manage mobile devices supporting the service.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted password-policy and mobile-device-management statements do not evidence customer SSO plan availability, MFA, role-based permissions, or audit logs of user activity.",
+   "follow_up": "Do you support SAML or OIDC SSO (and on which plans), MFA, role-based permissions, and customer-accessible audit logs?",
+   "passages": [
+    "pages/terms.md#62",
+    "pages/trust_controls.md#3",
+    "pages/terms.md#46"
+   ],
+   "error": null
+  },
+  {
+   "round": 7,
+   "rule_id": "c7_subprocessors",
+   "code": "C7",
+   "name": "Subprocessors",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Legal",
+   "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+   "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+   "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "list": [
+     "pages/trust_center.md#3",
+     "pages/trust_subprocessors.md#0"
+    ],
+    "change_notice": [
+     "pages/docs.md#13",
+     "pages/privacy.md#0",
+     "pages/privacy.md#1",
+     "pages/privacy.md#2",
+     "pages/privacy.md#5",
+     "pages/privacy.md#6",
+     "pages/privacy.md#7",
+     "pages/privacy.md#18",
+     "pages/privacy.md#19",
+     "pages/privacy.md#24",
+     "pages/privacy.md#28",
+     "pages/privacy.md#31",
+     "pages/terms.md#15",
+     "pages/terms.md#17",
+     "pages/terms.md#22",
+     "pages/terms.md#24",
+     "pages/terms.md#40",
+     "pages/terms.md#42",
+     "pages/terms.md#43",
+     "pages/terms.md#44",
+     "pages/terms.md#45",
+     "pages/terms.md#56",
+     "pages/terms.md#59",
+     "pages/terms.md#64"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not name the third parties that handle customer data, and they do not say how customers are told when that list changes. The security page mentions a subprocessor list, but the list itself is not in the provided text.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no public subprocessor list or customer notification process is provided in the quoted material.",
+   "follow_up": "Provide a public subprocessor list showing each provider’s purpose and location, plus the advance-change notification process.",
+   "passages": [
+    "pages/privacy.md#26",
+    "pages/security_trust.md#11",
+    "pages/terms.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 8,
+   "rule_id": "c8_incident_notification",
+   "code": "C8",
+   "name": "Incident notification",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+   "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "notification": [
+     "pages/privacy.md#7",
+     "pages/privacy.md#20",
+     "pages/privacy.md#31",
+     "pages/security_trust.md#11",
+     "pages/terms.md#1",
+     "pages/terms.md#15",
+     "pages/terms.md#17",
+     "pages/terms.md#20",
+     "pages/terms.md#22",
+     "pages/terms.md#23",
+     "pages/terms.md#24",
+     "pages/terms.md#32",
+     "pages/terms.md#40",
+     "pages/terms.md#46",
+     "pages/terms.md#47",
+     "pages/terms.md#64",
+     "pages/trust_controls.md#1",
+     "pages/trust_controls.md#4"
+    ],
+    "contact": [
+     "pages/security_trust.md#11"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say how or how quickly Quiltt will notify customers of a security incident. The terms commit to 'planning for and responding to security incidents' but give no notification channel or timeframe. Security policies are available in the Trust Center under NDA.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states the relevant pages do not specify how or how quickly customers will be notified, and provides no supporting quotes. Although security policies are said to be available under NDA, the documented process, notification commitment, and security contact are not evidenced.",
+   "follow_up": "Please provide the incident-response policy and the contractual or DPA clause specifying customer notification method, timeframe, and security reporting contact.",
+   "passages": [
+    "pages/security_trust.md#1",
+    "pages/terms.md#30",
+    "pages/security_trust.md#14"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "training_use": [
+     "pages/terms.md#6"
+    ],
+    "ai_controls": [
+     "pages/privacy.md#11",
+     "pages/privacy.md#13",
+     "pages/privacy.md#25",
+     "pages/privacy.md#27",
+     "pages/privacy.md#30",
+     "pages/terms.md#10"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages don't say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that this information is not published and provides no supporting quotes on training use, AI providers, or AI feature controls.",
+   "follow_up": "Provide documented confirmation of whether customer data trains any vendor or provider AI models, identify all AI providers that process it, and describe opt-out or disablement controls.",
+   "passages": [
+    "pages/home.md#8",
+    "pages/for_b2c_underwriting.md#9",
+    "pages/security_trust.md#2"
+   ],
+   "error": null
+  },
+  {
+   "round": 10,
+   "rule_id": "c10_backup_and_recovery",
+   "code": "C10",
+   "name": "Backup and recovery",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+   "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "backups": [
+     "pages/privacy.md#19",
+     "pages/privacy.md#30"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Our public pages only partly answer this. They say we have Business Continuity and Disaster Recovery Plans, but those plans are described as covering communication when key personnel are unavailable. The pages do not describe how we back up data, how we restore after an outage, or any recovery time (RTO) or recovery point (RPO) targets.",
+   "quotes": [
+    {
+     "text": "Continuity and Disaster Recovery plans established",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company has Business Continuity and Disaster Recovery Plans in place that outline communication plans in order to maintain information security continuity in the event of the unavailability of key personnel.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes support that Business Continuity and Disaster Recovery Plans exist, but describe only communications during key-personnel unavailability. They provide no evidence of backup frequency or location, DR testing, restoration procedures, RTO, or RPO.",
+   "follow_up": "Provide documentation of backup frequency and storage location, DR test cadence and results, and committed RTO/RPO targets.",
+   "passages": [
+    "pages/trust_center.md#2",
+    "pages/trust_controls.md#5",
+    "pages/privacy.md#17"
+   ],
+   "error": null
+  },
+  {
+   "round": 11,
+   "rule_id": "f1_pci_dss",
+   "code": "F1",
+   "name": "PCI DSS",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+   "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+   "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": false,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "pci_scope": [
+     "pages/privacy.md#10"
+    ],
+    "pci_date": [
+     "pages/privacy.md#0",
+     "pages/privacy.md#3",
+     "pages/security_trust.md#2",
+     "pages/security_trust.md#3",
+     "pages/terms.md#15",
+     "pages/terms.md#35",
+     "pages/terms.md#42"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say anything about PCI DSS compliance or an Attestation of Compliance.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that PCI DSS compliance and an Attestation of Compliance are not published in the provided materials. No specific services, service-provider level, AOC access method, or validation date is evidenced.",
+   "follow_up": "Please provide PCI DSS compliance evidence for the applicable services, including service-provider level, current validation date, and how to obtain the AOC.",
+   "passages": [
+    "pages/terms.md#40",
+    "pages/terms.md#9",
+    "pages/terms.md#7"
+   ],
+   "error": null
+  },
+  {
+   "round": 12,
+   "rule_id": "c12_pricing_clarity",
+   "code": "C12",
+   "name": "Pricing clarity",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Marketing",
+   "time_bound": "Pricing pages change; re-test when the pricing page changes.",
+   "question": "How is the product priced at our deal size, and do security features cost extra?",
+   "evidence": "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pricing page lists tiers from a self-serve Builder plan up to Enterprise and Custom. For high-volume buyers, the Enterprise tier uses volume-based pricing with committed-use discounts and negotiated contracts. The pages give no specific prices for any deal size. They also do not say whether security features cost extra. A FAQ heading asks about SOC 2, but no answer text appears in the passages.",
+   "quotes": [
+    {
+     "text": "Quiltt Pricing: Self-Serve to Enterprise API Plans",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "For high-volume fintechs who need a deep vendor partnership",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Volume-based pricing with committed-use discounts",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Negotiated contracts",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes support a public volume-based Enterprise pricing model with committed-use discounts and negotiated contracts, but provide no currency, billing terms, deal-size price, or security-feature plan requirements.",
+   "follow_up": "What are the Enterprise pricing currency, billing/minimum commitments, and whether SSO, audit logs, or a BAA cost extra or require a higher plan?",
+   "passages": [
+    "pages/pricing.md#5",
+    "pages/pricing.md#0",
+    "pages/pricing.md#4"
+   ],
+   "error": null
+  },
+  {
+   "round": 13,
+   "rule_id": "c13_uptime",
+   "code": "C13",
+   "name": "Uptime",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Product",
+   "time_bound": null,
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "evidence": "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_found",
+   "status_label": "Not found in reviewed sources",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not state an uptime commitment or an uptime SLA. The SLA mentions in the security controls cover fixing audit findings and vulnerabilities, not service availability.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no uptime commitment or availability SLA is published. No supporting quotes identify an uptime percentage, covered services, or SLA commitment.",
+   "follow_up": "Please provide the contractual uptime SLA, including the committed percentage and covered plans or services.",
+   "passages": [
+    "pages/trust_controls.md#4",
+    "pages/terms.md#18",
+    "pages/for_b2c_underwriting.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 14,
+   "rule_id": "f3_due_diligence_support",
+   "code": "F3",
+   "name": "Due diligence support",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "preferred",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "How do you support our third-party risk review and audits by our examiners?",
+   "evidence": "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center",
+   "must_have": false,
+   "knockout": false,
+   "gated": true,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "gated",
+   "status_label": "Gated",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Under NDA, Quiltt's Trust Center provides its SOC 2 Type II report, penetration test results, security policies, and completed vendor questionnaires. You can also arrange an architecture review with its engineering team. Because Quiltt consolidates several aggregators behind one integration, you review one vendor instead of several. The pages do not say anything about direct audit or examination rights for your regulators or examiners.",
+   "quotes": [
+    {
+     "text": "Our Trust Center hosts the SOC 2 Type II report, penetration test results, security policies, and completed vendor questionnaires, available under NDA. For architecture review with our engineering team, contact us.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Consolidating through Quiltt collapses that into one integration to defend, one credential set to rotate, and one vendor to diligence — while still giving you multi-aggregator coverage and redundancy underneath.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted Trust Center provides completed vendor questionnaires and due-diligence materials under NDA. The quotes do not support customer audit assistance or regulatory examination support.",
+   "follow_up": "Do you support customer audits and examinations by regulators, and if so, what access or documentation do you provide?",
+   "passages": [
+    "pages/security_trust.md#14",
+    "pages/for_b2c_underwriting.md#9",
+    "pages/security_trust.md#5"
+   ],
+   "error": null
+  },
+  {
+   "round": 15,
+   "rule_id": "c11_security_testing",
+   "code": "C11",
+   "name": "Security testing",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Security",
+   "time_bound": "Annual tests; re-test when the stated test date is more than a year old.",
+   "question": "Do independent testers check your security, and how can we report a vulnerability?",
+   "evidence": "Independent penetration testing at least yearly, whether a summary is available, and a way to report vulnerabilities",
+   "must_have": false,
+   "knockout": false,
+   "gated": true,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "gated",
+   "status_label": "Gated",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Quiltt runs penetration testing at least once a year and fixes findings within set timeframes (SLAs). Buyers can get the results under NDA through the Trust Center. The pages do not say whether outside firms do the testing. They also do not give a way to report a vulnerability. The only contact route they mention is for architecture review.",
+   "quotes": [
+    {
+     "text": "The company's penetration testing is performed at least annually. A remediation plan is developed and changes are implemented to remediate vulnerabilities in accordance with SLAs.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Quiltt maintains a SOC 2 Type II attestation. The full report, penetration test results, and completed security questionnaires are available under NDA through our Trust Center.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "For architecture review with our engineering team, contact us.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quiltt quotes penetration testing at least annually and makes test results available under NDA through its Trust Center. The quotes do not establish that testing is independent, and they provide no vulnerability disclosure or reporting channel.",
+   "follow_up": "Are annual penetration tests performed by an independent third party, and where is your vulnerability disclosure policy or security.txt?",
+   "passages": [
+    "pages/security_trust.md#8",
+    "pages/security_trust.md#14",
+    "pages/trust_controls.md#4"
+   ],
+   "error": null
+  }
+ ],
+ "rule_order": [
+  "c1_vertical_fit",
+  "c2_vertical_proof",
+  "c3_security_audit",
+  "c4_data_handling",
+  "c5_encryption",
+  "c6_access_and_logging",
+  "c7_subprocessors",
+  "c8_incident_notification",
+  "c9_ai_and_customer_data",
+  "c10_backup_and_recovery",
+  "f1_pci_dss",
+  "c12_pricing_clarity",
+  "c13_uptime",
+  "f3_due_diligence_support",
+  "c11_security_testing"
+ ],
+ "disqualifications": [
+  {
+   "round": 3,
+   "rule_id": "c3_security_audit",
+   "code": "C3",
+   "name": "Security audit",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+   "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+   "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+   "must_have": true,
+   "knockout": true,
+   "gated": true,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": false,
+   "status": "gated",
+   "status_label": "Gated",
+   "retrieval_gaps": {
+    "audit_period": [
+     "pages/home.md#2",
+     "pages/privacy.md#0",
+     "pages/privacy.md#15",
+     "pages/privacy.md#19",
+     "pages/security_trust.md#1",
+     "pages/security_trust.md#2",
+     "pages/security_trust.md#3",
+     "pages/security_trust.md#12",
+     "pages/terms.md#15",
+     "pages/terms.md#16",
+     "pages/terms.md#33",
+     "pages/terms.md#42",
+     "pages/terms.md#43",
+     "pages/terms.md#44",
+     "pages/terms.md#54",
+     "pages/trust_controls.md#2"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Quiltt holds a SOC 2 Type II attestation. The full report, along with penetration test results and completed security questionnaires, is available under NDA through Quiltt's Trust Center. The pages do not say what audit period the report covers. ISO 27001 appears only as a list label with no status, so these pages do not show it as a held certification.",
+   "quotes": [
+    {
+     "text": "Quiltt maintains a SOC 2 Type II attestation. The full report, penetration test results, and completed security questionnaires are available under NDA through our Trust Center.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Attested. Report available under NDA via the Trust Center.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Our Trust Center hosts the SOC 2 Type II report, penetration test results, security policies, and completed vendor questionnaires, available under NDA.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quiltt quotes a SOC 2 Type II attestation and states the report is available under NDA through its Trust Center. However, no audit period or report date is provided, so recency within the required 12 months cannot be verified.",
+   "follow_up": "What audit period or report date does the SOC 2 Type II report cover?",
+   "passages": [
+    "pages/security_trust.md#8",
+    "pages/security_trust.md#14",
+    "pages/trust_controls.md#5"
+   ],
+   "error": null
+  },
+  {
+   "round": 11,
+   "rule_id": "f1_pci_dss",
+   "code": "F1",
+   "name": "PCI DSS",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+   "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+   "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": false,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "pci_scope": [
+     "pages/privacy.md#10"
+    ],
+    "pci_date": [
+     "pages/privacy.md#0",
+     "pages/privacy.md#3",
+     "pages/security_trust.md#2",
+     "pages/security_trust.md#3",
+     "pages/terms.md#15",
+     "pages/terms.md#35",
+     "pages/terms.md#42"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say anything about PCI DSS compliance or an Attestation of Compliance.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that PCI DSS compliance and an Attestation of Compliance are not published in the provided materials. No specific services, service-provider level, AOC access method, or validation date is evidenced.",
+   "follow_up": "Please provide PCI DSS compliance evidence for the applicable services, including service-provider level, current validation date, and how to obtain the AOC.",
+   "passages": [
+    "pages/terms.md#40",
+    "pages/terms.md#9",
+    "pages/terms.md#7"
+   ],
+   "error": null
+  }
+ ],
+ "gaps": [
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "named_customers": [
+     "pages/case_studies.md#0",
+     "pages/home.md#0",
+     "pages/privacy.md#17"
+    ],
+    "outcome": [
+     "pages/for_b2c_underwriting.md#4",
+     "pages/privacy.md#4",
+     "pages/privacy.md#20",
+     "pages/privacy.md#25",
+     "pages/terms.md#7",
+     "pages/terms.md#24",
+     "pages/terms.md#32",
+     "pages/terms.md#36",
+     "pages/terms.md#43",
+     "pages/terms.md#44",
+     "pages/terms.md#46",
+     "pages/terms.md#47",
+     "pages/terms.md#59"
+    ],
+    "regulatory_handling": [
+     "pages/for_b2c_underwriting.md#7",
+     "pages/for_b2c_underwriting.md#9",
+     "pages/for_b2c_underwriting.md#10",
+     "pages/security_trust.md#5",
+     "pages/security_trust.md#6",
+     "pages/security_trust.md#8",
+     "pages/terms.md#7",
+     "pages/terms.md#9",
+     "pages/terms.md#21",
+     "pages/terms.md#31",
+     "pages/terms.md#40",
+     "pages/terms.md#66",
+     "pages/trust_center.md#0",
+     "pages/trust_controls.md#5"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not name any customers or describe results for organizations like yours. They only cover contract terms: infringement remedies, security obligations, and change orders.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that it does not publish customer names or results for comparable organizations. No vertical case study, concrete outcome, or regulatory-handling evidence was quoted.",
+   "follow_up": "Provide a healthcare or financial-services case study naming or clearly describing the customer, measurable outcomes, and how regulatory requirements were handled.",
+   "passages": [
+    "pages/terms.md#50",
+    "pages/terms.md#30",
+    "pages/terms.md#18"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "c4_data_handling",
+   "code": "C4",
+   "name": "Data handling",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+   "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "export": [
+     "pages/home.md#5",
+     "pages/home.md#6"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "U.S. and Canadian consumer financial data is stored in the U.S. or Canada as applicable, so U.S. data stays in the U.S. If your infrastructure runs outside North America, U.S.-region hosting or proxying is required. Personal information is kept only as long as needed for the purposes in the privacy notice, and no longer than you have an account unless the law requires or permits longer. After that it is deleted or anonymized; data in backups is isolated until it can be deleted. The pages do not describe how to export your data or how to request deletion. The 'Export Controls' section in the terms covers trade export laws, not data export.",
+   "quotes": [
+    {
+     "text": "U.S. and Canadian consumer financial data is stored in the U.S. or Canada as applicable. If your infrastructure runs outside North America, U.S.-region hosting or proxying is required; we'll review your architecture with you during onboarding.",
+     "source": "pages/security_trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We will only keep your personal information for as long as it is necessary for the purposes set out in this privacy notice, unless a longer retention period is required or permitted by law (such as tax, accounting, or other legal requirements).",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "No purpose in this notice will require us keeping your personal information for longer than the period of time in which users have an account with us or longer than permitted by applicable law.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "When we have no ongoing legitimate business need to process your personal information, we will either delete or anonymize such information, or, if this is not possible (for example, because your personal information has been stored in backup archives), then we will securely store your personal information and isolate it from any further processing until deletion is possible.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes identify U.S./Canada storage and state U.S. consumer financial data is stored in the U.S.; they also document retention and deletion/anonymization after no ongoing need, including backup handling. No quoted documentation explains customer data export or how a customer requests deletion.",
+   "follow_up": "Please provide documentation for customer data export and the process for requesting deletion, including post-contract handling.",
+   "passages": [
+    "pages/security_trust.md#10",
+    "pages/privacy.md#19",
+    "pages/terms.md#66"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "c5_encryption",
+   "code": "C5",
+   "name": "Encryption",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+   "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Quiltt encrypts data in transit with TLS and data at rest with AES-256. Its pages say only that privileged access to encryption keys is restricted to authorized users with a business need. They do not say who manages the keys, such as whether customer-managed keys or a KMS are used.",
+   "quotes": [
+    {
+     "text": "Quiltt encrypts data in transit with TLS and data at rest with AES-256.",
+     "source": "pages/for_b2c_underwriting.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Every connection between your application, Quiltt, and downstream providers travels over encrypted channels, so account and transaction data is never exposed in plaintext during transfer or storage.",
+     "source": "pages/for_b2c_underwriting.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company's datastores housing sensitive customer data are encrypted at rest.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company restricts privileged access to encryption keys to authorized users with a business need.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes support TLS encryption in transit and AES-256 encryption at rest. They only state that privileged access to encryption keys is restricted; they do not identify who manages keys or whether customer-managed keys are available.",
+   "follow_up": "Who manages the encryption keys, and do you support customer-managed keys (for example, via a customer-controlled KMS)?",
+   "passages": [
+    "pages/for_b2c_underwriting.md#9",
+    "pages/trust_controls.md#4",
+    "pages/trust_controls.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 6,
+   "rule_id": "c6_access_and_logging",
+   "code": "C6",
+   "name": "Access and logging",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Product",
+   "time_bound": null,
+   "question": "How do our users sign in, how is access controlled, and is activity logged?",
+   "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "unverified",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_met",
+   "status_label": "Not met",
+   "retrieval_gaps": {
+    "roles_and_logs": [
+     "pages/trust_controls.md#6"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages only partly answer this. They say passwords for in-scope system components must follow the company's password policy, and mobile devices supporting the service are managed centrally through an MDM system. They do not say how customer users sign in (such as SSO or MFA), how user roles or permissions work, or whether user activity is logged. The visitor sign-in rule covers physical access to data centers and secure areas, not sign-in to the product.",
+   "quotes": [
+    {
+     "text": "The company requires passwords for in-scope system components to be configured according to the company's policy.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company has a mobile device management (MDM) system in place to centrally manage mobile devices supporting the service.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted password-policy and mobile-device-management statements do not evidence customer SSO plan availability, MFA, role-based permissions, or audit logs of user activity.",
+   "follow_up": "Do you support SAML or OIDC SSO (and on which plans), MFA, role-based permissions, and customer-accessible audit logs?",
+   "passages": [
+    "pages/terms.md#62",
+    "pages/trust_controls.md#3",
+    "pages/terms.md#46"
+   ],
+   "error": null
+  },
+  {
+   "round": 7,
+   "rule_id": "c7_subprocessors",
+   "code": "C7",
+   "name": "Subprocessors",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Legal",
+   "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+   "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+   "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "list": [
+     "pages/trust_center.md#3",
+     "pages/trust_subprocessors.md#0"
+    ],
+    "change_notice": [
+     "pages/docs.md#13",
+     "pages/privacy.md#0",
+     "pages/privacy.md#1",
+     "pages/privacy.md#2",
+     "pages/privacy.md#5",
+     "pages/privacy.md#6",
+     "pages/privacy.md#7",
+     "pages/privacy.md#18",
+     "pages/privacy.md#19",
+     "pages/privacy.md#24",
+     "pages/privacy.md#28",
+     "pages/privacy.md#31",
+     "pages/terms.md#15",
+     "pages/terms.md#17",
+     "pages/terms.md#22",
+     "pages/terms.md#24",
+     "pages/terms.md#40",
+     "pages/terms.md#42",
+     "pages/terms.md#43",
+     "pages/terms.md#44",
+     "pages/terms.md#45",
+     "pages/terms.md#56",
+     "pages/terms.md#59",
+     "pages/terms.md#64"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not name the third parties that handle customer data, and they do not say how customers are told when that list changes. The security page mentions a subprocessor list, but the list itself is not in the provided text.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no public subprocessor list or customer notification process is provided in the quoted material.",
+   "follow_up": "Provide a public subprocessor list showing each provider’s purpose and location, plus the advance-change notification process.",
+   "passages": [
+    "pages/privacy.md#26",
+    "pages/security_trust.md#11",
+    "pages/terms.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 8,
+   "rule_id": "c8_incident_notification",
+   "code": "C8",
+   "name": "Incident notification",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+   "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "notification": [
+     "pages/privacy.md#7",
+     "pages/privacy.md#20",
+     "pages/privacy.md#31",
+     "pages/security_trust.md#11",
+     "pages/terms.md#1",
+     "pages/terms.md#15",
+     "pages/terms.md#17",
+     "pages/terms.md#20",
+     "pages/terms.md#22",
+     "pages/terms.md#23",
+     "pages/terms.md#24",
+     "pages/terms.md#32",
+     "pages/terms.md#40",
+     "pages/terms.md#46",
+     "pages/terms.md#47",
+     "pages/terms.md#64",
+     "pages/trust_controls.md#1",
+     "pages/trust_controls.md#4"
+    ],
+    "contact": [
+     "pages/security_trust.md#11"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say how or how quickly Quiltt will notify customers of a security incident. The terms commit to 'planning for and responding to security incidents' but give no notification channel or timeframe. Security policies are available in the Trust Center under NDA.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states the relevant pages do not specify how or how quickly customers will be notified, and provides no supporting quotes. Although security policies are said to be available under NDA, the documented process, notification commitment, and security contact are not evidenced.",
+   "follow_up": "Please provide the incident-response policy and the contractual or DPA clause specifying customer notification method, timeframe, and security reporting contact.",
+   "passages": [
+    "pages/security_trust.md#1",
+    "pages/terms.md#30",
+    "pages/security_trust.md#14"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "training_use": [
+     "pages/terms.md#6"
+    ],
+    "ai_controls": [
+     "pages/privacy.md#11",
+     "pages/privacy.md#13",
+     "pages/privacy.md#25",
+     "pages/privacy.md#27",
+     "pages/privacy.md#30",
+     "pages/terms.md#10"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages don't say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that this information is not published and provides no supporting quotes on training use, AI providers, or AI feature controls.",
+   "follow_up": "Provide documented confirmation of whether customer data trains any vendor or provider AI models, identify all AI providers that process it, and describe opt-out or disablement controls.",
+   "passages": [
+    "pages/home.md#8",
+    "pages/for_b2c_underwriting.md#9",
+    "pages/security_trust.md#2"
+   ],
+   "error": null
+  },
+  {
+   "round": 10,
+   "rule_id": "c10_backup_and_recovery",
+   "code": "C10",
+   "name": "Backup and recovery",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+   "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "backups": [
+     "pages/privacy.md#19",
+     "pages/privacy.md#30"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Our public pages only partly answer this. They say we have Business Continuity and Disaster Recovery Plans, but those plans are described as covering communication when key personnel are unavailable. The pages do not describe how we back up data, how we restore after an outage, or any recovery time (RTO) or recovery point (RPO) targets.",
+   "quotes": [
+    {
+     "text": "Continuity and Disaster Recovery plans established",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company has Business Continuity and Disaster Recovery Plans in place that outline communication plans in order to maintain information security continuity in the event of the unavailability of key personnel.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes support that Business Continuity and Disaster Recovery Plans exist, but describe only communications during key-personnel unavailability. They provide no evidence of backup frequency or location, DR testing, restoration procedures, RTO, or RPO.",
+   "follow_up": "Provide documentation of backup frequency and storage location, DR test cadence and results, and committed RTO/RPO targets.",
+   "passages": [
+    "pages/trust_center.md#2",
+    "pages/trust_controls.md#5",
+    "pages/privacy.md#17"
+   ],
+   "error": null
+  }
+ ],
+ "retest_watchlist": [
+  {
+   "rule_id": "c2_vertical_proof",
+   "trigger": "Case studies age; re-test when customer pages change."
+  },
+  {
+   "rule_id": "c3_security_audit",
+   "trigger": "Audit periods end and reports are reissued; re-test when the stated period lapses."
+  },
+  {
+   "rule_id": "c7_subprocessors",
+   "trigger": "Subprocessor lists change; re-test when the list page changes."
+  },
+  {
+   "rule_id": "c9_ai_and_customer_data",
+   "trigger": "AI policies and providers change; re-test when the AI or privacy page changes."
+  },
+  {
+   "rule_id": "f1_pci_dss",
+   "trigger": "Attestations are revalidated; re-test when the validation date lapses."
+  },
+  {
+   "rule_id": "c12_pricing_clarity",
+   "trigger": "Pricing pages change; re-test when the pricing page changes."
+  },
+  {
+   "rule_id": "c11_security_testing",
+   "trigger": "Annual tests; re-test when the stated test date is more than a year old."
+  }
+ ],
+ "density": {
+  "defined": false,
+  "definition": null,
+  "value": null,
+  "low_specificity_sentences": []
+ },
+ "improvements": [
+  {
+   "id": "gate-c1_vertical_fit",
+   "rule_id": "c1_vertical_fit",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": true,
+   "verdict": "pass",
+   "parts": [
+    {
+     "id": "vertical_named",
+     "name": "Serves the buyer's vertical"
+    },
+    {
+     "id": "use_cases",
+     "name": "Named use cases"
+    },
+    {
+     "id": "org_types",
+     "name": "Types and sizes of organization"
+    }
+   ],
+   "missing_parts": [
+    "vertical_named",
+    "org_types"
+   ],
+   "steps": [],
+   "held_steps": [],
+   "buyer_reason": "The quoted pages explicitly identify high-volume fintechs as customers and name ACH origination as a relevant use case. They also specify the organization type and scale served: high-volume fintechs."
+  },
+  {
+   "id": "gate-c2_vertical_proof",
+   "rule_id": "c2_vertical_proof",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "named_customers",
+     "name": "Customers in the vertical"
+    },
+    {
+     "id": "outcome",
+     "name": "Case study outcome"
+    },
+    {
+     "id": "regulatory_handling",
+     "name": "How regulatory needs were met"
+    }
+   ],
+   "missing_parts": [
+    "named_customers",
+    "outcome",
+    "regulatory_handling"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c2_vertical_proof-named_customers",
+     "part": "named_customers",
+     "part_name": "Customers in the vertical",
+     "text": "Publish named or clearly described customers in your target vertical.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/case_studies.md#0",
+      "pages/home.md#0",
+      "pages/privacy.md#17"
+     ]
+    },
+    {
+     "id": "step-c2_vertical_proof-outcome",
+     "part": "outcome",
+     "part_name": "Case study outcome",
+     "text": "Publish at least one case study from that vertical with a concrete outcome.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/for_b2c_underwriting.md#4",
+      "pages/privacy.md#4",
+      "pages/privacy.md#20",
+      "pages/privacy.md#25",
+      "pages/terms.md#7",
+      "pages/terms.md#24",
+      "pages/terms.md#32",
+      "pages/terms.md#36",
+      "pages/terms.md#43",
+      "pages/terms.md#44",
+      "pages/terms.md#46",
+      "pages/terms.md#47",
+      "pages/terms.md#59"
+     ]
+    },
+    {
+     "id": "step-c2_vertical_proof-regulatory_handling",
+     "part": "regulatory_handling",
+     "part_name": "How regulatory needs were met",
+     "text": "Describe how you met that customer's regulatory requirements.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/for_b2c_underwriting.md#7",
+      "pages/for_b2c_underwriting.md#9",
+      "pages/for_b2c_underwriting.md#10",
+      "pages/security_trust.md#5",
+      "pages/security_trust.md#6",
+      "pages/security_trust.md#8",
+      "pages/terms.md#7",
+      "pages/terms.md#9",
+      "pages/terms.md#21",
+      "pages/terms.md#31",
+      "pages/terms.md#40",
+      "pages/terms.md#66",
+      "pages/trust_center.md#0",
+      "pages/trust_controls.md#5"
+     ]
+    }
+   ],
+   "buyer_reason": "The vendor states that it does not publish customer names or results for comparable organizations. No vertical case study, concrete outcome, or regulatory-handling evidence was quoted."
+  },
+  {
+   "id": "gate-c3_security_audit",
+   "rule_id": "c3_security_audit",
+   "must_have": true,
+   "knockout": true,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "named_audit",
+     "name": "Audit named with its type"
+    },
+    {
+     "id": "audit_period",
+     "name": "Audit period or report date"
+    },
+    {
+     "id": "report_access",
+     "name": "How to get the report"
+    }
+   ],
+   "missing_parts": [
+    "audit_period"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c3_security_audit-audit_period",
+     "part": "audit_period",
+     "part_name": "Audit period or report date",
+     "text": "State the audit period or report date next to each audit.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/home.md#2",
+      "pages/privacy.md#0",
+      "pages/privacy.md#15",
+      "pages/privacy.md#19",
+      "pages/security_trust.md#1",
+      "pages/security_trust.md#2",
+      "pages/security_trust.md#3",
+      "pages/security_trust.md#12",
+      "pages/terms.md#15",
+      "pages/terms.md#16",
+      "pages/terms.md#33",
+      "pages/terms.md#42",
+      "pages/terms.md#43",
+      "pages/terms.md#44",
+      "pages/terms.md#54",
+      "pages/trust_controls.md#2"
+     ]
+    }
+   ],
+   "buyer_reason": "Quiltt quotes a SOC 2 Type II attestation and states the report is available under NDA through its Trust Center. However, no audit period or report date is provided, so recency within the required 12 months cannot be verified."
+  },
+  {
+   "id": "gate-c4_data_handling",
+   "rule_id": "c4_data_handling",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "regions",
+     "name": "Data regions"
+    },
+    {
+     "id": "export",
+     "name": "Data export"
+    },
+    {
+     "id": "deletion_retention",
+     "name": "Deletion and retention"
+    }
+   ],
+   "missing_parts": [
+    "export"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c4_data_handling-export",
+     "part": "export",
+     "part_name": "Data export",
+     "text": "Describe how customers export their data and in what formats.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/home.md#5",
+      "pages/home.md#6"
+     ]
+    }
+   ],
+   "buyer_reason": "Quotes identify U.S./Canada storage and state U.S. consumer financial data is stored in the U.S.; they also document retention and deletion/anonymization after no ongoing need, including backup handling. No quoted documentation explains customer data export or how a customer requests deletion."
+  },
+  {
+   "id": "gate-c5_encryption",
+   "rule_id": "c5_encryption",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "in_transit",
+     "name": "Encryption in transit"
+    },
+    {
+     "id": "at_rest",
+     "name": "Encryption at rest"
+    },
+    {
+     "id": "key_management",
+     "name": "Key management"
+    }
+   ],
+   "missing_parts": [],
+   "steps": [
+    {
+     "id": "step-c5_encryption-quotable",
+     "part": null,
+     "part_name": null,
+     "text": "Make this evidence quotable on a public page.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The quotes support TLS encryption in transit and AES-256 encryption at rest. They only state that privileged access to encryption keys is restricted; they do not identify who manages keys or whether customer-managed keys are available."
+  },
+  {
+   "id": "gate-c6_access_and_logging",
+   "rule_id": "c6_access_and_logging",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Product",
+   "met": false,
+   "verdict": "unverified",
+   "parts": [
+    {
+     "id": "sso",
+     "name": "Single sign-on"
+    },
+    {
+     "id": "mfa",
+     "name": "Multi-factor authentication"
+    },
+    {
+     "id": "roles_and_logs",
+     "name": "Roles and audit logs"
+    }
+   ],
+   "missing_parts": [
+    "sso",
+    "mfa",
+    "roles_and_logs"
+   ],
+   "steps": [
+    {
+     "id": "step-c6_access_and_logging-sso",
+     "part": "sso",
+     "part_name": "Single sign-on",
+     "text": "State whether single sign-on is supported, with which standards, and on which plans.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product"
+    },
+    {
+     "id": "step-c6_access_and_logging-mfa",
+     "part": "mfa",
+     "part_name": "Multi-factor authentication",
+     "text": "State whether multi-factor authentication is available or required.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c6_access_and_logging-roles_and_logs",
+     "part": "roles_and_logs",
+     "part_name": "Roles and audit logs",
+     "text": "Describe user roles and the activity logs customers can see or export.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/trust_controls.md#6"
+     ]
+    }
+   ],
+   "buyer_reason": "The quoted password-policy and mobile-device-management statements do not evidence customer SSO plan availability, MFA, role-based permissions, or audit logs of user activity."
+  },
+  {
+   "id": "gate-c7_subprocessors",
+   "rule_id": "c7_subprocessors",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "list",
+     "name": "Subprocessor list"
+    },
+    {
+     "id": "change_notice",
+     "name": "Notice of changes"
+    }
+   ],
+   "missing_parts": [
+    "list",
+    "change_notice"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c7_subprocessors-list",
+     "part": "list",
+     "part_name": "Subprocessor list",
+     "text": "Publish a list of subprocessors that handle customer data, with purpose and location.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/trust_center.md#3",
+      "pages/trust_subprocessors.md#0"
+     ]
+    },
+    {
+     "id": "step-c7_subprocessors-change_notice",
+     "part": "change_notice",
+     "part_name": "Notice of changes",
+     "text": "Explain how customers are notified before the list changes.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/docs.md#13",
+      "pages/privacy.md#0",
+      "pages/privacy.md#1",
+      "pages/privacy.md#2",
+      "pages/privacy.md#5",
+      "pages/privacy.md#6",
+      "pages/privacy.md#7",
+      "pages/privacy.md#18",
+      "pages/privacy.md#19",
+      "pages/privacy.md#24",
+      "pages/privacy.md#28",
+      "pages/privacy.md#31",
+      "pages/terms.md#15",
+      "pages/terms.md#17",
+      "pages/terms.md#22",
+      "pages/terms.md#24",
+      "pages/terms.md#40",
+      "pages/terms.md#42",
+      "pages/terms.md#43",
+      "pages/terms.md#44",
+      "pages/terms.md#45",
+      "pages/terms.md#56",
+      "pages/terms.md#59",
+      "pages/terms.md#64"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states that no public subprocessor list or customer notification process is provided in the quoted material."
+  },
+  {
+   "id": "gate-c8_incident_notification",
+   "rule_id": "c8_incident_notification",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "process",
+     "name": "Incident response process"
+    },
+    {
+     "id": "notification",
+     "name": "Customer notification commitment"
+    },
+    {
+     "id": "contact",
+     "name": "Security contact"
+    }
+   ],
+   "missing_parts": [
+    "process",
+    "notification",
+    "contact"
+   ],
+   "steps": [
+    {
+     "id": "step-c8_incident_notification-process",
+     "part": "process",
+     "part_name": "Incident response process",
+     "text": "Describe your incident response process at a high level.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c8_incident_notification-notification",
+     "part": "notification",
+     "part_name": "Customer notification commitment",
+     "text": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/privacy.md#7",
+      "pages/privacy.md#20",
+      "pages/privacy.md#31",
+      "pages/security_trust.md#11",
+      "pages/terms.md#1",
+      "pages/terms.md#15",
+      "pages/terms.md#17",
+      "pages/terms.md#20",
+      "pages/terms.md#22",
+      "pages/terms.md#23",
+      "pages/terms.md#24",
+      "pages/terms.md#32",
+      "pages/terms.md#40",
+      "pages/terms.md#46",
+      "pages/terms.md#47",
+      "pages/terms.md#64",
+      "pages/trust_controls.md#1",
+      "pages/trust_controls.md#4"
+     ]
+    },
+    {
+     "id": "step-c8_incident_notification-contact",
+     "part": "contact",
+     "part_name": "Security contact",
+     "text": "Publish a security contact for reporting issues.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/security_trust.md#11"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states the relevant pages do not specify how or how quickly customers will be notified, and provides no supporting quotes. Although security policies are said to be available under NDA, the documented process, notification commitment, and security contact are not evidenced."
+  },
+  {
+   "id": "gate-c9_ai_and_customer_data",
+   "rule_id": "c9_ai_and_customer_data",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Product and Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "training_use",
+     "name": "Training use"
+    },
+    {
+     "id": "ai_providers",
+     "name": "AI providers"
+    },
+    {
+     "id": "ai_controls",
+     "name": "AI controls"
+    }
+   ],
+   "missing_parts": [
+    "training_use",
+    "ai_providers",
+    "ai_controls"
+   ],
+   "steps": [
+    {
+     "id": "step-c9_ai_and_customer_data-ai_providers",
+     "part": "ai_providers",
+     "part_name": "AI providers",
+     "text": "Name the AI providers that process customer data, or add them to the subprocessor list.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c9_ai_and_customer_data-training_use",
+     "part": "training_use",
+     "part_name": "Training use",
+     "text": "State plainly whether customer data is used to train AI models.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/terms.md#6"
+     ]
+    },
+    {
+     "id": "step-c9_ai_and_customer_data-ai_controls",
+     "part": "ai_controls",
+     "part_name": "AI controls",
+     "text": "Explain how customers can turn off or limit AI features.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/privacy.md#11",
+      "pages/privacy.md#13",
+      "pages/privacy.md#25",
+      "pages/privacy.md#27",
+      "pages/privacy.md#30",
+      "pages/terms.md#10"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states that this information is not published and provides no supporting quotes on training use, AI providers, or AI feature controls."
+  },
+  {
+   "id": "gate-c10_backup_and_recovery",
+   "rule_id": "c10_backup_and_recovery",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "backups",
+     "name": "Backups"
+    },
+    {
+     "id": "dr_plan",
+     "name": "Tested recovery plan"
+    },
+    {
+     "id": "targets",
+     "name": "Recovery targets"
+    }
+   ],
+   "missing_parts": [
+    "backups",
+    "targets"
+   ],
+   "steps": [
+    {
+     "id": "step-c10_backup_and_recovery-targets",
+     "part": "targets",
+     "part_name": "Recovery targets",
+     "text": "Publish recovery time and recovery point targets.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c10_backup_and_recovery-backups",
+     "part": "backups",
+     "part_name": "Backups",
+     "text": "Describe how often customer data is backed up and where backups are kept.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/privacy.md#19",
+      "pages/privacy.md#30"
+     ]
+    }
+   ],
+   "buyer_reason": "The quotes support that Business Continuity and Disaster Recovery Plans exist, but describe only communications during key-personnel unavailability. They provide no evidence of backup frequency or location, DR testing, restoration procedures, RTO, or RPO."
+  },
+  {
+   "id": "gate-f1_pci_dss",
+   "rule_id": "f1_pci_dss",
+   "must_have": true,
+   "knockout": true,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "pci_scope",
+     "name": "Services and provider level"
+    },
+    {
+     "id": "aoc",
+     "name": "Attestation of Compliance"
+    },
+    {
+     "id": "pci_date",
+     "name": "Validation date"
+    }
+   ],
+   "missing_parts": [
+    "pci_scope",
+    "aoc",
+    "pci_date"
+   ],
+   "steps": [
+    {
+     "id": "step-f1_pci_dss-aoc",
+     "part": "aoc",
+     "part_name": "Attestation of Compliance",
+     "text": "Explain how customers get your Attestation of Compliance.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-f1_pci_dss-pci_scope",
+     "part": "pci_scope",
+     "part_name": "Services and provider level",
+     "text": "Name the services covered by PCI DSS and your service provider level.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/privacy.md#10"
+     ]
+    },
+    {
+     "id": "step-f1_pci_dss-pci_date",
+     "part": "pci_date",
+     "part_name": "Validation date",
+     "text": "State the date of your most recent PCI DSS validation.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/privacy.md#0",
+      "pages/privacy.md#3",
+      "pages/security_trust.md#2",
+      "pages/security_trust.md#3",
+      "pages/terms.md#15",
+      "pages/terms.md#35",
+      "pages/terms.md#42"
+     ]
+    }
+   ],
+   "buyer_reason": "The vendor states that PCI DSS compliance and an Attestation of Compliance are not published in the provided materials. No specific services, service-provider level, AOC access method, or validation date is evidenced."
+  }
+ ],
+ "review_burden": {
+  "unverified_replies": 0,
+  "steps": 7,
+  "held_steps": 15,
+  "total": 22
+ },
+ "run_details": {
+  "calls": 30,
+  "input_tokens": 251698,
+  "output_tokens": 6191,
+  "model_seconds": 160.02,
+  "wall_seconds": 160.95,
+  "list_cost_usd": 0.3186,
+  "cost_note": "List-price estimate from Claude calls only; Codex reports none. Not billed per call on subscription plans.",
+  "temperature_applied": false
+ }
+}

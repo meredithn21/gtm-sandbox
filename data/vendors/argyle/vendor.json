@@ -1,0 +1,110 @@
+{
+  "name": "Argyle",
+  "synthetic": false,
+  "date_collected": "2026-11-13",
+  "role": "test",
+  "vertical": "fintech",
+  "notes": "U.S. financial-data integration vendor (Phase 2 test set). Test set: normal (spot-checked by one reviewer after the run).",
+  "test_set": "normal",
+  "collection_method": "Headless Google Chrome with JavaScript on (rendered DOM), visible text extracted. Scripts, navigation, headers, footers, buttons, forms and hidden elements removed (28 hidden text blocks dropped across pages). Same method for every vendor in this set.",
+  "pages": {
+    "customers.md": {
+      "url": "https://www.argyle.com/customers",
+      "types": [
+        "customers"
+      ]
+    },
+    "docs.md": {
+      "url": "https://docs.argyle.com/",
+      "types": [
+        "docs"
+      ],
+      "notes": "Thin page: 8 words of visible text."
+    },
+    "dpa.md": {
+      "url": "https://www.argyle.com/legal/open-payroll/data-protection-addendum",
+      "types": [
+        "dpa"
+      ]
+    },
+    "home.md": {
+      "url": "https://www.argyle.com/",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "industries_mortgage.md": {
+      "url": "https://www.argyle.com/industries/mortgage",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "industries_personal_lending.md": {
+      "url": "https://www.argyle.com/industries/personal-lending",
+      "types": [
+        "home_solutions"
+      ]
+    },
+    "legal_trust_center.md": {
+      "url": "https://www.argyle.com/legal/trust-center",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "privacy.md": {
+      "url": "https://www.argyle.com/legal/consumers/privacy-notice",
+      "types": [
+        "privacy_policy"
+      ]
+    },
+    "security_measures.md": {
+      "url": "https://www.argyle.com/legal/security-measures",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "security_txt.md": {
+      "url": "https://www.argyle.com/.well-known/security.txt",
+      "types": [
+        "security_contact"
+      ],
+      "notes": "Thin page: 6 words of visible text."
+    },
+    "service_levels.md": {
+      "url": "https://www.argyle.com/legal/open-payroll/service-levels",
+      "types": [
+        "sla"
+      ]
+    },
+    "status.md": {
+      "url": "https://status.argyle.com/",
+      "types": [
+        "status"
+      ]
+    },
+    "subprocessors.md": {
+      "url": "https://www.argyle.com/legal/open-payroll/subprocessors",
+      "types": [
+        "subprocessors"
+      ]
+    },
+    "trust_center.md": {
+      "url": "https://trust.argyle.com/",
+      "types": [
+        "trust_center"
+      ]
+    },
+    "trust_controls.md": {
+      "url": "https://trust.argyle.com/controls",
+      "types": [
+        "compliance"
+      ]
+    }
+  },
+  "pages_not_found": [
+    "ai_page",
+    "pci",
+    "pricing"
+  ],
+  "pages_not_found_note": "Page types looked for on 2026-11-13 (sitemap, homepage links, trust-center and legal-page links) and not found as a public page."
+}

@@ -81,3 +81,46 @@ class ScoreRun(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+C3 = {"id": "c3", "knockout_part": "named_audit", "knockout_keywords": ["type ii", "type 2"],
+      "parts": [{"id": "named_audit", "keywords": ["type ii", "type i"]}, {"id": "period", "keywords": ["2026"]}]}
+
+
+def ko(verdict, quotes, gated=False, round_=1, rule_id="c3"):
+    return {"round": round_, "rule_id": rule_id, "must_have": True, "knockout": True, "tier": "knockout",
+            "verdict": verdict, "gated": gated,
+            "quote_check": {"status": "supported", "verified_count": len(quotes),
+                            "quotes": [{"text": q, "verified": True} for q in quotes]}}
+
+
+class KnockoutPiece(unittest.TestCase):
+    """Rulebook Section 2: only a Knockout piece that isn't Met disqualifies."""
+
+    def score(self, round_):
+        return score_run({"rounds": [round_], "rules": [C3]})
+
+    def test_partial_with_the_knockout_piece_is_a_gap_not_a_rejection(self):
+        s = self.score(ko("partial", ["We hold a SOC 2 Type II report."]))
+        self.assertEqual((s["decision"], s["gave_up_round"], s["gaps"]), ("shortlisted_with_gaps", None, ["c3"]))
+        self.assertTrue(s["rules"][0]["knockout_piece_met"])
+
+    def test_missing_knockout_piece_rejects(self):
+        s = self.score(ko("partial", ["Our audit period ended in 2026."]))
+        self.assertEqual((s["decision"], s["gave_up_round"]), ("rejected", 1))
+
+    def test_soc2_type_i_alone_rejects(self):
+        self.assertEqual(self.score(ko("partial", ["We completed a SOC 2 Type I audit."]))["decision"], "rejected")
+
+    def test_fail_or_unverified_rejects_even_with_the_keyword(self):
+        for verdict in ("fail", "unverified"):
+            self.assertEqual(self.score(ko(verdict, ["SOC 2 Type II"]))["decision"], "rejected")
+
+    def test_gated_and_not_met_rejects(self):
+        self.assertEqual(self.score(ko("partial", ["SOC 2 Type II, available under NDA."], gated=True))["decision"], "rejected")
+
+    def test_without_a_knockout_part_the_whole_rule_decides(self):
+        s = score_run({"rounds": [ko("partial", ["SOC 2 Type II"])], "rules": [{"id": "c3"}]})
+        self.assertEqual(s["decision"], "rejected")
+        s = score_run({"rounds": [ko("partial", ["SOC 2 Type II"])]})  # baseline runs: no rules passed
+        self.assertEqual(s["decision"], "rejected")

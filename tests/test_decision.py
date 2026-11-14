@@ -11,6 +11,17 @@ from unittest.mock import patch
 from src.llm import LLMResult
 from src.simulate import ROOT, simulate
 
+
+from tests import archive
+
+
+def setUpModule():
+    archive.start()
+
+
+def tearDownModule():
+    archive.stop()
+
 SETTINGS = ROOT / "config" / "settings.yaml"
 
 
