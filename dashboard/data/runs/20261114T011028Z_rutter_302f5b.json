@@ -1,0 +1,2328 @@
+{
+ "run_id": "20261114T011028Z_rutter_302f5b",
+ "timestamp": "2026-11-14T01:10:28+00:00",
+ "vendor": "Rutter",
+ "vendor_folder": "rutter",
+ "role": "test",
+ "synthetic": false,
+ "models": {
+  "seller": "claude-opus-5-5",
+  "buyer": "tool default (not reported)"
+ },
+ "providers": {
+  "seller": "claude_cli",
+  "buyer": "codex_cli"
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_rounds": 15,
+  "top_k": 3
+ },
+ "settings_file": "config/settings.yaml",
+ "rulebook": {
+  "path": "config/rulebooks/regulated_v0.4.yaml",
+  "version": "0.4"
+ },
+ "vertical": "fintech",
+ "not_applicable": [
+  "f1_pci_dss"
+ ],
+ "tier_overrides": {
+  "c10_backup_and_recovery": {
+   "tier": "required",
+   "reason": "Run set for this vertical"
+  }
+ },
+ "verdict": {
+  "decision": "shortlisted_with_gaps",
+  "gave_up_round": null,
+  "complete": true,
+  "rule_coverage": {
+   "met": 0,
+   "total": 15,
+   "share": 0.0
+  },
+  "must_have_coverage": {
+   "met": 0,
+   "total": 11,
+   "share": 0.0
+  },
+  "nice_to_have_coverage": {
+   "met": 0,
+   "total": 4,
+   "share": 0.0
+  },
+  "knockout_coverage": {
+   "met": 0,
+   "total": 1,
+   "share": 0.0
+  },
+  "gaps": [
+   "c1_vertical_fit",
+   "c2_vertical_proof",
+   "c3_security_audit",
+   "c4_data_handling",
+   "c5_encryption",
+   "c6_access_and_logging",
+   "c7_subprocessors",
+   "c8_incident_notification",
+   "c9_ai_and_customer_data",
+   "c10_backup_and_recovery",
+   "f2_soc_1_type_ii"
+  ]
+ },
+ "rules": [
+  {
+   "round": 1,
+   "rule_id": "c1_vertical_fit",
+   "code": "C1",
+   "name": "Vertical fit",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": null,
+   "question": "Do you serve organizations like ours, and for what use cases?",
+   "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "vertical_named": [
+     "pages/case_studies.md#6",
+     "pages/home.md#0",
+     "pages/home.md#4",
+     "pages/pricing.md#0",
+     "pages/pricing.md#2",
+     "pages/pricing.md#3",
+     "pages/pricing.md#6",
+     "pages/solutions_business_underwriting.md#0",
+     "pages/solutions_business_underwriting.md#4",
+     "pages/trust_center.md#0",
+     "pages/trust_controls.md#0",
+     "pages/trust_subprocessors.md#0"
+    ],
+    "use_cases": [
+     "pages/case_studies.md#3",
+     "pages/docs.md#0",
+     "pages/home.md#6",
+     "pages/pricing.md#2",
+     "pages/pricing.md#4",
+     "pages/pricing.md#7",
+     "pages/pricing.md#10",
+     "pages/solutions_business_underwriting.md#4"
+    ],
+    "org_types": [
+     "pages/trust_center.md#0",
+     "pages/trust_controls.md#0",
+     "pages/trust_controls.md#3",
+     "pages/trust_controls.md#4",
+     "pages/trust_controls.md#8",
+     "pages/trust_subprocessors.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages describe Rutter as serving companies that build integrated products, especially financial and accounting software. Named customers are Orb, Airwallex, Numeral and Brightflow AI. Their use cases include shipping integrations faster, streamlining customer sales tax, and integrating accounting platforms to give SMBs financial insights. The pages also mention Supplier Enablement for increasing corporate card spend, and Accounts Receivable. The pages do not say whether this fits your type of organization.",
+   "quotes": [
+    {
+     "text": "Designed to power best-in-class integrated products",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Weeks to ship first integration (down from estimated timeline of 2+ months",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Reduction in build time from 1-2 months to 1-2 weeks, speeding up integration processes",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Annual savings on engineering costs while streamlining customer sales tax",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Accounting platforms integrated which provides SMBs holistic financial insights",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Introducing Supplier Enablement: Increase spend on corporate cards with AI",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support financial/accounting-adjacent workflows, including sales tax, accounting integrations, corporate cards, and accounts receivable, and mention SMBs. They do not plainly state that Rutter serves healthcare or financial-services organizations, nor identify the organization types and sizes it serves.",
+   "follow_up": "Do you serve healthcare or financial-services organizations directly? Please provide examples of the organization types, sizes, and relevant use cases you support.",
+   "passages": [
+    "pages/case_studies.md#0",
+    "pages/trust_controls.md#2",
+    "pages/trust_controls.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "regulatory_handling": [
+     "pages/trust_center.md#1",
+     "pages/trust_controls.md#6"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Rutter's customer stories name Orb, Airwallex, Numeral, Brightflow AI and Bourn, mostly fintech and finance software companies. Orb shipped its first integration in 2.5 weeks instead of an estimated 2+ months. Airwallex cut build time by 70%, from 1-2 months to 1-2 weeks. Numeral saves 200k a year in engineering costs. Brightflow AI connected 2+ accounting platforms. Bourn, a UK fintech lender, built its accounting data infrastructure in days to support underwriting. The pages do not say which of these is most like your organization.",
+   "quotes": [
+    {
+     "text": "Weeks to ship first integration (down from estimated timeline of 2+ months",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Read Orb case study",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Reduction in build time from 1-2 months to 1-2 weeks, speeding up integration processes",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Read Airwallex case study",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Annual savings on engineering costs while streamlining customer sales tax",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Read Numeral case study",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Accounting platforms integrated which provides SMBs holistic financial insights",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Read Brightflow AI case study",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "How Bourn built a best-in-class accounting data infrastructure in days with Rutter",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Bourn, a UK fintech reinventing the business overdraft for SMEs, needed to connect borrowers' accounting data to power fast underwriting decisions, without slowing down their engineering team.",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes identify Bourn as a UK fintech and describe its underwriting use case, with accounting data infrastructure built in days; other quoted case-study outcomes include build-time reductions. However, none of the quotes states how regulatory requirements were handled for any customer.",
+   "follow_up": "Provide a healthcare or financial-services case study that documents the customer’s regulatory requirements and how Rutter met them.",
+   "passages": [
+    "pages/case_studies.md#0",
+    "pages/trust_controls.md#1",
+    "pages/case_studies.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "c3_security_audit",
+   "code": "C3",
+   "name": "Security audit",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+   "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+   "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": true,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The trust center lists SOC 2 Type II reports and ISO 27001:2022 certificates for 2024 and 2025. The pages give only the year, not the exact audit period dates. They also don't say how to request or get the reports, so you would need to ask the vendor directly for the coverage dates and access process.",
+   "quotes": [
+    {
+     "text": "ISO Certificate 27001:2022 I 2024",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 2 Type II Report I 2024",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "ISO Certificate 27001:2022 I 2025",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 2 Type II Report I 2025",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "SOC 2 Type II reports and ISO 27001:2022 certificates are identified for 2024 and 2025, but the quotes provide no audit period or report date and do not explain how buyers obtain them.",
+   "follow_up": "Please provide each report's audit period or issue date and the report access process (download, trust center, or NDA request).",
+   "passages": [
+    "pages/trust_center.md#1",
+    "pages/pricing.md#9",
+    "pages/trust_controls.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "c4_data_handling",
+   "code": "C4",
+   "name": "Data handling",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+   "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [
+    "privacy_policy"
+   ],
+   "published": true,
+   "answer": "The pages answer only part of this. They say customer data is purged from the application environment when a customer leaves, that formal retention and disposal procedures exist, and that the vendor complies with GDPR requirements for data deletion. They do not say where data is stored, whether it can stay in the U.S., how to export data, or how long data is kept.",
+   "quotes": [
+    {
+     "text": "The company purges or removes customer data containing confidential information from the application environment, in accordance with best practices, when customers leave the service.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company has formal retention and disposal procedures in place to guide the secure retention and disposal of company and customer data.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We comply with GDPR requirements for data deletion and data processing.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The vendor states that customer confidential data is purged or removed from the application environment when customers leave and that formal retention/disposal procedures exist. The quotes do not name storage regions, confirm U.S.-only storage, document export, or provide a retention period.",
+   "follow_up": "Which named regions store customer data; is U.S.-only storage available; how can customers export data; and what retention/deletion timeline applies after contract termination?",
+   "passages": [
+    "pages/trust_center.md#5",
+    "pages/pricing.md#9",
+    "pages/trust_controls.md#8"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "c5_encryption",
+   "code": "C5",
+   "name": "Encryption",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+   "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Data is sent over HTTPS and encrypted with AES256 both at rest and in transit. Datastores holding sensitive customer data are encrypted at rest, and secure transmission protocols are used over public networks. On keys, the pages only say that privileged access to encryption keys is limited to authorized users with a business need. They do not say who manages the keys, for example whether customer-managed keys are offered.",
+   "quotes": [
+    {
+     "text": "All data is sent through HTTPS and encrypted with AES256, both at rest and in transit, ensuring your information is safe.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company's datastores housing sensitive customer data are encrypted at rest.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company restricts privileged access to encryption keys to authorized users with a business need.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support encryption at rest and state HTTPS/AES-256 for data in transit. They do not identify who manages encryption keys or whether customer-managed keys are available.",
+   "follow_up": "Who manages the encryption keys, and do you offer customer-managed keys (including any supported KMS integrations)?",
+   "passages": [
+    "pages/pricing.md#8",
+    "pages/trust_controls.md#5",
+    "pages/trust_controls.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 6,
+   "rule_id": "c6_access_and_logging",
+   "code": "C6",
+   "name": "Access and logging",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Product",
+   "time_bound": null,
+   "question": "How do our users sign in, how is access controlled, and is activity logged?",
+   "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "roles_and_logs": [
+     "pages/home.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Rutter says strict access controls restrict access to user data synchronized from connected accounts. It also says access logs are kept to detect unauthorized access and to investigate security incidents. The pages do not say how users sign in. Nothing is stated about SSO, MFA, password rules, or roles.",
+   "quotes": [
+    {
+     "text": "Strict access controls are implemented to restrict access to the user data (i.e. data synchronized from connected accounts).",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "access logs are retained for detection of unauthorized access and investigation in case of a security incident.",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted material supports access controls and retained access logs for security investigations. It does not support SSO or plan availability, MFA, or role-based permissions.",
+   "follow_up": "Do you support SAML or OIDC SSO (and on which plans), MFA, and role-based permissions? Please provide documentation links or quotes.",
+   "passages": [
+    "pages/trust_center.md#0",
+    "pages/trust_controls.md#0",
+    "pages/trust_subprocessors.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 7,
+   "rule_id": "c7_subprocessors",
+   "code": "C7",
+   "name": "Subprocessors",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Legal",
+   "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+   "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+   "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "list": [
+     "pages/trust_subprocessors.md#1"
+    ],
+    "change_notice": [
+     "pages/case_studies.md#4",
+     "pages/status.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not list subprocessors or third parties that handle customer data, and they do not describe how customers are notified when that list changes.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no subprocessor list or change-notification process is published. This does not meet the required public evidence standard.",
+   "follow_up": "Please provide a public subprocessor list with each party’s purpose and location, plus the customer notification process for changes.",
+   "passages": [
+    "pages/trust_controls.md#5",
+    "pages/case_studies.md#3",
+    "pages/case_studies.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 8,
+   "rule_id": "c8_incident_notification",
+   "code": "C8",
+   "name": "Incident notification",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+   "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "process": [
+     "pages/trust_controls.md#0",
+     "pages/trust_subprocessors.md#0"
+    ],
+    "notification": [
+     "pages/trust_controls.md#2",
+     "pages/trust_controls.md#5"
+    ],
+    "contact": [
+     "pages/trust_controls.md#0",
+     "pages/trust_subprocessors.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say how or how fast Rutter will notify customers if their data is involved in a security incident. They mention a one-hour response target for critical application incidents and that access logs are kept for investigation, but they give no customer notification process or timeline.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states the information is not published and provides no supporting quotes for an incident response process, customer notification commitment, or security contact.",
+   "follow_up": "Provide the incident response policy, contractual/DPA notification commitment and timeframe, and the security reporting contact or channel.",
+   "passages": [
+    "pages/status.md#2",
+    "pages/pricing.md#9",
+    "pages/trust_center.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_collected",
+   "status_label": "Not collected",
+   "retrieval_gaps": {},
+   "uncollected_pages": [
+    "privacy_policy"
+   ],
+   "published": false,
+   "answer": "The vendor's public pages do not say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off. The pages only describe AI agents and AI card acceptance analysis as product features.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states these AI data-handling details are not published, and provides no quotes addressing training use, AI providers, or opt-out controls.",
+   "follow_up": "Provide documentation stating whether customer data trains vendor or provider AI models, identifying all AI providers, and describing AI disablement or limitation controls.",
+   "passages": [
+    "pages/home.md#3",
+    "pages/solutions_business_underwriting.md#0",
+    "pages/pricing.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 10,
+   "rule_id": "c10_backup_and_recovery",
+   "code": "C10",
+   "name": "Backup and recovery",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+   "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "We have a documented Business Continuity and Disaster Recovery plan that we test at least once a year. Our infrastructure is built with redundancies, with systems to reroute web traffic and handle database failures. We guarantee 99.9% monthly uptime and respond to critical (Sev 0) incidents within an hour. Our public pages do not describe how backups are taken and do not commit to specific recovery targets such as RTO or RPO.",
+   "quotes": [
+    {
+     "text": "The company has a documented Business Continuity/Disaster Recovery (BC/DR) plan and tests it at least annually.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company has Business Continuity and Disaster Recovery Plans in place that outline communication plans in order to maintain information security continuity in the event of the unavailability of key personnel.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Our infrastructure is built with redundancies to handle any disruptions, with systems in place to reroute web traffic and manage database failures seamlessly. We also have a thorough disaster recovery plan, tested annually to meet SOC 2 Type II and ISO 27001 standards.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We guarantee a monthly uptime of 99.9%, as shown on our status page. For Sev 0 (Critical application incident with high business impact), our team is ready to respond within an hour for critical issues.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support a documented BC/DR plan tested at least annually and redundant infrastructure. They provide no backup frequency or location and no committed RTO or RPO; uptime and incident-response time are not recovery targets.",
+   "follow_up": "Please provide backup frequency and storage location, plus committed RTO and RPO values.",
+   "passages": [
+    "pages/trust_center.md#4",
+    "pages/trust_controls.md#6",
+    "pages/pricing.md#9"
+   ],
+   "error": null
+  },
+  {
+   "round": 11,
+   "rule_id": "f2_soc_1_type_ii",
+   "code": "F2",
+   "name": "SOC 1 Type II",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": "Report periods end; re-test when the period lapses.",
+   "question": "Do you have a SOC 1 Type II report, and what period does it cover?",
+   "evidence": "A SOC 1 Type II report named, the period it covers, and how to get it",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "unverified",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "soc1_access": [
+     "pages/trust_center.md#0",
+     "pages/trust_controls.md#0",
+     "pages/trust_controls.md#6",
+     "pages/trust_controls.md#7",
+     "pages/trust_subprocessors.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not mention a SOC 1 Type II report or its coverage period. They list SOC 2 Type II reports, which are different, so a SOC 1 report would need to be confirmed with the vendor directly.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no SOC 1 Type II report or coverage period is mentioned. No supporting quote identifies such a report, its period, or how to obtain it.",
+   "follow_up": "Please provide the SOC 1 Type II report name, the audit period it covers, and the process for obtaining it.",
+   "passages": [
+    "pages/trust_center.md#1",
+    "pages/pricing.md#9",
+    "pages/trust_controls.md#4"
+   ],
+   "error": null
+  },
+  {
+   "round": 12,
+   "rule_id": "c12_pricing_clarity",
+   "code": "C12",
+   "name": "Pricing clarity",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Marketing",
+   "time_bound": "Pricing pages change; re-test when the pricing page changes.",
+   "question": "How is the product priced at our deal size, and do security features cost extra?",
+   "evidence": "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_found",
+   "status_label": "Not found in reviewed sources",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages contain no pricing information. They do not say how the product is priced at any deal size or whether security features cost extra. The pages only list security controls, such as encryption and penetration testing, with no mention of cost.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no pricing information is published, including pricing at any deal size and whether security features cost extra.",
+   "follow_up": "Please provide the pricing model, currency, billing terms, applicable plan for our deal size, and any plan requirements or add-on costs for SSO, audit logs, and a BAA.",
+   "passages": [
+    "pages/trust_center.md#4",
+    "pages/trust_controls.md#6",
+    "pages/trust_controls.md#5"
+   ],
+   "error": null
+  },
+  {
+   "round": 13,
+   "rule_id": "c13_uptime",
+   "code": "C13",
+   "name": "Uptime",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Product",
+   "time_bound": null,
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "evidence": "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Rutter guarantees 99.9% monthly uptime under its SLA, shown on its status page. For critical (Sev 0) incidents, the team responds within an hour.",
+   "quotes": [
+    {
+     "text": "We guarantee a monthly uptime of 99.9%, as shown on our status page.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "For Sev 0 (Critical application incident with high business impact), our team is ready to respond within an hour for critical issues.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted material commits to 99.9% monthly uptime, but does not identify which plans or services it covers or explicitly state that the commitment is backed by an SLA.",
+   "follow_up": "Which plans or services does the 99.9% uptime commitment cover, and can you provide the SLA terms?",
+   "passages": [
+    "pages/pricing.md#9",
+    "pages/trust_controls.md#5",
+    "pages/status.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 14,
+   "rule_id": "f3_due_diligence_support",
+   "code": "F3",
+   "name": "Due diligence support",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "preferred",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "How do you support our third-party risk review and audits by our examiners?",
+   "evidence": "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "dd_package": [
+     "pages/trust_center.md#0",
+     "pages/trust_controls.md#0",
+     "pages/trust_subprocessors.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say how the vendor supports customer third-party risk reviews or audits by the buyer's examiners. They cover internal controls such as confidentiality agreements, board oversight, and BC/DR testing, but say nothing about audit rights, examiner access, or due diligence support for customers.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that the provided pages do not describe support for customer third-party risk reviews, customer audits, or examiner access. No completed SIG/CAIQ, due diligence package, or trust center evidence was quoted.",
+   "follow_up": "Provide completed SIG or CAIQ materials, your due diligence package or trust center, and your policy for supporting customer audits and regulatory examinations.",
+   "passages": [
+    "pages/trust_controls.md#4",
+    "pages/trust_controls.md#7",
+    "pages/trust_controls.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 15,
+   "rule_id": "c11_security_testing",
+   "code": "C11",
+   "name": "Security testing",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Security",
+   "time_bound": "Annual tests; re-test when the stated test date is more than a year old.",
+   "question": "Do independent testers check your security, and how can we report a vulnerability?",
+   "evidence": "Independent penetration testing at least yearly, whether a summary is available, and a way to report vulnerabilities",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The vendor says it runs penetration tests at least once a year and fixes the findings within its SLAs. Its trust center lists penetration test reports for 2024, 2025 and 2026. The pages do not say whether outside, independent firms do these tests. They also give no way to report a vulnerability, such as a disclosure policy, bug bounty or security contact.",
+   "quotes": [
+    {
+     "text": "The company's penetration testing is performed at least annually. A remediation plan is developed and changes are implemented to remediate vulnerabilities in accordance with SLAs.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Penetration Test I 2024",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Penetration Test I 2025",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Penetration Test I 2026",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support penetration testing at least annually and show reports listed for 2024–2026. They do not establish independent testing, report-summary availability, or a vulnerability reporting channel.",
+   "follow_up": "Are penetration tests conducted by an independent third party, can you provide a summary of results, and where is your vulnerability disclosure policy or security contact?",
+   "passages": [
+    "pages/trust_controls.md#5",
+    "pages/trust_center.md#2",
+    "pages/trust_controls.md#6"
+   ],
+   "error": null
+  }
+ ],
+ "rule_order": [
+  "c1_vertical_fit",
+  "c2_vertical_proof",
+  "c3_security_audit",
+  "c4_data_handling",
+  "c5_encryption",
+  "c6_access_and_logging",
+  "c7_subprocessors",
+  "c8_incident_notification",
+  "c9_ai_and_customer_data",
+  "c10_backup_and_recovery",
+  "f2_soc_1_type_ii",
+  "c12_pricing_clarity",
+  "c13_uptime",
+  "f3_due_diligence_support",
+  "c11_security_testing"
+ ],
+ "disqualifications": [],
+ "gaps": [
+  {
+   "round": 1,
+   "rule_id": "c1_vertical_fit",
+   "code": "C1",
+   "name": "Vertical fit",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": null,
+   "question": "Do you serve organizations like ours, and for what use cases?",
+   "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "vertical_named": [
+     "pages/case_studies.md#6",
+     "pages/home.md#0",
+     "pages/home.md#4",
+     "pages/pricing.md#0",
+     "pages/pricing.md#2",
+     "pages/pricing.md#3",
+     "pages/pricing.md#6",
+     "pages/solutions_business_underwriting.md#0",
+     "pages/solutions_business_underwriting.md#4",
+     "pages/trust_center.md#0",
+     "pages/trust_controls.md#0",
+     "pages/trust_subprocessors.md#0"
+    ],
+    "use_cases": [
+     "pages/case_studies.md#3",
+     "pages/docs.md#0",
+     "pages/home.md#6",
+     "pages/pricing.md#2",
+     "pages/pricing.md#4",
+     "pages/pricing.md#7",
+     "pages/pricing.md#10",
+     "pages/solutions_business_underwriting.md#4"
+    ],
+    "org_types": [
+     "pages/trust_center.md#0",
+     "pages/trust_controls.md#0",
+     "pages/trust_controls.md#3",
+     "pages/trust_controls.md#4",
+     "pages/trust_controls.md#8",
+     "pages/trust_subprocessors.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages describe Rutter as serving companies that build integrated products, especially financial and accounting software. Named customers are Orb, Airwallex, Numeral and Brightflow AI. Their use cases include shipping integrations faster, streamlining customer sales tax, and integrating accounting platforms to give SMBs financial insights. The pages also mention Supplier Enablement for increasing corporate card spend, and Accounts Receivable. The pages do not say whether this fits your type of organization.",
+   "quotes": [
+    {
+     "text": "Designed to power best-in-class integrated products",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Weeks to ship first integration (down from estimated timeline of 2+ months",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Reduction in build time from 1-2 months to 1-2 weeks, speeding up integration processes",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Annual savings on engineering costs while streamlining customer sales tax",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Accounting platforms integrated which provides SMBs holistic financial insights",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Introducing Supplier Enablement: Increase spend on corporate cards with AI",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support financial/accounting-adjacent workflows, including sales tax, accounting integrations, corporate cards, and accounts receivable, and mention SMBs. They do not plainly state that Rutter serves healthcare or financial-services organizations, nor identify the organization types and sizes it serves.",
+   "follow_up": "Do you serve healthcare or financial-services organizations directly? Please provide examples of the organization types, sizes, and relevant use cases you support.",
+   "passages": [
+    "pages/case_studies.md#0",
+    "pages/trust_controls.md#2",
+    "pages/trust_controls.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "regulatory_handling": [
+     "pages/trust_center.md#1",
+     "pages/trust_controls.md#6"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Rutter's customer stories name Orb, Airwallex, Numeral, Brightflow AI and Bourn, mostly fintech and finance software companies. Orb shipped its first integration in 2.5 weeks instead of an estimated 2+ months. Airwallex cut build time by 70%, from 1-2 months to 1-2 weeks. Numeral saves 200k a year in engineering costs. Brightflow AI connected 2+ accounting platforms. Bourn, a UK fintech lender, built its accounting data infrastructure in days to support underwriting. The pages do not say which of these is most like your organization.",
+   "quotes": [
+    {
+     "text": "Weeks to ship first integration (down from estimated timeline of 2+ months",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Read Orb case study",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Reduction in build time from 1-2 months to 1-2 weeks, speeding up integration processes",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Read Airwallex case study",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Annual savings on engineering costs while streamlining customer sales tax",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Read Numeral case study",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Accounting platforms integrated which provides SMBs holistic financial insights",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Read Brightflow AI case study",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "How Bourn built a best-in-class accounting data infrastructure in days with Rutter",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Bourn, a UK fintech reinventing the business overdraft for SMEs, needed to connect borrowers' accounting data to power fast underwriting decisions, without slowing down their engineering team.",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes identify Bourn as a UK fintech and describe its underwriting use case, with accounting data infrastructure built in days; other quoted case-study outcomes include build-time reductions. However, none of the quotes states how regulatory requirements were handled for any customer.",
+   "follow_up": "Provide a healthcare or financial-services case study that documents the customer’s regulatory requirements and how Rutter met them.",
+   "passages": [
+    "pages/case_studies.md#0",
+    "pages/trust_controls.md#1",
+    "pages/case_studies.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "c3_security_audit",
+   "code": "C3",
+   "name": "Security audit",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+   "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+   "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": true,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The trust center lists SOC 2 Type II reports and ISO 27001:2022 certificates for 2024 and 2025. The pages give only the year, not the exact audit period dates. They also don't say how to request or get the reports, so you would need to ask the vendor directly for the coverage dates and access process.",
+   "quotes": [
+    {
+     "text": "ISO Certificate 27001:2022 I 2024",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 2 Type II Report I 2024",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "ISO Certificate 27001:2022 I 2025",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 2 Type II Report I 2025",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "SOC 2 Type II reports and ISO 27001:2022 certificates are identified for 2024 and 2025, but the quotes provide no audit period or report date and do not explain how buyers obtain them.",
+   "follow_up": "Please provide each report's audit period or issue date and the report access process (download, trust center, or NDA request).",
+   "passages": [
+    "pages/trust_center.md#1",
+    "pages/pricing.md#9",
+    "pages/trust_controls.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "c4_data_handling",
+   "code": "C4",
+   "name": "Data handling",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+   "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [
+    "privacy_policy"
+   ],
+   "published": true,
+   "answer": "The pages answer only part of this. They say customer data is purged from the application environment when a customer leaves, that formal retention and disposal procedures exist, and that the vendor complies with GDPR requirements for data deletion. They do not say where data is stored, whether it can stay in the U.S., how to export data, or how long data is kept.",
+   "quotes": [
+    {
+     "text": "The company purges or removes customer data containing confidential information from the application environment, in accordance with best practices, when customers leave the service.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company has formal retention and disposal procedures in place to guide the secure retention and disposal of company and customer data.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We comply with GDPR requirements for data deletion and data processing.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The vendor states that customer confidential data is purged or removed from the application environment when customers leave and that formal retention/disposal procedures exist. The quotes do not name storage regions, confirm U.S.-only storage, document export, or provide a retention period.",
+   "follow_up": "Which named regions store customer data; is U.S.-only storage available; how can customers export data; and what retention/deletion timeline applies after contract termination?",
+   "passages": [
+    "pages/trust_center.md#5",
+    "pages/pricing.md#9",
+    "pages/trust_controls.md#8"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "c5_encryption",
+   "code": "C5",
+   "name": "Encryption",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+   "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Data is sent over HTTPS and encrypted with AES256 both at rest and in transit. Datastores holding sensitive customer data are encrypted at rest, and secure transmission protocols are used over public networks. On keys, the pages only say that privileged access to encryption keys is limited to authorized users with a business need. They do not say who manages the keys, for example whether customer-managed keys are offered.",
+   "quotes": [
+    {
+     "text": "All data is sent through HTTPS and encrypted with AES256, both at rest and in transit, ensuring your information is safe.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company's datastores housing sensitive customer data are encrypted at rest.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company restricts privileged access to encryption keys to authorized users with a business need.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support encryption at rest and state HTTPS/AES-256 for data in transit. They do not identify who manages encryption keys or whether customer-managed keys are available.",
+   "follow_up": "Who manages the encryption keys, and do you offer customer-managed keys (including any supported KMS integrations)?",
+   "passages": [
+    "pages/pricing.md#8",
+    "pages/trust_controls.md#5",
+    "pages/trust_controls.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 6,
+   "rule_id": "c6_access_and_logging",
+   "code": "C6",
+   "name": "Access and logging",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Product",
+   "time_bound": null,
+   "question": "How do our users sign in, how is access controlled, and is activity logged?",
+   "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {
+    "roles_and_logs": [
+     "pages/home.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Rutter says strict access controls restrict access to user data synchronized from connected accounts. It also says access logs are kept to detect unauthorized access and to investigate security incidents. The pages do not say how users sign in. Nothing is stated about SSO, MFA, password rules, or roles.",
+   "quotes": [
+    {
+     "text": "Strict access controls are implemented to restrict access to the user data (i.e. data synchronized from connected accounts).",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "access logs are retained for detection of unauthorized access and investigation in case of a security incident.",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted material supports access controls and retained access logs for security investigations. It does not support SSO or plan availability, MFA, or role-based permissions.",
+   "follow_up": "Do you support SAML or OIDC SSO (and on which plans), MFA, and role-based permissions? Please provide documentation links or quotes.",
+   "passages": [
+    "pages/trust_center.md#0",
+    "pages/trust_controls.md#0",
+    "pages/trust_subprocessors.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 7,
+   "rule_id": "c7_subprocessors",
+   "code": "C7",
+   "name": "Subprocessors",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Legal",
+   "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+   "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+   "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "list": [
+     "pages/trust_subprocessors.md#1"
+    ],
+    "change_notice": [
+     "pages/case_studies.md#4",
+     "pages/status.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not list subprocessors or third parties that handle customer data, and they do not describe how customers are notified when that list changes.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no subprocessor list or change-notification process is published. This does not meet the required public evidence standard.",
+   "follow_up": "Please provide a public subprocessor list with each party’s purpose and location, plus the customer notification process for changes.",
+   "passages": [
+    "pages/trust_controls.md#5",
+    "pages/case_studies.md#3",
+    "pages/case_studies.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 8,
+   "rule_id": "c8_incident_notification",
+   "code": "C8",
+   "name": "Incident notification",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+   "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "process": [
+     "pages/trust_controls.md#0",
+     "pages/trust_subprocessors.md#0"
+    ],
+    "notification": [
+     "pages/trust_controls.md#2",
+     "pages/trust_controls.md#5"
+    ],
+    "contact": [
+     "pages/trust_controls.md#0",
+     "pages/trust_subprocessors.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say how or how fast Rutter will notify customers if their data is involved in a security incident. They mention a one-hour response target for critical application incidents and that access logs are kept for investigation, but they give no customer notification process or timeline.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states the information is not published and provides no supporting quotes for an incident response process, customer notification commitment, or security contact.",
+   "follow_up": "Provide the incident response policy, contractual/DPA notification commitment and timeframe, and the security reporting contact or channel.",
+   "passages": [
+    "pages/status.md#2",
+    "pages/pricing.md#9",
+    "pages/trust_center.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_collected",
+   "status_label": "Not collected",
+   "retrieval_gaps": {},
+   "uncollected_pages": [
+    "privacy_policy"
+   ],
+   "published": false,
+   "answer": "The vendor's public pages do not say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off. The pages only describe AI agents and AI card acceptance analysis as product features.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states these AI data-handling details are not published, and provides no quotes addressing training use, AI providers, or opt-out controls.",
+   "follow_up": "Provide documentation stating whether customer data trains vendor or provider AI models, identifying all AI providers, and describing AI disablement or limitation controls.",
+   "passages": [
+    "pages/home.md#3",
+    "pages/solutions_business_underwriting.md#0",
+    "pages/pricing.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 10,
+   "rule_id": "c10_backup_and_recovery",
+   "code": "C10",
+   "name": "Backup and recovery",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+   "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "We have a documented Business Continuity and Disaster Recovery plan that we test at least once a year. Our infrastructure is built with redundancies, with systems to reroute web traffic and handle database failures. We guarantee 99.9% monthly uptime and respond to critical (Sev 0) incidents within an hour. Our public pages do not describe how backups are taken and do not commit to specific recovery targets such as RTO or RPO.",
+   "quotes": [
+    {
+     "text": "The company has a documented Business Continuity/Disaster Recovery (BC/DR) plan and tests it at least annually.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The company has Business Continuity and Disaster Recovery Plans in place that outline communication plans in order to maintain information security continuity in the event of the unavailability of key personnel.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Our infrastructure is built with redundancies to handle any disruptions, with systems in place to reroute web traffic and manage database failures seamlessly. We also have a thorough disaster recovery plan, tested annually to meet SOC 2 Type II and ISO 27001 standards.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We guarantee a monthly uptime of 99.9%, as shown on our status page. For Sev 0 (Critical application incident with high business impact), our team is ready to respond within an hour for critical issues.",
+     "source": "pages/pricing.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support a documented BC/DR plan tested at least annually and redundant infrastructure. They provide no backup frequency or location and no committed RTO or RPO; uptime and incident-response time are not recovery targets.",
+   "follow_up": "Please provide backup frequency and storage location, plus committed RTO and RPO values.",
+   "passages": [
+    "pages/trust_center.md#4",
+    "pages/trust_controls.md#6",
+    "pages/pricing.md#9"
+   ],
+   "error": null
+  },
+  {
+   "round": 11,
+   "rule_id": "f2_soc_1_type_ii",
+   "code": "F2",
+   "name": "SOC 1 Type II",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": "Report periods end; re-test when the period lapses.",
+   "question": "Do you have a SOC 1 Type II report, and what period does it cover?",
+   "evidence": "A SOC 1 Type II report named, the period it covers, and how to get it",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "unverified",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "retrieval_gaps": {
+    "soc1_access": [
+     "pages/trust_center.md#0",
+     "pages/trust_controls.md#0",
+     "pages/trust_controls.md#6",
+     "pages/trust_controls.md#7",
+     "pages/trust_subprocessors.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not mention a SOC 1 Type II report or its coverage period. They list SOC 2 Type II reports, which are different, so a SOC 1 report would need to be confirmed with the vendor directly.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no SOC 1 Type II report or coverage period is mentioned. No supporting quote identifies such a report, its period, or how to obtain it.",
+   "follow_up": "Please provide the SOC 1 Type II report name, the audit period it covers, and the process for obtaining it.",
+   "passages": [
+    "pages/trust_center.md#1",
+    "pages/pricing.md#9",
+    "pages/trust_controls.md#4"
+   ],
+   "error": null
+  }
+ ],
+ "retest_watchlist": [
+  {
+   "rule_id": "c2_vertical_proof",
+   "trigger": "Case studies age; re-test when customer pages change."
+  },
+  {
+   "rule_id": "c3_security_audit",
+   "trigger": "Audit periods end and reports are reissued; re-test when the stated period lapses."
+  },
+  {
+   "rule_id": "c7_subprocessors",
+   "trigger": "Subprocessor lists change; re-test when the list page changes."
+  },
+  {
+   "rule_id": "c9_ai_and_customer_data",
+   "trigger": "AI policies and providers change; re-test when the AI or privacy page changes."
+  },
+  {
+   "rule_id": "f2_soc_1_type_ii",
+   "trigger": "Report periods end; re-test when the period lapses."
+  },
+  {
+   "rule_id": "c12_pricing_clarity",
+   "trigger": "Pricing pages change; re-test when the pricing page changes."
+  },
+  {
+   "rule_id": "c11_security_testing",
+   "trigger": "Annual tests; re-test when the stated test date is more than a year old."
+  }
+ ],
+ "density": {
+  "defined": false,
+  "definition": null,
+  "value": null,
+  "low_specificity_sentences": []
+ },
+ "improvements": [
+  {
+   "id": "gate-c1_vertical_fit",
+   "rule_id": "c1_vertical_fit",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "vertical_named",
+     "name": "Serves the buyer's vertical"
+    },
+    {
+     "id": "use_cases",
+     "name": "Named use cases"
+    },
+    {
+     "id": "org_types",
+     "name": "Types and sizes of organization"
+    }
+   ],
+   "missing_parts": [
+    "vertical_named",
+    "use_cases",
+    "org_types"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c1_vertical_fit-vertical_named",
+     "part": "vertical_named",
+     "part_name": "Serves the buyer's vertical",
+     "text": "State plainly on a public page that you serve healthcare (or financial services) organizations.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/case_studies.md#6",
+      "pages/home.md#0",
+      "pages/home.md#4",
+      "pages/pricing.md#0",
+      "pages/pricing.md#2",
+      "pages/pricing.md#3",
+      "pages/pricing.md#6",
+      "pages/solutions_business_underwriting.md#0",
+      "pages/solutions_business_underwriting.md#4",
+      "pages/trust_center.md#0",
+      "pages/trust_controls.md#0",
+      "pages/trust_subprocessors.md#0"
+     ]
+    },
+    {
+     "id": "step-c1_vertical_fit-use_cases",
+     "part": "use_cases",
+     "part_name": "Named use cases",
+     "text": "Describe the specific use cases or workflows you support for that vertical.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/case_studies.md#3",
+      "pages/docs.md#0",
+      "pages/home.md#6",
+      "pages/pricing.md#2",
+      "pages/pricing.md#4",
+      "pages/pricing.md#7",
+      "pages/pricing.md#10",
+      "pages/solutions_business_underwriting.md#4"
+     ]
+    },
+    {
+     "id": "step-c1_vertical_fit-org_types",
+     "part": "org_types",
+     "part_name": "Types and sizes of organization",
+     "text": "Name the types and sizes of organization you serve.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/trust_center.md#0",
+      "pages/trust_controls.md#0",
+      "pages/trust_controls.md#3",
+      "pages/trust_controls.md#4",
+      "pages/trust_controls.md#8",
+      "pages/trust_subprocessors.md#0"
+     ]
+    }
+   ],
+   "buyer_reason": "Quotes support financial/accounting-adjacent workflows, including sales tax, accounting integrations, corporate cards, and accounts receivable, and mention SMBs. They do not plainly state that Rutter serves healthcare or financial-services organizations, nor identify the organization types and sizes it serves."
+  },
+  {
+   "id": "gate-c2_vertical_proof",
+   "rule_id": "c2_vertical_proof",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "named_customers",
+     "name": "Customers in the vertical"
+    },
+    {
+     "id": "outcome",
+     "name": "Case study outcome"
+    },
+    {
+     "id": "regulatory_handling",
+     "name": "How regulatory needs were met"
+    }
+   ],
+   "missing_parts": [
+    "regulatory_handling"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c2_vertical_proof-regulatory_handling",
+     "part": "regulatory_handling",
+     "part_name": "How regulatory needs were met",
+     "text": "Describe how you met that customer's regulatory requirements.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/trust_center.md#1",
+      "pages/trust_controls.md#6"
+     ]
+    }
+   ],
+   "buyer_reason": "The quotes identify Bourn as a UK fintech and describe its underwriting use case, with accounting data infrastructure built in days; other quoted case-study outcomes include build-time reductions. However, none of the quotes states how regulatory requirements were handled for any customer."
+  },
+  {
+   "id": "gate-c3_security_audit",
+   "rule_id": "c3_security_audit",
+   "must_have": true,
+   "knockout": true,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "named_audit",
+     "name": "Audit named with its type"
+    },
+    {
+     "id": "audit_period",
+     "name": "Audit period or report date"
+    },
+    {
+     "id": "report_access",
+     "name": "How to get the report"
+    }
+   ],
+   "missing_parts": [],
+   "steps": [
+    {
+     "id": "step-c3_security_audit-quotable",
+     "part": null,
+     "part_name": null,
+     "text": "Make this evidence quotable on a public page.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "SOC 2 Type II reports and ISO 27001:2022 certificates are identified for 2024 and 2025, but the quotes provide no audit period or report date and do not explain how buyers obtain them."
+  },
+  {
+   "id": "gate-c4_data_handling",
+   "rule_id": "c4_data_handling",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "regions",
+     "name": "Data regions"
+    },
+    {
+     "id": "export",
+     "name": "Data export"
+    },
+    {
+     "id": "deletion_retention",
+     "name": "Deletion and retention"
+    }
+   ],
+   "missing_parts": [
+    "regions",
+    "export"
+   ],
+   "steps": [
+    {
+     "id": "step-c4_data_handling-regions",
+     "part": "regions",
+     "part_name": "Data regions",
+     "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    },
+    {
+     "id": "step-c4_data_handling-export",
+     "part": "export",
+     "part_name": "Data export",
+     "text": "Describe how customers export their data and in what formats.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The vendor states that customer confidential data is purged or removed from the application environment when customers leave and that formal retention/disposal procedures exist. The quotes do not name storage regions, confirm U.S.-only storage, document export, or provide a retention period."
+  },
+  {
+   "id": "gate-c5_encryption",
+   "rule_id": "c5_encryption",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "in_transit",
+     "name": "Encryption in transit"
+    },
+    {
+     "id": "at_rest",
+     "name": "Encryption at rest"
+    },
+    {
+     "id": "key_management",
+     "name": "Key management"
+    }
+   ],
+   "missing_parts": [],
+   "steps": [
+    {
+     "id": "step-c5_encryption-quotable",
+     "part": null,
+     "part_name": null,
+     "text": "Make this evidence quotable on a public page.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "Quotes support encryption at rest and state HTTPS/AES-256 for data in transit. They do not identify who manages encryption keys or whether customer-managed keys are available."
+  },
+  {
+   "id": "gate-c6_access_and_logging",
+   "rule_id": "c6_access_and_logging",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Product",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "sso",
+     "name": "Single sign-on"
+    },
+    {
+     "id": "mfa",
+     "name": "Multi-factor authentication"
+    },
+    {
+     "id": "roles_and_logs",
+     "name": "Roles and audit logs"
+    }
+   ],
+   "missing_parts": [
+    "sso",
+    "mfa",
+    "roles_and_logs"
+   ],
+   "steps": [
+    {
+     "id": "step-c6_access_and_logging-sso",
+     "part": "sso",
+     "part_name": "Single sign-on",
+     "text": "State whether single sign-on is supported, with which standards, and on which plans.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product"
+    },
+    {
+     "id": "step-c6_access_and_logging-mfa",
+     "part": "mfa",
+     "part_name": "Multi-factor authentication",
+     "text": "State whether multi-factor authentication is available or required.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c6_access_and_logging-roles_and_logs",
+     "part": "roles_and_logs",
+     "part_name": "Roles and audit logs",
+     "text": "Describe user roles and the activity logs customers can see or export.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/home.md#0"
+     ]
+    }
+   ],
+   "buyer_reason": "The quoted material supports access controls and retained access logs for security investigations. It does not support SSO or plan availability, MFA, or role-based permissions."
+  },
+  {
+   "id": "gate-c7_subprocessors",
+   "rule_id": "c7_subprocessors",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "list",
+     "name": "Subprocessor list"
+    },
+    {
+     "id": "change_notice",
+     "name": "Notice of changes"
+    }
+   ],
+   "missing_parts": [
+    "list",
+    "change_notice"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c7_subprocessors-list",
+     "part": "list",
+     "part_name": "Subprocessor list",
+     "text": "Publish a list of subprocessors that handle customer data, with purpose and location.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/trust_subprocessors.md#1"
+     ]
+    },
+    {
+     "id": "step-c7_subprocessors-change_notice",
+     "part": "change_notice",
+     "part_name": "Notice of changes",
+     "text": "Explain how customers are notified before the list changes.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/case_studies.md#4",
+      "pages/status.md#0"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states that no subprocessor list or change-notification process is published. This does not meet the required public evidence standard."
+  },
+  {
+   "id": "gate-c8_incident_notification",
+   "rule_id": "c8_incident_notification",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "process",
+     "name": "Incident response process"
+    },
+    {
+     "id": "notification",
+     "name": "Customer notification commitment"
+    },
+    {
+     "id": "contact",
+     "name": "Security contact"
+    }
+   ],
+   "missing_parts": [
+    "process",
+    "notification",
+    "contact"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c8_incident_notification-process",
+     "part": "process",
+     "part_name": "Incident response process",
+     "text": "Describe your incident response process at a high level.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/trust_controls.md#0",
+      "pages/trust_subprocessors.md#0"
+     ]
+    },
+    {
+     "id": "step-c8_incident_notification-notification",
+     "part": "notification",
+     "part_name": "Customer notification commitment",
+     "text": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/trust_controls.md#2",
+      "pages/trust_controls.md#5"
+     ]
+    },
+    {
+     "id": "step-c8_incident_notification-contact",
+     "part": "contact",
+     "part_name": "Security contact",
+     "text": "Publish a security contact for reporting issues.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/trust_controls.md#0",
+      "pages/trust_subprocessors.md#0"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states the information is not published and provides no supporting quotes for an incident response process, customer notification commitment, or security contact."
+  },
+  {
+   "id": "gate-c9_ai_and_customer_data",
+   "rule_id": "c9_ai_and_customer_data",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Product and Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "training_use",
+     "name": "Training use"
+    },
+    {
+     "id": "ai_providers",
+     "name": "AI providers"
+    },
+    {
+     "id": "ai_controls",
+     "name": "AI controls"
+    }
+   ],
+   "missing_parts": [
+    "training_use",
+    "ai_providers",
+    "ai_controls"
+   ],
+   "steps": [
+    {
+     "id": "step-c9_ai_and_customer_data-training_use",
+     "part": "training_use",
+     "part_name": "Training use",
+     "text": "State plainly whether customer data is used to train AI models.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    },
+    {
+     "id": "step-c9_ai_and_customer_data-ai_providers",
+     "part": "ai_providers",
+     "part_name": "AI providers",
+     "text": "Name the AI providers that process customer data, or add them to the subprocessor list.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    },
+    {
+     "id": "step-c9_ai_and_customer_data-ai_controls",
+     "part": "ai_controls",
+     "part_name": "AI controls",
+     "text": "Explain how customers can turn off or limit AI features.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The vendor states these AI data-handling details are not published, and provides no quotes addressing training use, AI providers, or opt-out controls."
+  },
+  {
+   "id": "gate-c10_backup_and_recovery",
+   "rule_id": "c10_backup_and_recovery",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "backups",
+     "name": "Backups"
+    },
+    {
+     "id": "dr_plan",
+     "name": "Tested recovery plan"
+    },
+    {
+     "id": "targets",
+     "name": "Recovery targets"
+    }
+   ],
+   "missing_parts": [
+    "backups",
+    "targets"
+   ],
+   "steps": [
+    {
+     "id": "step-c10_backup_and_recovery-backups",
+     "part": "backups",
+     "part_name": "Backups",
+     "text": "Describe how often customer data is backed up and where backups are kept.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    },
+    {
+     "id": "step-c10_backup_and_recovery-targets",
+     "part": "targets",
+     "part_name": "Recovery targets",
+     "text": "Publish recovery time and recovery point targets.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "Quotes support a documented BC/DR plan tested at least annually and redundant infrastructure. They provide no backup frequency or location and no committed RTO or RPO; uptime and incident-response time are not recovery targets."
+  },
+  {
+   "id": "gate-f2_soc_1_type_ii",
+   "rule_id": "f2_soc_1_type_ii",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "unverified",
+   "parts": [
+    {
+     "id": "soc1_named",
+     "name": "SOC 1 report and period"
+    },
+    {
+     "id": "soc1_access",
+     "name": "How to get the report"
+    }
+   ],
+   "missing_parts": [
+    "soc1_named",
+    "soc1_access"
+   ],
+   "steps": [
+    {
+     "id": "step-f2_soc_1_type_ii-soc1_named",
+     "part": "soc1_named",
+     "part_name": "SOC 1 report and period",
+     "text": "Name your SOC 1 Type II report and the period it covers.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-f2_soc_1_type_ii-soc1_access",
+     "part": "soc1_access",
+     "part_name": "How to get the report",
+     "text": "Explain how customers get the report.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/trust_center.md#0",
+      "pages/trust_controls.md#0",
+      "pages/trust_controls.md#6",
+      "pages/trust_controls.md#7",
+      "pages/trust_subprocessors.md#0"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states that no SOC 1 Type II report or coverage period is mentioned. No supporting quote identifies such a report, its period, or how to obtain it."
+  }
+ ],
+ "review_burden": {
+  "unverified_replies": 0,
+  "steps": 12,
+  "held_steps": 11,
+  "total": 23
+ },
+ "run_details": {
+  "calls": 30,
+  "input_tokens": 253039,
+  "output_tokens": 6808,
+  "model_seconds": 173.93,
+  "wall_seconds": 174.19,
+  "list_cost_usd": 0.3289,
+  "cost_note": "List-price estimate from Claude calls only; Codex reports none. Not billed per call on subscription plans.",
+  "temperature_applied": false
+ }
+}

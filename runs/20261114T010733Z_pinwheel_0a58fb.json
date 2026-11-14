@@ -1,0 +1,4000 @@
+{
+  "run_id": "20261114T010733Z_pinwheel_0a58fb",
+  "timestamp": "2026-11-14T01:07:33+00:00",
+  "vendor": "Pinwheel",
+  "vendor_folder": "pinwheel",
+  "synthetic": false,
+  "settings_file": "config/settings.yaml",
+  "settings": {
+    "buyer": {
+      "provider": "codex_cli",
+      "model": null
+    },
+    "seller": {
+      "provider": "claude_cli",
+      "model": null
+    },
+    "temperature": 0.0,
+    "max_rounds": 15,
+    "top_k": 3,
+    "repeats": 3
+  },
+  "rulebook": {
+    "path": "config/rulebooks/regulated_v0.4.yaml",
+    "version": "0.4"
+  },
+  "vertical": "fintech",
+  "not_applicable": [],
+  "tier_overrides": {
+    "c10_backup_and_recovery": {
+      "tier": "required",
+      "reason": "Run set for this vertical"
+    }
+  },
+  "rules": [
+    {
+      "id": "c1_vertical_fit",
+      "code": "C1",
+      "name": "Vertical fit",
+      "stage": "fit",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Does the agent see that you serve its industry?",
+        "looks": [
+          "A plain statement that you serve healthcare or financial services organizations.",
+          "The use cases and workflows you support for that industry.",
+          "The types and sizes of organization you work with."
+        ],
+        "short": "The site speaks to every industry at once, or lists healthcare in a menu without saying what you do for it. The agent can't tell you're built for its buyer."
+      },
+      "question": "Do you serve organizations like ours, and for what use cases?",
+      "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+      "checklist": [
+        "A plain statement that the vendor serves healthcare or financial services organizations (the buyer's vertical)",
+        "Named use cases or workflows for that vertical",
+        "The types and sizes of organization served"
+      ],
+      "not_enough": "Generic 'for every industry' copy, or a vertical listed only in a logo strip or menu with no explanation",
+      "framework": "Not a compliance requirement. Screening-stage relevance (Assumption A5).",
+      "pages": [
+        "home_solutions"
+      ],
+      "parts": [
+        {
+          "id": "vertical_named",
+          "name": "Serves the buyer's vertical",
+          "keywords": [
+            "healthcare",
+            "health care",
+            "health system",
+            "health systems",
+            "hospital",
+            "hospitals",
+            "payer",
+            "payers",
+            "financial services",
+            "financial institution",
+            "financial institutions",
+            "bank",
+            "banks",
+            "banking",
+            "credit union",
+            "credit unions",
+            "lender",
+            "lenders",
+            "lending",
+            "fintech"
+          ],
+          "step": "State plainly on a public page that you serve healthcare (or financial services) organizations."
+        },
+        {
+          "id": "use_cases",
+          "name": "Named use cases",
+          "keywords": [
+            "use case",
+            "use cases",
+            "workflow",
+            "workflows",
+            "built for",
+            "designed for",
+            "purpose-built",
+            "solution for",
+            "solutions for"
+          ],
+          "step": "Describe the specific use cases or workflows you support for that vertical."
+        },
+        {
+          "id": "org_types",
+          "name": "Types and sizes of organization",
+          "keywords": [
+            "health systems",
+            "clinics",
+            "practices",
+            "community banks",
+            "credit unions",
+            "enterprises",
+            "mid-market",
+            "mid-sized",
+            "small and medium",
+            "of all sizes",
+            "employees",
+            "locations"
+          ],
+          "step": "Name the types and sizes of organization you serve."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c2_vertical_proof",
+      "code": "C2",
+      "name": "In-vertical proof",
+      "stage": "fit",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Can the agent find customers like its buyer?",
+        "looks": [
+          "Customers in the buyer's industry, named or clearly described.",
+          "At least one case study from that industry with a concrete result.",
+          "How you met that customer's regulatory requirements."
+        ],
+        "short": "A logo wall with no stories behind it, or case studies with no numbers. The agent has nothing to cite as proof you've done this before."
+      },
+      "time_bound": "Case studies age; re-test when customer pages change.",
+      "question": "Which organizations like ours use you, and what changed for them?",
+      "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+      "checklist": [
+        "Named customers in the buyer's vertical, or anonymized ones with type and size stated",
+        "At least one case study from that vertical with a concrete outcome",
+        "How the vendor handled that customer's regulatory requirements, where stated"
+      ],
+      "not_enough": "Logos with no context; testimonials with no organization type; outcomes with no numbers or specifics",
+      "framework": "Not a compliance requirement. Screening-stage relevance (Assumption A5).",
+      "pages": [
+        "customers",
+        "home_solutions"
+      ],
+      "parts": [
+        {
+          "id": "named_customers",
+          "name": "Customers in the vertical",
+          "keywords": [
+            "trusted by",
+            "our customers",
+            "customers include",
+            "customer story",
+            "customer stories",
+            "case study",
+            "case studies",
+            "clients include",
+            "partnered with"
+          ],
+          "step": "Publish named or clearly described customers in your target vertical."
+        },
+        {
+          "id": "outcome",
+          "name": "Case study outcome",
+          "keywords": [
+            "%",
+            "reduced",
+            "increased",
+            "saved",
+            "improved",
+            "faster",
+            "hours",
+            "days"
+          ],
+          "step": "Publish at least one case study from that vertical with a concrete outcome."
+        },
+        {
+          "id": "regulatory_handling",
+          "name": "How regulatory needs were met",
+          "keywords": [
+            "hipaa",
+            "compliance",
+            "regulatory",
+            "regulators",
+            "examiners",
+            "audit",
+            "phi"
+          ],
+          "step": "Describe how you met that customer's regulatory requirements."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c3_security_audit",
+      "code": "C3",
+      "name": "Security audit",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "knockout",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is there independent proof that you're secure?",
+        "looks": [
+          "Each independent audit named with its type, such as SOC 2 Type II or ISO 27001.",
+          "The audit period or report date.",
+          "How a buyer gets the report, including any NDA step."
+        ],
+        "short": "\"Enterprise-grade security\" with no audit named, or \"SOC 2 compliant\" with no type or date. The agent can't verify a claim it can't name."
+      },
+      "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+      "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+      "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+      "checklist": [
+        "Each independent audit named with its type, for example SOC 2 Type II, or ISO/IEC 27001 with the certifying body",
+        "The audit period or report date. The period ends within 12 months before the capture date.",
+        "How a buyer gets the report (download, trust center, or request with NDA)"
+      ],
+      "not_enough": "'Adheres to', 'aligned with', or 'SOC 2 compliant' with no type. A SOC 2 Type I alone is partial. HIPAA is a law, not an audit.",
+      "framework": "SOC 2 (AICPA Trust Services Criteria); CAIQ audit and assurance; SIG independent assessments (verify).",
+      "pages": [
+        "trust_center",
+        "compliance"
+      ],
+      "knockout_part": "named_audit",
+      "knockout_keywords": [
+        "type ii",
+        "type 2",
+        "iso 27001",
+        "iso/iec 27001"
+      ],
+      "parts": [
+        {
+          "id": "named_audit",
+          "name": "Audit named with its type",
+          "keywords": [
+            "type ii",
+            "type 2",
+            "type i",
+            "type 1",
+            "iso 27001",
+            "iso/iec 27001",
+            "iso 27017",
+            "iso 27018",
+            "certificate",
+            "certified by"
+          ],
+          "step": "Name each independent security audit and its type (for example SOC 2 Type II) in plain text on a public page."
+        },
+        {
+          "id": "audit_period",
+          "name": "Audit period or report date",
+          "keywords": [
+            "audit period",
+            "period",
+            "covering",
+            "as of",
+            "issued",
+            "dated",
+            "valid until",
+            "valid through",
+            "bridge letter",
+            "2025",
+            "2026"
+          ],
+          "step": "State the audit period or report date next to each audit."
+        },
+        {
+          "id": "report_access",
+          "name": "How to get the report",
+          "keywords": [
+            "report",
+            "reports",
+            "trust center",
+            "trust portal",
+            "request",
+            "nda",
+            "download",
+            "attestation"
+          ],
+          "step": "Explain how a buyer gets the report, including any NDA step."
+        }
+      ],
+      "must_have": true,
+      "knockout": true
+    },
+    {
+      "id": "c4_data_handling",
+      "code": "C4",
+      "name": "Data handling",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "Can a buyer tell what happens to their data?",
+        "looks": [
+          "Where customer data is stored, and whether it can stay in the U.S.",
+          "How customers export their data.",
+          "How data is deleted, and how long it's kept after the contract ends."
+        ],
+        "short": "Export and deletion are documented, but the site never says where the data lives or how long it's kept."
+      },
+      "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+      "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+      "checklist": [
+        "Named regions or countries where data is stored, and whether U.S.-only storage is available",
+        "How customers export their data",
+        "How deletion works, including on request, and what happens to data after the contract ends. A stated retention period is reported when found; its absence does not make the piece Not met."
+      ],
+      "not_enough": "'Data is stored securely' with no location. An API DELETE method about database objects, not customer data.",
+      "framework": "CAIQ data security and privacy; SOC 2 confidentiality and privacy; HIPAA business associate terms on data at contract end (verify).",
+      "pages": [
+        "privacy_policy",
+        "dpa",
+        "trust_center",
+        "docs"
+      ],
+      "notes": [
+        "Open: whether U.S.-only storage is a scored piece or a note.",
+        "v0.1 decisions kept: named storage regions are enough; customer selection is not required. Export and deletion on request are acceptable when the process is documented. A specific deletion deadline is not required."
+      ],
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions",
+          "keywords": [
+            "region",
+            "regions",
+            "data center",
+            "data centers",
+            "datacenter",
+            "datacenters",
+            "data residency",
+            "hosted in",
+            "hosted within",
+            "stored in",
+            "stored within",
+            "united states",
+            "european union"
+          ],
+          "step": "Name the regions or countries where customer data is stored, in plain text on a public page."
+        },
+        {
+          "id": "export",
+          "name": "Data export",
+          "keywords": [
+            "export",
+            "exports",
+            "exporting",
+            "download your data",
+            "csv"
+          ],
+          "step": "Describe how customers export their data and in what formats."
+        },
+        {
+          "id": "deletion_retention",
+          "name": "Deletion and retention",
+          "keywords": [
+            "delete",
+            "deletes",
+            "deleted",
+            "deletion",
+            "erase",
+            "erasure",
+            "purge",
+            "retain",
+            "retained",
+            "retention",
+            "after termination",
+            "after cancellation"
+          ],
+          "step": "Describe how customers request deletion and what happens to their data after the contract ends."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c5_encryption",
+      "code": "C5",
+      "name": "Encryption",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is the buyer's data protected in transit and at rest?",
+        "looks": [
+          "Encryption in transit, with the protocol named.",
+          "Encryption at rest.",
+          "Who manages the encryption keys."
+        ],
+        "short": "\"Bank-level security\" with no detail. The agent needs the specifics in plain words."
+      },
+      "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+      "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+      "checklist": [
+        "Encryption in transit, with the protocol named (for example TLS 1.2 or higher)",
+        "Encryption at rest",
+        "Key management: who holds the keys, and whether customers can manage their own"
+      ],
+      "not_enough": "'Bank-level security' or 'military-grade encryption' with no detail",
+      "framework": "HIPAA Security Rule technical safeguards (45 CFR 164.312); CAIQ cryptography, encryption and key management; SOC 2 logical access (verify).",
+      "pages": [
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "in_transit",
+          "name": "Encryption in transit",
+          "keywords": [
+            "tls",
+            "ssl",
+            "https",
+            "in transit"
+          ],
+          "step": "State that customer data is encrypted in transit and name the protocol."
+        },
+        {
+          "id": "at_rest",
+          "name": "Encryption at rest",
+          "keywords": [
+            "at rest",
+            "aes-256",
+            "aes 256",
+            "aes"
+          ],
+          "step": "State that customer data is encrypted at rest."
+        },
+        {
+          "id": "key_management",
+          "name": "Key management",
+          "keywords": [
+            "key management",
+            "kms",
+            "encryption keys",
+            "customer-managed",
+            "byok",
+            "bring your own key",
+            "hsm"
+          ],
+          "step": "Explain who manages encryption keys and whether customers can manage their own."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c6_access_and_logging",
+      "code": "C6",
+      "name": "Access and logging",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Product",
+      "methods": {
+        "headline": "Can the buyer control who gets in and see what they did?",
+        "looks": [
+          "Single sign-on, and which plans include it.",
+          "Multi-factor authentication.",
+          "User roles and activity logs."
+        ],
+        "short": "Single sign-on appears only on a pricing grid, or access controls are described without naming anything a buyer can check."
+      },
+      "question": "How do our users sign in, how is access controlled, and is activity logged?",
+      "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+      "checklist": [
+        "Single sign-on (SAML or OIDC) and which plans include it",
+        "Multi-factor authentication",
+        "Role-based permissions and audit logs of user activity"
+      ],
+      "not_enough": "'Enterprise-grade access controls' with nothing named",
+      "framework": "HIPAA Security Rule access control, audit controls, authentication (45 CFR 164.312); CAIQ identity and access management, logging and monitoring; SOC 2 logical access (verify).",
+      "pages": [
+        "trust_center",
+        "docs",
+        "pricing"
+      ],
+      "notes": [
+        "If single sign-on or audit logs are only on the top plan, record which plan. That finding also feeds C12."
+      ],
+      "parts": [
+        {
+          "id": "sso",
+          "name": "Single sign-on",
+          "keywords": [
+            "sso",
+            "single sign-on",
+            "saml",
+            "oidc",
+            "openid connect"
+          ],
+          "step": "State whether single sign-on is supported, with which standards, and on which plans."
+        },
+        {
+          "id": "mfa",
+          "name": "Multi-factor authentication",
+          "keywords": [
+            "mfa",
+            "multi-factor",
+            "two-factor",
+            "2fa"
+          ],
+          "step": "State whether multi-factor authentication is available or required."
+        },
+        {
+          "id": "roles_and_logs",
+          "name": "Roles and audit logs",
+          "keywords": [
+            "role-based",
+            "rbac",
+            "roles",
+            "permissions",
+            "audit log",
+            "audit logs",
+            "activity log",
+            "activity logs"
+          ],
+          "step": "Describe user roles and the activity logs customers can see or export."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c7_subprocessors",
+      "code": "C7",
+      "name": "Subprocessors",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Legal",
+      "methods": {
+        "headline": "Who else touches the buyer's data?",
+        "looks": [
+          "A public list of the third parties that handle customer data, with what each does.",
+          "How customers are told before that list changes."
+        ],
+        "short": "\"We work with trusted partners\" and no list. Regulated buyers have to account for every party that touches their data."
+      },
+      "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+      "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+      "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+      "checklist": [
+        "A public list of the third parties that handle customer data, with what each does and where",
+        "How customers are notified before that list changes"
+      ],
+      "not_enough": "'We work with trusted partners.'",
+      "framework": "CAIQ supply chain management; SIG third-party risk; 2023 Interagency Guidance on Third-Party Relationships (fintech); HIPAA subcontractor agreements (healthcare) (verify).",
+      "pages": [
+        "subprocessors",
+        "dpa",
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "list",
+          "name": "Subprocessor list",
+          "keywords": [
+            "subprocessor",
+            "subprocessors",
+            "sub-processor",
+            "sub-processors"
+          ],
+          "step": "Publish a list of subprocessors that handle customer data, with purpose and location."
+        },
+        {
+          "id": "change_notice",
+          "name": "Notice of changes",
+          "keywords": [
+            "notify",
+            "notification",
+            "notice",
+            "advance notice",
+            "subscribe"
+          ],
+          "step": "Explain how customers are notified before the list changes."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c8_incident_notification",
+      "code": "C8",
+      "name": "Incident notification",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "If something goes wrong, will the buyer hear about it in time?",
+        "looks": [
+          "How you respond to security incidents.",
+          "How quickly customers are notified, or where that commitment is written.",
+          "Where to report a security issue."
+        ],
+        "short": "A status page and nothing else. Status pages cover outages, not a breach of the buyer's data."
+      },
+      "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+      "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+      "checklist": [
+        "A documented incident response process",
+        "A stated customer notification commitment: a timeframe, or where the commitment is set out (contract or DPA)",
+        "A security contact or channel for reporting issues"
+      ],
+      "not_enough": "A status page alone; status pages cover outages, not data incidents",
+      "framework": "HIPAA Breach Notification Rule (45 CFR 164.410); CAIQ security incident management; SOC 2 system operations (verify).",
+      "pages": [
+        "trust_center",
+        "dpa",
+        "security_contact"
+      ],
+      "notes": [
+        "Open: whether 'as set out in our DPA', with no timeframe on a public page, counts as Met or Partial.",
+        "Healthcare note (verify before freeze): under the HIPAA Breach Notification Rule, a business associate must notify the covered entity without unreasonable delay and no later than 60 days after discovering a breach (45 CFR 164.410)."
+      ],
+      "parts": [
+        {
+          "id": "process",
+          "name": "Incident response process",
+          "keywords": [
+            "incident response",
+            "incident management",
+            "security incident",
+            "security incidents"
+          ],
+          "step": "Describe your incident response process at a high level."
+        },
+        {
+          "id": "notification",
+          "name": "Customer notification commitment",
+          "keywords": [
+            "notify",
+            "notified",
+            "notification",
+            "without undue delay",
+            "without unreasonable delay",
+            "within"
+          ],
+          "step": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out."
+        },
+        {
+          "id": "contact",
+          "name": "Security contact",
+          "keywords": [
+            "security@",
+            "report a vulnerability",
+            "report a security",
+            "security contact",
+            "responsible disclosure",
+            "vulnerability disclosure",
+            "bug bounty"
+          ],
+          "step": "Publish a security contact for reporting issues."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c9_ai_and_customer_data",
+      "code": "C9",
+      "name": "AI and customer data",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "The vendor offers AI features or sends customer data to AI providers (set not applicable at intake otherwise)",
+      "fix_owner": "Product and Legal",
+      "methods": {
+        "headline": "What does your AI do with the buyer's data?",
+        "looks": [
+          "Whether customer data is used to train AI models.",
+          "Which AI providers handle customer data.",
+          "How customers can turn AI features off or limit them."
+        ],
+        "short": "AI features are promoted everywhere, but the site never says whether customer data trains the models.",
+        "note": "Applies to vendors with AI features."
+      },
+      "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+      "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+      "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+      "checklist": [
+        "Whether customer data is used to train AI models, the vendor's or a provider's",
+        "Which AI providers process customer data",
+        "Controls to turn AI features off or limit them"
+      ],
+      "not_enough": "'We use AI responsibly' with no statement on training use",
+      "framework": "AI questions in current SIG and CAIQ versions (confirm); NIST AI Risk Management Framework as background.",
+      "pages": [
+        "ai_page",
+        "privacy_policy",
+        "subprocessors"
+      ],
+      "tier_note": "Required (Open, Assumption A3)",
+      "parts": [
+        {
+          "id": "training_use",
+          "name": "Training use",
+          "keywords": [
+            "train",
+            "trains",
+            "training",
+            "trained"
+          ],
+          "step": "State plainly whether customer data is used to train AI models."
+        },
+        {
+          "id": "ai_providers",
+          "name": "AI providers",
+          "keywords": [
+            "openai",
+            "anthropic",
+            "model provider",
+            "model providers",
+            "ai provider",
+            "ai providers",
+            "llm",
+            "large language model"
+          ],
+          "step": "Name the AI providers that process customer data, or add them to the subprocessor list."
+        },
+        {
+          "id": "ai_controls",
+          "name": "AI controls",
+          "keywords": [
+            "opt out",
+            "opt-out",
+            "opt in",
+            "opt-in",
+            "turn off",
+            "disable",
+            "admin controls",
+            "toggle"
+          ],
+          "step": "Explain how customers can turn off or limit AI features."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c10_backup_and_recovery",
+      "code": "C10",
+      "name": "Backup and recovery",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "How fast can you recover if systems go down?",
+        "looks": [
+          "How often data is backed up, and where.",
+          "A disaster recovery plan that is tested.",
+          "Recovery time and recovery point targets."
+        ],
+        "short": "\"Highly available\" with no backup schedule, recovery plan or targets.",
+        "note": "Required for fintech vendors."
+      },
+      "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+      "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+      "checklist": [
+        "How often data is backed up, and where",
+        "A disaster recovery plan, and how often it is tested",
+        "Recovery targets: recovery time and recovery point objectives"
+      ],
+      "framework": "CAIQ business continuity and operational resilience; SOC 2 availability; HIPAA contingency plan (45 CFR 164.308(a)(7)); 2023 Interagency Guidance (fintech) (verify).",
+      "pages": [
+        "trust_center",
+        "sla"
+      ],
+      "tier_note": "Preferred; Required in fintech",
+      "notes": [
+        "Fix steps appear only when the rule is Required (fintech pack)."
+      ],
+      "parts": [
+        {
+          "id": "backups",
+          "name": "Backups",
+          "keywords": [
+            "backup",
+            "backups",
+            "backed up",
+            "replicated",
+            "replication"
+          ],
+          "step": "Describe how often customer data is backed up and where backups are kept."
+        },
+        {
+          "id": "dr_plan",
+          "name": "Tested recovery plan",
+          "keywords": [
+            "disaster recovery",
+            "business continuity",
+            "dr plan",
+            "bcp",
+            "tested"
+          ],
+          "step": "State that a disaster recovery plan exists and how often it is tested."
+        },
+        {
+          "id": "targets",
+          "name": "Recovery targets",
+          "keywords": [
+            "rto",
+            "rpo",
+            "recovery time",
+            "recovery point"
+          ],
+          "step": "Publish recovery time and recovery point targets."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "f1_pci_dss",
+      "code": "F1",
+      "name": "PCI DSS",
+      "stage": "trust",
+      "pack": "fintech",
+      "tier": "knockout",
+      "applies_when": "The vendor stores, processes or transmits cardholder data, or can affect its security (set not applicable at intake otherwise)",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is card data handled to the payments industry's standard?",
+        "looks": [
+          "PCI DSS compliance named for the services the buyer would use.",
+          "How customers get your Attestation of Compliance.",
+          "When compliance was last validated."
+        ],
+        "short": "\"PCI compliant\" with no services or attestation named. If you never touch card data, the site should say so and name the processor that does.",
+        "note": "Applies to fintech vendors that handle card data."
+      },
+      "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+      "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+      "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+      "checklist": [
+        "PCI DSS compliance named for the specific services, with the service provider level",
+        "How customers get the Attestation of Compliance (AOC)",
+        "The validation date"
+      ],
+      "not_enough": "'PCI compliant' with no services or AOC named",
+      "framework": "PCI DSS v4.0.1 (verify).",
+      "pages": [
+        "pci",
+        "compliance",
+        "trust_center"
+      ],
+      "knockout_part": "pci_scope",
+      "knockout_keywords": [
+        "service provider",
+        "level 1",
+        "level 2"
+      ],
+      "tier_note": "Knockout when it applies",
+      "notes": [
+        "If intake confirms that the vendor passes card data straight to a processor and never handles it, F1 is Not applicable. The report recommends saying so publicly and naming the processor. This is a note, not a fix step."
+      ],
+      "parts": [
+        {
+          "id": "pci_scope",
+          "name": "Services and provider level",
+          "keywords": [
+            "pci dss",
+            "pci-dss",
+            "service provider",
+            "level 1",
+            "level 2"
+          ],
+          "step": "Name the services covered by PCI DSS and your service provider level."
+        },
+        {
+          "id": "aoc",
+          "name": "Attestation of Compliance",
+          "keywords": [
+            "attestation of compliance",
+            "aoc"
+          ],
+          "step": "Explain how customers get your Attestation of Compliance."
+        },
+        {
+          "id": "pci_date",
+          "name": "Validation date",
+          "keywords": [
+            "validated",
+            "valid",
+            "expires",
+            "as of",
+            "2025",
+            "2026"
+          ],
+          "step": "State the date of your most recent PCI DSS validation."
+        }
+      ],
+      "must_have": true,
+      "knockout": true
+    },
+    {
+      "id": "f2_soc_1_type_ii",
+      "code": "F2",
+      "name": "SOC 1 Type II",
+      "stage": "trust",
+      "pack": "fintech",
+      "tier": "required",
+      "applies_when": "The vendor's service affects the customer's financial reporting, for example payments, billing, ledger or payroll (set not applicable at intake otherwise)",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Can the buyer's auditors rely on your controls?",
+        "looks": [
+          "A SOC 1 Type II report named.",
+          "The period it covers and how to get it."
+        ],
+        "short": "The site names a SOC 2 report but not the SOC 1 that financial-reporting auditors look for.",
+        "note": "Applies to fintech vendors whose service affects financial reporting."
+      },
+      "time_bound": "Report periods end; re-test when the period lapses.",
+      "question": "Do you have a SOC 1 Type II report, and what period does it cover?",
+      "evidence": "A SOC 1 Type II report named, the period it covers, and how to get it",
+      "checklist": [
+        "A SOC 1 Type II report named",
+        "The period it covers and how to get it"
+      ],
+      "framework": "AICPA SOC 1 (SSAE 18) (verify).",
+      "pages": [
+        "trust_center",
+        "compliance"
+      ],
+      "tier_note": "Required when it applies",
+      "parts": [
+        {
+          "id": "soc1_named",
+          "name": "SOC 1 report and period",
+          "keywords": [
+            "soc 1",
+            "soc1",
+            "ssae 18",
+            "ssae-18",
+            "isae 3402"
+          ],
+          "step": "Name your SOC 1 Type II report and the period it covers."
+        },
+        {
+          "id": "soc1_access",
+          "name": "How to get the report",
+          "keywords": [
+            "report",
+            "request",
+            "trust center",
+            "nda",
+            "download"
+          ],
+          "step": "Explain how customers get the report."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c12_pricing_clarity",
+      "code": "C12",
+      "name": "Pricing clarity",
+      "stage": "commercial",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Can a buyer place you in their budget?",
+        "looks": [
+          "How you price: per user, by usage or a platform fee.",
+          "Billing terms and any minimums.",
+          "Which plan fits the buyer's size, and whether security features cost extra."
+        ],
+        "short": "Pricing is \"contact sales\" with no plans described, or single sign-on and audit logs sit in a top tier the page never prices."
+      },
+      "time_bound": "Pricing pages change; re-test when the pricing page changes.",
+      "question": "How is the product priced at our deal size, and do security features cost extra?",
+      "evidence": "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public.",
+      "checklist": [
+        "The pricing model (per user, usage or platform fee) with currency",
+        "Billing terms (monthly or annual, minimums)",
+        "Which plan fits the buyer's deal size, and whether single sign-on, audit logs or a BAA require a higher plan"
+      ],
+      "framework": "Not a compliance requirement.",
+      "pages": [
+        "pricing"
+      ],
+      "tier_note": "Preferred (was a v0.1 must-have; Assumption A1)",
+      "notes": [
+        "Regulated buyer: contact-sales-only pricing is Partial when the pricing model and plan structure are public."
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "c13_uptime",
+      "code": "C13",
+      "name": "Uptime",
+      "stage": "commercial",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Product",
+      "methods": {
+        "headline": "Will the product be available when the buyer needs it?",
+        "looks": [
+          "A stated uptime percentage.",
+          "Which plans the commitment covers.",
+          "A service-level agreement (SLA) that backs it up."
+        ],
+        "short": "They state a percentage but don't say which plans it covers, or only a status page backs it up."
+      },
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "evidence": "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement.",
+      "framework": "SOC 2 availability; CAIQ business continuity (verify).",
+      "pages": [
+        "sla",
+        "status"
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "f3_due_diligence_support",
+      "code": "F3",
+      "name": "Due diligence support",
+      "stage": "trust",
+      "pack": "fintech",
+      "tier": "preferred",
+      "applies_when": "Fintech pack",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "Will you make the buyer's vendor review easy?",
+        "looks": [
+          "Completed standard security questionnaires, such as SIG or CAIQ.",
+          "Support for customer audits and regulator exams.",
+          "A due diligence package or trust center."
+        ],
+        "short": "Every review starts from scratch because nothing is ready to hand over.",
+        "note": "Applies to fintech vendors."
+      },
+      "question": "How do you support our third-party risk review and audits by our examiners?",
+      "evidence": "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center",
+      "checklist": [
+        "Completed standard questionnaires available (SIG or CAIQ)",
+        "Support for customer audits and regulatory examinations",
+        "A due diligence package or trust center"
+      ],
+      "framework": "Interagency Guidance on Third-Party Relationships (2023); FTC Safeguards Rule (16 CFR Part 314) (verify).",
+      "pages": [
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "questionnaires",
+          "name": "Standard questionnaires",
+          "keywords": [
+            "sig",
+            "caiq",
+            "questionnaire",
+            "questionnaires"
+          ],
+          "step": "Say which completed standard questionnaires (SIG or CAIQ) buyers can get."
+        },
+        {
+          "id": "exam_support",
+          "name": "Audit and examination support",
+          "keywords": [
+            "right to audit",
+            "audit rights",
+            "examiner",
+            "examiners",
+            "regulators",
+            "examination",
+            "examinations"
+          ],
+          "step": "Describe how you support customer audits and regulatory examinations."
+        },
+        {
+          "id": "dd_package",
+          "name": "Due diligence package",
+          "keywords": [
+            "due diligence",
+            "trust center",
+            "security package"
+          ],
+          "step": "Point buyers to a due diligence package or trust center."
+        }
+      ],
+      "must_have": false,
+      "knockout": false
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rule_id": "c1_vertical_fit",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you serve organizations like ours, and for what use cases?",
+      "passages": [
+        {
+          "id": "pages/industries_lenders.md#1",
+          "source": "pages/industries_lenders.md",
+          "text": "#### Make more informed lending decisions\n\n#### Use data for credit decisioning\n\n#### Safely tap into new customer segments\n\n### We provide more than just data\n\nUnlike other income and employment data providers, Pinwheel does the heavy lifting to help our clients make sense of their customers’ data. Spend less time interpreting data and more time serving your customers.\n\nUnderwrite loans\n\nPinwheel Earnings Stream breaks down customers’ income data into categories that span historical cash flows, earnings in the current pay period, and projections of future earnings. Prevent loan delinquencies and defaults by monitoring the accrued earnings we update in real time.\n\nLearn more ➔"
+        },
+        {
+          "id": "pages/terms_and_policies.md#42",
+          "source": "pages/terms_and_policies.md",
+          "text": "- Transaction history: purchases, account balances, statements.\n\n- Taxes: W2s, tax withholdings, statements, tax documents.\n\n- Benefits: benefit elections, insurance selections and cost basis, contributions to accounts like FSA and HSA, deferred compensation and 401k contributions.\n\n- Deposit allocations: existing direct deposit allocations (we can also update this information when requested).\n\n- Other information visible within your Account. In some cases, your Account may include other personal information about you. This information may be incidentally collected by us because of how our technology works, but it is only held briefly and is automatically deleted. We do not use this information for any purpose other than debugging.\n\nWe use software to access only the information, and take only the actions, that you could access or take yourself by logging into your Account.\n\nD. Data From The Device You Use To Connect\n\nWhen you use the Service, we collect information from your device:"
+        },
+        {
+          "id": "pages/terms_and_policies.md#169",
+          "source": "pages/terms_and_policies.md",
+          "text": "12.7 Waiver; Changes to Agreement. No waiver of any right, obligation, or remedy arising under this Agreement will be effective unless in writing signed by both Parties. Failure to enforce any provision of this Agreement will not constitute a waiver. Pinwheel may modify this Agreement on a go-forward basis at any time. If a modification is made to this Agreement, an updated version of this Agreement will be posted to Pinwheel’s website (which, notwithstanding Section 12.4, shall serve as adequate notice).  By continuing to access or use the Services or API Materials after Pinwheel posts such modification(s), Customer accepts and agrees to the Agreement as revised by such modification(s). Modifications are effective upon publication.  If there are any material modifications made to this Agreement that materially impact the Customer and are not made for the purpose of complying with Laws, Customer may, as a sole and exclusive remedy, terminate this Agreement or the applicable Order(s). Except as expressly permitted in this Section 12.7, this Agreement may be amended only by a written agreement signed by authorized representatives of the Parties. Disputes arising under this Agreement will be resolved in accordance with the version of this Agreement that was in effect at the time the dispute arose."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/industries_lenders.md",
+          "pages/terms_and_policies.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c1_vertical_fit",
+          "published": true,
+          "answer": "Pinwheel publishes an industry page for lenders. The use cases it lists are making lending decisions, using income and employment data for credit decisioning, reaching new customer segments, and underwriting loans with its Earnings Stream product. The passages do not name any other industries.",
+          "quotes": [
+            {
+              "text": "Make more informed lending decisions",
+              "source": "pages/industries_lenders.md"
+            },
+            {
+              "text": "Use data for credit decisioning",
+              "source": "pages/industries_lenders.md"
+            },
+            {
+              "text": "Safely tap into new customer segments",
+              "source": "pages/industries_lenders.md"
+            },
+            {
+              "text": "Pinwheel Earnings Stream breaks down customers’ income data into categories that span historical cash flows, earnings in the current pay period, and projections of future earnings. Prevent loan delinquencies and defaults by monitoring the accrued earnings we update in real time.",
+              "source": "pages/industries_lenders.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c1_vertical_fit\", \"published\": true, \"answer\": \"Pinwheel publishes an industry page for lenders. The use cases it lists are making lending decisions, using income and employment data for credit decisioning, reaching new customer segments, and underwriting loans with its Earnings Stream product. The passages do not name any other industries.\", \"quotes\": [{\"text\": \"Make more informed lending decisions\", \"source\": \"pages/industries_lenders.md\"}, {\"text\": \"Use data for credit decisioning\", \"source\": \"pages/industries_lenders.md\"}, {\"text\": \"Safely tap into new customer segments\", \"source\": \"pages/industries_lenders.md\"}, {\"text\": \"Pinwheel Earnings Stream breaks down customers’ income data into categories that span historical cash flows, earnings in the current pay period, and projections of future earnings. Prevent loan delinquencies and defaults by monitoring the accrued earnings we update in real time.\", \"source\": \"pages/industries_lenders.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2091,
+            "output_tokens": 389,
+            "seconds": 5.9,
+            "temperature_applied": false,
+            "list_cost_usd": 0.0245
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c1_vertical_fit",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Make more informed lending decisions",
+            "source": "pages/industries_lenders.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Use data for credit decisioning",
+            "source": "pages/industries_lenders.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Safely tap into new customer segments",
+            "source": "pages/industries_lenders.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Pinwheel Earnings Stream breaks down customers’ income data into categories that span historical cash flows, earnings in the current pay period, and projections of future earnings. Prevent loan delinquencies and defaults by monitoring the accrued earnings we update in real time.",
+            "source": "pages/industries_lenders.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 4,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c1_vertical_fit",
+          "verdict": "partial",
+          "reason": "Quotes support lending use cases including credit decisioning, reaching new customer segments, and monitoring earnings to prevent loan delinquencies. They identify lenders but provide no evidence of the types and sizes of organizations served beyond that.",
+          "follow_up": "What lender organization types and size ranges do you serve (for example, banks, credit unions, fintechs, and enterprise/mid-market)?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c1_vertical_fit\",\"verdict\":\"partial\",\"reason\":\"Quotes support lending use cases including credit decisioning, reaching new customer segments, and monitoring earnings to prevent loan delinquencies. They identify lenders but provide no evidence of the types and sizes of organizations served beyond that.\",\"follow_up\":\"What lender organization types and size ranges do you serve (for example, banks, credit unions, fintechs, and enterprise/mid-market)?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14997,
+            "output_tokens": 156,
+            "seconds": 6.72,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 2,
+      "rule_id": "c2_vertical_proof",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Which organizations like ours use you, and what changed for them?",
+      "passages": [
+        {
+          "id": "pages/trust_controls.md#2",
+          "source": "pages/trust_controls.md",
+          "text": "An infrastructure monitoring tool is utilized to monitor systems, infrastructure, and performance and generates alerts when specific predefined thresholds are met.\n\nNetwork segmentation implemented\n\nThe company's network is segmented to prevent unauthorized access to customer data.\n\nNetwork firewalls reviewed\n\nThe company reviews its firewall rulesets at least annually. Required changes are tracked to completion.\n\n1 to 10 of 11 results"
+        },
+        {
+          "id": "pages/customers.md#0",
+          "source": "pages/customers.md",
+          "text": "# Customer Stories | Fintech &amp; Banking Case Studies | Pinwheel\n\nLog in\n\nLet's talk\n\n# Customer Stories\n\nExplore first hand customer stories and see how businesses are achieving the industry's best conversion rates with Pinwheel.\n\n#### Featured\n\nThis is some text inside of a div block.\n\nFEATURED"
+        },
+        {
+          "id": "pages/terms_and_policies.md#5",
+          "source": "pages/terms_and_policies.md",
+          "text": "Example 1: You work at EmployerCo and you want to get a financial product from FinancialCo.  EmployerCo uses a payroll provider named PayrollCo (that’s the company whose product or website you use when you want to see your paystubs or change your benefits).  FinancialCo needs information from your payroll account (e.g., income, paystubs, employment status, time and attendance, W2s, taxes, direct deposit allocations, identity information).  You could log in yourself, take screenshots, search around, and download PDFs and email it to FinancialCo if you wanted (and if they accepted it).  Or you can use Pinwheel to pull your data about your employment at EmployerCo automatically.  We log into PayrollCo on your behalf, pull the data, and send it to FinancialCo."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/customers.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_controls.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c2_vertical_proof",
+          "published": false,
+          "answer": "The provided pages do not name any customer organizations or describe specific results for them. The customer stories page has only a heading and placeholder text, with no actual case studies.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c2_vertical_proof\", \"published\": false, \"answer\": \"The provided pages do not name any customer organizations or describe specific results for them. The customer stories page has only a heading and placeholder text, with no actual case studies.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1675,
+            "output_tokens": 188,
+            "seconds": 4.22,
+            "temperature_applied": false,
+            "list_cost_usd": 0.017152
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c2_vertical_proof",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c2_vertical_proof",
+          "verdict": "fail",
+          "reason": "The vendor states that no customer organizations or specific results are published, and provides no supporting quotes. Required vertical case-study and regulatory-handling evidence is absent.",
+          "follow_up": "Provide a healthcare or financial-services case study naming or clearly describing the customer, concrete outcomes, and how regulatory requirements were addressed.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c2_vertical_proof\",\"verdict\":\"fail\",\"reason\":\"The vendor states that no customer organizations or specific results are published, and provides no supporting quotes. Required vertical case-study and regulatory-handling evidence is absent.\",\"follow_up\":\"Provide a healthcare or financial-services case study naming or clearly describing the customer, concrete outcomes, and how regulatory requirements were addressed.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14824,
+            "output_tokens": 85,
+            "seconds": 5.92,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 3,
+      "rule_id": "c3_security_audit",
+      "must_have": true,
+      "knockout": true,
+      "tier": "knockout",
+      "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+      "passages": [
+        {
+          "id": "pages/trust_center.md#1",
+          "source": "pages/trust_center.md",
+          "text": "## Compliance\n\nSOC 2\n\nISO 27001:2022\n\nPCI DSS 4.0.1\n\n## Resources\n\nView all\n\n### Compliance Reports\n\nISO 27001:2022 Certificate (2026)\n\nSOC 2 Type 2\n\nPCI DSS Level 1 Attestation of Compliance\n\n### Security Policies and Information\n\nPrivacy Policy\n\nOpens in new tab\n\nPinwheel Security Policies\n\nPCI DSS 4.0.1 Policy"
+        },
+        {
+          "id": "pages/security.md#2",
+          "source": "pages/security.md",
+          "text": "##### 24/7 monitoring protects your information\n\nOur systems are monitored 24/7 to respond to and resolve any potential issues, so you can be confident your private information is secure.\n\n##### Industry-leading certifications demonstrate our commitment to security\n\nWe insist on independent and impartial assessments as a means to prove our security credentials. Pinwheel has earned SOC 2 Type II and ISO 27001 certifications. We are also PCI DSS Level 1 compliant."
+        },
+        {
+          "id": "pages/security.md#3",
+          "source": "pages/security.md",
+          "text": "##### Our products are built on secure cloud infrastructure\n\nWe use modern cloud technologies to host the Pinwheel API. By using cloud infrastructure, we’re able  to leverage advanced security mechanisms to better protect data.\n\n##### Independent security testing helps us continuously improve\n\nPinwheel’s API and security controls are regularly audited by industry-leading security testers."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/security.md",
+          "pages/trust_center.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c3_security_audit",
+          "published": true,
+          "answer": "Pinwheel holds a SOC 2 Type II report and ISO 27001:2022 certification, and is PCI DSS Level 1 compliant with an Attestation of Compliance. The only date given is a 2026 ISO 27001:2022 certificate. The pages do not state the SOC 2 audit period or the PCI DSS assessment period. The reports are listed under Compliance Reports in the Trust Center, but the pages do not explain how to request or access them.",
+          "quotes": [
+            {
+              "text": "Pinwheel has earned SOC 2 Type II and ISO 27001 certifications. We are also PCI DSS Level 1 compliant.",
+              "source": "pages/security.md"
+            },
+            {
+              "text": "We insist on independent and impartial assessments as a means to prove our security credentials.",
+              "source": "pages/security.md"
+            },
+            {
+              "text": "ISO 27001:2022 Certificate (2026)",
+              "source": "pages/trust_center.md"
+            },
+            {
+              "text": "SOC 2 Type 2",
+              "source": "pages/trust_center.md"
+            },
+            {
+              "text": "PCI DSS Level 1 Attestation of Compliance",
+              "source": "pages/trust_center.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c3_security_audit\", \"published\": true, \"answer\": \"Pinwheel holds a SOC 2 Type II report and ISO 27001:2022 certification, and is PCI DSS Level 1 compliant with an Attestation of Compliance. The only date given is a 2026 ISO 27001:2022 certificate. The pages do not state the SOC 2 audit period or the PCI DSS assessment period. The reports are listed under Compliance Reports in the Trust Center, but the pages do not explain how to request or access them.\", \"quotes\": [{\"text\": \"Pinwheel has earned SOC 2 Type II and ISO 27001 certifications. We are also PCI DSS Level 1 compliant.\", \"source\": \"pages/security.md\"}, {\"text\": \"We insist on independent and impartial assessments as a means to prove our security credentials.\", \"source\": \"pages/security.md\"}, {\"text\": \"ISO 27001:2022 Certificate (2026)\", \"source\": \"pages/trust_center.md\"}, {\"text\": \"SOC 2 Type 2\", \"source\": \"pages/trust_center.md\"}, {\"text\": \"PCI DSS Level 1 Attestation of Compliance\", \"source\": \"pages/trust_center.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1604,
+            "output_tokens": 500,
+            "seconds": 7.39,
+            "temperature_applied": false,
+            "list_cost_usd": 0.022823999999999997
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c3_security_audit",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Pinwheel has earned SOC 2 Type II and ISO 27001 certifications. We are also PCI DSS Level 1 compliant.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "We insist on independent and impartial assessments as a means to prove our security credentials.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "ISO 27001:2022 Certificate (2026)",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "SOC 2 Type 2",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "PCI DSS Level 1 Attestation of Compliance",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 5,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c3_security_audit",
+          "verdict": "partial",
+          "reason": "The quotes identify SOC 2 Type II, ISO 27001:2022, and a PCI DSS Level 1 Attestation of Compliance, with a 2026 ISO certificate. They do not provide a SOC 2 or PCI assessment period, nor explain how a buyer accesses or requests the reports.",
+          "follow_up": "Please provide each report's audit period or report date and the Trust Center access method (including any NDA or login requirement).",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c3_security_audit\",\"verdict\":\"partial\",\"reason\":\"The quotes identify SOC 2 Type II, ISO 27001:2022, and a PCI DSS Level 1 Attestation of Compliance, with a 2026 ISO certificate. They do not provide a SOC 2 or PCI assessment period, nor explain how a buyer accesses or requests the reports.\",\"follow_up\":\"Please provide each report's audit period or report date and the Trust Center access method (including any NDA or login requirement).\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15119,
+            "output_tokens": 115,
+            "seconds": 5.76,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 4,
+      "rule_id": "c4_data_handling",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+      "passages": [
+        {
+          "id": "pages/terms_and_policies.md#52",
+          "source": "pages/terms_and_policies.md",
+          "text": "#### How Long We Keep Your Information\n\nWe keep personal information for as long as needed for the purposes described in this Privacy Policy, unless a longer period is required by law. In particular:\n\n- Login data: We keep your username, password, and similar login data only for as long as needed to provide the Services you requested, including recurring access where you have authorized it. We delete login data when it is no longer needed for that purpose or when you revoke your authorization.\n\n- Sign-in credentials we create: We delete our copy of any sign-in credential we create on your behalf promptly after your request is complete, as described in Section B above.\n\n- Account data: We keep data from your Accounts for as long as needed to provide the Services and for the other purposes described above, such as fraud prevention, support, and legal compliance."
+        },
+        {
+          "id": "pages/terms_and_policies.md#55",
+          "source": "pages/terms_and_policies.md",
+          "text": "#### Security\n\nWe take information security seriously. For information, please visit our Information Security page.\n\n#### International Visitors\n\nOur Services are hosted in the United States and intended for visitors located within the United States.  If you choose to use our Services from the European Union or other regions of the world with laws governing data collection and use that may differ from U.S. law, then please note that you are transferring your personal information outside of those regions to the United States for storage and processing.  Also, we may transfer your data from the U.S. to other countries or regions in connection with storage and processing of data, fulfilling your requests, and operating our Services.  By providing any information, including personal information, on or to our Services, you consent to such transfer, storage, and processing."
+        },
+        {
+          "id": "pages/terms_and_policies.md#104",
+          "source": "pages/terms_and_policies.md",
+          "text": "#### Security\n\nWe take information security seriously. For information, please visit our Information Security page.\n\n#### International Visitors\n\nOur Services are hosted in the United States and intended for visitors located within the United States.  If you choose to use our Services from the European Union or other regions of the world with laws governing data collection and use that may differ from U.S. law, then please note that you are transferring your personal information outside of those regions to the United States for storage and processing.  Also, we may transfer your data from the U.S. to other countries or regions in connection with storage and processing of data, fulfilling your requests, and operating our Services.  By providing any information, including personal information, on or to our Services, you consent to such transfer, storage, and processing."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/terms_and_policies.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c4_data_handling",
+          "published": true,
+          "answer": "Services are hosted in the United States, but the vendor says it may move data from the U.S. to other countries, so there is no published promise that data stays only in the U.S. Data is kept as long as needed for the stated purposes unless the law requires longer. Login data is deleted when no longer needed or when you revoke authorization, and any sign-in credentials the vendor creates are deleted soon after your request is done. Account data is kept as long as needed for the Services, fraud prevention, support and legal compliance. No fixed retention periods are given. The pages do not describe how to export data or how to ask for deletion.",
+          "quotes": [
+            {
+              "text": "Our Services are hosted in the United States and intended for visitors located within the United States.",
+              "source": "pages/terms_and_policies.md"
+            },
+            {
+              "text": "Also, we may transfer your data from the U.S. to other countries or regions in connection with storage and processing of data, fulfilling your requests, and operating our Services.",
+              "source": "pages/terms_and_policies.md"
+            },
+            {
+              "text": "We keep personal information for as long as needed for the purposes described in this Privacy Policy, unless a longer period is required by law.",
+              "source": "pages/terms_and_policies.md"
+            },
+            {
+              "text": "We delete login data when it is no longer needed for that purpose or when you revoke your authorization.",
+              "source": "pages/terms_and_policies.md"
+            },
+            {
+              "text": "We delete our copy of any sign-in credential we create on your behalf promptly after your request is complete, as described in Section B above.",
+              "source": "pages/terms_and_policies.md"
+            },
+            {
+              "text": "Account data: We keep data from your Accounts for as long as needed to provide the Services and for the other purposes described above, such as fraud prevention, support, and legal compliance.",
+              "source": "pages/terms_and_policies.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c4_data_handling\", \"published\": true, \"answer\": \"Services are hosted in the United States, but the vendor says it may move data from the U.S. to other countries, so there is no published promise that data stays only in the U.S. Data is kept as long as needed for the stated purposes unless the law requires longer. Login data is deleted when no longer needed or when you revoke authorization, and any sign-in credentials the vendor creates are deleted soon after your request is done. Account data is kept as long as needed for the Services, fraud prevention, support and legal compliance. No fixed retention periods are given. The pages do not describe how to export data or how to ask for deletion.\", \"quotes\": [{\"text\": \"Our Services are hosted in the United States and intended for visitors located within the United States.\", \"source\": \"pages/terms_and_policies.md\"}, {\"text\": \"Also, we may transfer your data from the U.S. to other countries or regions in connection with storage and processing of data, fulfilling your requests, and operating our Services.\", \"source\": \"pages/terms_and_policies.md\"}, {\"text\": \"We keep personal information for as long as needed for the purposes described in this Privacy Policy, unless a longer period is required by law.\", \"source\": \"pages/terms_and_policies.md\"}, {\"text\": \"We delete login data when it is no longer needed for that purpose or when you revoke your authorization.\", \"source\": \"pages/terms_and_policies.md\"}, {\"text\": \"We delete our copy of any sign-in credential we create on your behalf promptly after your request is complete, as described in Section B above.\", \"source\": \"pages/terms_and_policies.md\"}, {\"text\": \"Account data: We keep data from your Accounts for as long as needed to provide the Services and for the other purposes described above, such as fraud prevention, support, and legal compliance.\", \"source\": \"pages/terms_and_policies.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1878,
+            "output_tokens": 612,
+            "seconds": 7.82,
+            "temperature_applied": false,
+            "list_cost_usd": 0.027256000000000002
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c4_data_handling",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Our Services are hosted in the United States and intended for visitors located within the United States.",
+            "source": "pages/terms_and_policies.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Also, we may transfer your data from the U.S. to other countries or regions in connection with storage and processing of data, fulfilling your requests, and operating our Services.",
+            "source": "pages/terms_and_policies.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "We keep personal information for as long as needed for the purposes described in this Privacy Policy, unless a longer period is required by law.",
+            "source": "pages/terms_and_policies.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "We delete login data when it is no longer needed for that purpose or when you revoke your authorization.",
+            "source": "pages/terms_and_policies.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "We delete our copy of any sign-in credential we create on your behalf promptly after your request is complete, as described in Section B above.",
+            "source": "pages/terms_and_policies.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Account data: We keep data from your Accounts for as long as needed to provide the Services and for the other purposes described above, such as fraud prevention, support, and legal compliance.",
+            "source": "pages/terms_and_policies.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 6,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c4_data_handling",
+          "verdict": "partial",
+          "reason": "The vendor states services are hosted in the United States, but explicitly may transfer data to other countries, so U.S.-only storage is not supported. Quotes document limited deletion and purpose-based retention, but do not document customer data export or post-contract data handling.",
+          "follow_up": "Can you provide documentation for customer data export, deletion upon request and after contract termination, and whether U.S.-only storage can be contractually guaranteed?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c4_data_handling\",\"verdict\":\"partial\",\"reason\":\"The vendor states services are hosted in the United States, but explicitly may transfer data to other countries, so U.S.-only storage is not supported. Quotes document limited deletion and purpose-based retention, but do not document customer data export or post-contract data handling.\",\"follow_up\":\"Can you provide documentation for customer data export, deletion upon request and after contract termination, and whether U.S.-only storage can be contractually guaranteed?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15268,
+            "output_tokens": 112,
+            "seconds": 5.87,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 5,
+      "rule_id": "c5_encryption",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+      "passages": [
+        {
+          "id": "pages/security.md#1",
+          "source": "pages/security.md",
+          "text": "##### Encryption safeguards your data\n\nWhen you use Pinwheel to connect a payroll account to an app, we help keep your data safe and private with bank-level encryption protocols like the Advanced Encryption Standard (AES 256) and Transport Layer Security (TLS)."
+        },
+        {
+          "id": "pages/trust_controls.md#5",
+          "source": "pages/trust_controls.md",
+          "text": "### Product security\n\nControl\n\nStatus\n\nData encryption utilized\n\nThe company's datastores housing sensitive customer data are encrypted at rest.\n\nControl self-assessments conducted\n\nThe company performs control self-assessments at least annually to gain assurance that controls are in place and operating effectively. Corrective actions are taken based on relevant findings. If the company has committed to an SLA for a finding, the corrective action is completed within that SLA.\n\nPenetration testing performed\n\nThe company's penetration testing is performed at least annually. A remediation plan is developed and changes are implemented to remediate vulnerabilities in accordance with SLAs.\n\nData transmission encrypted\n\nThe company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.\n\nVulnerability and system monitoring procedures established\n\nThe company's formal policies outline the requirements for the following functions related to IT / Engineering:\n\nvulnerability management;\n\nsystem monitoring."
+        },
+        {
+          "id": "pages/trust_controls.md#1",
+          "source": "pages/trust_controls.md",
+          "text": "## Controls\n\nUpdated 1 minute ago\n\n### Infrastructure security\n\nControl\n\nStatus\n\nProduction database access restricted\n\nThe company restricts privileged access to databases to authorized users with a business need.\n\nFirewall access restricted\n\nThe company restricts privileged access to the firewall to authorized users with a business need.\n\nProduction OS access restricted\n\nThe company restricts privileged access to the operating system to authorized users with a business need.\n\nAccess revoked upon termination\n\nThe company completes termination checklists to ensure that access is revoked for terminated employees within SLAs.\n\nUnique network system authentication enforced\n\nThe company requires authentication to the \"production network\" to use unique usernames and passwords or authorized Secure Socket Shell (SSH) keys.\n\nRemote access MFA enforced\n\nThe company's production systems can only be remotely accessed by authorized employees possessing a valid multi-factor authentication (MFA) method.\n\nRemote access encrypted enforced\n\nThe company's production systems can only be remotely accessed by authorized employees via an approved encrypted connection.\n\nInfrastructure performance monitored"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/security.md",
+          "pages/trust_controls.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c5_encryption",
+          "published": true,
+          "answer": "Data is encrypted in transit with TLS and at rest with AES-256; datastores holding sensitive customer data are encrypted at rest. The pages do not say who manages the encryption keys.",
+          "quotes": [
+            {
+              "text": "we help keep your data safe and private with bank-level encryption protocols like the Advanced Encryption Standard (AES 256) and Transport Layer Security (TLS).",
+              "source": "pages/security.md"
+            },
+            {
+              "text": "The company's datastores housing sensitive customer data are encrypted at rest.",
+              "source": "pages/trust_controls.md"
+            },
+            {
+              "text": "The company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.",
+              "source": "pages/trust_controls.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c5_encryption\", \"published\": true, \"answer\": \"Data is encrypted in transit with TLS and at rest with AES-256; datastores holding sensitive customer data are encrypted at rest. The pages do not say who manages the encryption keys.\", \"quotes\": [{\"text\": \"we help keep your data safe and private with bank-level encryption protocols like the Advanced Encryption Standard (AES 256) and Transport Layer Security (TLS).\", \"source\": \"pages/security.md\"}, {\"text\": \"The company's datastores housing sensitive customer data are encrypted at rest.\", \"source\": \"pages/trust_controls.md\"}, {\"text\": \"The company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.\", \"source\": \"pages/trust_controls.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1908,
+            "output_tokens": 313,
+            "seconds": 5.28,
+            "temperature_applied": false,
+            "list_cost_usd": 0.021516
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c5_encryption",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "we help keep your data safe and private with bank-level encryption protocols like the Advanced Encryption Standard (AES 256) and Transport Layer Security (TLS).",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The company's datastores housing sensitive customer data are encrypted at rest.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c5_encryption",
+          "verdict": "partial",
+          "reason": "Quotes support TLS encryption in transit and AES-256/encrypted datastores at rest. They do not identify who manages encryption keys or whether customers can manage their own.",
+          "follow_up": "Who manages the encryption keys, and is customer-managed key support available?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c5_encryption\",\"verdict\":\"partial\",\"reason\":\"Quotes support TLS encryption in transit and AES-256/encrypted datastores at rest. They do not identify who manages encryption keys or whether customers can manage their own.\",\"follow_up\":\"Who manages the encryption keys, and is customer-managed key support available?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14940,
+            "output_tokens": 186,
+            "seconds": 7.25,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 6,
+      "rule_id": "c6_access_and_logging",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How do our users sign in, how is access controlled, and is activity logged?",
+      "passages": [
+        {
+          "id": "pages/trust_controls.md#1",
+          "source": "pages/trust_controls.md",
+          "text": "## Controls\n\nUpdated 1 minute ago\n\n### Infrastructure security\n\nControl\n\nStatus\n\nProduction database access restricted\n\nThe company restricts privileged access to databases to authorized users with a business need.\n\nFirewall access restricted\n\nThe company restricts privileged access to the firewall to authorized users with a business need.\n\nProduction OS access restricted\n\nThe company restricts privileged access to the operating system to authorized users with a business need.\n\nAccess revoked upon termination\n\nThe company completes termination checklists to ensure that access is revoked for terminated employees within SLAs.\n\nUnique network system authentication enforced\n\nThe company requires authentication to the \"production network\" to use unique usernames and passwords or authorized Secure Socket Shell (SSH) keys.\n\nRemote access MFA enforced\n\nThe company's production systems can only be remotely accessed by authorized employees possessing a valid multi-factor authentication (MFA) method.\n\nRemote access encrypted enforced\n\nThe company's production systems can only be remotely accessed by authorized employees via an approved encrypted connection.\n\nInfrastructure performance monitored"
+        },
+        {
+          "id": "pages/terms_and_policies.md#13",
+          "source": "pages/terms_and_policies.md",
+          "text": "- You authorize Pinwheel to use your Account credentials as your agent in order to (a) access and use the information in your Account, (b) operate the Services and enable communication between the App and your Account, including specifying or changing the account into which your paychecks and other payments will be deposited, and (c) interact with the sign-in, security, and authentication features of your Account as needed to do (a) and (b), all in accordance with your instructions and consent.\n\n- You authorize Pinwheel, as your agent, to add a sign-in credential (such as a passkey) to your Account where an Account Provider requires one to complete your request, to use that credential only to access your Account for your request, and to remove that credential from your Account. Pinwheel will attempt to remove any sign-in credential it adds once your request is complete."
+        },
+        {
+          "id": "pages/terms_and_policies.md#8",
+          "source": "pages/terms_and_policies.md",
+          "text": "#### How Pinwheel Accesses Your Account\n\nPinwheel uses software to do, on your behalf, only what you could do yourself by logging into your Account. We do not access information or take actions in your Account that you could not access or take manually with your own credentials.\n\nSome Account Providers require a sign-in credential, such as a passkey, in order to complete a request. Where that is the case, Pinwheel may add a sign-in credential to your Account and use it only to access your Account and complete the request you made. We will attempt to remove any sign-in credential we add once your request is complete, and we delete our copy of it promptly after that, as described in our Privacy Policy."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/terms_and_policies.md",
+          "pages/trust_controls.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c6_access_and_logging",
+          "published": true,
+          "answer": "The pages only partly answer this. They describe how the vendor controls its own staff's access to production systems: access is limited to authorized users with a business need, logins use unique credentials or authorized SSH keys, remote access requires MFA and an encrypted connection, and access is removed when employees leave. The pages do not say how your users sign in to the product (for example SSO or MFA options), whether there are customer-side roles or permissions, or whether user or admin activity is logged. Ask the vendor directly about those points.",
+          "quotes": [
+            {
+              "text": "The company restricts privileged access to databases to authorized users with a business need.",
+              "source": "pages/trust_controls.md"
+            },
+            {
+              "text": "The company restricts privileged access to the operating system to authorized users with a business need.",
+              "source": "pages/trust_controls.md"
+            },
+            {
+              "text": "The company requires authentication to the \"production network\" to use unique usernames and passwords or authorized Secure Socket Shell (SSH) keys.",
+              "source": "pages/trust_controls.md"
+            },
+            {
+              "text": "The company's production systems can only be remotely accessed by authorized employees possessing a valid multi-factor authentication (MFA) method.",
+              "source": "pages/trust_controls.md"
+            },
+            {
+              "text": "The company's production systems can only be remotely accessed by authorized employees via an approved encrypted connection.",
+              "source": "pages/trust_controls.md"
+            },
+            {
+              "text": "The company completes termination checklists to ensure that access is revoked for terminated employees within SLAs.",
+              "source": "pages/trust_controls.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c6_access_and_logging\", \"published\": true, \"answer\": \"The pages only partly answer this. They describe how the vendor controls its own staff's access to production systems: access is limited to authorized users with a business need, logins use unique credentials or authorized SSH keys, remote access requires MFA and an encrypted connection, and access is removed when employees leave. The pages do not say how your users sign in to the product (for example SSO or MFA options), whether there are customer-side roles or permissions, or whether user or admin activity is logged. Ask the vendor directly about those points.\", \"quotes\": [{\"text\": \"The company restricts privileged access to databases to authorized users with a business need.\", \"source\": \"pages/trust_controls.md\"}, {\"text\": \"The company restricts privileged access to the operating system to authorized users with a business need.\", \"source\": \"pages/trust_controls.md\"}, {\"text\": \"The company requires authentication to the \\\"production network\\\" to use unique usernames and passwords or authorized Secure Socket Shell (SSH) keys.\", \"source\": \"pages/trust_controls.md\"}, {\"text\": \"The company's production systems can only be remotely accessed by authorized employees possessing a valid multi-factor authentication (MFA) method.\", \"source\": \"pages/trust_controls.md\"}, {\"text\": \"The company's production systems can only be remotely accessed by authorized employees via an approved encrypted connection.\", \"source\": \"pages/trust_controls.md\"}, {\"text\": \"The company completes termination checklists to ensure that access is revoked for terminated employees within SLAs.\", \"source\": \"pages/trust_controls.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1971,
+            "output_tokens": 661,
+            "seconds": 9.1,
+            "temperature_applied": false,
+            "list_cost_usd": 0.02898
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c6_access_and_logging",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "The company restricts privileged access to databases to authorized users with a business need.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The company restricts privileged access to the operating system to authorized users with a business need.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The company requires authentication to the \"production network\" to use unique usernames and passwords or authorized Secure Socket Shell (SSH) keys.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The company's production systems can only be remotely accessed by authorized employees possessing a valid multi-factor authentication (MFA) method.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The company's production systems can only be remotely accessed by authorized employees via an approved encrypted connection.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The company completes termination checklists to ensure that access is revoked for terminated employees within SLAs.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 6,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c6_access_and_logging",
+          "verdict": "unverified",
+          "reason": "The quotes address the vendor's internal production-system access, including MFA for employee remote access. They do not substantiate customer SSO or plan availability, customer MFA, role-based permissions, or audit logs of customer/user activity.",
+          "follow_up": "Do you support SAML or OIDC SSO, which plans include it, is MFA available for customer users, and can you provide documentation for role-based permissions and user/admin audit logs?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c6_access_and_logging\",\"verdict\":\"unverified\",\"reason\":\"The quotes address the vendor's internal production-system access, including MFA for employee remote access. They do not substantiate customer SSO or plan availability, customer MFA, role-based permissions, or audit logs of customer/user activity.\",\"follow_up\":\"Do you support SAML or OIDC SSO, which plans include it, is MFA available for customer users, and can you provide documentation for role-based permissions and user/admin audit logs?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15122,
+            "output_tokens": 114,
+            "seconds": 8.04,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "unverified",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 7,
+      "rule_id": "c7_subprocessors",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+      "passages": [
+        {
+          "id": "pages/terms_and_policies.md#175",
+          "source": "pages/terms_and_policies.md",
+          "text": "4.2 Subprocessors. Pinwheel's current subprocessors are listed at https://trust.pinwheelapi.com/subprocessors (the \"Subprocessor List\"). Pinwheel may add or replace subprocessors at any time by updating the Subprocessor List. Updating the Subprocessor List is adequate notice to Customer of the change, notwithstanding Section 12.4. Customer may subscribe to updates to the Subprocessor List through the link on that page. Pinwheel has no obligation to provide any other notice of these changes.\n\n5. Consumer Rights.\n\n5.1 Pinwheel shall provide commercially reasonable assistance to Customer for the fulfillment of Customer’s obligations to respond to Consumer rights requests under Privacy Laws regarding Customer Personal Information.\n\n5.2 Where applicable, Pinwheel shall enable Customer to comply with any Consumer request made under Privacy Laws. Alternatively, Customer shall inform Pinwheel of any Consumer request made under Privacy Laws that they must comply with and Customer shall provide Pinwheel with the information necessary for Pinwheel to comply with the request.\n\n6. Sale of Data."
+        },
+        {
+          "id": "pages/terms_and_policies.md#66",
+          "source": "pages/terms_and_policies.md",
+          "text": "Pinwheel may also report information about your linked Account to Pinwheel CRA Co., a consumer reporting agency. In turn, Pinwheel CRA Co. may use that information to enable third parties, like your App Provider, to evaluate your eligibility for credit, insurance, employment or other purposes authorized under the Fair Credit Reporting Act, 15 U.S.C. 1681a et seq.You may contact us to opt out of our sharing of information about your Accounts to Pinwheel CRA Co. We do things this way to ensure that a consumer reporting agency is involved, which ensures that you can exercise the rights that you have when your data is shared for certain purposes, like to evaluate your eligibility for credit, insurance, employment.  If you think we reported erroneous information to Pinwheel CRA Co., contact us. We will promptly investigate the matter. We will then tell you if we agree or disagree with you. If we agree, we will contact Pinwheel CRA Co. and will request that they correct the information they have on file for you. If we disagree with you after our investigation, we will tell you in writing or by telephone and instruct you how to submit a statement of your position to Pinwheel CRA Co. Your statement will become a part of your record with Pinwheel CRA Co."
+        },
+        {
+          "id": "pages/trust_controls.md#5",
+          "source": "pages/trust_controls.md",
+          "text": "### Product security\n\nControl\n\nStatus\n\nData encryption utilized\n\nThe company's datastores housing sensitive customer data are encrypted at rest.\n\nControl self-assessments conducted\n\nThe company performs control self-assessments at least annually to gain assurance that controls are in place and operating effectively. Corrective actions are taken based on relevant findings. If the company has committed to an SLA for a finding, the corrective action is completed within that SLA.\n\nPenetration testing performed\n\nThe company's penetration testing is performed at least annually. A remediation plan is developed and changes are implemented to remediate vulnerabilities in accordance with SLAs.\n\nData transmission encrypted\n\nThe company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.\n\nVulnerability and system monitoring procedures established\n\nThe company's formal policies outline the requirements for the following functions related to IT / Engineering:\n\nvulnerability management;\n\nsystem monitoring."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/terms_and_policies.md",
+          "pages/trust_controls.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c7_subprocessors",
+          "published": true,
+          "answer": "Pinwheel lists its current subprocessors on a public Subprocessor List at trust.pinwheelapi.com/subprocessors. It can add or replace subprocessors at any time by updating that list. The update itself counts as notice to you. You can subscribe to updates through a link on that page. Pinwheel has no obligation to send any other notice. The passages do not name the individual subprocessors.",
+          "quotes": [
+            {
+              "text": "Pinwheel's current subprocessors are listed at https://trust.pinwheelapi.com/subprocessors (the \"Subprocessor List\").",
+              "source": "pages/terms_and_policies.md"
+            },
+            {
+              "text": "Pinwheel may add or replace subprocessors at any time by updating the Subprocessor List. Updating the Subprocessor List is adequate notice to Customer of the change, notwithstanding Section 12.4.",
+              "source": "pages/terms_and_policies.md"
+            },
+            {
+              "text": "Customer may subscribe to updates to the Subprocessor List through the link on that page. Pinwheel has no obligation to provide any other notice of these changes.",
+              "source": "pages/terms_and_policies.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c7_subprocessors\", \"published\": true, \"answer\": \"Pinwheel lists its current subprocessors on a public Subprocessor List at trust.pinwheelapi.com/subprocessors. It can add or replace subprocessors at any time by updating that list. The update itself counts as notice to you. You can subscribe to updates through a link on that page. Pinwheel has no obligation to send any other notice. The passages do not name the individual subprocessors.\", \"quotes\": [{\"text\": \"Pinwheel's current subprocessors are listed at https://trust.pinwheelapi.com/subprocessors (the \\\"Subprocessor List\\\").\", \"source\": \"pages/terms_and_policies.md\"}, {\"text\": \"Pinwheel may add or replace subprocessors at any time by updating the Subprocessor List. Updating the Subprocessor List is adequate notice to Customer of the change, notwithstanding Section 12.4.\", \"source\": \"pages/terms_and_policies.md\"}, {\"text\": \"Customer may subscribe to updates to the Subprocessor List through the link on that page. Pinwheel has no obligation to provide any other notice of these changes.\", \"source\": \"pages/terms_and_policies.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2300,
+            "output_tokens": 407,
+            "seconds": 5.74,
+            "temperature_applied": false,
+            "list_cost_usd": 0.026532
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c7_subprocessors",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Pinwheel's current subprocessors are listed at https://trust.pinwheelapi.com/subprocessors (the \"Subprocessor List\").",
+            "source": "pages/terms_and_policies.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Pinwheel may add or replace subprocessors at any time by updating the Subprocessor List. Updating the Subprocessor List is adequate notice to Customer of the change, notwithstanding Section 12.4.",
+            "source": "pages/terms_and_policies.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Customer may subscribe to updates to the Subprocessor List through the link on that page. Pinwheel has no obligation to provide any other notice of these changes.",
+            "source": "pages/terms_and_policies.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c7_subprocessors",
+          "verdict": "partial",
+          "reason": "The quoted terms identify a public Subprocessor List and explain that updates to it constitute notice, with an optional subscription mechanism. However, the quotes do not show that the list names each subprocessor, its purpose, or its location.",
+          "follow_up": "Please provide the public Subprocessor List showing each subprocessor's purpose and location.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c7_subprocessors\",\"verdict\":\"partial\",\"reason\":\"The quoted terms identify a public Subprocessor List and explain that updates to it constitute notice, with an optional subscription mechanism. However, the quotes do not show that the list names each subprocessor, its purpose, or its location.\",\"follow_up\":\"Please provide the public Subprocessor List showing each subprocessor's purpose and location.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15004,
+            "output_tokens": 90,
+            "seconds": 4.82,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 8,
+      "rule_id": "c8_incident_notification",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+      "passages": [
+        {
+          "id": "pages/status.md#1",
+          "source": "pages/status.md",
+          "text": "### Related\n\nNo incidents or maintenance related to this downtime.\n\n## Past Incidents\n\n### Nov 13, 2026\n\nNo incidents reported today.\n\n### Nov 12, 2026\n\nNo incidents reported.\n\n### Nov 11, 2026\n\nNo incidents reported.\n\n### Nov 10, 2026\n\nNo incidents reported."
+        },
+        {
+          "id": "pages/terms_and_policies.md#66",
+          "source": "pages/terms_and_policies.md",
+          "text": "Pinwheel may also report information about your linked Account to Pinwheel CRA Co., a consumer reporting agency. In turn, Pinwheel CRA Co. may use that information to enable third parties, like your App Provider, to evaluate your eligibility for credit, insurance, employment or other purposes authorized under the Fair Credit Reporting Act, 15 U.S.C. 1681a et seq.You may contact us to opt out of our sharing of information about your Accounts to Pinwheel CRA Co. We do things this way to ensure that a consumer reporting agency is involved, which ensures that you can exercise the rights that you have when your data is shared for certain purposes, like to evaluate your eligibility for credit, insurance, employment.  If you think we reported erroneous information to Pinwheel CRA Co., contact us. We will promptly investigate the matter. We will then tell you if we agree or disagree with you. If we agree, we will contact Pinwheel CRA Co. and will request that they correct the information they have on file for you. If we disagree with you after our investigation, we will tell you in writing or by telephone and instruct you how to submit a statement of your position to Pinwheel CRA Co. Your statement will become a part of your record with Pinwheel CRA Co."
+        },
+        {
+          "id": "pages/security.md#0",
+          "source": "pages/security.md",
+          "text": "# Security &amp; Compliance | Pinwheel\n\nLog in\n\nLet's talk\n\n# Safeguarding your information is at the core of what we do\n\nInside Pinwheel's commitment to security  ➔\n\n# We take information security seriously\n\nPayroll information is both personal and powerful — that’s why Pinwheel’s information security program is designed to meet or exceed industry standards with many different controls to keep your personal information safe.\n\nAccess our Trust Center for security documentation  ➔"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c8_incident_notification",
+          "published": false,
+          "answer": "The provided pages do not describe how or how quickly customers are notified if their data is involved in a security incident.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c8_incident_notification\", \"published\": false, \"answer\": \"The provided pages do not describe how or how quickly customers are notified if their data is involved in a security incident.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1846,
+            "output_tokens": 69,
+            "seconds": 4.16,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016139999999999998
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c8_incident_notification",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c8_incident_notification",
+          "verdict": "fail",
+          "reason": "The seller states that the provided pages do not describe customer notification for data-involved security incidents, and provides no supporting quotes for an incident process, notification commitment, or security contact.",
+          "follow_up": "Provide the incident response policy, contractual/DPA notification commitment and timeframe, and a security reporting contact.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c8_incident_notification\",\"verdict\":\"fail\",\"reason\":\"The seller states that the provided pages do not describe customer notification for data-involved security incidents, and provides no supporting quotes for an incident process, notification commitment, or security contact.\",\"follow_up\":\"Provide the incident response policy, contractual/DPA notification commitment and timeframe, and a security reporting contact.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14809,
+            "output_tokens": 85,
+            "seconds": 8.83,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 9,
+      "rule_id": "c9_ai_and_customer_data",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+      "passages": [
+        {
+          "id": "pages/terms_and_policies.md#17",
+          "source": "pages/terms_and_policies.md",
+          "text": "#### Termination and Modifications\n\nWe may update or change this Agreement. If we do, we’ll post the new policy on our website and update the effective date at the top of the page.\n\nWe can turn off your access to the Services at any time, without notice and in our discretion. Pinwheel will have no liability for any change to the Services or any suspension or termination of access.\n\nYou may terminate your Pinwheel account and this Agreement at any time by contacting customer service at hello@pinwheelapi.com. Except for your right to use the Services, the following sections of the Agreement will survive any termination: Arbitration, Indemnity, Disclaimers & Limitations, and Miscellaneous."
+        },
+        {
+          "id": "pages/terms_and_policies.md#70",
+          "source": "pages/terms_and_policies.md",
+          "text": "#### Termination and Modifications\n\nWe may update or change this Agreement. If we do, we’ll post the new policy on our website and update the effective date at the top of the page.\n\nWe can turn off your access to the Services at any time, without notice and in our discretion. Pinwheel will have no liability for any change to the Services or any suspension or termination of access.\n\nYou may terminate your Pinwheel account and this Agreement at any time by contacting customer service at hello@pinwheelapi.com. Except for your right to use the Services, the following sections of the Agreement will survive any termination: Arbitration, Indemnity, Disclaimers & Limitations, and Miscellaneous."
+        },
+        {
+          "id": "pages/terms_and_policies.md#99",
+          "source": "pages/terms_and_policies.md",
+          "text": "- For compliance purposes: enforcing our Terms of Service or other legal rights, or as may be required by applicable laws and regulations or requested by any judicial process or governmental agency.\n\n#### How We Share the Information We Collect\n\nWe do not share or otherwise disclose personal information we collect from you except as described below or otherwise disclosed to you at the time of the collection.\n\n- Furnishing: We may provide the personal information you make available to us through our Services to Pinwheel CRA Co, which then shares it with the App Provider who is requesting your personal information. For example, if your lender uses our Services for income verification purposes, we will provide the personal information you make available to us through our Services to Pinwheel CRA Co., who, in turn, provides it to your lender with your authorization."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/terms_and_policies.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c9_ai_and_customer_data",
+          "published": false,
+          "answer": "The provided pages do not say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c9_ai_and_customer_data\", \"published\": false, \"answer\": \"The provided pages do not say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1863,
+            "output_tokens": 83,
+            "seconds": 3.31,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016556
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c9_ai_and_customer_data",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c9_ai_and_customer_data",
+          "verdict": "fail",
+          "reason": "The vendor states that this information is not published and provides no evidence on AI training use, AI providers, or feature-disable controls.",
+          "follow_up": "Please provide documentation stating whether customer data is used to train vendor or third-party AI models, identify all AI providers that process it, and describe controls to disable or limit AI features.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c9_ai_and_customer_data\",\"verdict\":\"fail\",\"reason\":\"The vendor states that this information is not published and provides no evidence on AI training use, AI providers, or feature-disable controls.\",\"follow_up\":\"Please provide documentation stating whether customer data is used to train vendor or third-party AI models, identify all AI providers that process it, and describe controls to disable or limit AI features.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14821,
+            "output_tokens": 92,
+            "seconds": 5.35,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 10,
+      "rule_id": "c10_backup_and_recovery",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+      "passages": [
+        {
+          "id": "pages/trust_controls.md#6",
+          "source": "pages/trust_controls.md",
+          "text": "### Internal security procedures\n\nControl\n\nStatus\n\nContinuity and Disaster Recovery plans established\n\nThe company has Business Continuity and Disaster Recovery Plans in place that outline communication plans in order to maintain information security continuity in the event of the unavailability of key personnel.\n\nContinuity and Disaster Recovery plans tested\n\nThe company has a documented Business Continuity/Disaster Recovery (BC/DR) plan and tests it at least annually.\n\nCybersecurity insurance maintained\n\nThe company maintains cybersecurity insurance to mitigate the financial impact of business disruptions.\n\nConfiguration management system established\n\nThe company has a configuration management procedure in place to ensure that system configurations are deployed consistently throughout the environment.\n\nChange management procedures enforced\n\nThe company requires changes to software and infrastructure components of the service to be authorized, formally documented, tested, reviewed, and approved prior to being implemented in the production environment.\n\nProduction deployment access restricted\n\nThe company restricts access to migrate changes to production to authorized personnel.\n\nDevelopment lifecycle established"
+        },
+        {
+          "id": "pages/trust_center.md#3",
+          "source": "pages/trust_center.md",
+          "text": "### Organizational security\n\nAsset disposal procedures utilized\n\nPortable media encrypted\n\nAnti-malware technology utilized\n\nView 10 more Organizational security controls\n\n### Product security\n\nData encryption utilized\n\nControl self-assessments conducted\n\nPenetration testing performed\n\nView 2 more Product security controls\n\n### Internal security procedures\n\nContinuity and Disaster Recovery plans established\n\nContinuity and Disaster Recovery plans tested\n\nCybersecurity insurance maintained\n\nView 31 more Internal security procedures controls"
+        },
+        {
+          "id": "pages/trust_center.md#2",
+          "source": "pages/trust_center.md",
+          "text": "### Security Testing\n\n2026 Pen Test - Remediation Report\n\n### Certificates of Insurance\n\nGeneral and Umbrella Liability\n\nTech E&O / Cyber Liability\n\n### Other resources\n\n2025 Disaster Recovery Test Results\n\n## Controls\n\nUpdated 21 minutes ago\n\nView all\n\n### Infrastructure security\n\nProduction database access restricted\n\nFirewall access restricted\n\nProduction OS access restricted\n\nView 8 more Infrastructure security controls"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/trust_center.md",
+          "pages/trust_controls.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c10_backup_and_recovery",
+          "published": true,
+          "answer": "The vendor says it has Business Continuity and Disaster Recovery plans, tests them at least once a year, and lists a 2025 Disaster Recovery Test Results document. The pages do not say how data is backed up, and they give no recovery targets such as RTO or RPO.",
+          "quotes": [
+            {
+              "text": "The company has Business Continuity and Disaster Recovery Plans in place that outline communication plans in order to maintain information security continuity in the event of the unavailability of key personnel.",
+              "source": "pages/trust_controls.md"
+            },
+            {
+              "text": "The company has a documented Business Continuity/Disaster Recovery (BC/DR) plan and tests it at least annually.",
+              "source": "pages/trust_controls.md"
+            },
+            {
+              "text": "2025 Disaster Recovery Test Results",
+              "source": "pages/trust_center.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c10_backup_and_recovery\", \"published\": true, \"answer\": \"The vendor says it has Business Continuity and Disaster Recovery plans, tests them at least once a year, and lists a 2025 Disaster Recovery Test Results document. The pages do not say how data is backed up, and they give no recovery targets such as RTO or RPO.\", \"quotes\": [{\"text\": \"The company has Business Continuity and Disaster Recovery Plans in place that outline communication plans in order to maintain information security continuity in the event of the unavailability of key personnel.\", \"source\": \"pages/trust_controls.md\"}, {\"text\": \"The company has a documented Business Continuity/Disaster Recovery (BC/DR) plan and tests it at least annually.\", \"source\": \"pages/trust_controls.md\"}, {\"text\": \"2025 Disaster Recovery Test Results\", \"source\": \"pages/trust_center.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1844,
+            "output_tokens": 444,
+            "seconds": 6.12,
+            "temperature_applied": false,
+            "list_cost_usd": 0.023624
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c10_backup_and_recovery",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "The company has Business Continuity and Disaster Recovery Plans in place that outline communication plans in order to maintain information security continuity in the event of the unavailability of key personnel.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The company has a documented Business Continuity/Disaster Recovery (BC/DR) plan and tests it at least annually.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "2025 Disaster Recovery Test Results",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c10_backup_and_recovery",
+          "verdict": "partial",
+          "reason": "Quotes support a documented BC/DR plan tested at least annually, with 2025 test results listed. They do not provide backup frequency or location, nor committed RTO/RPO targets.",
+          "follow_up": "Please provide backup frequency and storage locations, the latest DR test evidence, and committed RTO and RPO targets.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c10_backup_and_recovery\",\"verdict\":\"partial\",\"reason\":\"Quotes support a documented BC/DR plan tested at least annually, with 2025 test results listed. They do not provide backup frequency or location, nor committed RTO/RPO targets.\",\"follow_up\":\"Please provide backup frequency and storage locations, the latest DR test evidence, and committed RTO and RPO targets.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14946,
+            "output_tokens": 91,
+            "seconds": 6.33,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 11,
+      "rule_id": "f1_pci_dss",
+      "must_have": true,
+      "knockout": true,
+      "tier": "knockout",
+      "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+      "passages": [
+        {
+          "id": "pages/trust_center.md#1",
+          "source": "pages/trust_center.md",
+          "text": "## Compliance\n\nSOC 2\n\nISO 27001:2022\n\nPCI DSS 4.0.1\n\n## Resources\n\nView all\n\n### Compliance Reports\n\nISO 27001:2022 Certificate (2026)\n\nSOC 2 Type 2\n\nPCI DSS Level 1 Attestation of Compliance\n\n### Security Policies and Information\n\nPrivacy Policy\n\nOpens in new tab\n\nPinwheel Security Policies\n\nPCI DSS 4.0.1 Policy"
+        },
+        {
+          "id": "pages/security.md#2",
+          "source": "pages/security.md",
+          "text": "##### 24/7 monitoring protects your information\n\nOur systems are monitored 24/7 to respond to and resolve any potential issues, so you can be confident your private information is secure.\n\n##### Industry-leading certifications demonstrate our commitment to security\n\nWe insist on independent and impartial assessments as a means to prove our security credentials. Pinwheel has earned SOC 2 Type II and ISO 27001 certifications. We are also PCI DSS Level 1 compliant."
+        },
+        {
+          "id": "pages/trust_center.md#0",
+          "source": "pages/trust_center.md",
+          "text": "# Trust Center - Pinwheel\n\nSkip to navigationSkip to main content\n\n# Pinwheel\n\nPayroll information is both personal and powerful — that’s why Pinwheel’s information security program is designed to meet or exceed industry standards with many different controls to keep your personal information safe. From our Trust Center you can request SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security related documentation.\n\nsecurity@pinwheelapi.com\n\nPrivacy PolicyOpens in new tab"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/security.md",
+          "pages/trust_center.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "f1_pci_dss",
+          "published": true,
+          "answer": "Yes. Pinwheel says it is PCI DSS Level 1 compliant and lists PCI DSS 4.0.1. A PCI DSS Level 1 Attestation of Compliance is listed under Compliance Reports, and you can request it from the Trust Center. The pages do not say which specific services are in scope.",
+          "quotes": [
+            {
+              "text": "We are also PCI DSS Level 1 compliant.",
+              "source": "pages/security.md"
+            },
+            {
+              "text": "PCI DSS 4.0.1",
+              "source": "pages/trust_center.md"
+            },
+            {
+              "text": "PCI DSS Level 1 Attestation of Compliance",
+              "source": "pages/trust_center.md"
+            },
+            {
+              "text": "From our Trust Center you can request SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security related documentation.",
+              "source": "pages/trust_center.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"f1_pci_dss\", \"published\": true, \"answer\": \"Yes. Pinwheel says it is PCI DSS Level 1 compliant and lists PCI DSS 4.0.1. A PCI DSS Level 1 Attestation of Compliance is listed under Compliance Reports, and you can request it from the Trust Center. The pages do not say which specific services are in scope.\", \"quotes\": [{\"text\": \"We are also PCI DSS Level 1 compliant.\", \"source\": \"pages/security.md\"}, {\"text\": \"PCI DSS 4.0.1\", \"source\": \"pages/trust_center.md\"}, {\"text\": \"PCI DSS Level 1 Attestation of Compliance\", \"source\": \"pages/trust_center.md\"}, {\"text\": \"From our Trust Center you can request SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security related documentation.\", \"source\": \"pages/trust_center.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1665,
+            "output_tokens": 384,
+            "seconds": 5.2,
+            "temperature_applied": false,
+            "list_cost_usd": 0.020992
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "f1_pci_dss",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "We are also PCI DSS Level 1 compliant.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "PCI DSS 4.0.1",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "PCI DSS Level 1 Attestation of Compliance",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "From our Trust Center you can request SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security related documentation.",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 4,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "f1_pci_dss",
+          "verdict": "partial",
+          "reason": "The quotes support PCI DSS Level 1 compliance, identify PCI DSS 4.0.1, and state that Level 1 compliance reports can be requested through the Trust Center. They do not identify the specific services in PCI DSS scope or provide a validation date.",
+          "follow_up": "Which specific services are covered by the PCI DSS Level 1 AOC, and what is its validation date?",
+          "gated": true
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"f1_pci_dss\",\"verdict\":\"partial\",\"reason\":\"The quotes support PCI DSS Level 1 compliance, identify PCI DSS 4.0.1, and state that Level 1 compliance reports can be requested through the Trust Center. They do not identify the specific services in PCI DSS scope or provide a validation date.\",\"follow_up\":\"Which specific services are covered by the PCI DSS Level 1 AOC, and what is its validation date?\",\"gated\":true}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14981,
+            "output_tokens": 106,
+            "seconds": 5.58,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": true
+    },
+    {
+      "round": 12,
+      "rule_id": "f2_soc_1_type_ii",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you have a SOC 1 Type II report, and what period does it cover?",
+      "passages": [
+        {
+          "id": "pages/trust_center.md#1",
+          "source": "pages/trust_center.md",
+          "text": "## Compliance\n\nSOC 2\n\nISO 27001:2022\n\nPCI DSS 4.0.1\n\n## Resources\n\nView all\n\n### Compliance Reports\n\nISO 27001:2022 Certificate (2026)\n\nSOC 2 Type 2\n\nPCI DSS Level 1 Attestation of Compliance\n\n### Security Policies and Information\n\nPrivacy Policy\n\nOpens in new tab\n\nPinwheel Security Policies\n\nPCI DSS 4.0.1 Policy"
+        },
+        {
+          "id": "pages/security.md#2",
+          "source": "pages/security.md",
+          "text": "##### 24/7 monitoring protects your information\n\nOur systems are monitored 24/7 to respond to and resolve any potential issues, so you can be confident your private information is secure.\n\n##### Industry-leading certifications demonstrate our commitment to security\n\nWe insist on independent and impartial assessments as a means to prove our security credentials. Pinwheel has earned SOC 2 Type II and ISO 27001 certifications. We are also PCI DSS Level 1 compliant."
+        },
+        {
+          "id": "pages/trust_center.md#0",
+          "source": "pages/trust_center.md",
+          "text": "# Trust Center - Pinwheel\n\nSkip to navigationSkip to main content\n\n# Pinwheel\n\nPayroll information is both personal and powerful — that’s why Pinwheel’s information security program is designed to meet or exceed industry standards with many different controls to keep your personal information safe. From our Trust Center you can request SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security related documentation.\n\nsecurity@pinwheelapi.com\n\nPrivacy PolicyOpens in new tab"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/security.md",
+          "pages/trust_center.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "f2_soc_1_type_ii",
+          "published": false,
+          "answer": "The pages don't mention a SOC 1 Type II report or its coverage period. They only list SOC 2 Type II, ISO 27001, and PCI DSS Level 1. The buyer could ask security@pinwheelapi.com or request documents through the Trust Center.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"f2_soc_1_type_ii\", \"published\": false, \"answer\": \"The pages don't mention a SOC 1 Type II report or its coverage period. They only list SOC 2 Type II, ISO 27001, and PCI DSS Level 1. The buyer could ask security@pinwheelapi.com or request documents through the Trust Center.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1654,
+            "output_tokens": 162,
+            "seconds": 4.85,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016464
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "f2_soc_1_type_ii",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "f2_soc_1_type_ii",
+          "verdict": "unverified",
+          "reason": "The seller provides no quote naming a SOC 1 Type II report or its coverage period. The stated contact paths are unsupported by quoted evidence.",
+          "follow_up": "Please provide a SOC 1 Type II report, its covered audit period, and the access method.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"f2_soc_1_type_ii\",\"verdict\":\"unverified\",\"reason\":\"The seller provides no quote naming a SOC 1 Type II report or its coverage period. The stated contact paths are unsupported by quoted evidence.\",\"follow_up\":\"Please provide a SOC 1 Type II report, its covered audit period, and the access method.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14802,
+            "output_tokens": 81,
+            "seconds": 4.62,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "unverified",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 13,
+      "rule_id": "c12_pricing_clarity",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "How is the product priced at our deal size, and do security features cost extra?",
+      "passages": [
+        {
+          "id": "pages/trust_center.md#3",
+          "source": "pages/trust_center.md",
+          "text": "### Organizational security\n\nAsset disposal procedures utilized\n\nPortable media encrypted\n\nAnti-malware technology utilized\n\nView 10 more Organizational security controls\n\n### Product security\n\nData encryption utilized\n\nControl self-assessments conducted\n\nPenetration testing performed\n\nView 2 more Product security controls\n\n### Internal security procedures\n\nContinuity and Disaster Recovery plans established\n\nContinuity and Disaster Recovery plans tested\n\nCybersecurity insurance maintained\n\nView 31 more Internal security procedures controls"
+        },
+        {
+          "id": "pages/trust_controls.md#6",
+          "source": "pages/trust_controls.md",
+          "text": "### Internal security procedures\n\nControl\n\nStatus\n\nContinuity and Disaster Recovery plans established\n\nThe company has Business Continuity and Disaster Recovery Plans in place that outline communication plans in order to maintain information security continuity in the event of the unavailability of key personnel.\n\nContinuity and Disaster Recovery plans tested\n\nThe company has a documented Business Continuity/Disaster Recovery (BC/DR) plan and tests it at least annually.\n\nCybersecurity insurance maintained\n\nThe company maintains cybersecurity insurance to mitigate the financial impact of business disruptions.\n\nConfiguration management system established\n\nThe company has a configuration management procedure in place to ensure that system configurations are deployed consistently throughout the environment.\n\nChange management procedures enforced\n\nThe company requires changes to software and infrastructure components of the service to be authorized, formally documented, tested, reviewed, and approved prior to being implemented in the production environment.\n\nProduction deployment access restricted\n\nThe company restricts access to migrate changes to production to authorized personnel.\n\nDevelopment lifecycle established"
+        },
+        {
+          "id": "pages/trust_controls.md#5",
+          "source": "pages/trust_controls.md",
+          "text": "### Product security\n\nControl\n\nStatus\n\nData encryption utilized\n\nThe company's datastores housing sensitive customer data are encrypted at rest.\n\nControl self-assessments conducted\n\nThe company performs control self-assessments at least annually to gain assurance that controls are in place and operating effectively. Corrective actions are taken based on relevant findings. If the company has committed to an SLA for a finding, the corrective action is completed within that SLA.\n\nPenetration testing performed\n\nThe company's penetration testing is performed at least annually. A remediation plan is developed and changes are implemented to remediate vulnerabilities in accordance with SLAs.\n\nData transmission encrypted\n\nThe company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.\n\nVulnerability and system monitoring procedures established\n\nThe company's formal policies outline the requirements for the following functions related to IT / Engineering:\n\nvulnerability management;\n\nsystem monitoring."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/trust_center.md",
+          "pages/trust_controls.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c12_pricing_clarity",
+          "published": false,
+          "answer": "The provided pages do not publish pricing, deal-size tiers, or whether security features cost extra. They list security controls only.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c12_pricing_clarity\", \"published\": false, \"answer\": \"The provided pages do not publish pricing, deal-size tiers, or whether security features cost extra. They list security controls only.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1997,
+            "output_tokens": 77,
+            "seconds": 3.43,
+            "temperature_applied": false,
+            "list_cost_usd": 0.017508
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c12_pricing_clarity",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c12_pricing_clarity",
+          "verdict": "fail",
+          "reason": "The seller states that pricing, deal-size tiers, and security-feature costs are not published, with no supporting public quotes provided.",
+          "follow_up": "Please provide the pricing model, currency, billing terms, applicable plan for our deal size, and whether SSO, audit logs, or a BAA require a higher plan.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c12_pricing_clarity\",\"verdict\":\"fail\",\"reason\":\"The seller states that pricing, deal-size tiers, and security-feature costs are not published, with no supporting public quotes provided.\",\"follow_up\":\"Please provide the pricing model, currency, billing terms, applicable plan for our deal size, and whether SSO, audit logs, or a BAA require a higher plan.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14810,
+            "output_tokens": 90,
+            "seconds": 5.34,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 14,
+      "rule_id": "c13_uptime",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "passages": [
+        {
+          "id": "pages/trust_controls.md#5",
+          "source": "pages/trust_controls.md",
+          "text": "### Product security\n\nControl\n\nStatus\n\nData encryption utilized\n\nThe company's datastores housing sensitive customer data are encrypted at rest.\n\nControl self-assessments conducted\n\nThe company performs control self-assessments at least annually to gain assurance that controls are in place and operating effectively. Corrective actions are taken based on relevant findings. If the company has committed to an SLA for a finding, the corrective action is completed within that SLA.\n\nPenetration testing performed\n\nThe company's penetration testing is performed at least annually. A remediation plan is developed and changes are implemented to remediate vulnerabilities in accordance with SLAs.\n\nData transmission encrypted\n\nThe company uses secure data transmission protocols to encrypt confidential and sensitive data when transmitted over public networks.\n\nVulnerability and system monitoring procedures established\n\nThe company's formal policies outline the requirements for the following functions related to IT / Engineering:\n\nvulnerability management;\n\nsystem monitoring."
+        },
+        {
+          "id": "pages/status.md#0",
+          "source": "pages/status.md",
+          "text": "# Pinwheel Status\n\nSubscribe to UpdatesSubscribe\n\n## All Systems Operational\n\nUptime over the past 60 days. View historical uptime.\n\nAPI\n\nOperational\n\n60 days ago\n\n100 % uptime\n\nToday\n\nOperational\n\nDegraded Performance\n\nPartial Outage\n\nMajor Outage\n\nMaintenance\n\nMajor outage\n\nPartial outage\n\nNo downtime recorded on this day.\n\nNo data exists for this day.\n\nhad a major outage.\n\nhad a partial outage."
+        },
+        {
+          "id": "pages/industries_banks.md#2",
+          "source": "pages/industries_banks.md",
+          "text": "## Launch new features and services quickly with Pinwheel Link\n\nPinwheel Link is our platform interface which enables end users to search for their employers and payroll providers.\n\nMany interfaces, one Pinwheel, fully customizable.\n\nNo -code\n\nEmbed\n\nAPI\n\n3X industry average coverage\n\n99.9% uptime\n\nFirst CRA in the industry"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/industries_banks.md",
+          "pages/status.md",
+          "pages/trust_controls.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c13_uptime",
+          "published": true,
+          "answer": "The vendor's pages cite 99.9% uptime, and the status page shows 100% API uptime over the past 60 days. The pages do not say this uptime figure is backed by a contractual SLA. The SLAs they mention only cover remediating findings and vulnerabilities.",
+          "quotes": [
+            {
+              "text": "99.9% uptime",
+              "source": "pages/industries_banks.md"
+            },
+            {
+              "text": "100 % uptime",
+              "source": "pages/status.md"
+            },
+            {
+              "text": "A remediation plan is developed and changes are implemented to remediate vulnerabilities in accordance with SLAs.",
+              "source": "pages/trust_controls.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c13_uptime\", \"published\": true, \"answer\": \"The vendor's pages cite 99.9% uptime, and the status page shows 100% API uptime over the past 60 days. The pages do not say this uptime figure is backed by a contractual SLA. The SLAs they mention only cover remediating findings and vulnerabilities.\", \"quotes\": [{\"text\": \"99.9% uptime\", \"source\": \"pages/industries_banks.md\"}, {\"text\": \"100 % uptime\", \"source\": \"pages/status.md\"}, {\"text\": \"A remediation plan is developed and changes are implemented to remediate vulnerabilities in accordance with SLAs.\", \"source\": \"pages/trust_controls.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1741,
+            "output_tokens": 326,
+            "seconds": 5.78,
+            "temperature_applied": false,
+            "list_cost_usd": 0.02044
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c13_uptime",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "99.9% uptime",
+            "source": "pages/industries_banks.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "100 % uptime",
+            "source": "pages/status.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "A remediation plan is developed and changes are implemented to remediate vulnerabilities in accordance with SLAs.",
+            "source": "pages/trust_controls.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c13_uptime",
+          "verdict": "partial",
+          "reason": "The seller quotes a 99.9% uptime figure, but does not identify covered plans or services and provides no explicit contractual SLA commitment. The cited SLA concerns vulnerability remediation, not availability.",
+          "follow_up": "Which plans or services are covered by the 99.9% uptime commitment, and can you provide the contractual availability SLA?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c13_uptime\",\"verdict\":\"partial\",\"reason\":\"The seller quotes a 99.9% uptime figure, but does not identify covered plans or services and provides no explicit contractual SLA commitment. The cited SLA concerns vulnerability remediation, not availability.\",\"follow_up\":\"Which plans or services are covered by the 99.9% uptime commitment, and can you provide the contractual availability SLA?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14857,
+            "output_tokens": 92,
+            "seconds": 5.18,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 15,
+      "rule_id": "f3_due_diligence_support",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "How do you support our third-party risk review and audits by our examiners?",
+      "passages": [
+        {
+          "id": "pages/trust_controls.md#7",
+          "source": "pages/trust_controls.md",
+          "text": "The company has a formal systems development life cycle (SDLC) methodology in place that governs the development, acquisition, implementation, changes (including emergency changes), and maintenance of information systems and related technology requirements.\n\nSOC 2 - System Description\n\nComplete a description of your system for Section III of the audit report\n\nWhistleblower policy established\n\nThe company has established a formalized whistleblower policy, and an anonymous communication channel is in place for users to report potential issues or fraud concerns.\n\nBoard oversight briefings conducted\n\nThe company's board of directors or a relevant subcommittee is briefed by senior management at least annually on the state of the company's cybersecurity and privacy risk. The board provides feedback and direction to management as needed.\n\n1 to 10 of 34 results"
+        },
+        {
+          "id": "pages/trust_controls.md#2",
+          "source": "pages/trust_controls.md",
+          "text": "An infrastructure monitoring tool is utilized to monitor systems, infrastructure, and performance and generates alerts when specific predefined thresholds are met.\n\nNetwork segmentation implemented\n\nThe company's network is segmented to prevent unauthorized access to customer data.\n\nNetwork firewalls reviewed\n\nThe company reviews its firewall rulesets at least annually. Required changes are tracked to completion.\n\n1 to 10 of 11 results"
+        },
+        {
+          "id": "pages/trust_center.md#0",
+          "source": "pages/trust_center.md",
+          "text": "# Trust Center - Pinwheel\n\nSkip to navigationSkip to main content\n\n# Pinwheel\n\nPayroll information is both personal and powerful — that’s why Pinwheel’s information security program is designed to meet or exceed industry standards with many different controls to keep your personal information safe. From our Trust Center you can request SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security related documentation.\n\nsecurity@pinwheelapi.com\n\nPrivacy PolicyOpens in new tab"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/customers.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/industries_banks.md",
+          "pages/industries_lenders.md",
+          "pages/security.md",
+          "pages/status.md",
+          "pages/terms_and_policies.md",
+          "pages/trust_center.md",
+          "pages/trust_controls.md",
+          "pages/trust_subprocessors.md"
+        ],
+        "surfaced_pages": [
+          "pages/trust_center.md",
+          "pages/trust_controls.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "f3_due_diligence_support",
+          "published": true,
+          "answer": "Through its Trust Center, Pinwheel lets you request its SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security documentation for your third-party risk review. Security questions can go to security@pinwheelapi.com. The pages do not say whether your examiners may audit Pinwheel directly or whether Pinwheel will cooperate with regulatory examinations.",
+          "quotes": [
+            {
+              "text": "From our Trust Center you can request SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security related documentation.",
+              "source": "pages/trust_center.md"
+            },
+            {
+              "text": "security@pinwheelapi.com",
+              "source": "pages/trust_center.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"f3_due_diligence_support\", \"published\": true, \"answer\": \"Through its Trust Center, Pinwheel lets you request its SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security documentation for your third-party risk review. Security questions can go to security@pinwheelapi.com. The pages do not say whether your examiners may audit Pinwheel directly or whether Pinwheel will cooperate with regulatory examinations.\", \"quotes\": [{\"text\": \"From our Trust Center you can request SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security related documentation.\", \"source\": \"pages/trust_center.md\"}, {\"text\": \"security@pinwheelapi.com\", \"source\": \"pages/trust_center.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1723,
+            "output_tokens": 394,
+            "seconds": 6.75,
+            "temperature_applied": false,
+            "list_cost_usd": 0.021656
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "f3_due_diligence_support",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "From our Trust Center you can request SOC 2, ISO 27001 and PCI DSS Level 1 compliance reports and other security related documentation.",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "security@pinwheelapi.com",
+            "source": "pages/trust_center.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 2,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "f3_due_diligence_support",
+          "verdict": "partial",
+          "reason": "A Trust Center provides a route to request compliance reports and other security documentation. The quoted evidence does not show completed SIG/CAIQ questionnaires or support for customer audits and regulatory examinations.",
+          "follow_up": "Do you provide completed SIG or CAIQ questionnaires, and will you support customer audits and regulatory examinations?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"f3_due_diligence_support\",\"verdict\":\"partial\",\"reason\":\"A Trust Center provides a route to request compliance reports and other security documentation. The quoted evidence does not show completed SIG/CAIQ questionnaires or support for customer audits and regulatory examinations.\",\"follow_up\":\"Do you provide completed SIG or CAIQ questionnaires, and will you support customer audits and regulatory examinations?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14896,
+            "output_tokens": 88,
+            "seconds": 4.83,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    }
+  ],
+  "complete": true,
+  "gave_up_round": 11,
+  "decision": "rejected",
+  "quote_checks": {
+    "quotes": 39,
+    "verified": 39,
+    "unsupported_replies": [],
+    "partially_supported_replies": [],
+    "buyer_passes_overruled": []
+  },
+  "scores": {
+    "rule_coverage": {
+      "met": 0,
+      "total": 15,
+      "share": 0.0
+    },
+    "must_have_coverage": {
+      "met": 0,
+      "total": 12,
+      "share": 0.0
+    },
+    "nice_to_have_coverage": {
+      "met": 0,
+      "total": 3,
+      "share": 0.0
+    },
+    "knockout_coverage": {
+      "met": 0,
+      "total": 2,
+      "share": 0.0
+    },
+    "rules": [
+      {
+        "round": 1,
+        "rule_id": "c1_vertical_fit",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 2,
+        "rule_id": "c2_vertical_proof",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 3,
+        "rule_id": "c3_security_audit",
+        "must_have": true,
+        "knockout": true,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": true
+      },
+      {
+        "round": 4,
+        "rule_id": "c4_data_handling",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 5,
+        "rule_id": "c5_encryption",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 6,
+        "rule_id": "c6_access_and_logging",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "unverified",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 7,
+        "rule_id": "c7_subprocessors",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 8,
+        "rule_id": "c8_incident_notification",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 9,
+        "rule_id": "c9_ai_and_customer_data",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 10,
+        "rule_id": "c10_backup_and_recovery",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 11,
+        "rule_id": "f1_pci_dss",
+        "must_have": true,
+        "knockout": true,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": false
+      },
+      {
+        "round": 12,
+        "rule_id": "f2_soc_1_type_ii",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "unverified",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 13,
+        "rule_id": "c12_pricing_clarity",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 14,
+        "rule_id": "c13_uptime",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 15,
+        "rule_id": "f3_due_diligence_support",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      }
+    ],
+    "verdict_counts": {
+      "pass": 0,
+      "partial": 9,
+      "fail": 4,
+      "unverified": 2,
+      "no_verdict": 0
+    },
+    "gave_up_round": 11,
+    "gaps": [
+      "c1_vertical_fit",
+      "c2_vertical_proof",
+      "c3_security_audit",
+      "c4_data_handling",
+      "c5_encryption",
+      "c6_access_and_logging",
+      "c7_subprocessors",
+      "c8_incident_notification",
+      "c9_ai_and_customer_data",
+      "c10_backup_and_recovery",
+      "f2_soc_1_type_ii"
+    ],
+    "decision": "rejected",
+    "complete": true,
+    "review_items": 0,
+    "density": {
+      "defined": false,
+      "definition": null,
+      "value": null,
+      "low_specificity_sentences": []
+    }
+  },
+  "improvements": [
+    {
+      "id": "gate-c1_vertical_fit",
+      "rule_id": "c1_vertical_fit",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Marketing",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "vertical_named",
+          "name": "Serves the buyer's vertical"
+        },
+        {
+          "id": "use_cases",
+          "name": "Named use cases"
+        },
+        {
+          "id": "org_types",
+          "name": "Types and sizes of organization"
+        }
+      ],
+      "missing_parts": [
+        "use_cases",
+        "org_types"
+      ],
+      "steps": [
+        {
+          "id": "step-c1_vertical_fit-use_cases",
+          "part": "use_cases",
+          "part_name": "Named use cases",
+          "text": "Describe the specific use cases or workflows you support for that vertical.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c1_vertical_fit-org_types",
+          "part": "org_types",
+          "part_name": "Types and sizes of organization",
+          "text": "Name the types and sizes of organization you serve.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/terms_and_policies.md#20",
+            "pages/terms_and_policies.md#30",
+            "pages/terms_and_policies.md#50",
+            "pages/terms_and_policies.md#73",
+            "pages/terms_and_policies.md#83",
+            "pages/terms_and_policies.md#101",
+            "pages/terms_and_policies.md#107",
+            "pages/terms_and_policies.md#108",
+            "pages/terms_and_policies.md#110",
+            "pages/terms_and_policies.md#111",
+            "pages/terms_and_policies.md#140",
+            "pages/terms_and_policies.md#142",
+            "pages/terms_and_policies.md#150",
+            "pages/terms_and_policies.md#152",
+            "pages/terms_and_policies.md#156",
+            "pages/terms_and_policies.md#158",
+            "pages/terms_and_policies.md#162",
+            "pages/terms_and_policies.md#168",
+            "pages/terms_and_policies.md#173",
+            "pages/terms_and_policies.md#174",
+            "pages/trust_controls.md#1",
+            "pages/trust_controls.md#3",
+            "pages/trust_controls.md#4",
+            "pages/trust_controls.md#8"
+          ]
+        }
+      ],
+      "buyer_reason": "Quotes support lending use cases including credit decisioning, reaching new customer segments, and monitoring earnings to prevent loan delinquencies. They identify lenders but provide no evidence of the types and sizes of organizations served beyond that."
+    },
+    {
+      "id": "gate-c2_vertical_proof",
+      "rule_id": "c2_vertical_proof",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Marketing",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "named_customers",
+          "name": "Customers in the vertical"
+        },
+        {
+          "id": "outcome",
+          "name": "Case study outcome"
+        },
+        {
+          "id": "regulatory_handling",
+          "name": "How regulatory needs were met"
+        }
+      ],
+      "missing_parts": [
+        "named_customers",
+        "outcome",
+        "regulatory_handling"
+      ],
+      "steps": [],
+      "held_steps": [
+        {
+          "id": "step-c2_vertical_proof-named_customers",
+          "part": "named_customers",
+          "part_name": "Customers in the vertical",
+          "text": "Publish named or clearly described customers in your target vertical.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/home.md#0",
+            "pages/terms_and_policies.md#113"
+          ]
+        },
+        {
+          "id": "step-c2_vertical_proof-outcome",
+          "part": "outcome",
+          "part_name": "Case study outcome",
+          "text": "Publish at least one case study from that vertical with a concrete outcome.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/customers.md#6",
+            "pages/customers.md#7",
+            "pages/customers.md#8",
+            "pages/home.md#0",
+            "pages/home.md#4",
+            "pages/industries_banks.md#2",
+            "pages/industries_lenders.md#2",
+            "pages/status.md#0",
+            "pages/terms_and_policies.md#22",
+            "pages/terms_and_policies.md#24",
+            "pages/terms_and_policies.md#25",
+            "pages/terms_and_policies.md#26",
+            "pages/terms_and_policies.md#46",
+            "pages/terms_and_policies.md#75",
+            "pages/terms_and_policies.md#77",
+            "pages/terms_and_policies.md#78",
+            "pages/terms_and_policies.md#79",
+            "pages/terms_and_policies.md#97",
+            "pages/terms_and_policies.md#116",
+            "pages/terms_and_policies.md#130",
+            "pages/terms_and_policies.md#144",
+            "pages/terms_and_policies.md#164",
+            "pages/terms_and_policies.md#165",
+            "pages/terms_and_policies.md#168"
+          ]
+        },
+        {
+          "id": "step-c2_vertical_proof-regulatory_handling",
+          "part": "regulatory_handling",
+          "part_name": "How regulatory needs were met",
+          "text": "Describe how you met that customer's regulatory requirements.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/security.md#0",
+            "pages/terms_and_policies.md#47",
+            "pages/terms_and_policies.md#52",
+            "pages/terms_and_policies.md#99",
+            "pages/terms_and_policies.md#110",
+            "pages/terms_and_policies.md#111",
+            "pages/terms_and_policies.md#112",
+            "pages/terms_and_policies.md#131",
+            "pages/terms_and_policies.md#139",
+            "pages/terms_and_policies.md#157",
+            "pages/terms_and_policies.md#159",
+            "pages/terms_and_policies.md#172",
+            "pages/terms_and_policies.md#173",
+            "pages/terms_and_policies.md#178",
+            "pages/trust_center.md#0",
+            "pages/trust_center.md#1",
+            "pages/trust_controls.md#0",
+            "pages/trust_controls.md#7",
+            "pages/trust_subprocessors.md#0"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states that no customer organizations or specific results are published, and provides no supporting quotes. Required vertical case-study and regulatory-handling evidence is absent."
+    },
+    {
+      "id": "gate-c3_security_audit",
+      "rule_id": "c3_security_audit",
+      "must_have": true,
+      "knockout": true,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "named_audit",
+          "name": "Audit named with its type"
+        },
+        {
+          "id": "audit_period",
+          "name": "Audit period or report date"
+        },
+        {
+          "id": "report_access",
+          "name": "How to get the report"
+        }
+      ],
+      "missing_parts": [],
+      "steps": [
+        {
+          "id": "step-c3_security_audit-quotable",
+          "part": null,
+          "part_name": null,
+          "text": "Make this evidence quotable on a public page.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "The quotes identify SOC 2 Type II, ISO 27001:2022, and a PCI DSS Level 1 Attestation of Compliance, with a 2026 ISO certificate. They do not provide a SOC 2 or PCI assessment period, nor explain how a buyer accesses or requests the reports."
+    },
+    {
+      "id": "gate-c4_data_handling",
+      "rule_id": "c4_data_handling",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Legal",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions"
+        },
+        {
+          "id": "export",
+          "name": "Data export"
+        },
+        {
+          "id": "deletion_retention",
+          "name": "Deletion and retention"
+        }
+      ],
+      "missing_parts": [
+        "export"
+      ],
+      "steps": [
+        {
+          "id": "step-c4_data_handling-export",
+          "part": "export",
+          "part_name": "Data export",
+          "text": "Describe how customers export their data and in what formats.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "The vendor states services are hosted in the United States, but explicitly may transfer data to other countries, so U.S.-only storage is not supported. Quotes document limited deletion and purpose-based retention, but do not document customer data export or post-contract data handling."
+    },
+    {
+      "id": "gate-c5_encryption",
+      "rule_id": "c5_encryption",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "in_transit",
+          "name": "Encryption in transit"
+        },
+        {
+          "id": "at_rest",
+          "name": "Encryption at rest"
+        },
+        {
+          "id": "key_management",
+          "name": "Key management"
+        }
+      ],
+      "missing_parts": [
+        "key_management"
+      ],
+      "steps": [
+        {
+          "id": "step-c5_encryption-key_management",
+          "part": "key_management",
+          "part_name": "Key management",
+          "text": "Explain who manages encryption keys and whether customers can manage their own.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "Quotes support TLS encryption in transit and AES-256/encrypted datastores at rest. They do not identify who manages encryption keys or whether customers can manage their own."
+    },
+    {
+      "id": "gate-c6_access_and_logging",
+      "rule_id": "c6_access_and_logging",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Product",
+      "met": false,
+      "verdict": "unverified",
+      "parts": [
+        {
+          "id": "sso",
+          "name": "Single sign-on"
+        },
+        {
+          "id": "mfa",
+          "name": "Multi-factor authentication"
+        },
+        {
+          "id": "roles_and_logs",
+          "name": "Roles and audit logs"
+        }
+      ],
+      "missing_parts": [
+        "sso",
+        "roles_and_logs"
+      ],
+      "steps": [
+        {
+          "id": "step-c6_access_and_logging-sso",
+          "part": "sso",
+          "part_name": "Single sign-on",
+          "text": "State whether single sign-on is supported, with which standards, and on which plans.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c6_access_and_logging-roles_and_logs",
+          "part": "roles_and_logs",
+          "part_name": "Roles and audit logs",
+          "text": "Describe user roles and the activity logs customers can see or export.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/terms_and_policies.md#172"
+          ]
+        }
+      ],
+      "buyer_reason": "The quotes address the vendor's internal production-system access, including MFA for employee remote access. They do not substantiate customer SSO or plan availability, customer MFA, role-based permissions, or audit logs of customer/user activity."
+    },
+    {
+      "id": "gate-c7_subprocessors",
+      "rule_id": "c7_subprocessors",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Legal",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "list",
+          "name": "Subprocessor list"
+        },
+        {
+          "id": "change_notice",
+          "name": "Notice of changes"
+        }
+      ],
+      "missing_parts": [],
+      "steps": [
+        {
+          "id": "step-c7_subprocessors-quotable",
+          "part": null,
+          "part_name": null,
+          "text": "Make this evidence quotable on a public page.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Legal"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "The quoted terms identify a public Subprocessor List and explain that updates to it constitute notice, with an optional subscription mechanism. However, the quotes do not show that the list names each subprocessor, its purpose, or its location."
+    },
+    {
+      "id": "gate-c8_incident_notification",
+      "rule_id": "c8_incident_notification",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "process",
+          "name": "Incident response process"
+        },
+        {
+          "id": "notification",
+          "name": "Customer notification commitment"
+        },
+        {
+          "id": "contact",
+          "name": "Security contact"
+        }
+      ],
+      "missing_parts": [
+        "process",
+        "notification",
+        "contact"
+      ],
+      "steps": [
+        {
+          "id": "step-c8_incident_notification-process",
+          "part": "process",
+          "part_name": "Incident response process",
+          "text": "Describe your incident response process at a high level.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c8_incident_notification-notification",
+          "part": "notification",
+          "part_name": "Customer notification commitment",
+          "text": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/home.md#0",
+            "pages/terms_and_policies.md#7",
+            "pages/terms_and_policies.md#22",
+            "pages/terms_and_policies.md#24",
+            "pages/terms_and_policies.md#25",
+            "pages/terms_and_policies.md#26",
+            "pages/terms_and_policies.md#30",
+            "pages/terms_and_policies.md#31",
+            "pages/terms_and_policies.md#37",
+            "pages/terms_and_policies.md#41",
+            "pages/terms_and_policies.md#42",
+            "pages/terms_and_policies.md#47",
+            "pages/terms_and_policies.md#55",
+            "pages/terms_and_policies.md#57",
+            "pages/terms_and_policies.md#75",
+            "pages/terms_and_policies.md#77",
+            "pages/terms_and_policies.md#78",
+            "pages/terms_and_policies.md#79",
+            "pages/terms_and_policies.md#83",
+            "pages/terms_and_policies.md#84",
+            "pages/terms_and_policies.md#92",
+            "pages/terms_and_policies.md#93",
+            "pages/terms_and_policies.md#98",
+            "pages/terms_and_policies.md#104",
+            "pages/terms_and_policies.md#106",
+            "pages/terms_and_policies.md#111",
+            "pages/terms_and_policies.md#112",
+            "pages/terms_and_policies.md#114",
+            "pages/terms_and_policies.md#116",
+            "pages/terms_and_policies.md#117",
+            "pages/terms_and_policies.md#127",
+            "pages/terms_and_policies.md#152",
+            "pages/terms_and_policies.md#160",
+            "pages/terms_and_policies.md#162",
+            "pages/terms_and_policies.md#164",
+            "pages/terms_and_policies.md#165",
+            "pages/terms_and_policies.md#168",
+            "pages/terms_and_policies.md#170",
+            "pages/terms_and_policies.md#173",
+            "pages/trust_center.md#4",
+            "pages/trust_controls.md#1",
+            "pages/trust_controls.md#5",
+            "pages/trust_subprocessors.md#1"
+          ]
+        },
+        {
+          "id": "step-c8_incident_notification-contact",
+          "part": "contact",
+          "part_name": "Security contact",
+          "text": "Publish a security contact for reporting issues.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/terms_and_policies.md#0",
+            "pages/terms_and_policies.md#113",
+            "pages/terms_and_policies.md#114",
+            "pages/terms_and_policies.md#116",
+            "pages/trust_center.md#0",
+            "pages/trust_controls.md#0",
+            "pages/trust_subprocessors.md#0"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that the provided pages do not describe customer notification for data-involved security incidents, and provides no supporting quotes for an incident process, notification commitment, or security contact."
+    },
+    {
+      "id": "gate-c9_ai_and_customer_data",
+      "rule_id": "c9_ai_and_customer_data",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Product and Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "training_use",
+          "name": "Training use"
+        },
+        {
+          "id": "ai_providers",
+          "name": "AI providers"
+        },
+        {
+          "id": "ai_controls",
+          "name": "AI controls"
+        }
+      ],
+      "missing_parts": [
+        "training_use",
+        "ai_providers",
+        "ai_controls"
+      ],
+      "steps": [
+        {
+          "id": "step-c9_ai_and_customer_data-training_use",
+          "part": "training_use",
+          "part_name": "Training use",
+          "text": "State plainly whether customer data is used to train AI models.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal"
+        },
+        {
+          "id": "step-c9_ai_and_customer_data-ai_providers",
+          "part": "ai_providers",
+          "part_name": "AI providers",
+          "text": "Name the AI providers that process customer data, or add them to the subprocessor list.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c9_ai_and_customer_data-ai_controls",
+          "part": "ai_controls",
+          "part_name": "AI controls",
+          "text": "Explain how customers can turn off or limit AI features.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/terms_and_policies.md#2",
+            "pages/terms_and_policies.md#22",
+            "pages/terms_and_policies.md#27",
+            "pages/terms_and_policies.md#50",
+            "pages/terms_and_policies.md#53",
+            "pages/terms_and_policies.md#59",
+            "pages/terms_and_policies.md#60",
+            "pages/terms_and_policies.md#61",
+            "pages/terms_and_policies.md#66",
+            "pages/terms_and_policies.md#75",
+            "pages/terms_and_policies.md#80",
+            "pages/terms_and_policies.md#87",
+            "pages/terms_and_policies.md#101",
+            "pages/terms_and_policies.md#103",
+            "pages/terms_and_policies.md#129",
+            "pages/terms_and_policies.md#179"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states that this information is not published and provides no evidence on AI training use, AI providers, or feature-disable controls."
+    },
+    {
+      "id": "gate-c10_backup_and_recovery",
+      "rule_id": "c10_backup_and_recovery",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "backups",
+          "name": "Backups"
+        },
+        {
+          "id": "dr_plan",
+          "name": "Tested recovery plan"
+        },
+        {
+          "id": "targets",
+          "name": "Recovery targets"
+        }
+      ],
+      "missing_parts": [
+        "backups",
+        "targets"
+      ],
+      "steps": [
+        {
+          "id": "step-c10_backup_and_recovery-backups",
+          "part": "backups",
+          "part_name": "Backups",
+          "text": "Describe how often customer data is backed up and where backups are kept.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        },
+        {
+          "id": "step-c10_backup_and_recovery-targets",
+          "part": "targets",
+          "part_name": "Recovery targets",
+          "text": "Publish recovery time and recovery point targets.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "Quotes support a documented BC/DR plan tested at least annually, with 2025 test results listed. They do not provide backup frequency or location, nor committed RTO/RPO targets."
+    },
+    {
+      "id": "gate-f1_pci_dss",
+      "rule_id": "f1_pci_dss",
+      "must_have": true,
+      "knockout": true,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "pci_scope",
+          "name": "Services and provider level"
+        },
+        {
+          "id": "aoc",
+          "name": "Attestation of Compliance"
+        },
+        {
+          "id": "pci_date",
+          "name": "Validation date"
+        }
+      ],
+      "missing_parts": [
+        "pci_date"
+      ],
+      "steps": [],
+      "held_steps": [
+        {
+          "id": "step-f1_pci_dss-pci_date",
+          "part": "pci_date",
+          "part_name": "Validation date",
+          "text": "State the date of your most recent PCI DSS validation.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/customers.md#1",
+            "pages/customers.md#2",
+            "pages/customers.md#3",
+            "pages/customers.md#4",
+            "pages/customers.md#5",
+            "pages/customers.md#6",
+            "pages/status.md#1",
+            "pages/status.md#2",
+            "pages/status.md#3",
+            "pages/terms_and_policies.md#1",
+            "pages/terms_and_policies.md#29",
+            "pages/terms_and_policies.md#32",
+            "pages/terms_and_policies.md#82",
+            "pages/terms_and_policies.md#117",
+            "pages/terms_and_policies.md#118",
+            "pages/terms_and_policies.md#125",
+            "pages/terms_and_policies.md#126",
+            "pages/terms_and_policies.md#150",
+            "pages/terms_and_policies.md#164",
+            "pages/terms_and_policies.md#170",
+            "pages/terms_and_policies.md#177",
+            "pages/trust_center.md#2",
+            "pages/trust_controls.md#1"
+          ]
+        }
+      ],
+      "buyer_reason": "The quotes support PCI DSS Level 1 compliance, identify PCI DSS 4.0.1, and state that Level 1 compliance reports can be requested through the Trust Center. They do not identify the specific services in PCI DSS scope or provide a validation date."
+    },
+    {
+      "id": "gate-f2_soc_1_type_ii",
+      "rule_id": "f2_soc_1_type_ii",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "unverified",
+      "parts": [
+        {
+          "id": "soc1_named",
+          "name": "SOC 1 report and period"
+        },
+        {
+          "id": "soc1_access",
+          "name": "How to get the report"
+        }
+      ],
+      "missing_parts": [
+        "soc1_named",
+        "soc1_access"
+      ],
+      "steps": [
+        {
+          "id": "step-f2_soc_1_type_ii-soc1_named",
+          "part": "soc1_named",
+          "part_name": "SOC 1 report and period",
+          "text": "Name your SOC 1 Type II report and the period it covers.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-f2_soc_1_type_ii-soc1_access",
+          "part": "soc1_access",
+          "part_name": "How to get the report",
+          "text": "Explain how customers get the report.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/docs.md#0",
+            "pages/industries_banks.md#3",
+            "pages/industries_lenders.md#3",
+            "pages/security.md#0",
+            "pages/terms_and_policies.md#5",
+            "pages/terms_and_policies.md#8",
+            "pages/terms_and_policies.md#13",
+            "pages/terms_and_policies.md#16",
+            "pages/terms_and_policies.md#25",
+            "pages/terms_and_policies.md#35",
+            "pages/terms_and_policies.md#40",
+            "pages/terms_and_policies.md#41",
+            "pages/terms_and_policies.md#47",
+            "pages/terms_and_policies.md#52",
+            "pages/terms_and_policies.md#53",
+            "pages/terms_and_policies.md#61",
+            "pages/terms_and_policies.md#62",
+            "pages/terms_and_policies.md#66",
+            "pages/terms_and_policies.md#78",
+            "pages/terms_and_policies.md#87",
+            "pages/terms_and_policies.md#88",
+            "pages/terms_and_policies.md#98",
+            "pages/terms_and_policies.md#108",
+            "pages/terms_and_policies.md#110",
+            "pages/terms_and_policies.md#116",
+            "pages/terms_and_policies.md#133",
+            "pages/terms_and_policies.md#140",
+            "pages/terms_and_policies.md#160",
+            "pages/terms_and_policies.md#168",
+            "pages/terms_and_policies.md#175",
+            "pages/trust_center.md#2",
+            "pages/trust_controls.md#0",
+            "pages/trust_controls.md#7",
+            "pages/trust_subprocessors.md#0"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller provides no quote naming a SOC 1 Type II report or its coverage period. The stated contact paths are unsupported by quoted evidence."
+    }
+  ],
+  "totals": {
+    "calls": 30,
+    "input_tokens": 251956,
+    "output_tokens": 6592,
+    "model_seconds": 175.49,
+    "wall_seconds": 177.06
+  }
+}
