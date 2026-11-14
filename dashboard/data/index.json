@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-13T23:54:57+00:00",
+ "generated": "2026-11-14T00:02:52+00:00",
  "rules": [
   {
    "id": "security_cert",
@@ -528,7 +528,7 @@
     }
    }
   ],
-  "config/rulebooks/regulated_v0.4_draft.yaml": [
+  "config/rulebooks/regulated_v0.4.yaml": [
    {
     "id": "c1_vertical_fit",
     "code": "C1",
@@ -932,7 +932,7 @@
    }
   ]
  },
- "methods_rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
+ "methods_rulebook": "config/rulebooks/regulated_v0.4.yaml",
  "vendors": [
   {
    "folder": "akoya",
@@ -940,7 +940,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   },
   {
    "folder": "argyle",
@@ -948,7 +948,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   },
   {
    "folder": "atomic",
@@ -956,7 +956,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   },
   {
    "folder": "method",
@@ -964,7 +964,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   },
   {
    "folder": "mx",
@@ -972,7 +972,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   },
   {
    "folder": "pinwheel",
@@ -980,7 +980,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   },
   {
    "folder": "quiltt",
@@ -988,7 +988,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   },
   {
    "folder": "rutter",
@@ -996,7 +996,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   },
   {
    "folder": "teller",
@@ -1004,7 +1004,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   },
   {
    "folder": "truv",
@@ -1012,7 +1012,7 @@
    "role": "test",
    "synthetic": false,
    "vertical": "fintech",
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml"
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml"
   }
  ],
  "runs": [
@@ -1024,7 +1024,7 @@
    "timestamp": "2026-11-13T23:51:37+00:00",
    "decision": "rejected",
    "gave_up_round": 11,
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml",
    "rules": {
     "c1_vertical_fit": {
      "verdict": "fail",
@@ -1126,7 +1126,7 @@
    "timestamp": "2026-11-13T23:48:59+00:00",
    "decision": "rejected",
    "gave_up_round": 3,
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml",
    "rules": {
     "c1_vertical_fit": {
      "verdict": "pass",
@@ -1228,7 +1228,7 @@
    "timestamp": "2026-11-13T23:46:18+00:00",
    "decision": "rejected",
    "gave_up_round": 11,
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml",
    "rules": {
     "c1_vertical_fit": {
      "verdict": "unverified",
@@ -1330,7 +1330,7 @@
    "timestamp": "2026-11-13T23:43:25+00:00",
    "decision": "rejected",
    "gave_up_round": 3,
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml",
    "rules": {
     "c1_vertical_fit": {
      "verdict": "partial",
@@ -1432,7 +1432,7 @@
    "timestamp": "2026-11-13T23:40:46+00:00",
    "decision": "shortlisted_with_gaps",
    "gave_up_round": null,
-   "rulebook": "config/rulebooks/regulated_v0.4_draft.yaml",
+   "rulebook": "config/rulebooks/regulated_v0.4.yaml",
    "rules": {
     "c1_vertical_fit": {
      "verdict": "fail",

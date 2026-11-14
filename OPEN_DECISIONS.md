@@ -1,5 +1,7 @@
 # Open decisions (rules update, Nov 13 2026)
 
+**Decided Nov 13:** the version is **v0.4**, frozen now (`config/rulebooks/regulated_v0.4.yaml`). Any decision below that changes a rule goes into a new version (v0.5), not an edit to v0.4.
+
 The rulebook (`docs/Vettro_Rulebook_v0.3_Regulated_Beachhead.docx`) and the Phase 2 brief (`docs/Vettro_Phase2_Brief_v4.docx`) disagree on these points. Nothing here is decided. Where a file needed a value, it holds a placeholder and points back to this page. Quotes are copied from the two documents.
 
 ## 1. X8 expected result (audit paraphrase)
@@ -26,7 +28,7 @@ To decide: whether E6 covers only the C12 price image or any fact in a PDF or im
 |---|---|
 | C4 Data handling: **Required**. "Open: whether U.S.-only storage is a scored piece or a note." Knockouts are "C3, H1 and F1 (when it applies)". | Segment table: "High (a missing SOC 2, BAA or residency fact disqualifies)". Section 1 lists "where customer data is stored" with the audit and the BAA as facts buyers "must confirm before they can sign". |
 
-To decide: keep C4 Required (as in the draft YAML), or make residency a Knockout piece. If U.S.-only storage becomes scored, it is the first piece of C4.
+To decide: keep C4 Required (as in rulebook v0.4), or make residency a Knockout piece. If U.S.-only storage becomes scored, it is the first piece of C4.
 
 ## 4. Fintech data-access, history-depth and consent questions (I1–I2)
 
