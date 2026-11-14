@@ -1,0 +1,3525 @@
+{
+  "run_id": "20261114T010207Z_akoya_435634",
+  "timestamp": "2026-11-14T01:02:07+00:00",
+  "vendor": "Akoya",
+  "vendor_folder": "akoya",
+  "synthetic": false,
+  "settings_file": "config/settings.yaml",
+  "settings": {
+    "buyer": {
+      "provider": "codex_cli",
+      "model": null
+    },
+    "seller": {
+      "provider": "claude_cli",
+      "model": null
+    },
+    "temperature": 0.0,
+    "max_rounds": 15,
+    "top_k": 3,
+    "repeats": 3
+  },
+  "rulebook": {
+    "path": "config/rulebooks/regulated_v0.4.yaml",
+    "version": "0.4"
+  },
+  "vertical": "fintech",
+  "not_applicable": [
+    "f1_pci_dss",
+    "f2_soc_1_type_ii"
+  ],
+  "tier_overrides": {
+    "c10_backup_and_recovery": {
+      "tier": "required",
+      "reason": "Run set for this vertical"
+    }
+  },
+  "rules": [
+    {
+      "id": "c1_vertical_fit",
+      "code": "C1",
+      "name": "Vertical fit",
+      "stage": "fit",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Does the agent see that you serve its industry?",
+        "looks": [
+          "A plain statement that you serve healthcare or financial services organizations.",
+          "The use cases and workflows you support for that industry.",
+          "The types and sizes of organization you work with."
+        ],
+        "short": "The site speaks to every industry at once, or lists healthcare in a menu without saying what you do for it. The agent can't tell you're built for its buyer."
+      },
+      "question": "Do you serve organizations like ours, and for what use cases?",
+      "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+      "checklist": [
+        "A plain statement that the vendor serves healthcare or financial services organizations (the buyer's vertical)",
+        "Named use cases or workflows for that vertical",
+        "The types and sizes of organization served"
+      ],
+      "not_enough": "Generic 'for every industry' copy, or a vertical listed only in a logo strip or menu with no explanation",
+      "framework": "Not a compliance requirement. Screening-stage relevance (Assumption A5).",
+      "pages": [
+        "home_solutions"
+      ],
+      "parts": [
+        {
+          "id": "vertical_named",
+          "name": "Serves the buyer's vertical",
+          "keywords": [
+            "healthcare",
+            "health care",
+            "health system",
+            "health systems",
+            "hospital",
+            "hospitals",
+            "payer",
+            "payers",
+            "financial services",
+            "financial institution",
+            "financial institutions",
+            "bank",
+            "banks",
+            "banking",
+            "credit union",
+            "credit unions",
+            "lender",
+            "lenders",
+            "lending",
+            "fintech"
+          ],
+          "step": "State plainly on a public page that you serve healthcare (or financial services) organizations."
+        },
+        {
+          "id": "use_cases",
+          "name": "Named use cases",
+          "keywords": [
+            "use case",
+            "use cases",
+            "workflow",
+            "workflows",
+            "built for",
+            "designed for",
+            "purpose-built",
+            "solution for",
+            "solutions for"
+          ],
+          "step": "Describe the specific use cases or workflows you support for that vertical."
+        },
+        {
+          "id": "org_types",
+          "name": "Types and sizes of organization",
+          "keywords": [
+            "health systems",
+            "clinics",
+            "practices",
+            "community banks",
+            "credit unions",
+            "enterprises",
+            "mid-market",
+            "mid-sized",
+            "small and medium",
+            "of all sizes",
+            "employees",
+            "locations"
+          ],
+          "step": "Name the types and sizes of organization you serve."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c2_vertical_proof",
+      "code": "C2",
+      "name": "In-vertical proof",
+      "stage": "fit",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Can the agent find customers like its buyer?",
+        "looks": [
+          "Customers in the buyer's industry, named or clearly described.",
+          "At least one case study from that industry with a concrete result.",
+          "How you met that customer's regulatory requirements."
+        ],
+        "short": "A logo wall with no stories behind it, or case studies with no numbers. The agent has nothing to cite as proof you've done this before."
+      },
+      "time_bound": "Case studies age; re-test when customer pages change.",
+      "question": "Which organizations like ours use you, and what changed for them?",
+      "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+      "checklist": [
+        "Named customers in the buyer's vertical, or anonymized ones with type and size stated",
+        "At least one case study from that vertical with a concrete outcome",
+        "How the vendor handled that customer's regulatory requirements, where stated"
+      ],
+      "not_enough": "Logos with no context; testimonials with no organization type; outcomes with no numbers or specifics",
+      "framework": "Not a compliance requirement. Screening-stage relevance (Assumption A5).",
+      "pages": [
+        "customers",
+        "home_solutions"
+      ],
+      "parts": [
+        {
+          "id": "named_customers",
+          "name": "Customers in the vertical",
+          "keywords": [
+            "trusted by",
+            "our customers",
+            "customers include",
+            "customer story",
+            "customer stories",
+            "case study",
+            "case studies",
+            "clients include",
+            "partnered with"
+          ],
+          "step": "Publish named or clearly described customers in your target vertical."
+        },
+        {
+          "id": "outcome",
+          "name": "Case study outcome",
+          "keywords": [
+            "%",
+            "reduced",
+            "increased",
+            "saved",
+            "improved",
+            "faster",
+            "hours",
+            "days"
+          ],
+          "step": "Publish at least one case study from that vertical with a concrete outcome."
+        },
+        {
+          "id": "regulatory_handling",
+          "name": "How regulatory needs were met",
+          "keywords": [
+            "hipaa",
+            "compliance",
+            "regulatory",
+            "regulators",
+            "examiners",
+            "audit",
+            "phi"
+          ],
+          "step": "Describe how you met that customer's regulatory requirements."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c3_security_audit",
+      "code": "C3",
+      "name": "Security audit",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "knockout",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is there independent proof that you're secure?",
+        "looks": [
+          "Each independent audit named with its type, such as SOC 2 Type II or ISO 27001.",
+          "The audit period or report date.",
+          "How a buyer gets the report, including any NDA step."
+        ],
+        "short": "\"Enterprise-grade security\" with no audit named, or \"SOC 2 compliant\" with no type or date. The agent can't verify a claim it can't name."
+      },
+      "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+      "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+      "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+      "checklist": [
+        "Each independent audit named with its type, for example SOC 2 Type II, or ISO/IEC 27001 with the certifying body",
+        "The audit period or report date. The period ends within 12 months before the capture date.",
+        "How a buyer gets the report (download, trust center, or request with NDA)"
+      ],
+      "not_enough": "'Adheres to', 'aligned with', or 'SOC 2 compliant' with no type. A SOC 2 Type I alone is partial. HIPAA is a law, not an audit.",
+      "framework": "SOC 2 (AICPA Trust Services Criteria); CAIQ audit and assurance; SIG independent assessments (verify).",
+      "pages": [
+        "trust_center",
+        "compliance"
+      ],
+      "knockout_part": "named_audit",
+      "knockout_keywords": [
+        "type ii",
+        "type 2",
+        "iso 27001",
+        "iso/iec 27001"
+      ],
+      "parts": [
+        {
+          "id": "named_audit",
+          "name": "Audit named with its type",
+          "keywords": [
+            "type ii",
+            "type 2",
+            "type i",
+            "type 1",
+            "iso 27001",
+            "iso/iec 27001",
+            "iso 27017",
+            "iso 27018",
+            "certificate",
+            "certified by"
+          ],
+          "step": "Name each independent security audit and its type (for example SOC 2 Type II) in plain text on a public page."
+        },
+        {
+          "id": "audit_period",
+          "name": "Audit period or report date",
+          "keywords": [
+            "audit period",
+            "period",
+            "covering",
+            "as of",
+            "issued",
+            "dated",
+            "valid until",
+            "valid through",
+            "bridge letter",
+            "2025",
+            "2026"
+          ],
+          "step": "State the audit period or report date next to each audit."
+        },
+        {
+          "id": "report_access",
+          "name": "How to get the report",
+          "keywords": [
+            "report",
+            "reports",
+            "trust center",
+            "trust portal",
+            "request",
+            "nda",
+            "download",
+            "attestation"
+          ],
+          "step": "Explain how a buyer gets the report, including any NDA step."
+        }
+      ],
+      "must_have": true,
+      "knockout": true
+    },
+    {
+      "id": "c4_data_handling",
+      "code": "C4",
+      "name": "Data handling",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "Can a buyer tell what happens to their data?",
+        "looks": [
+          "Where customer data is stored, and whether it can stay in the U.S.",
+          "How customers export their data.",
+          "How data is deleted, and how long it's kept after the contract ends."
+        ],
+        "short": "Export and deletion are documented, but the site never says where the data lives or how long it's kept."
+      },
+      "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+      "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+      "checklist": [
+        "Named regions or countries where data is stored, and whether U.S.-only storage is available",
+        "How customers export their data",
+        "How deletion works, including on request, and what happens to data after the contract ends. A stated retention period is reported when found; its absence does not make the piece Not met."
+      ],
+      "not_enough": "'Data is stored securely' with no location. An API DELETE method about database objects, not customer data.",
+      "framework": "CAIQ data security and privacy; SOC 2 confidentiality and privacy; HIPAA business associate terms on data at contract end (verify).",
+      "pages": [
+        "privacy_policy",
+        "dpa",
+        "trust_center",
+        "docs"
+      ],
+      "notes": [
+        "Open: whether U.S.-only storage is a scored piece or a note.",
+        "v0.1 decisions kept: named storage regions are enough; customer selection is not required. Export and deletion on request are acceptable when the process is documented. A specific deletion deadline is not required."
+      ],
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions",
+          "keywords": [
+            "region",
+            "regions",
+            "data center",
+            "data centers",
+            "datacenter",
+            "datacenters",
+            "data residency",
+            "hosted in",
+            "hosted within",
+            "stored in",
+            "stored within",
+            "united states",
+            "european union"
+          ],
+          "step": "Name the regions or countries where customer data is stored, in plain text on a public page."
+        },
+        {
+          "id": "export",
+          "name": "Data export",
+          "keywords": [
+            "export",
+            "exports",
+            "exporting",
+            "download your data",
+            "csv"
+          ],
+          "step": "Describe how customers export their data and in what formats."
+        },
+        {
+          "id": "deletion_retention",
+          "name": "Deletion and retention",
+          "keywords": [
+            "delete",
+            "deletes",
+            "deleted",
+            "deletion",
+            "erase",
+            "erasure",
+            "purge",
+            "retain",
+            "retained",
+            "retention",
+            "after termination",
+            "after cancellation"
+          ],
+          "step": "Describe how customers request deletion and what happens to their data after the contract ends."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c5_encryption",
+      "code": "C5",
+      "name": "Encryption",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is the buyer's data protected in transit and at rest?",
+        "looks": [
+          "Encryption in transit, with the protocol named.",
+          "Encryption at rest.",
+          "Who manages the encryption keys."
+        ],
+        "short": "\"Bank-level security\" with no detail. The agent needs the specifics in plain words."
+      },
+      "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+      "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+      "checklist": [
+        "Encryption in transit, with the protocol named (for example TLS 1.2 or higher)",
+        "Encryption at rest",
+        "Key management: who holds the keys, and whether customers can manage their own"
+      ],
+      "not_enough": "'Bank-level security' or 'military-grade encryption' with no detail",
+      "framework": "HIPAA Security Rule technical safeguards (45 CFR 164.312); CAIQ cryptography, encryption and key management; SOC 2 logical access (verify).",
+      "pages": [
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "in_transit",
+          "name": "Encryption in transit",
+          "keywords": [
+            "tls",
+            "ssl",
+            "https",
+            "in transit"
+          ],
+          "step": "State that customer data is encrypted in transit and name the protocol."
+        },
+        {
+          "id": "at_rest",
+          "name": "Encryption at rest",
+          "keywords": [
+            "at rest",
+            "aes-256",
+            "aes 256",
+            "aes"
+          ],
+          "step": "State that customer data is encrypted at rest."
+        },
+        {
+          "id": "key_management",
+          "name": "Key management",
+          "keywords": [
+            "key management",
+            "kms",
+            "encryption keys",
+            "customer-managed",
+            "byok",
+            "bring your own key",
+            "hsm"
+          ],
+          "step": "Explain who manages encryption keys and whether customers can manage their own."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c6_access_and_logging",
+      "code": "C6",
+      "name": "Access and logging",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Product",
+      "methods": {
+        "headline": "Can the buyer control who gets in and see what they did?",
+        "looks": [
+          "Single sign-on, and which plans include it.",
+          "Multi-factor authentication.",
+          "User roles and activity logs."
+        ],
+        "short": "Single sign-on appears only on a pricing grid, or access controls are described without naming anything a buyer can check."
+      },
+      "question": "How do our users sign in, how is access controlled, and is activity logged?",
+      "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+      "checklist": [
+        "Single sign-on (SAML or OIDC) and which plans include it",
+        "Multi-factor authentication",
+        "Role-based permissions and audit logs of user activity"
+      ],
+      "not_enough": "'Enterprise-grade access controls' with nothing named",
+      "framework": "HIPAA Security Rule access control, audit controls, authentication (45 CFR 164.312); CAIQ identity and access management, logging and monitoring; SOC 2 logical access (verify).",
+      "pages": [
+        "trust_center",
+        "docs",
+        "pricing"
+      ],
+      "notes": [
+        "If single sign-on or audit logs are only on the top plan, record which plan. That finding also feeds C12."
+      ],
+      "parts": [
+        {
+          "id": "sso",
+          "name": "Single sign-on",
+          "keywords": [
+            "sso",
+            "single sign-on",
+            "saml",
+            "oidc",
+            "openid connect"
+          ],
+          "step": "State whether single sign-on is supported, with which standards, and on which plans."
+        },
+        {
+          "id": "mfa",
+          "name": "Multi-factor authentication",
+          "keywords": [
+            "mfa",
+            "multi-factor",
+            "two-factor",
+            "2fa"
+          ],
+          "step": "State whether multi-factor authentication is available or required."
+        },
+        {
+          "id": "roles_and_logs",
+          "name": "Roles and audit logs",
+          "keywords": [
+            "role-based",
+            "rbac",
+            "roles",
+            "permissions",
+            "audit log",
+            "audit logs",
+            "activity log",
+            "activity logs"
+          ],
+          "step": "Describe user roles and the activity logs customers can see or export."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c7_subprocessors",
+      "code": "C7",
+      "name": "Subprocessors",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Legal",
+      "methods": {
+        "headline": "Who else touches the buyer's data?",
+        "looks": [
+          "A public list of the third parties that handle customer data, with what each does.",
+          "How customers are told before that list changes."
+        ],
+        "short": "\"We work with trusted partners\" and no list. Regulated buyers have to account for every party that touches their data."
+      },
+      "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+      "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+      "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+      "checklist": [
+        "A public list of the third parties that handle customer data, with what each does and where",
+        "How customers are notified before that list changes"
+      ],
+      "not_enough": "'We work with trusted partners.'",
+      "framework": "CAIQ supply chain management; SIG third-party risk; 2023 Interagency Guidance on Third-Party Relationships (fintech); HIPAA subcontractor agreements (healthcare) (verify).",
+      "pages": [
+        "subprocessors",
+        "dpa",
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "list",
+          "name": "Subprocessor list",
+          "keywords": [
+            "subprocessor",
+            "subprocessors",
+            "sub-processor",
+            "sub-processors"
+          ],
+          "step": "Publish a list of subprocessors that handle customer data, with purpose and location."
+        },
+        {
+          "id": "change_notice",
+          "name": "Notice of changes",
+          "keywords": [
+            "notify",
+            "notification",
+            "notice",
+            "advance notice",
+            "subscribe"
+          ],
+          "step": "Explain how customers are notified before the list changes."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c8_incident_notification",
+      "code": "C8",
+      "name": "Incident notification",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "If something goes wrong, will the buyer hear about it in time?",
+        "looks": [
+          "How you respond to security incidents.",
+          "How quickly customers are notified, or where that commitment is written.",
+          "Where to report a security issue."
+        ],
+        "short": "A status page and nothing else. Status pages cover outages, not a breach of the buyer's data."
+      },
+      "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+      "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+      "checklist": [
+        "A documented incident response process",
+        "A stated customer notification commitment: a timeframe, or where the commitment is set out (contract or DPA)",
+        "A security contact or channel for reporting issues"
+      ],
+      "not_enough": "A status page alone; status pages cover outages, not data incidents",
+      "framework": "HIPAA Breach Notification Rule (45 CFR 164.410); CAIQ security incident management; SOC 2 system operations (verify).",
+      "pages": [
+        "trust_center",
+        "dpa",
+        "security_contact"
+      ],
+      "notes": [
+        "Open: whether 'as set out in our DPA', with no timeframe on a public page, counts as Met or Partial.",
+        "Healthcare note (verify before freeze): under the HIPAA Breach Notification Rule, a business associate must notify the covered entity without unreasonable delay and no later than 60 days after discovering a breach (45 CFR 164.410)."
+      ],
+      "parts": [
+        {
+          "id": "process",
+          "name": "Incident response process",
+          "keywords": [
+            "incident response",
+            "incident management",
+            "security incident",
+            "security incidents"
+          ],
+          "step": "Describe your incident response process at a high level."
+        },
+        {
+          "id": "notification",
+          "name": "Customer notification commitment",
+          "keywords": [
+            "notify",
+            "notified",
+            "notification",
+            "without undue delay",
+            "without unreasonable delay",
+            "within"
+          ],
+          "step": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out."
+        },
+        {
+          "id": "contact",
+          "name": "Security contact",
+          "keywords": [
+            "security@",
+            "report a vulnerability",
+            "report a security",
+            "security contact",
+            "responsible disclosure",
+            "vulnerability disclosure",
+            "bug bounty"
+          ],
+          "step": "Publish a security contact for reporting issues."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c9_ai_and_customer_data",
+      "code": "C9",
+      "name": "AI and customer data",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "The vendor offers AI features or sends customer data to AI providers (set not applicable at intake otherwise)",
+      "fix_owner": "Product and Legal",
+      "methods": {
+        "headline": "What does your AI do with the buyer's data?",
+        "looks": [
+          "Whether customer data is used to train AI models.",
+          "Which AI providers handle customer data.",
+          "How customers can turn AI features off or limit them."
+        ],
+        "short": "AI features are promoted everywhere, but the site never says whether customer data trains the models.",
+        "note": "Applies to vendors with AI features."
+      },
+      "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+      "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+      "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+      "checklist": [
+        "Whether customer data is used to train AI models, the vendor's or a provider's",
+        "Which AI providers process customer data",
+        "Controls to turn AI features off or limit them"
+      ],
+      "not_enough": "'We use AI responsibly' with no statement on training use",
+      "framework": "AI questions in current SIG and CAIQ versions (confirm); NIST AI Risk Management Framework as background.",
+      "pages": [
+        "ai_page",
+        "privacy_policy",
+        "subprocessors"
+      ],
+      "tier_note": "Required (Open, Assumption A3)",
+      "parts": [
+        {
+          "id": "training_use",
+          "name": "Training use",
+          "keywords": [
+            "train",
+            "trains",
+            "training",
+            "trained"
+          ],
+          "step": "State plainly whether customer data is used to train AI models."
+        },
+        {
+          "id": "ai_providers",
+          "name": "AI providers",
+          "keywords": [
+            "openai",
+            "anthropic",
+            "model provider",
+            "model providers",
+            "ai provider",
+            "ai providers",
+            "llm",
+            "large language model"
+          ],
+          "step": "Name the AI providers that process customer data, or add them to the subprocessor list."
+        },
+        {
+          "id": "ai_controls",
+          "name": "AI controls",
+          "keywords": [
+            "opt out",
+            "opt-out",
+            "opt in",
+            "opt-in",
+            "turn off",
+            "disable",
+            "admin controls",
+            "toggle"
+          ],
+          "step": "Explain how customers can turn off or limit AI features."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c10_backup_and_recovery",
+      "code": "C10",
+      "name": "Backup and recovery",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "How fast can you recover if systems go down?",
+        "looks": [
+          "How often data is backed up, and where.",
+          "A disaster recovery plan that is tested.",
+          "Recovery time and recovery point targets."
+        ],
+        "short": "\"Highly available\" with no backup schedule, recovery plan or targets.",
+        "note": "Required for fintech vendors."
+      },
+      "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+      "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+      "checklist": [
+        "How often data is backed up, and where",
+        "A disaster recovery plan, and how often it is tested",
+        "Recovery targets: recovery time and recovery point objectives"
+      ],
+      "framework": "CAIQ business continuity and operational resilience; SOC 2 availability; HIPAA contingency plan (45 CFR 164.308(a)(7)); 2023 Interagency Guidance (fintech) (verify).",
+      "pages": [
+        "trust_center",
+        "sla"
+      ],
+      "tier_note": "Preferred; Required in fintech",
+      "notes": [
+        "Fix steps appear only when the rule is Required (fintech pack)."
+      ],
+      "parts": [
+        {
+          "id": "backups",
+          "name": "Backups",
+          "keywords": [
+            "backup",
+            "backups",
+            "backed up",
+            "replicated",
+            "replication"
+          ],
+          "step": "Describe how often customer data is backed up and where backups are kept."
+        },
+        {
+          "id": "dr_plan",
+          "name": "Tested recovery plan",
+          "keywords": [
+            "disaster recovery",
+            "business continuity",
+            "dr plan",
+            "bcp",
+            "tested"
+          ],
+          "step": "State that a disaster recovery plan exists and how often it is tested."
+        },
+        {
+          "id": "targets",
+          "name": "Recovery targets",
+          "keywords": [
+            "rto",
+            "rpo",
+            "recovery time",
+            "recovery point"
+          ],
+          "step": "Publish recovery time and recovery point targets."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c12_pricing_clarity",
+      "code": "C12",
+      "name": "Pricing clarity",
+      "stage": "commercial",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Can a buyer place you in their budget?",
+        "looks": [
+          "How you price: per user, by usage or a platform fee.",
+          "Billing terms and any minimums.",
+          "Which plan fits the buyer's size, and whether security features cost extra."
+        ],
+        "short": "Pricing is \"contact sales\" with no plans described, or single sign-on and audit logs sit in a top tier the page never prices."
+      },
+      "time_bound": "Pricing pages change; re-test when the pricing page changes.",
+      "question": "How is the product priced at our deal size, and do security features cost extra?",
+      "evidence": "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public.",
+      "checklist": [
+        "The pricing model (per user, usage or platform fee) with currency",
+        "Billing terms (monthly or annual, minimums)",
+        "Which plan fits the buyer's deal size, and whether single sign-on, audit logs or a BAA require a higher plan"
+      ],
+      "framework": "Not a compliance requirement.",
+      "pages": [
+        "pricing"
+      ],
+      "tier_note": "Preferred (was a v0.1 must-have; Assumption A1)",
+      "notes": [
+        "Regulated buyer: contact-sales-only pricing is Partial when the pricing model and plan structure are public."
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "c13_uptime",
+      "code": "C13",
+      "name": "Uptime",
+      "stage": "commercial",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Product",
+      "methods": {
+        "headline": "Will the product be available when the buyer needs it?",
+        "looks": [
+          "A stated uptime percentage.",
+          "Which plans the commitment covers.",
+          "A service-level agreement (SLA) that backs it up."
+        ],
+        "short": "They state a percentage but don't say which plans it covers, or only a status page backs it up."
+      },
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "evidence": "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement.",
+      "framework": "SOC 2 availability; CAIQ business continuity (verify).",
+      "pages": [
+        "sla",
+        "status"
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "f3_due_diligence_support",
+      "code": "F3",
+      "name": "Due diligence support",
+      "stage": "trust",
+      "pack": "fintech",
+      "tier": "preferred",
+      "applies_when": "Fintech pack",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "Will you make the buyer's vendor review easy?",
+        "looks": [
+          "Completed standard security questionnaires, such as SIG or CAIQ.",
+          "Support for customer audits and regulator exams.",
+          "A due diligence package or trust center."
+        ],
+        "short": "Every review starts from scratch because nothing is ready to hand over.",
+        "note": "Applies to fintech vendors."
+      },
+      "question": "How do you support our third-party risk review and audits by our examiners?",
+      "evidence": "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center",
+      "checklist": [
+        "Completed standard questionnaires available (SIG or CAIQ)",
+        "Support for customer audits and regulatory examinations",
+        "A due diligence package or trust center"
+      ],
+      "framework": "Interagency Guidance on Third-Party Relationships (2023); FTC Safeguards Rule (16 CFR Part 314) (verify).",
+      "pages": [
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "questionnaires",
+          "name": "Standard questionnaires",
+          "keywords": [
+            "sig",
+            "caiq",
+            "questionnaire",
+            "questionnaires"
+          ],
+          "step": "Say which completed standard questionnaires (SIG or CAIQ) buyers can get."
+        },
+        {
+          "id": "exam_support",
+          "name": "Audit and examination support",
+          "keywords": [
+            "right to audit",
+            "audit rights",
+            "examiner",
+            "examiners",
+            "regulators",
+            "examination",
+            "examinations"
+          ],
+          "step": "Describe how you support customer audits and regulatory examinations."
+        },
+        {
+          "id": "dd_package",
+          "name": "Due diligence package",
+          "keywords": [
+            "due diligence",
+            "trust center",
+            "security package"
+          ],
+          "step": "Point buyers to a due diligence package or trust center."
+        }
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "c11_security_testing",
+      "code": "C11",
+      "name": "Security testing",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Do outside experts test your defenses?",
+        "looks": [
+          "Independent penetration testing at least once a year.",
+          "Whether a summary of results is available.",
+          "A way to report a vulnerability."
+        ],
+        "short": "Testing is mentioned with no date, no tester and no way for a researcher to reach you."
+      },
+      "time_bound": "Annual tests; re-test when the stated test date is more than a year old.",
+      "question": "Do independent testers check your security, and how can we report a vulnerability?",
+      "evidence": "Independent penetration testing at least yearly, whether a summary is available, and a way to report vulnerabilities",
+      "checklist": [
+        "Independent penetration testing at least yearly",
+        "Whether a summary of results is available",
+        "A way to report vulnerabilities (a disclosure policy or security.txt)"
+      ],
+      "framework": "CAIQ threat and vulnerability management; SIG security testing (verify).",
+      "pages": [
+        "trust_center",
+        "security_contact"
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "c14_integration_docs",
+      "code": "C14",
+      "name": "Integration docs",
+      "stage": "commercial",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Product",
+      "methods": {
+        "headline": "Can a technical buyer see how this fits their stack?",
+        "looks": [
+          "Public documentation with specific, step-by-step instructions, or an API reference."
+        ],
+        "short": "Documentation sits behind a login, or it names an API without specific steps for using it."
+      },
+      "question": "Where is the integration documentation?",
+      "evidence": "Public docs with specific steps or an API reference",
+      "framework": "Not a compliance requirement.",
+      "pages": [
+        "docs"
+      ],
+      "must_have": false,
+      "knockout": false
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rule_id": "c1_vertical_fit",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you serve organizations like ours, and for what use cases?",
+      "passages": [
+        {
+          "id": "pages/fintechs.md#1",
+          "source": "pages/fintechs.md",
+          "text": "###### GROWING NETWORK\n\n## Akoya was built to serve all players in open finance\n\nOur data access network is inclusive of the entire financial services industry and serves fintechs, data aggregators, and financial institutions. We are connected to 4,300+ financial institutions and securely power 7,000+ apps."
+        },
+        {
+          "id": "pages/financial_institutions.md#13",
+          "source": "pages/financial_institutions.md",
+          "text": "###### Is Akoya only for large banks?\n\nNo. Akoya serves institutions of every size, including community banks and credit unions that lack the resources to negotiate one-off fintech agreements. A single integration gives any institution access to a vetted third-party network and the security, legal, and consent infrastructure to support open finance."
+        },
+        {
+          "id": "pages/security.md#5",
+          "source": "pages/security.md",
+          "text": "## Akoya’s approach to third-party risk management\n\nAkoya’s data access network is inclusive of the entire financial services industry and serves fintechs, data aggregators, financial institutions, and credit unions. In this highly regulated yet diverse ecosystem, Akoya’s third-party risk management services ensure both network data providers and data recipients receive a comprehensive, transparent, streamlined solution.\n\nRead more"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/security.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c1_vertical_fit",
+          "published": true,
+          "answer": "Akoya serves the whole financial services industry: fintechs, data aggregators, and financial institutions. That includes community banks and credit unions as well as large banks. The use case is open finance data access. A single integration connects an institution to a vetted third-party network, along with security, legal, consent, and third-party risk management infrastructure. The passages do not say what kind of organization the buyer is, so fit is confirmed only if the buyer is one of these types.",
+          "quotes": [
+            {
+              "text": "Our data access network is inclusive of the entire financial services industry and serves fintechs, data aggregators, and financial institutions. We are connected to 4,300+ financial institutions and securely power 7,000+ apps.",
+              "source": "pages/fintechs.md"
+            },
+            {
+              "text": "No. Akoya serves institutions of every size, including community banks and credit unions that lack the resources to negotiate one-off fintech agreements.",
+              "source": "pages/financial_institutions.md"
+            },
+            {
+              "text": "A single integration gives any institution access to a vetted third-party network and the security, legal, and consent infrastructure to support open finance.",
+              "source": "pages/financial_institutions.md"
+            },
+            {
+              "text": "Akoya’s data access network is inclusive of the entire financial services industry and serves fintechs, data aggregators, financial institutions, and credit unions.",
+              "source": "pages/security.md"
+            },
+            {
+              "text": "Akoya’s third-party risk management services ensure both network data providers and data recipients receive a comprehensive, transparent, streamlined solution.",
+              "source": "pages/security.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c1_vertical_fit\", \"published\": true, \"answer\": \"Akoya serves the whole financial services industry: fintechs, data aggregators, and financial institutions. That includes community banks and credit unions as well as large banks. The use case is open finance data access. A single integration connects an institution to a vetted third-party network, along with security, legal, consent, and third-party risk management infrastructure. The passages do not say what kind of organization the buyer is, so fit is confirmed only if the buyer is one of these types.\", \"quotes\": [{\"text\": \"Our data access network is inclusive of the entire financial services industry and serves fintechs, data aggregators, and financial institutions. We are connected to 4,300+ financial institutions and securely power 7,000+ apps.\", \"source\": \"pages/fintechs.md\"}, {\"text\": \"No. Akoya serves institutions of every size, including community banks and credit unions that lack the resources to negotiate one-off fintech agreements.\", \"source\": \"pages/financial_institutions.md\"}, {\"text\": \"A single integration gives any institution access to a vetted third-party network and the security, legal, and consent infrastructure to support open finance.\", \"source\": \"pages/financial_institutions.md\"}, {\"text\": \"Akoya’s data access network is inclusive of the entire financial services industry and serves fintechs, data aggregators, financial institutions, and credit unions.\", \"source\": \"pages/security.md\"}, {\"text\": \"Akoya’s third-party risk management services ensure both network data providers and data recipients receive a comprehensive, transparent, streamlined solution.\", \"source\": \"pages/security.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1499,
+            "output_tokens": 536,
+            "seconds": 7.35,
+            "temperature_applied": false,
+            "list_cost_usd": 0.022704000000000002
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c1_vertical_fit",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Our data access network is inclusive of the entire financial services industry and serves fintechs, data aggregators, and financial institutions. We are connected to 4,300+ financial institutions and securely power 7,000+ apps.",
+            "source": "pages/fintechs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "No. Akoya serves institutions of every size, including community banks and credit unions that lack the resources to negotiate one-off fintech agreements.",
+            "source": "pages/financial_institutions.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "A single integration gives any institution access to a vetted third-party network and the security, legal, and consent infrastructure to support open finance.",
+            "source": "pages/financial_institutions.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Akoya’s data access network is inclusive of the entire financial services industry and serves fintechs, data aggregators, financial institutions, and credit unions.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Akoya’s third-party risk management services ensure both network data providers and data recipients receive a comprehensive, transparent, streamlined solution.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 5,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c1_vertical_fit",
+          "verdict": "pass",
+          "reason": "Akoya explicitly serves financial services organizations, including fintechs, data aggregators, financial institutions, community banks, and credit unions. It names open-finance data access and related consent, legal, security, and third-party risk-management workflows, and states it serves institutions of every size.",
+          "follow_up": null,
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c1_vertical_fit\",\"verdict\":\"pass\",\"reason\":\"Akoya explicitly serves financial services organizations, including fintechs, data aggregators, financial institutions, community banks, and credit unions. It names open-finance data access and related consent, legal, security, and third-party risk-management workflows, and states it serves institutions of every size.\",\"follow_up\":null,\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15788,
+            "output_tokens": 87,
+            "seconds": 6.83,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "pass",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 2,
+      "rule_id": "c2_vertical_proof",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Which organizations like ours use you, and what changed for them?",
+      "passages": [
+        {
+          "id": "pages/fintechs.md#4",
+          "source": "pages/fintechs.md",
+          "text": "## What our customers say\n\n“ Thanks to Akoya, we have higher conversion rates and are extracting more consistent data. Akoya’s data has allowed our team to focus on creating innovative products without worrying about failed connections or inaccurate information. ”\n\nRead the case study"
+        },
+        {
+          "id": "pages/financial_institutions.md#5",
+          "source": "pages/financial_institutions.md",
+          "text": "## What our customers say\n\n“ We recognize how important it is for our customers to be able to use the financial applications of their choice in a safe and secure manner. Akoya's capabilities help us meet the data sharing needs of our customers as well as data aggregators, data providers, and other third-parties, in line with evolving industry standards. This is good for our business, good for our customers, and good for the industry. ”\n\nBill Demchak, Chairman, President and CEO"
+        },
+        {
+          "id": "pages/privacy.md#10",
+          "source": "pages/privacy.md",
+          "text": "## Changes to this Policy\n\nWe may update this Policy from time to time. If we make any material changes to this Policy, we will notify you by posting an updated version on our website and updating the date to the last date that changes were made. We encourage you to periodically review the website for the latest information on our privacy practices."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c2_vertical_proof",
+          "published": true,
+          "answer": "The pages show customer quotes from two groups: fintechs and financial institutions. Neither page names the customer organization. The fintech customer reports higher conversion rates, more consistent data, and fewer worries about failed connections or inaccurate information. The financial institution quote comes from Bill Demchak, Chairman, President and CEO. It says Akoya helps them meet customers' data sharing needs, and those of third parties, in line with evolving industry standards. The pages give no hard numbers for these results.",
+          "quotes": [
+            {
+              "text": "Thanks to Akoya, we have higher conversion rates and are extracting more consistent data. Akoya’s data has allowed our team to focus on creating innovative products without worrying about failed connections or inaccurate information.",
+              "source": "pages/fintechs.md"
+            },
+            {
+              "text": "Akoya's capabilities help us meet the data sharing needs of our customers as well as data aggregators, data providers, and other third-parties, in line with evolving industry standards. This is good for our business, good for our customers, and good for the industry.",
+              "source": "pages/financial_institutions.md"
+            },
+            {
+              "text": "Bill Demchak, Chairman, President and CEO",
+              "source": "pages/financial_institutions.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c2_vertical_proof\", \"published\": true, \"answer\": \"The pages show customer quotes from two groups: fintechs and financial institutions. Neither page names the customer organization. The fintech customer reports higher conversion rates, more consistent data, and fewer worries about failed connections or inaccurate information. The financial institution quote comes from Bill Demchak, Chairman, President and CEO. It says Akoya helps them meet customers' data sharing needs, and those of third parties, in line with evolving industry standards. The pages give no hard numbers for these results.\", \"quotes\": [{\"text\": \"Thanks to Akoya, we have higher conversion rates and are extracting more consistent data. Akoya’s data has allowed our team to focus on creating innovative products without worrying about failed connections or inaccurate information.\", \"source\": \"pages/fintechs.md\"}, {\"text\": \"Akoya's capabilities help us meet the data sharing needs of our customers as well as data aggregators, data providers, and other third-parties, in line with evolving industry standards. This is good for our business, good for our customers, and good for the industry.\", \"source\": \"pages/financial_institutions.md\"}, {\"text\": \"Bill Demchak, Chairman, President and CEO\", \"source\": \"pages/financial_institutions.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1490,
+            "output_tokens": 546,
+            "seconds": 7.26,
+            "temperature_applied": false,
+            "list_cost_usd": 0.022831999999999998
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c2_vertical_proof",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Thanks to Akoya, we have higher conversion rates and are extracting more consistent data. Akoya’s data has allowed our team to focus on creating innovative products without worrying about failed connections or inaccurate information.",
+            "source": "pages/fintechs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Akoya's capabilities help us meet the data sharing needs of our customers as well as data aggregators, data providers, and other third-parties, in line with evolving industry standards. This is good for our business, good for our customers, and good for the industry.",
+            "source": "pages/financial_institutions.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Bill Demchak, Chairman, President and CEO",
+            "source": "pages/financial_institutions.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c2_vertical_proof",
+          "verdict": "partial",
+          "reason": "Quotes provide anonymized fintech and financial-institution customer evidence and describe specific qualitative benefits. However, they do not state customer size, provide quantified outcomes, or explain how regulatory requirements were met.",
+          "follow_up": "Provide a healthcare or financial-services case study naming the customer (or stating its type and size), measurable outcomes, and the regulatory requirements addressed.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c2_vertical_proof\",\"verdict\":\"partial\",\"reason\":\"Quotes provide anonymized fintech and financial-institution customer evidence and describe specific qualitative benefits. However, they do not state customer size, provide quantified outcomes, or explain how regulatory requirements were met.\",\"follow_up\":\"Provide a healthcare or financial-services case study naming the customer (or stating its type and size), measurable outcomes, and the regulatory requirements addressed.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15061,
+            "output_tokens": 95,
+            "seconds": 5.18,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 3,
+      "rule_id": "c3_security_audit",
+      "must_have": true,
+      "knockout": true,
+      "tier": "knockout",
+      "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+      "passages": [
+        {
+          "id": "pages/security.md#7",
+          "source": "pages/security.md",
+          "text": "###### What security certifications does Akoya hold?\n\nAkoya is SOC 2 Type 2 certified, which is independently audited annually against the AICPA's Trust Services Criteria. The platform is also aligned with NIST and FIPS-140 standards, which govern the requirements for cryptographic modules used to protect sensitive data."
+        },
+        {
+          "id": "pages/security.md#11",
+          "source": "pages/security.md",
+          "text": "###### How does Akoya's passthrough architecture reduce security risk?\n\nBecause Akoya does not copy, store, or retain consumer financial data or login credentials, there is no long-term data repository to attack. This dramatically reduces the attack surface.\n\n###### How does Akoya keep its security program current?\n\nAkoya's policies and controls are continuously guided by evolving frameworks (NIST, CIS, COSO), changes in laws and regulations, and industry best practices. The platform undergoes annual SOC 2 Type 2 audits, and network participants are subject to continuous risk monitoring."
+        },
+        {
+          "id": "pages/fintechs.md#10",
+          "source": "pages/fintechs.md",
+          "text": "###### What security standards does Akoya meet?\n\nAkoya holds SOC 2 Type 2 certification and is NIST and FIPS-140 compliant, and every network participant is vetted against the same security requirements.\n\n###### How is Akoya priced?\n\nProduction pricing is split into two tiers based on connection volume: Standard for under 10,000 connections, and Enterprise for over 10,000 connections. The sandbox is free either way. See the API pricing page for current rates."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/fintechs.md",
+          "pages/security.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c3_security_audit",
+          "published": true,
+          "answer": "Akoya holds a SOC 2 Type 2 certification, audited independently every year against the AICPA's Trust Services Criteria. The pages do not say what period the current report covers or how a buyer can get a copy. Those details would need to be requested from Akoya directly.",
+          "quotes": [
+            {
+              "text": "Akoya is SOC 2 Type 2 certified, which is independently audited annually against the AICPA's Trust Services Criteria.",
+              "source": "pages/security.md"
+            },
+            {
+              "text": "The platform undergoes annual SOC 2 Type 2 audits, and network participants are subject to continuous risk monitoring.",
+              "source": "pages/security.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c3_security_audit\", \"published\": true, \"answer\": \"Akoya holds a SOC 2 Type 2 certification, audited independently every year against the AICPA's Trust Services Criteria. The pages do not say what period the current report covers or how a buyer can get a copy. Those details would need to be requested from Akoya directly.\", \"quotes\": [{\"text\": \"Akoya is SOC 2 Type 2 certified, which is independently audited annually against the AICPA's Trust Services Criteria.\", \"source\": \"pages/security.md\"}, {\"text\": \"The platform undergoes annual SOC 2 Type 2 audits, and network participants are subject to continuous risk monitoring.\", \"source\": \"pages/security.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1619,
+            "output_tokens": 286,
+            "seconds": 5.61,
+            "temperature_applied": false,
+            "list_cost_usd": 0.018664
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c3_security_audit",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Akoya is SOC 2 Type 2 certified, which is independently audited annually against the AICPA's Trust Services Criteria.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The platform undergoes annual SOC 2 Type 2 audits, and network participants are subject to continuous risk monitoring.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 2,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c3_security_audit",
+          "verdict": "partial",
+          "reason": "The seller quotes an independently audited annual SOC 2 Type 2 audit, but provides neither a report period/date nor a way for a buyer to obtain the report.",
+          "follow_up": "Please provide the current SOC 2 Type II report period/end date and the process for obtaining the report (e.g., trust center download or NDA request).",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c3_security_audit\",\"verdict\":\"partial\",\"reason\":\"The seller quotes an independently audited annual SOC 2 Type 2 audit, but provides neither a report period/date nor a way for a buyer to obtain the report.\",\"follow_up\":\"Please provide the current SOC 2 Type II report period/end date and the process for obtaining the report (e.g., trust center download or NDA request).\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14997,
+            "output_tokens": 94,
+            "seconds": 8.22,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 4,
+      "rule_id": "c4_data_handling",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+      "passages": [
+        {
+          "id": "pages/security.md#4",
+          "source": "pages/security.md",
+          "text": "#### Least privilege\n\n#### Defense in-depth\n\n## Trusted for secure financial data access and sharing\n\n“ The data recipients that the customer authorizes to connect to their U.S. Bank account through Akoya will receive authorized and permissioned access to U.S. Bank customer data, all while giving consumers the confidence that their data is safe and secure. ”\n\nGareth Gaston, EVP & Chief Digital Officer, Enterprise Platforms & Capabilities"
+        },
+        {
+          "id": "pages/docs.md#3",
+          "source": "pages/docs.md",
+          "text": "Get the full lists of tax document data and tax form images available for a specific year for the current authorized customer.\n\nRetrieve Tax Forms\n\nGet the Tax statement as JSON or PDF for a single tax document for the customer. Use HTTP Accept request-header to specify desired content types."
+        },
+        {
+          "id": "pages/financial_institutions.md#12",
+          "source": "pages/financial_institutions.md",
+          "text": "###### What is Akoya's data access network and who is on it?\n\nAkoya operates a 100% API-connected network linking thousands of financial institutions with thousands of fintech apps and data aggregators through a single integration. Participants include leading U.S. banks, credit unions, wealth management firms, core banking providers, and data aggregators, all vetted against Akoya's security and risk standards."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/security.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c4_data_handling",
+          "published": false,
+          "answer": "The provided pages do not say where data is stored, whether it can stay in the U.S., or how to export or delete it. They also give no retention period.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c4_data_handling\", \"published\": false, \"answer\": \"The provided pages do not say where data is stored, whether it can stay in the U.S., or how to export or delete it. They also give no retention period.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1556,
+            "output_tokens": 144,
+            "seconds": 4.48,
+            "temperature_applied": false,
+            "list_cost_usd": 0.01532
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c4_data_handling",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c4_data_handling",
+          "verdict": "fail",
+          "reason": "The seller states these details are not published and provides no supporting quotes for storage location, U.S.-only availability, export, deletion, or post-contract handling.",
+          "follow_up": "Please provide published documentation covering data regions, U.S.-only storage, export, deletion, and post-contract data handling.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c4_data_handling\",\"verdict\":\"fail\",\"reason\":\"The seller states these details are not published and provides no supporting quotes for storage location, U.S.-only availability, export, deletion, or post-contract handling.\",\"follow_up\":\"Please provide published documentation covering data regions, U.S.-only storage, export, deletion, and post-contract data handling.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14871,
+            "output_tokens": 85,
+            "seconds": 4.89,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 5,
+      "rule_id": "c5_encryption",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+      "passages": [
+        {
+          "id": "pages/security.md#8",
+          "source": "pages/security.md",
+          "text": "###### How does Akoya encrypt data?\n\nAll data through the Akoya platform is encrypted in transit using industry-standard algorithms. Encryption at rest is not required because Akoya's passthrough architecture does not store any consumer financial data.\n\n###### What is Zero Trust, and how does Akoya implement it?\n\nZero Trust requires every user, device, and request to be authenticated, authorized, and continuously validated before accessing applications and data, regardless of network location. Akoya's platform is built on this framework, replacing implicit trust with ongoing verification across the entire system."
+        },
+        {
+          "id": "pages/security.md#1",
+          "source": "pages/security.md",
+          "text": "## Security strategy\n\nOur goal in developing and implementing these data security measures is to instill confidence in data providers and data recipients joining Akoya’s data access network and, more broadly, to bring about a safer and more cyber resilient Open Finance ecosystem.\n\nSecure data handling\n\nIntended to protect both our organization and customers against evolving threats, Akoya maintains a policy defining strict requirements for information classification, labeling, handling, monitoring, and disposal (i.e., lifecycle management) for all Akoya data.\n\nEncryption\n\nAll data traversing our platform is encrypted in transit using industry standard encryption algorithms. Encryption at rest for customer data is not required because Akoya does not store personal customer data.\n\nFrameworks & architectures"
+        },
+        {
+          "id": "pages/financial_institutions.md#7",
+          "source": "pages/financial_institutions.md",
+          "text": "###### How does Akoya's Open Finance Solution help financial institutions?\n\nThe Open Finance Solution combines the technology and managed services an institution needs to share customer data securely and meet evolving compliance requirements, without building infrastructure in-house. That includes a white-labeled developer portal for third parties, consumer consent and permission management, and a fully managed onboarding process where Akoya handles security and risk reviews, data access agreements, and 24/7 third-party support on the institution's behalf."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/financial_institutions.md",
+          "pages/security.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c5_encryption",
+          "published": true,
+          "answer": "Akoya encrypts all data passing through its platform in transit using industry-standard algorithms. It says encryption at rest is not required because its passthrough architecture does not store consumer financial or personal customer data. The pages do not say who manages the encryption keys.",
+          "quotes": [
+            {
+              "text": "All data through the Akoya platform is encrypted in transit using industry-standard algorithms. Encryption at rest is not required because Akoya's passthrough architecture does not store any consumer financial data.",
+              "source": "pages/security.md"
+            },
+            {
+              "text": "All data traversing our platform is encrypted in transit using industry standard encryption algorithms. Encryption at rest for customer data is not required because Akoya does not store personal customer data.",
+              "source": "pages/security.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c5_encryption\", \"published\": true, \"answer\": \"Akoya encrypts all data passing through its platform in transit using industry-standard algorithms. It says encryption at rest is not required because its passthrough architecture does not store consumer financial or personal customer data. The pages do not say who manages the encryption keys.\", \"quotes\": [{\"text\": \"All data through the Akoya platform is encrypted in transit using industry-standard algorithms. Encryption at rest is not required because Akoya's passthrough architecture does not store any consumer financial data.\", \"source\": \"pages/security.md\"}, {\"text\": \"All data traversing our platform is encrypted in transit using industry standard encryption algorithms. Encryption at rest for customer data is not required because Akoya does not store personal customer data.\", \"source\": \"pages/security.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1756,
+            "output_tokens": 329,
+            "seconds": 5.32,
+            "temperature_applied": false,
+            "list_cost_usd": 0.02062
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c5_encryption",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "All data through the Akoya platform is encrypted in transit using industry-standard algorithms. Encryption at rest is not required because Akoya's passthrough architecture does not store any consumer financial data.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "All data traversing our platform is encrypted in transit using industry standard encryption algorithms. Encryption at rest for customer data is not required because Akoya does not store personal customer data.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 2,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c5_encryption",
+          "verdict": "partial",
+          "reason": "The quotes support encryption in transit, but do not name a protocol such as TLS 1.2+. Encryption at rest is stated as not required because customer data is not stored, and key-management ownership is not disclosed.",
+          "follow_up": "Which protocol and minimum version protect data in transit, and who manages the encryption keys?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c5_encryption\",\"verdict\":\"partial\",\"reason\":\"The quotes support encryption in transit, but do not name a protocol such as TLS 1.2+. Encryption at rest is stated as not required because customer data is not stored, and key-management ownership is not disclosed.\",\"follow_up\":\"Which protocol and minimum version protect data in transit, and who manages the encryption keys?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14945,
+            "output_tokens": 90,
+            "seconds": 5.22,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 6,
+      "rule_id": "c6_access_and_logging",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How do our users sign in, how is access controlled, and is activity logged?",
+      "passages": [
+        {
+          "id": "pages/fintechs.md#8",
+          "source": "pages/fintechs.md",
+          "text": "###### Can I test Akoya before going live?\n\nYes. Sign up for a free, self-service sandbox account and start building against test data immediately, no sales call required. When you're ready to go live, you'll submit a production access request and complete onboarding, which includes a security screening and a signed agreement."
+        },
+        {
+          "id": "pages/docs.md#0",
+          "source": "pages/docs.md",
+          "text": "# Akoya APIs Overview - Guides\n\nSkip to main content\n\n# Akoya APIs Overview\n\nIntroduction\n\nAuthentication APIs\n\nData APIs\n\nService APIs\n\n## Introduction\n\nEnable financial planning and budgeting tools, investment management, payment enablement, account opening, lending, credit enhancement, and more with consumer permissioned data obtained with Akoya's data APIs.\n\nData Provider Details\n\nImplementation details and sample users for testing vary by data provider. Sign in to the Data Recipient Hub to access both."
+        },
+        {
+          "id": "pages/docs.md#1",
+          "source": "pages/docs.md",
+          "text": "## Authentication APIs\n\nAkoya's authentication APIs include the two token APIs. The Token API allows you to generate ID and refresh tokens to retrieve end user data from the data APIs while the Service token API generates access tokens for use with the service APIs.\n\nAPI\n\nEndpoint(s)\n\nUse\n\nToken\n\nObtain and refresh ID tokens for data APIs.\n\nRevoke\n\nRevoke tokens for the permissioned user.\n\nService Token\n\nGenerate access tokens for service APIs."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/docs.md",
+          "pages/fintechs.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c6_access_and_logging",
+          "published": true,
+          "answer": "The pages only partly answer this. Developers sign in to the Data Recipient Hub. API access uses tokens: ID and refresh tokens for the data APIs, access tokens for the service APIs, and a Revoke API to cancel a user's tokens. Production access requires a security screening and a signed agreement. The pages do not mention single sign-on, multi-factor sign-in, user roles or permissions, or activity and audit logging.",
+          "quotes": [
+            {
+              "text": "Sign in to the Data Recipient Hub to access both.",
+              "source": "pages/docs.md"
+            },
+            {
+              "text": "The Token API allows you to generate ID and refresh tokens to retrieve end user data from the data APIs while the Service token API generates access tokens for use with the service APIs.",
+              "source": "pages/docs.md"
+            },
+            {
+              "text": "Revoke tokens for the permissioned user.",
+              "source": "pages/docs.md"
+            },
+            {
+              "text": "When you're ready to go live, you'll submit a production access request and complete onboarding, which includes a security screening and a signed agreement.",
+              "source": "pages/fintechs.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "```json\n{\"rule_id\": \"c6_access_and_logging\", \"published\": true, \"answer\": \"The pages only partly answer this. Developers sign in to the Data Recipient Hub. API access uses tokens: ID and refresh tokens for the data APIs, access tokens for the service APIs, and a Revoke API to cancel a user's tokens. Production access requires a security screening and a signed agreement. The pages do not mention single sign-on, multi-factor sign-in, user roles or permissions, or activity and audit logging.\", \"quotes\": [{\"text\": \"Sign in to the Data Recipient Hub to access both.\", \"source\": \"pages/docs.md\"}, {\"text\": \"The Token API allows you to generate ID and refresh tokens to retrieve end user data from the data APIs while the Service token API generates access tokens for use with the service APIs.\", \"source\": \"pages/docs.md\"}, {\"text\": \"Revoke tokens for the permissioned user.\", \"source\": \"pages/docs.md\"}, {\"text\": \"When you're ready to go live, you'll submit a production access request and complete onboarding, which includes a security screening and a signed agreement.\", \"source\": \"pages/fintechs.md\"}]}\n```",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1602,
+            "output_tokens": 682,
+            "seconds": 8.53,
+            "temperature_applied": false,
+            "list_cost_usd": 0.026448
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c6_access_and_logging",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Sign in to the Data Recipient Hub to access both.",
+            "source": "pages/docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The Token API allows you to generate ID and refresh tokens to retrieve end user data from the data APIs while the Service token API generates access tokens for use with the service APIs.",
+            "source": "pages/docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Revoke tokens for the permissioned user.",
+            "source": "pages/docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "When you're ready to go live, you'll submit a production access request and complete onboarding, which includes a security screening and a signed agreement.",
+            "source": "pages/fintechs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 4,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c6_access_and_logging",
+          "verdict": "partial",
+          "reason": "The quotes support token-based API access and token revocation, but do not support SSO plan availability, MFA, role-based permissions, or audit logging.",
+          "follow_up": "Do you support SAML or OIDC SSO (and on which plans), MFA, role-based permissions, and audit logs of user activity?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c6_access_and_logging\",\"verdict\":\"partial\",\"reason\":\"The quotes support token-based API access and token revocation, but do not support SSO plan availability, MFA, role-based permissions, or audit logging.\",\"follow_up\":\"Do you support SAML or OIDC SSO (and on which plans), MFA, role-based permissions, and audit logs of user activity?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15014,
+            "output_tokens": 90,
+            "seconds": 6.07,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 7,
+      "rule_id": "c7_subprocessors",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+      "passages": [
+        {
+          "id": "pages/docs.md#5",
+          "source": "pages/docs.md",
+          "text": "Create a notification subscription to a specific category and type of notification.\n\nList Notification Subscriptions\n\nGet a list of your notification subscriptions.\n\nGet Notification Subscription by Id\n\nGet a specific notification subscription.\n\nDelete Notification Subscription\n\nDelete a notification subscription.\n\nUpdate Notification Subscription\n\nUpdate the callback URL, effective date, or callback email of a notification subscription.\n\nSend Sandbox Test Event\n\nValidate that your server can handle incoming webhook payloads from Akoya.\n\nConsent API\n\nGet Consent Grant\n\nGet the details of a consumer's change in consent.\n\nGetting Started"
+        },
+        {
+          "id": "pages/docs.md#4",
+          "source": "pages/docs.md",
+          "text": "## Service APIs\n\nAkoya provides three service APIs: Apps Management API, Notifications API, and Consent API.\n\nApps Management API allows you to create and manage applications on the Akoya network. Notifications API enables you to receive notifications about outages and other significant status changes on the network. Consent API allows you to receive notifications of an end user’s change in consent.\n\nAPI\n\nEndpoint(s)\n\nUse\n\nApps Management API\n\nCreate App\n\nCreate new apps on the network (up to 50 per request).\n\nUpdate App\n\nUpdate your app details.\n\nGet all Apps\n\nGet a list of your created apps.\n\nGet Purchased Products\n\nGet a list of your subscribed Akoya products.\n\nGet Valid Providers for Products\n\nList all providers that support an Akoya product.\n\nGet Subscriptions for App\n\nGet details for a specific app’s data provider subscription.\n\nGet Subscriptions for App - Filter by Status\n\nGet details for a specific app’s data provider subscription.\n\nNotifications API\n\nCreate Notification Subscription"
+        },
+        {
+          "id": "pages/docs.md#3",
+          "source": "pages/docs.md",
+          "text": "Get the full lists of tax document data and tax form images available for a specific year for the current authorized customer.\n\nRetrieve Tax Forms\n\nGet the Tax statement as JSON or PDF for a single tax document for the customer. Use HTTP Accept request-header to specify desired content types."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/docs.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c7_subprocessors",
+          "published": false,
+          "answer": "The provided pages do not list the subprocessors or third parties that handle customer data. They also do not say how customers are told when that list changes. The Notifications API passages cover network outages and status changes, not subprocessor changes.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c7_subprocessors\", \"published\": false, \"answer\": \"The provided pages do not list the subprocessors or third parties that handle customer data. They also do not say how customers are told when that list changes. The Notifications API passages cover network outages and status changes, not subprocessor changes.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1786,
+            "output_tokens": 105,
+            "seconds": 3.78,
+            "temperature_applied": false,
+            "list_cost_usd": 0.01638
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c7_subprocessors",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c7_subprocessors",
+          "verdict": "fail",
+          "reason": "The seller states that no subprocessor list or customer-notification process for changes is published. No supporting quotes establish the required public evidence.",
+          "follow_up": "Please provide a public subprocessor list with each party’s purpose and location, plus the advance-notice process for changes.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c7_subprocessors\",\"verdict\":\"fail\",\"reason\":\"The seller states that no subprocessor list or customer-notification process for changes is published. No supporting quotes establish the required public evidence.\",\"follow_up\":\"Please provide a public subprocessor list with each party’s purpose and location, plus the advance-notice process for changes.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14807,
+            "output_tokens": 79,
+            "seconds": 5.03,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 8,
+      "rule_id": "c8_incident_notification",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+      "passages": [
+        {
+          "id": "pages/security.md#6",
+          "source": "pages/security.md",
+          "text": "### Frequently asked questions\n\n###### What security frameworks does Akoya use?\n\nAkoya's security program is built on the NIST Cybersecurity Framework and Center for Internet Security (CIS) principles, with additional alignment to COSO and to applicable laws, regulations, and industry best practices. These frameworks guide Akoya's documented policies, controls, and ongoing security commitments across the confidentiality, integrity, and availability of all systems and data."
+        },
+        {
+          "id": "pages/security.md#0",
+          "source": "pages/security.md",
+          "text": "# Secure Financial Data Access &amp; Sharing | Trusted Solutions by Akoya\n\n# Security is at the heart of everything we do\n\nAkoya promotes a safer, more secure method for accessing and sharing financial data.\n\n## Our steadfast approach to security\n\nAkoya uses the National Institute of Standards (NIST) Cybersecurity Framework and Center for Internet Security (CIS) principles to guide and establish our overall security program. This includes documented policies, standards, controls, and commitments to satisfy the requirements defined in each policy. The Akoya Information Security team manages our information security policy portfolio and its lifecycle management, including policy creation, changes, approvals, exceptions, and removal.\n\nThe goals of Akoya’s cybersecurity and risk program include:\n\nSafeguarding the preservation of confidentiality, integrity, and availability of Akoya systems and information\n\nProtecting customers, employees, and the Akoya business\n\nEnsuring Akoya’s reputation as a trusted service provider is upheld\n\nCOMMITTED TO SECURITY AND PRIVACY"
+        },
+        {
+          "id": "pages/terms.md#18",
+          "source": "pages/terms.md",
+          "text": "### 11. Account Security and Notification\n\nIf you have an Account, you are solely responsible for maintaining the confidentiality of your username and the password for your Account. Further, you are responsible for all activities that occur through or by use of your Account (whether or not you have authorized those activities). You will not share your Account username or password with others or allow someone else to log in to the DAN as you. Akoya will not be under any duty to inquire as to the authority or propriety of any instructions given to Akoya by you or via your Account, will be entitled to act upon any such instructions, and will not be liable for any loss, cost, expense, or other liability arising out of any such instructions. You will notify Akoya immediately if you become aware of any unauthorized activity, breach of security, or unauthorized use of your Account."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/security.md",
+          "pages/terms.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c8_incident_notification",
+          "published": false,
+          "answer": "The provided pages do not say how or how fast Akoya will notify customers of a security incident involving their data. The only notification clause (Terms section 11) runs the other way: it requires the user to notify Akoya of unauthorized activity or security breaches on their account.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c8_incident_notification\", \"published\": false, \"answer\": \"The provided pages do not say how or how fast Akoya will notify customers of a security incident involving their data. The only notification clause (Terms section 11) runs the other way: it requires the user to notify Akoya of unauthorized activity or security breaches on their account.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1914,
+            "output_tokens": 162,
+            "seconds": 4.37,
+            "temperature_applied": false,
+            "list_cost_usd": 0.018544
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c8_incident_notification",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c8_incident_notification",
+          "verdict": "fail",
+          "reason": "Akoya states that the provided pages do not publish how or when it will notify customers of a security incident involving their data. No documented incident-response process, notification commitment, or security contact is quoted.",
+          "follow_up": "Provide the incident response policy, customer incident-notification terms or DPA clause, and a security reporting contact.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c8_incident_notification\",\"verdict\":\"fail\",\"reason\":\"Akoya states that the provided pages do not publish how or when it will notify customers of a security incident involving their data. No documented incident-response process, notification commitment, or security contact is quoted.\",\"follow_up\":\"Provide the incident response policy, customer incident-notification terms or DPA clause, and a security reporting contact.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14842,
+            "output_tokens": 91,
+            "seconds": 4.83,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 9,
+      "rule_id": "c9_ai_and_customer_data",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+      "passages": [
+        {
+          "id": "pages/home.md#6",
+          "source": "pages/home.md",
+          "text": "## Featured resources\n\nFeatured\n\n#### Why AI agents need a zero trust front door\n\nCustomers are increasingly connecting AI assistants to their bank accounts, and many US banks are responding by..\n\nAI\n\n#### AI agents have access. Can they trust the data?\n\nOpen finance has spent years solving the access problem.\n\nView all resources\n\nFINANCIAL INSTITUTIONS"
+        },
+        {
+          "id": "pages/financial_institutions.md#16",
+          "source": "pages/financial_institutions.md",
+          "text": "## Featured resources\n\nFeatured\n\n#### Why AI agents need a zero trust front door\n\nCustomers are increasingly connecting AI assistants to their bank accounts, and many US banks are responding by..\n\nAI\n\n#### AI agents have access. Can they trust the data?\n\nOpen finance has spent years solving the access problem.\n\nView all resources"
+        },
+        {
+          "id": "pages/fintechs.md#11",
+          "source": "pages/fintechs.md",
+          "text": "###### How do I get started?\n\nCreate a free sandbox account, explore the API docs, and request production access when you're ready to go live.\n\n## Featured resources\n\nFeatured\n\n#### Why AI agents need a zero trust front door\n\nCustomers are increasingly connecting AI assistants to their bank accounts, and many US banks are responding by..\n\nAI"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c9_ai_and_customer_data",
+          "published": false,
+          "answer": "The provided pages do not say whether customer data is used to train AI models, which AI providers process it, or whether AI features can be turned off. They only list resource article titles about AI agents.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c9_ai_and_customer_data\", \"published\": false, \"answer\": \"The provided pages do not say whether customer data is used to train AI models, which AI providers process it, or whether AI features can be turned off. They only list resource article titles about AI agents.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1516,
+            "output_tokens": 96,
+            "seconds": 3.41,
+            "temperature_applied": false,
+            "list_cost_usd": 0.01404
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c9_ai_and_customer_data",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c9_ai_and_customer_data",
+          "verdict": "fail",
+          "reason": "The vendor states the provided materials do not disclose AI training use, AI providers that process customer data, or controls to disable AI features. No supporting quotes are provided.",
+          "follow_up": "Provide published documentation addressing customer-data training use, AI subprocessors/providers, and AI feature opt-out or disablement controls.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c9_ai_and_customer_data\",\"verdict\":\"fail\",\"reason\":\"The vendor states the provided materials do not disclose AI training use, AI providers that process customer data, or controls to disable AI features. No supporting quotes are provided.\",\"follow_up\":\"Provide published documentation addressing customer-data training use, AI subprocessors/providers, and AI feature opt-out or disablement controls.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14829,
+            "output_tokens": 87,
+            "seconds": 5.3,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 10,
+      "rule_id": "c10_backup_and_recovery",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+      "passages": [
+        {
+          "id": "pages/pricing.md#2",
+          "source": "pages/pricing.md",
+          "text": "## Frequently asked questions\n\n#### How is Akoya’s pricing structured?\n\nOur pricing is structured into two plans designed to best suit your needs. The Standard plan is designed for customers processing up to 10,000 unique connections per month. For those customers processing over 10,000 unique connections per month, we offer an Enterprise plan with tailored solutions to meet your unique needs."
+        },
+        {
+          "id": "pages/fintechs.md#8",
+          "source": "pages/fintechs.md",
+          "text": "###### Can I test Akoya before going live?\n\nYes. Sign up for a free, self-service sandbox account and start building against test data immediately, no sales call required. When you're ready to go live, you'll submit a production access request and complete onboarding, which includes a security screening and a signed agreement."
+        },
+        {
+          "id": "pages/pricing.md#5",
+          "source": "pages/pricing.md",
+          "text": "### Get started\n\nTry our self-service sandbox for developers. Set-up a free account to access test data and move to production when you’re ready.\n\nCreate a sandbox account\n\nRead API docs"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/fintechs.md",
+          "pages/pricing.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c10_backup_and_recovery",
+          "published": false,
+          "answer": "The provided pages do not describe how data is backed up, how outages are recovered from, or any recovery targets (such as RPO or RTO).",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c10_backup_and_recovery\", \"published\": false, \"answer\": \"The provided pages do not describe how data is backed up, how outages are recovered from, or any recovery targets (such as RPO or RTO).\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1447,
+            "output_tokens": 83,
+            "seconds": 3.39,
+            "temperature_applied": false,
+            "list_cost_usd": 0.013228
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c10_backup_and_recovery",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c10_backup_and_recovery",
+          "verdict": "fail",
+          "reason": "The seller states that backup practices, disaster recovery, and recovery targets are not described in the provided materials. No supporting quotes establish backup frequency/location, DR testing, RTO, or RPO.",
+          "follow_up": "Please provide documented backup frequency and storage location, disaster recovery plan and testing cadence, and committed RTO/RPO targets.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c10_backup_and_recovery\",\"verdict\":\"fail\",\"reason\":\"The seller states that backup practices, disaster recovery, and recovery targets are not described in the provided materials. No supporting quotes establish backup frequency/location, DR testing, RTO, or RPO.\",\"follow_up\":\"Please provide documented backup frequency and storage location, disaster recovery plan and testing cadence, and committed RTO/RPO targets.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14790,
+            "output_tokens": 93,
+            "seconds": 5.23,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 11,
+      "rule_id": "c12_pricing_clarity",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "How is the product priced at our deal size, and do security features cost extra?",
+      "passages": [
+        {
+          "id": "pages/pricing.md#0",
+          "source": "pages/pricing.md",
+          "text": "# Pricing | Akoya Open Finance Data Access and Sharing Solutions\n\nAPI Pricing\n\n# Transparent pricing for every stage of growth\n\nOne connection to hundreds of financial institutions, with pricing that grows with you.\n\n## Choose the plan that fits your scale\n\nBoth plans give you full access to everything Akoya offers, including consumer-permissioned financial data directly from thousands of financial institutions. Plans are tiered by size to fit where you are today and where you're headed."
+        },
+        {
+          "id": "pages/pricing.md#2",
+          "source": "pages/pricing.md",
+          "text": "## Frequently asked questions\n\n#### How is Akoya’s pricing structured?\n\nOur pricing is structured into two plans designed to best suit your needs. The Standard plan is designed for customers processing up to 10,000 unique connections per month. For those customers processing over 10,000 unique connections per month, we offer an Enterprise plan with tailored solutions to meet your unique needs."
+        },
+        {
+          "id": "pages/pricing.md#4",
+          "source": "pages/pricing.md",
+          "text": "#### What type of support does Akoya provide?\n\nThe level of support available depends on your plan. Standard customers have access to our support center and online ticketing for more direct assistance. Enterprise customers receive the highest level of support, which includes the support center, online ticketing, and priority support, as well as a dedicated Customer Success Manager."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/pricing.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c12_pricing_clarity",
+          "published": true,
+          "answer": "Akoya has two plans, tiered by volume. The Standard plan covers up to 10,000 unique connections per month. Above 10,000, there is an Enterprise plan with tailored solutions. Which plan applies depends on your monthly unique connections, which you did not state. The pages give no dollar prices. Both plans include full access to everything Akoya offers. The pages do not mention security features, so they do not say whether security costs extra. Support level does differ by plan.",
+          "quotes": [
+            {
+              "text": "The Standard plan is designed for customers processing up to 10,000 unique connections per month. For those customers processing over 10,000 unique connections per month, we offer an Enterprise plan with tailored solutions to meet your unique needs.",
+              "source": "pages/pricing.md"
+            },
+            {
+              "text": "Both plans give you full access to everything Akoya offers, including consumer-permissioned financial data directly from thousands of financial institutions.",
+              "source": "pages/pricing.md"
+            },
+            {
+              "text": "The level of support available depends on your plan.",
+              "source": "pages/pricing.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c12_pricing_clarity\", \"published\": true, \"answer\": \"Akoya has two plans, tiered by volume. The Standard plan covers up to 10,000 unique connections per month. Above 10,000, there is an Enterprise plan with tailored solutions. Which plan applies depends on your monthly unique connections, which you did not state. The pages give no dollar prices. Both plans include full access to everything Akoya offers. The pages do not mention security features, so they do not say whether security costs extra. Support level does differ by plan.\", \"quotes\": [{\"text\": \"The Standard plan is designed for customers processing up to 10,000 unique connections per month. For those customers processing over 10,000 unique connections per month, we offer an Enterprise plan with tailored solutions to meet your unique needs.\", \"source\": \"pages/pricing.md\"}, {\"text\": \"Both plans give you full access to everything Akoya offers, including consumer-permissioned financial data directly from thousands of financial institutions.\", \"source\": \"pages/pricing.md\"}, {\"text\": \"The level of support available depends on your plan.\", \"source\": \"pages/pricing.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1553,
+            "output_tokens": 466,
+            "seconds": 7.0,
+            "temperature_applied": false,
+            "list_cost_usd": 0.021736
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c12_pricing_clarity",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "The Standard plan is designed for customers processing up to 10,000 unique connections per month. For those customers processing over 10,000 unique connections per month, we offer an Enterprise plan with tailored solutions to meet your unique needs.",
+            "source": "pages/pricing.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Both plans give you full access to everything Akoya offers, including consumer-permissioned financial data directly from thousands of financial institutions.",
+            "source": "pages/pricing.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The level of support available depends on your plan.",
+            "source": "pages/pricing.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c12_pricing_clarity",
+          "verdict": "partial",
+          "reason": "Public quotes establish a volume-based plan structure and threshold (Standard up to 10,000 unique monthly connections; Enterprise above), but provide no currency, prices, billing terms, or security-feature details. Both plans are quoted as providing full product access, but SSO, audit logs, and BAA availability or plan requirements are not addressed.",
+          "follow_up": "Please provide pricing in USD, billing terms and minimums, and confirm whether SSO, audit logs, or a BAA require Enterprise or incur additional fees.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c12_pricing_clarity\",\"verdict\":\"partial\",\"reason\":\"Public quotes establish a volume-based plan structure and threshold (Standard up to 10,000 unique monthly connections; Enterprise above), but provide no currency, prices, billing terms, or security-feature details. Both plans are quoted as providing full product access, but SSO, audit logs, and BAA availability or plan requirements are not addressed.\",\"follow_up\":\"Please provide pricing in USD, billing terms and minimums, and confirm whether SSO, audit logs, or a BAA require Enterprise or incur additional fees.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15029,
+            "output_tokens": 130,
+            "seconds": 5.91,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 12,
+      "rule_id": "c13_uptime",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "passages": [
+        {
+          "id": "pages/fintechs.md#3",
+          "source": "pages/fintechs.md",
+          "text": "### Compliant data sharing\n\nMake your user data available to authorized third parties in a secure way that complies with open banking regulations.\n\nLearn more\n\nWhy Akoya\n\n## All the APIs through one integration\n\nRead the infosheet\n\nIndustry backed\n\nAkoya is trusted by the largest banks and brokerages in the United States. All network participants are vetted and follow the same rules.\n\nDeveloper focused\n\nSelf-service Data Recipient Hub with dedicated Support Center, best practices, and a rich library of test data.\n\nData dependability accuracy\n\nOAuth-based connections enable consistent network uptimes from authorized data sources. Expect uniform data with consistent coverage across products.\n\nNetwork security\n\nAkoya holds a SOC 2 Type 2 certification and is NIST and FIPS-140 compliant. All network participants meet rigorous security requirements that are reviewed regularly."
+        },
+        {
+          "id": "pages/terms.md#21",
+          "source": "pages/terms.md",
+          "text": "### 13. DISCLAIMER OF WARRANTIES\n\n(a) Akoya’s aim is to make the DAN highly reliable and consistently available; provided however, Akoya cannot and does not guarantee that the DAN or the Site will be available and functional all of the time. The DAN and the Site may be subject to sporadic interruptions and failures for a variety of reasons beyond Akoya’s control, including third party network failures and coverage limitations, service provider uptime, and acts of God. Furthermore, the DAN relies on or interoperates with a number of third party products and services, including those of Data Providers and Data Recipients. These third party products and services are beyond Akoya’s control and their operation or failure may impact the use and reliability of the DAN. YOU ACKNOWLEDGE THESE LIMITATIONS AND AGREE THAT AKOYA IS NOT RESPONSIBLE FOR ANY DAMAGES ALLEGEDLY CAUSED BY THE FAILURE OR DELAY OF ANY PORTION OF THE DAN."
+        },
+        {
+          "id": "pages/security.md#0",
+          "source": "pages/security.md",
+          "text": "# Secure Financial Data Access &amp; Sharing | Trusted Solutions by Akoya\n\n# Security is at the heart of everything we do\n\nAkoya promotes a safer, more secure method for accessing and sharing financial data.\n\n## Our steadfast approach to security\n\nAkoya uses the National Institute of Standards (NIST) Cybersecurity Framework and Center for Internet Security (CIS) principles to guide and establish our overall security program. This includes documented policies, standards, controls, and commitments to satisfy the requirements defined in each policy. The Akoya Information Security team manages our information security policy portfolio and its lifecycle management, including policy creation, changes, approvals, exceptions, and removal.\n\nThe goals of Akoya’s cybersecurity and risk program include:\n\nSafeguarding the preservation of confidentiality, integrity, and availability of Akoya systems and information\n\nProtecting customers, employees, and the Akoya business\n\nEnsuring Akoya’s reputation as a trusted service provider is upheld\n\nCOMMITTED TO SECURITY AND PRIVACY"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/fintechs.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c13_uptime",
+          "published": true,
+          "answer": "Akoya does not publish a specific uptime figure or an SLA. Its terms say it aims for high reliability but does not guarantee that the service will always be available, and it disclaims responsibility for damages from outages or delays.",
+          "quotes": [
+            {
+              "text": "Akoya’s aim is to make the DAN highly reliable and consistently available; provided however, Akoya cannot and does not guarantee that the DAN or the Site will be available and functional all of the time.",
+              "source": "pages/terms.md"
+            },
+            {
+              "text": "YOU ACKNOWLEDGE THESE LIMITATIONS AND AGREE THAT AKOYA IS NOT RESPONSIBLE FOR ANY DAMAGES ALLEGEDLY CAUSED BY THE FAILURE OR DELAY OF ANY PORTION OF THE DAN.",
+              "source": "pages/terms.md"
+            },
+            {
+              "text": "OAuth-based connections enable consistent network uptimes from authorized data sources.",
+              "source": "pages/fintechs.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c13_uptime\", \"published\": true, \"answer\": \"Akoya does not publish a specific uptime figure or an SLA. Its terms say it aims for high reliability but does not guarantee that the service will always be available, and it disclaims responsibility for damages from outages or delays.\", \"quotes\": [{\"text\": \"Akoya’s aim is to make the DAN highly reliable and consistently available; provided however, Akoya cannot and does not guarantee that the DAN or the Site will be available and functional all of the time.\", \"source\": \"pages/terms.md\"}, {\"text\": \"YOU ACKNOWLEDGE THESE LIMITATIONS AND AGREE THAT AKOYA IS NOT RESPONSIBLE FOR ANY DAMAGES ALLEGEDLY CAUSED BY THE FAILURE OR DELAY OF ANY PORTION OF THE DAN.\", \"source\": \"pages/terms.md\"}, {\"text\": \"OAuth-based connections enable consistent network uptimes from authorized data sources.\", \"source\": \"pages/fintechs.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2153,
+            "output_tokens": 489,
+            "seconds": 7.05,
+            "temperature_applied": false,
+            "list_cost_usd": 0.026996
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c13_uptime",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Akoya’s aim is to make the DAN highly reliable and consistently available; provided however, Akoya cannot and does not guarantee that the DAN or the Site will be available and functional all of the time.",
+            "source": "pages/terms.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "YOU ACKNOWLEDGE THESE LIMITATIONS AND AGREE THAT AKOYA IS NOT RESPONSIBLE FOR ANY DAMAGES ALLEGEDLY CAUSED BY THE FAILURE OR DELAY OF ANY PORTION OF THE DAN.",
+            "source": "pages/terms.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "OAuth-based connections enable consistent network uptimes from authorized data sources.",
+            "source": "pages/fintechs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c13_uptime",
+          "verdict": "fail",
+          "reason": "Akoya states it does not guarantee the service will be available or functional at all times and does not publish a specific uptime figure or SLA. The quoted reliability language is not an SLA commitment.",
+          "follow_up": "Can you provide an explicit uptime SLA percentage and identify the covered plans or services?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c13_uptime\",\"verdict\":\"fail\",\"reason\":\"Akoya states it does not guarantee the service will be available or functional at all times and does not publish a specific uptime figure or SLA. The quoted reliability language is not an SLA commitment.\",\"follow_up\":\"Can you provide an explicit uptime SLA percentage and identify the covered plans or services?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14908,
+            "output_tokens": 83,
+            "seconds": 5.47,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 13,
+      "rule_id": "f3_due_diligence_support",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "How do you support our third-party risk review and audits by our examiners?",
+      "passages": [
+        {
+          "id": "pages/pricing.md#4",
+          "source": "pages/pricing.md",
+          "text": "#### What type of support does Akoya provide?\n\nThe level of support available depends on your plan. Standard customers have access to our support center and online ticketing for more direct assistance. Enterprise customers receive the highest level of support, which includes the support center, online ticketing, and priority support, as well as a dedicated Customer Success Manager."
+        },
+        {
+          "id": "pages/financial_institutions.md#10",
+          "source": "pages/financial_institutions.md",
+          "text": "###### How does Akoya help financial institutions stay compliant with open finance regulations?\n\nAkoya provides the FDX-aligned APIs, consumer consent tools, third-party due diligence, legal agreement administration, and continuous regulatory monitoring institutions need to keep pace with open finance requirements as they evolve. Institutions can achieve compliance in a fraction of the time it takes to build in-house."
+        },
+        {
+          "id": "pages/security.md#7",
+          "source": "pages/security.md",
+          "text": "###### What security certifications does Akoya hold?\n\nAkoya is SOC 2 Type 2 certified, which is independently audited annually against the AICPA's Trust Services Criteria. The platform is also aligned with NIST and FIPS-140 standards, which govern the requirements for cryptographic modules used to protect sensitive data."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/financial_institutions.md",
+          "pages/pricing.md",
+          "pages/security.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "f3_due_diligence_support",
+          "published": true,
+          "answer": "Partly answered. Akoya says it holds SOC 2 Type 2 certification, audited independently each year, and is aligned with NIST and FIPS-140 standards. Those are common inputs to a third-party risk review. The pages do not say whether Akoya shares its SOC 2 report or other due diligence documents with customers. They also do not say whether Akoya supports or allows audits by your examiners. The 'third-party due diligence' Akoya mentions elsewhere is a service it offers institutions about other parties. It is not described as support for your review of Akoya.",
+          "quotes": [
+            {
+              "text": "Akoya is SOC 2 Type 2 certified, which is independently audited annually against the AICPA's Trust Services Criteria.",
+              "source": "pages/security.md"
+            },
+            {
+              "text": "The platform is also aligned with NIST and FIPS-140 standards, which govern the requirements for cryptographic modules used to protect sensitive data.",
+              "source": "pages/security.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"f3_due_diligence_support\", \"published\": true, \"answer\": \"Partly answered. Akoya says it holds SOC 2 Type 2 certification, audited independently each year, and is aligned with NIST and FIPS-140 standards. Those are common inputs to a third-party risk review. The pages do not say whether Akoya shares its SOC 2 report or other due diligence documents with customers. They also do not say whether Akoya supports or allows audits by your examiners. The 'third-party due diligence' Akoya mentions elsewhere is a service it offers institutions about other parties. It is not described as support for your review of Akoya.\", \"quotes\": [{\"text\": \"Akoya is SOC 2 Type 2 certified, which is independently audited annually against the AICPA's Trust Services Criteria.\", \"source\": \"pages/security.md\"}, {\"text\": \"The platform is also aligned with NIST and FIPS-140 standards, which govern the requirements for cryptographic modules used to protect sensitive data.\", \"source\": \"pages/security.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1509,
+            "output_tokens": 765,
+            "seconds": 9.96,
+            "temperature_applied": false,
+            "list_cost_usd": 0.027364
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "f3_due_diligence_support",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Akoya is SOC 2 Type 2 certified, which is independently audited annually against the AICPA's Trust Services Criteria.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "The platform is also aligned with NIST and FIPS-140 standards, which govern the requirements for cryptographic modules used to protect sensitive data.",
+            "source": "pages/security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 2,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "f3_due_diligence_support",
+          "verdict": "partial",
+          "reason": "Akoya provides evidence of independently audited annual SOC 2 Type 2 certification. The quoted material does not show completed SIG/CAIQ questionnaires, a due diligence package or trust center, or support for customer audits and regulatory examinations.",
+          "follow_up": "Do you provide completed SIG or CAIQ questionnaires, a customer due-diligence package/trust center, and support for customer audits or regulatory examinations?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"f3_due_diligence_support\",\"verdict\":\"partial\",\"reason\":\"Akoya provides evidence of independently audited annual SOC 2 Type 2 certification. The quoted material does not show completed SIG/CAIQ questionnaires, a due diligence package or trust center, or support for customer audits and regulatory examinations.\",\"follow_up\":\"Do you provide completed SIG or CAIQ questionnaires, a customer due-diligence package/trust center, and support for customer audits or regulatory examinations?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14958,
+            "output_tokens": 108,
+            "seconds": 6.59,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 14,
+      "rule_id": "c11_security_testing",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "Do independent testers check your security, and how can we report a vulnerability?",
+      "passages": [
+        {
+          "id": "pages/security.md#9",
+          "source": "pages/security.md",
+          "text": "###### How do least privilege and defense-in-depth work together in Akoya's security model?\n\nLeast privilege grants users and systems only the minimum access required for their specific task or job function. Akoya applies this principle across its access controls, reducing the impact of any single compromised account or credential. Defense-in-depth adds multiple independent layers of controls across Akoya's data security and privacy architecture, so the failure of any single control does not result in compromise."
+        },
+        {
+          "id": "pages/privacy.md#11",
+          "source": "pages/privacy.md",
+          "text": "## Accessibility\n\nWe are committed to ensuring that our communications are accessible to people with disabilities. To make accessibility-related requests or report barriers, please contact us at 1-888-GO-AKOYA (1-888-462-5692) or info@akoya.com.\n\n## Contact Us\n\nWe welcome your comments or questions about this Policy. You may contact us at:\n\nAkoya, LLC 6 Liberty Square #2381 Boston, MA 02109\n\ninfo@akoya.com"
+        },
+        {
+          "id": "pages/privacy.md#3",
+          "source": "pages/privacy.md",
+          "text": "## Sharing personal information\n\nWe may share your personal information with third party vendors that help us create and deliver the Services and improve our Services.\n\nAdditionally, we may collect and share personal information we collect in the following circumstances:\n\n- to comply with legal obligations;\n\n- when we believe in good faith that an applicable law requires it;\n\n- at the request of governmental authorities or other third parties conducting an investigation;\n\n- to detect and protect against fraud, or any technical or security vulnerabilities;\n\n- to respond to an emergency;\n\n- in the event of any transfer of our rights or obligations under any agreement, or in connection with a sale, merger, or consolidation of our business or other transfer of our assets, whether voluntarily or by operation of law, or who is otherwise deemed to be our successor or transferee; or"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/privacy.md",
+          "pages/security.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c11_security_testing",
+          "published": false,
+          "answer": "The provided pages do not say whether independent testers check Akoya's security, and they do not describe a way to report a vulnerability.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c11_security_testing\", \"published\": false, \"answer\": \"The provided pages do not say whether independent testers check Akoya's security, and they do not describe a way to report a vulnerability.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1714,
+            "output_tokens": 126,
+            "seconds": 3.97,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016224
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c11_security_testing",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c11_security_testing",
+          "verdict": "fail",
+          "reason": "The seller states that this information is not published and provides no quotes showing annual independent penetration testing, a results summary, or a vulnerability-reporting channel.",
+          "follow_up": "Can you provide evidence of at least annual independent penetration testing, an available test-summary report, and your vulnerability disclosure policy or security.txt?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c11_security_testing\",\"verdict\":\"fail\",\"reason\":\"The seller states that this information is not published and provides no quotes showing annual independent penetration testing, a results summary, or a vulnerability-reporting channel.\",\"follow_up\":\"Can you provide evidence of at least annual independent penetration testing, an available test-summary report, and your vulnerability disclosure policy or security.txt?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14760,
+            "output_tokens": 86,
+            "seconds": 4.84,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 15,
+      "rule_id": "c14_integration_docs",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "Where is the integration documentation?",
+      "passages": [
+        {
+          "id": "pages/docs.md#3",
+          "source": "pages/docs.md",
+          "text": "Get the full lists of tax document data and tax form images available for a specific year for the current authorized customer.\n\nRetrieve Tax Forms\n\nGet the Tax statement as JSON or PDF for a single tax document for the customer. Use HTTP Accept request-header to specify desired content types."
+        },
+        {
+          "id": "pages/fintechs.md#11",
+          "source": "pages/fintechs.md",
+          "text": "###### How do I get started?\n\nCreate a free sandbox account, explore the API docs, and request production access when you're ready to go live.\n\n## Featured resources\n\nFeatured\n\n#### Why AI agents need a zero trust front door\n\nCustomers are increasingly connecting AI assistants to their bank accounts, and many US banks are responding by..\n\nAI"
+        },
+        {
+          "id": "pages/financial_institutions.md#17",
+          "source": "pages/financial_institutions.md",
+          "text": "### Get started\n\nWhether you’re interested in compliance solution or data sharing - our team can guide you through the next steps with a custom demo.\n\nContact us"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md",
+          "pages/home.md",
+          "pages/pricing.md",
+          "pages/privacy.md",
+          "pages/security.md",
+          "pages/terms.md"
+        ],
+        "surfaced_pages": [
+          "pages/docs.md",
+          "pages/financial_institutions.md",
+          "pages/fintechs.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c14_integration_docs",
+          "published": true,
+          "answer": "The vendor publishes API documentation on its docs page, which describes endpoints such as retrieving tax forms. Its fintech page says to create a free sandbox account and explore the API docs. The passages do not give a specific URL.",
+          "quotes": [
+            {
+              "text": "Create a free sandbox account, explore the API docs, and request production access when you're ready to go live.",
+              "source": "pages/fintechs.md"
+            },
+            {
+              "text": "Get the Tax statement as JSON or PDF for a single tax document for the customer. Use HTTP Accept request-header to specify desired content types.",
+              "source": "pages/docs.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c14_integration_docs\", \"published\": true, \"answer\": \"The vendor publishes API documentation on its docs page, which describes endpoints such as retrieving tax forms. Its fintech page says to create a free sandbox account and explore the API docs. The passages do not give a specific URL.\", \"quotes\": [{\"text\": \"Create a free sandbox account, explore the API docs, and request production access when you're ready to go live.\", \"source\": \"pages/fintechs.md\"}, {\"text\": \"Get the Tax statement as JSON or PDF for a single tax document for the customer. Use HTTP Accept request-header to specify desired content types.\", \"source\": \"pages/docs.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1410,
+            "output_tokens": 360,
+            "seconds": 6.01,
+            "temperature_applied": false,
+            "list_cost_usd": 0.018472000000000002
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c14_integration_docs",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Create a free sandbox account, explore the API docs, and request production access when you're ready to go live.",
+            "source": "pages/fintechs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Get the Tax statement as JSON or PDF for a single tax document for the customer. Use HTTP Accept request-header to specify desired content types.",
+            "source": "pages/docs.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 2,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c14_integration_docs",
+          "verdict": "pass",
+          "reason": "The quoted public materials reference API documentation and include specific API-reference detail for retrieving tax statements as JSON or PDF using an HTTP Accept header.",
+          "follow_up": null,
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c14_integration_docs\",\"verdict\":\"pass\",\"reason\":\"The quoted public materials reference API documentation and include specific API-reference detail for retrieving tax statements as JSON or PDF using an HTTP Accept header.\",\"follow_up\":null,\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14815,
+            "output_tokens": 123,
+            "seconds": 6.67,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "pass",
+      "buyer_pass_overruled": false,
+      "gated": false
+    }
+  ],
+  "complete": true,
+  "gave_up_round": null,
+  "decision": "shortlisted_with_gaps",
+  "quote_checks": {
+    "quotes": 26,
+    "verified": 26,
+    "unsupported_replies": [],
+    "partially_supported_replies": [],
+    "buyer_passes_overruled": []
+  },
+  "scores": {
+    "rule_coverage": {
+      "met": 2,
+      "total": 15,
+      "share": 0.133
+    },
+    "must_have_coverage": {
+      "met": 1,
+      "total": 10,
+      "share": 0.1
+    },
+    "nice_to_have_coverage": {
+      "met": 1,
+      "total": 5,
+      "share": 0.2
+    },
+    "knockout_coverage": {
+      "met": 0,
+      "total": 1,
+      "share": 0.0
+    },
+    "rules": [
+      {
+        "round": 1,
+        "rule_id": "c1_vertical_fit",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "pass",
+        "met": true,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 2,
+        "rule_id": "c2_vertical_proof",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 3,
+        "rule_id": "c3_security_audit",
+        "must_have": true,
+        "knockout": true,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": true
+      },
+      {
+        "round": 4,
+        "rule_id": "c4_data_handling",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 5,
+        "rule_id": "c5_encryption",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 6,
+        "rule_id": "c6_access_and_logging",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 7,
+        "rule_id": "c7_subprocessors",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 8,
+        "rule_id": "c8_incident_notification",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 9,
+        "rule_id": "c9_ai_and_customer_data",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 10,
+        "rule_id": "c10_backup_and_recovery",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 11,
+        "rule_id": "c12_pricing_clarity",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 12,
+        "rule_id": "c13_uptime",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 13,
+        "rule_id": "f3_due_diligence_support",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 14,
+        "rule_id": "c11_security_testing",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 15,
+        "rule_id": "c14_integration_docs",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "pass",
+        "met": true,
+        "knockout_piece_met": null
+      }
+    ],
+    "verdict_counts": {
+      "pass": 2,
+      "partial": 6,
+      "fail": 7,
+      "unverified": 0,
+      "no_verdict": 0
+    },
+    "gave_up_round": null,
+    "gaps": [
+      "c2_vertical_proof",
+      "c3_security_audit",
+      "c4_data_handling",
+      "c5_encryption",
+      "c6_access_and_logging",
+      "c7_subprocessors",
+      "c8_incident_notification",
+      "c9_ai_and_customer_data",
+      "c10_backup_and_recovery"
+    ],
+    "decision": "shortlisted_with_gaps",
+    "complete": true,
+    "review_items": 0,
+    "density": {
+      "defined": false,
+      "definition": null,
+      "value": null,
+      "low_specificity_sentences": []
+    }
+  },
+  "improvements": [
+    {
+      "id": "gate-c1_vertical_fit",
+      "rule_id": "c1_vertical_fit",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Marketing",
+      "met": true,
+      "verdict": "pass",
+      "parts": [
+        {
+          "id": "vertical_named",
+          "name": "Serves the buyer's vertical"
+        },
+        {
+          "id": "use_cases",
+          "name": "Named use cases"
+        },
+        {
+          "id": "org_types",
+          "name": "Types and sizes of organization"
+        }
+      ],
+      "missing_parts": [
+        "use_cases"
+      ],
+      "steps": [],
+      "held_steps": [],
+      "buyer_reason": "Akoya explicitly serves financial services organizations, including fintechs, data aggregators, financial institutions, community banks, and credit unions. It names open-finance data access and related consent, legal, security, and third-party risk-management workflows, and states it serves institutions of every size."
+    },
+    {
+      "id": "gate-c2_vertical_proof",
+      "rule_id": "c2_vertical_proof",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Marketing",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "named_customers",
+          "name": "Customers in the vertical"
+        },
+        {
+          "id": "outcome",
+          "name": "Case study outcome"
+        },
+        {
+          "id": "regulatory_handling",
+          "name": "How regulatory needs were met"
+        }
+      ],
+      "missing_parts": [
+        "outcome",
+        "regulatory_handling"
+      ],
+      "steps": [],
+      "held_steps": [
+        {
+          "id": "step-c2_vertical_proof-outcome",
+          "part": "outcome",
+          "part_name": "Case study outcome",
+          "text": "Publish at least one case study from that vertical with a concrete outcome.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/financial_institutions.md#1",
+            "pages/financial_institutions.md#12",
+            "pages/fintechs.md#0",
+            "pages/home.md#3",
+            "pages/home.md#5"
+          ]
+        },
+        {
+          "id": "step-c2_vertical_proof-regulatory_handling",
+          "part": "regulatory_handling",
+          "part_name": "How regulatory needs were met",
+          "text": "Describe how you met that customer's regulatory requirements.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/financial_institutions.md#0",
+            "pages/financial_institutions.md#2",
+            "pages/financial_institutions.md#7",
+            "pages/financial_institutions.md#8",
+            "pages/financial_institutions.md#10",
+            "pages/financial_institutions.md#17",
+            "pages/security.md#13",
+            "pages/terms.md#7",
+            "pages/terms.md#32"
+          ]
+        }
+      ],
+      "buyer_reason": "Quotes provide anonymized fintech and financial-institution customer evidence and describe specific qualitative benefits. However, they do not state customer size, provide quantified outcomes, or explain how regulatory requirements were met."
+    },
+    {
+      "id": "gate-c3_security_audit",
+      "rule_id": "c3_security_audit",
+      "must_have": true,
+      "knockout": true,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "named_audit",
+          "name": "Audit named with its type"
+        },
+        {
+          "id": "audit_period",
+          "name": "Audit period or report date"
+        },
+        {
+          "id": "report_access",
+          "name": "How to get the report"
+        }
+      ],
+      "missing_parts": [
+        "audit_period",
+        "report_access"
+      ],
+      "steps": [
+        {
+          "id": "step-c3_security_audit-audit_period",
+          "part": "audit_period",
+          "part_name": "Audit period or report date",
+          "text": "State the audit period or report date next to each audit.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c3_security_audit-report_access",
+          "part": "report_access",
+          "part_name": "How to get the report",
+          "text": "Explain how a buyer gets the report, including any NDA step.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/docs.md#3",
+            "pages/docs.md#4",
+            "pages/financial_institutions.md#15",
+            "pages/fintechs.md#8",
+            "pages/fintechs.md#11",
+            "pages/privacy.md#3",
+            "pages/privacy.md#11",
+            "pages/security.md#8",
+            "pages/terms.md#4",
+            "pages/terms.md#5"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller quotes an independently audited annual SOC 2 Type 2 audit, but provides neither a report period/date nor a way for a buyer to obtain the report."
+    },
+    {
+      "id": "gate-c4_data_handling",
+      "rule_id": "c4_data_handling",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions"
+        },
+        {
+          "id": "export",
+          "name": "Data export"
+        },
+        {
+          "id": "deletion_retention",
+          "name": "Deletion and retention"
+        }
+      ],
+      "missing_parts": [
+        "regions",
+        "export",
+        "deletion_retention"
+      ],
+      "steps": [
+        {
+          "id": "step-c4_data_handling-export",
+          "part": "export",
+          "part_name": "Data export",
+          "text": "Describe how customers export their data and in what formats.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c4_data_handling-regions",
+          "part": "regions",
+          "part_name": "Data regions",
+          "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/fintechs.md#3",
+            "pages/terms.md#2"
+          ]
+        },
+        {
+          "id": "step-c4_data_handling-deletion_retention",
+          "part": "deletion_retention",
+          "part_name": "Deletion and retention",
+          "text": "Describe how customers request deletion and what happens to their data after the contract ends.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/docs.md#5",
+            "pages/privacy.md#5",
+            "pages/security.md#11",
+            "pages/terms.md#4"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states these details are not published and provides no supporting quotes for storage location, U.S.-only availability, export, deletion, or post-contract handling."
+    },
+    {
+      "id": "gate-c5_encryption",
+      "rule_id": "c5_encryption",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "in_transit",
+          "name": "Encryption in transit"
+        },
+        {
+          "id": "at_rest",
+          "name": "Encryption at rest"
+        },
+        {
+          "id": "key_management",
+          "name": "Key management"
+        }
+      ],
+      "missing_parts": [
+        "key_management"
+      ],
+      "steps": [
+        {
+          "id": "step-c5_encryption-key_management",
+          "part": "key_management",
+          "part_name": "Key management",
+          "text": "Explain who manages encryption keys and whether customers can manage their own.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "The quotes support encryption in transit, but do not name a protocol such as TLS 1.2+. Encryption at rest is stated as not required because customer data is not stored, and key-management ownership is not disclosed."
+    },
+    {
+      "id": "gate-c6_access_and_logging",
+      "rule_id": "c6_access_and_logging",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Product",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "sso",
+          "name": "Single sign-on"
+        },
+        {
+          "id": "mfa",
+          "name": "Multi-factor authentication"
+        },
+        {
+          "id": "roles_and_logs",
+          "name": "Roles and audit logs"
+        }
+      ],
+      "missing_parts": [
+        "sso",
+        "mfa",
+        "roles_and_logs"
+      ],
+      "steps": [
+        {
+          "id": "step-c6_access_and_logging-sso",
+          "part": "sso",
+          "part_name": "Single sign-on",
+          "text": "State whether single sign-on is supported, with which standards, and on which plans.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product"
+        },
+        {
+          "id": "step-c6_access_and_logging-mfa",
+          "part": "mfa",
+          "part_name": "Multi-factor authentication",
+          "text": "State whether multi-factor authentication is available or required.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product"
+        },
+        {
+          "id": "step-c6_access_and_logging-roles_and_logs",
+          "part": "roles_and_logs",
+          "part_name": "Roles and audit logs",
+          "text": "Describe user roles and the activity logs customers can see or export.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "The quotes support token-based API access and token revocation, but do not support SSO plan availability, MFA, role-based permissions, or audit logging."
+    },
+    {
+      "id": "gate-c7_subprocessors",
+      "rule_id": "c7_subprocessors",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "list",
+          "name": "Subprocessor list"
+        },
+        {
+          "id": "change_notice",
+          "name": "Notice of changes"
+        }
+      ],
+      "missing_parts": [
+        "list",
+        "change_notice"
+      ],
+      "steps": [
+        {
+          "id": "step-c7_subprocessors-list",
+          "part": "list",
+          "part_name": "Subprocessor list",
+          "text": "Publish a list of subprocessors that handle customer data, with purpose and location.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c7_subprocessors-change_notice",
+          "part": "change_notice",
+          "part_name": "Notice of changes",
+          "text": "Explain how customers are notified before the list changes.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/privacy.md#10",
+            "pages/terms.md#6",
+            "pages/terms.md#8",
+            "pages/terms.md#18",
+            "pages/terms.md#28"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that no subprocessor list or customer-notification process for changes is published. No supporting quotes establish the required public evidence."
+    },
+    {
+      "id": "gate-c8_incident_notification",
+      "rule_id": "c8_incident_notification",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "process",
+          "name": "Incident response process"
+        },
+        {
+          "id": "notification",
+          "name": "Customer notification commitment"
+        },
+        {
+          "id": "contact",
+          "name": "Security contact"
+        }
+      ],
+      "missing_parts": [
+        "process",
+        "notification",
+        "contact"
+      ],
+      "steps": [
+        {
+          "id": "step-c8_incident_notification-process",
+          "part": "process",
+          "part_name": "Incident response process",
+          "text": "Describe your incident response process at a high level.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        },
+        {
+          "id": "step-c8_incident_notification-contact",
+          "part": "contact",
+          "part_name": "Security contact",
+          "text": "Publish a security contact for reporting issues.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c8_incident_notification-notification",
+          "part": "notification",
+          "part_name": "Customer notification commitment",
+          "text": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/docs.md#4",
+            "pages/docs.md#5",
+            "pages/privacy.md#10",
+            "pages/terms.md#2",
+            "pages/terms.md#6",
+            "pages/terms.md#14"
+          ]
+        }
+      ],
+      "buyer_reason": "Akoya states that the provided pages do not publish how or when it will notify customers of a security incident involving their data. No documented incident-response process, notification commitment, or security contact is quoted."
+    },
+    {
+      "id": "gate-c9_ai_and_customer_data",
+      "rule_id": "c9_ai_and_customer_data",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Product and Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "training_use",
+          "name": "Training use"
+        },
+        {
+          "id": "ai_providers",
+          "name": "AI providers"
+        },
+        {
+          "id": "ai_controls",
+          "name": "AI controls"
+        }
+      ],
+      "missing_parts": [
+        "training_use",
+        "ai_providers",
+        "ai_controls"
+      ],
+      "steps": [
+        {
+          "id": "step-c9_ai_and_customer_data-training_use",
+          "part": "training_use",
+          "part_name": "Training use",
+          "text": "State plainly whether customer data is used to train AI models.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal"
+        },
+        {
+          "id": "step-c9_ai_and_customer_data-ai_providers",
+          "part": "ai_providers",
+          "part_name": "AI providers",
+          "text": "Name the AI providers that process customer data, or add them to the subprocessor list.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c9_ai_and_customer_data-ai_controls",
+          "part": "ai_controls",
+          "part_name": "AI controls",
+          "text": "Explain how customers can turn off or limit AI features.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/privacy.md#6",
+            "pages/terms.md#5"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states the provided materials do not disclose AI training use, AI providers that process customer data, or controls to disable AI features. No supporting quotes are provided."
+    },
+    {
+      "id": "gate-c10_backup_and_recovery",
+      "rule_id": "c10_backup_and_recovery",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "backups",
+          "name": "Backups"
+        },
+        {
+          "id": "dr_plan",
+          "name": "Tested recovery plan"
+        },
+        {
+          "id": "targets",
+          "name": "Recovery targets"
+        }
+      ],
+      "missing_parts": [
+        "backups",
+        "dr_plan",
+        "targets"
+      ],
+      "steps": [
+        {
+          "id": "step-c10_backup_and_recovery-backups",
+          "part": "backups",
+          "part_name": "Backups",
+          "text": "Describe how often customer data is backed up and where backups are kept.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        },
+        {
+          "id": "step-c10_backup_and_recovery-dr_plan",
+          "part": "dr_plan",
+          "part_name": "Tested recovery plan",
+          "text": "State that a disaster recovery plan exists and how often it is tested.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        },
+        {
+          "id": "step-c10_backup_and_recovery-targets",
+          "part": "targets",
+          "part_name": "Recovery targets",
+          "text": "Publish recovery time and recovery point targets.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "The seller states that backup practices, disaster recovery, and recovery targets are not described in the provided materials. No supporting quotes establish backup frequency/location, DR testing, RTO, or RPO."
+    }
+  ],
+  "totals": {
+    "calls": 30,
+    "input_tokens": 248938,
+    "output_tokens": 6596,
+    "model_seconds": 173.77,
+    "wall_seconds": 174.26
+  }
+}

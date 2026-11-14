@@ -1,0 +1,3612 @@
+{
+  "run_id": "20261114T010437Z_atomic_a03f44",
+  "timestamp": "2026-11-14T01:04:37+00:00",
+  "vendor": "Atomic",
+  "vendor_folder": "atomic",
+  "synthetic": false,
+  "settings_file": "config/settings.yaml",
+  "settings": {
+    "buyer": {
+      "provider": "codex_cli",
+      "model": null
+    },
+    "seller": {
+      "provider": "claude_cli",
+      "model": null
+    },
+    "temperature": 0.0,
+    "max_rounds": 15,
+    "top_k": 3,
+    "repeats": 3
+  },
+  "rulebook": {
+    "path": "config/rulebooks/regulated_v0.4.yaml",
+    "version": "0.4"
+  },
+  "vertical": "fintech",
+  "not_applicable": [],
+  "tier_overrides": {
+    "c10_backup_and_recovery": {
+      "tier": "required",
+      "reason": "Run set for this vertical"
+    }
+  },
+  "rules": [
+    {
+      "id": "c1_vertical_fit",
+      "code": "C1",
+      "name": "Vertical fit",
+      "stage": "fit",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Does the agent see that you serve its industry?",
+        "looks": [
+          "A plain statement that you serve healthcare or financial services organizations.",
+          "The use cases and workflows you support for that industry.",
+          "The types and sizes of organization you work with."
+        ],
+        "short": "The site speaks to every industry at once, or lists healthcare in a menu without saying what you do for it. The agent can't tell you're built for its buyer."
+      },
+      "question": "Do you serve organizations like ours, and for what use cases?",
+      "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+      "checklist": [
+        "A plain statement that the vendor serves healthcare or financial services organizations (the buyer's vertical)",
+        "Named use cases or workflows for that vertical",
+        "The types and sizes of organization served"
+      ],
+      "not_enough": "Generic 'for every industry' copy, or a vertical listed only in a logo strip or menu with no explanation",
+      "framework": "Not a compliance requirement. Screening-stage relevance (Assumption A5).",
+      "pages": [
+        "home_solutions"
+      ],
+      "parts": [
+        {
+          "id": "vertical_named",
+          "name": "Serves the buyer's vertical",
+          "keywords": [
+            "healthcare",
+            "health care",
+            "health system",
+            "health systems",
+            "hospital",
+            "hospitals",
+            "payer",
+            "payers",
+            "financial services",
+            "financial institution",
+            "financial institutions",
+            "bank",
+            "banks",
+            "banking",
+            "credit union",
+            "credit unions",
+            "lender",
+            "lenders",
+            "lending",
+            "fintech"
+          ],
+          "step": "State plainly on a public page that you serve healthcare (or financial services) organizations."
+        },
+        {
+          "id": "use_cases",
+          "name": "Named use cases",
+          "keywords": [
+            "use case",
+            "use cases",
+            "workflow",
+            "workflows",
+            "built for",
+            "designed for",
+            "purpose-built",
+            "solution for",
+            "solutions for"
+          ],
+          "step": "Describe the specific use cases or workflows you support for that vertical."
+        },
+        {
+          "id": "org_types",
+          "name": "Types and sizes of organization",
+          "keywords": [
+            "health systems",
+            "clinics",
+            "practices",
+            "community banks",
+            "credit unions",
+            "enterprises",
+            "mid-market",
+            "mid-sized",
+            "small and medium",
+            "of all sizes",
+            "employees",
+            "locations"
+          ],
+          "step": "Name the types and sizes of organization you serve."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c2_vertical_proof",
+      "code": "C2",
+      "name": "In-vertical proof",
+      "stage": "fit",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Can the agent find customers like its buyer?",
+        "looks": [
+          "Customers in the buyer's industry, named or clearly described.",
+          "At least one case study from that industry with a concrete result.",
+          "How you met that customer's regulatory requirements."
+        ],
+        "short": "A logo wall with no stories behind it, or case studies with no numbers. The agent has nothing to cite as proof you've done this before."
+      },
+      "time_bound": "Case studies age; re-test when customer pages change.",
+      "question": "Which organizations like ours use you, and what changed for them?",
+      "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+      "checklist": [
+        "Named customers in the buyer's vertical, or anonymized ones with type and size stated",
+        "At least one case study from that vertical with a concrete outcome",
+        "How the vendor handled that customer's regulatory requirements, where stated"
+      ],
+      "not_enough": "Logos with no context; testimonials with no organization type; outcomes with no numbers or specifics",
+      "framework": "Not a compliance requirement. Screening-stage relevance (Assumption A5).",
+      "pages": [
+        "customers",
+        "home_solutions"
+      ],
+      "parts": [
+        {
+          "id": "named_customers",
+          "name": "Customers in the vertical",
+          "keywords": [
+            "trusted by",
+            "our customers",
+            "customers include",
+            "customer story",
+            "customer stories",
+            "case study",
+            "case studies",
+            "clients include",
+            "partnered with"
+          ],
+          "step": "Publish named or clearly described customers in your target vertical."
+        },
+        {
+          "id": "outcome",
+          "name": "Case study outcome",
+          "keywords": [
+            "%",
+            "reduced",
+            "increased",
+            "saved",
+            "improved",
+            "faster",
+            "hours",
+            "days"
+          ],
+          "step": "Publish at least one case study from that vertical with a concrete outcome."
+        },
+        {
+          "id": "regulatory_handling",
+          "name": "How regulatory needs were met",
+          "keywords": [
+            "hipaa",
+            "compliance",
+            "regulatory",
+            "regulators",
+            "examiners",
+            "audit",
+            "phi"
+          ],
+          "step": "Describe how you met that customer's regulatory requirements."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c3_security_audit",
+      "code": "C3",
+      "name": "Security audit",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "knockout",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is there independent proof that you're secure?",
+        "looks": [
+          "Each independent audit named with its type, such as SOC 2 Type II or ISO 27001.",
+          "The audit period or report date.",
+          "How a buyer gets the report, including any NDA step."
+        ],
+        "short": "\"Enterprise-grade security\" with no audit named, or \"SOC 2 compliant\" with no type or date. The agent can't verify a claim it can't name."
+      },
+      "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+      "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+      "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+      "checklist": [
+        "Each independent audit named with its type, for example SOC 2 Type II, or ISO/IEC 27001 with the certifying body",
+        "The audit period or report date. The period ends within 12 months before the capture date.",
+        "How a buyer gets the report (download, trust center, or request with NDA)"
+      ],
+      "not_enough": "'Adheres to', 'aligned with', or 'SOC 2 compliant' with no type. A SOC 2 Type I alone is partial. HIPAA is a law, not an audit.",
+      "framework": "SOC 2 (AICPA Trust Services Criteria); CAIQ audit and assurance; SIG independent assessments (verify).",
+      "pages": [
+        "trust_center",
+        "compliance"
+      ],
+      "knockout_part": "named_audit",
+      "knockout_keywords": [
+        "type ii",
+        "type 2",
+        "iso 27001",
+        "iso/iec 27001"
+      ],
+      "parts": [
+        {
+          "id": "named_audit",
+          "name": "Audit named with its type",
+          "keywords": [
+            "type ii",
+            "type 2",
+            "type i",
+            "type 1",
+            "iso 27001",
+            "iso/iec 27001",
+            "iso 27017",
+            "iso 27018",
+            "certificate",
+            "certified by"
+          ],
+          "step": "Name each independent security audit and its type (for example SOC 2 Type II) in plain text on a public page."
+        },
+        {
+          "id": "audit_period",
+          "name": "Audit period or report date",
+          "keywords": [
+            "audit period",
+            "period",
+            "covering",
+            "as of",
+            "issued",
+            "dated",
+            "valid until",
+            "valid through",
+            "bridge letter",
+            "2025",
+            "2026"
+          ],
+          "step": "State the audit period or report date next to each audit."
+        },
+        {
+          "id": "report_access",
+          "name": "How to get the report",
+          "keywords": [
+            "report",
+            "reports",
+            "trust center",
+            "trust portal",
+            "request",
+            "nda",
+            "download",
+            "attestation"
+          ],
+          "step": "Explain how a buyer gets the report, including any NDA step."
+        }
+      ],
+      "must_have": true,
+      "knockout": true
+    },
+    {
+      "id": "c4_data_handling",
+      "code": "C4",
+      "name": "Data handling",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "Can a buyer tell what happens to their data?",
+        "looks": [
+          "Where customer data is stored, and whether it can stay in the U.S.",
+          "How customers export their data.",
+          "How data is deleted, and how long it's kept after the contract ends."
+        ],
+        "short": "Export and deletion are documented, but the site never says where the data lives or how long it's kept."
+      },
+      "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+      "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+      "checklist": [
+        "Named regions or countries where data is stored, and whether U.S.-only storage is available",
+        "How customers export their data",
+        "How deletion works, including on request, and what happens to data after the contract ends. A stated retention period is reported when found; its absence does not make the piece Not met."
+      ],
+      "not_enough": "'Data is stored securely' with no location. An API DELETE method about database objects, not customer data.",
+      "framework": "CAIQ data security and privacy; SOC 2 confidentiality and privacy; HIPAA business associate terms on data at contract end (verify).",
+      "pages": [
+        "privacy_policy",
+        "dpa",
+        "trust_center",
+        "docs"
+      ],
+      "notes": [
+        "Open: whether U.S.-only storage is a scored piece or a note.",
+        "v0.1 decisions kept: named storage regions are enough; customer selection is not required. Export and deletion on request are acceptable when the process is documented. A specific deletion deadline is not required."
+      ],
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions",
+          "keywords": [
+            "region",
+            "regions",
+            "data center",
+            "data centers",
+            "datacenter",
+            "datacenters",
+            "data residency",
+            "hosted in",
+            "hosted within",
+            "stored in",
+            "stored within",
+            "united states",
+            "european union"
+          ],
+          "step": "Name the regions or countries where customer data is stored, in plain text on a public page."
+        },
+        {
+          "id": "export",
+          "name": "Data export",
+          "keywords": [
+            "export",
+            "exports",
+            "exporting",
+            "download your data",
+            "csv"
+          ],
+          "step": "Describe how customers export their data and in what formats."
+        },
+        {
+          "id": "deletion_retention",
+          "name": "Deletion and retention",
+          "keywords": [
+            "delete",
+            "deletes",
+            "deleted",
+            "deletion",
+            "erase",
+            "erasure",
+            "purge",
+            "retain",
+            "retained",
+            "retention",
+            "after termination",
+            "after cancellation"
+          ],
+          "step": "Describe how customers request deletion and what happens to their data after the contract ends."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c5_encryption",
+      "code": "C5",
+      "name": "Encryption",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is the buyer's data protected in transit and at rest?",
+        "looks": [
+          "Encryption in transit, with the protocol named.",
+          "Encryption at rest.",
+          "Who manages the encryption keys."
+        ],
+        "short": "\"Bank-level security\" with no detail. The agent needs the specifics in plain words."
+      },
+      "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+      "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+      "checklist": [
+        "Encryption in transit, with the protocol named (for example TLS 1.2 or higher)",
+        "Encryption at rest",
+        "Key management: who holds the keys, and whether customers can manage their own"
+      ],
+      "not_enough": "'Bank-level security' or 'military-grade encryption' with no detail",
+      "framework": "HIPAA Security Rule technical safeguards (45 CFR 164.312); CAIQ cryptography, encryption and key management; SOC 2 logical access (verify).",
+      "pages": [
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "in_transit",
+          "name": "Encryption in transit",
+          "keywords": [
+            "tls",
+            "ssl",
+            "https",
+            "in transit"
+          ],
+          "step": "State that customer data is encrypted in transit and name the protocol."
+        },
+        {
+          "id": "at_rest",
+          "name": "Encryption at rest",
+          "keywords": [
+            "at rest",
+            "aes-256",
+            "aes 256",
+            "aes"
+          ],
+          "step": "State that customer data is encrypted at rest."
+        },
+        {
+          "id": "key_management",
+          "name": "Key management",
+          "keywords": [
+            "key management",
+            "kms",
+            "encryption keys",
+            "customer-managed",
+            "byok",
+            "bring your own key",
+            "hsm"
+          ],
+          "step": "Explain who manages encryption keys and whether customers can manage their own."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c6_access_and_logging",
+      "code": "C6",
+      "name": "Access and logging",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Product",
+      "methods": {
+        "headline": "Can the buyer control who gets in and see what they did?",
+        "looks": [
+          "Single sign-on, and which plans include it.",
+          "Multi-factor authentication.",
+          "User roles and activity logs."
+        ],
+        "short": "Single sign-on appears only on a pricing grid, or access controls are described without naming anything a buyer can check."
+      },
+      "question": "How do our users sign in, how is access controlled, and is activity logged?",
+      "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+      "checklist": [
+        "Single sign-on (SAML or OIDC) and which plans include it",
+        "Multi-factor authentication",
+        "Role-based permissions and audit logs of user activity"
+      ],
+      "not_enough": "'Enterprise-grade access controls' with nothing named",
+      "framework": "HIPAA Security Rule access control, audit controls, authentication (45 CFR 164.312); CAIQ identity and access management, logging and monitoring; SOC 2 logical access (verify).",
+      "pages": [
+        "trust_center",
+        "docs",
+        "pricing"
+      ],
+      "notes": [
+        "If single sign-on or audit logs are only on the top plan, record which plan. That finding also feeds C12."
+      ],
+      "parts": [
+        {
+          "id": "sso",
+          "name": "Single sign-on",
+          "keywords": [
+            "sso",
+            "single sign-on",
+            "saml",
+            "oidc",
+            "openid connect"
+          ],
+          "step": "State whether single sign-on is supported, with which standards, and on which plans."
+        },
+        {
+          "id": "mfa",
+          "name": "Multi-factor authentication",
+          "keywords": [
+            "mfa",
+            "multi-factor",
+            "two-factor",
+            "2fa"
+          ],
+          "step": "State whether multi-factor authentication is available or required."
+        },
+        {
+          "id": "roles_and_logs",
+          "name": "Roles and audit logs",
+          "keywords": [
+            "role-based",
+            "rbac",
+            "roles",
+            "permissions",
+            "audit log",
+            "audit logs",
+            "activity log",
+            "activity logs"
+          ],
+          "step": "Describe user roles and the activity logs customers can see or export."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c7_subprocessors",
+      "code": "C7",
+      "name": "Subprocessors",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Legal",
+      "methods": {
+        "headline": "Who else touches the buyer's data?",
+        "looks": [
+          "A public list of the third parties that handle customer data, with what each does.",
+          "How customers are told before that list changes."
+        ],
+        "short": "\"We work with trusted partners\" and no list. Regulated buyers have to account for every party that touches their data."
+      },
+      "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+      "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+      "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+      "checklist": [
+        "A public list of the third parties that handle customer data, with what each does and where",
+        "How customers are notified before that list changes"
+      ],
+      "not_enough": "'We work with trusted partners.'",
+      "framework": "CAIQ supply chain management; SIG third-party risk; 2023 Interagency Guidance on Third-Party Relationships (fintech); HIPAA subcontractor agreements (healthcare) (verify).",
+      "pages": [
+        "subprocessors",
+        "dpa",
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "list",
+          "name": "Subprocessor list",
+          "keywords": [
+            "subprocessor",
+            "subprocessors",
+            "sub-processor",
+            "sub-processors"
+          ],
+          "step": "Publish a list of subprocessors that handle customer data, with purpose and location."
+        },
+        {
+          "id": "change_notice",
+          "name": "Notice of changes",
+          "keywords": [
+            "notify",
+            "notification",
+            "notice",
+            "advance notice",
+            "subscribe"
+          ],
+          "step": "Explain how customers are notified before the list changes."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c8_incident_notification",
+      "code": "C8",
+      "name": "Incident notification",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "If something goes wrong, will the buyer hear about it in time?",
+        "looks": [
+          "How you respond to security incidents.",
+          "How quickly customers are notified, or where that commitment is written.",
+          "Where to report a security issue."
+        ],
+        "short": "A status page and nothing else. Status pages cover outages, not a breach of the buyer's data."
+      },
+      "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+      "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+      "checklist": [
+        "A documented incident response process",
+        "A stated customer notification commitment: a timeframe, or where the commitment is set out (contract or DPA)",
+        "A security contact or channel for reporting issues"
+      ],
+      "not_enough": "A status page alone; status pages cover outages, not data incidents",
+      "framework": "HIPAA Breach Notification Rule (45 CFR 164.410); CAIQ security incident management; SOC 2 system operations (verify).",
+      "pages": [
+        "trust_center",
+        "dpa",
+        "security_contact"
+      ],
+      "notes": [
+        "Open: whether 'as set out in our DPA', with no timeframe on a public page, counts as Met or Partial.",
+        "Healthcare note (verify before freeze): under the HIPAA Breach Notification Rule, a business associate must notify the covered entity without unreasonable delay and no later than 60 days after discovering a breach (45 CFR 164.410)."
+      ],
+      "parts": [
+        {
+          "id": "process",
+          "name": "Incident response process",
+          "keywords": [
+            "incident response",
+            "incident management",
+            "security incident",
+            "security incidents"
+          ],
+          "step": "Describe your incident response process at a high level."
+        },
+        {
+          "id": "notification",
+          "name": "Customer notification commitment",
+          "keywords": [
+            "notify",
+            "notified",
+            "notification",
+            "without undue delay",
+            "without unreasonable delay",
+            "within"
+          ],
+          "step": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out."
+        },
+        {
+          "id": "contact",
+          "name": "Security contact",
+          "keywords": [
+            "security@",
+            "report a vulnerability",
+            "report a security",
+            "security contact",
+            "responsible disclosure",
+            "vulnerability disclosure",
+            "bug bounty"
+          ],
+          "step": "Publish a security contact for reporting issues."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c9_ai_and_customer_data",
+      "code": "C9",
+      "name": "AI and customer data",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "The vendor offers AI features or sends customer data to AI providers (set not applicable at intake otherwise)",
+      "fix_owner": "Product and Legal",
+      "methods": {
+        "headline": "What does your AI do with the buyer's data?",
+        "looks": [
+          "Whether customer data is used to train AI models.",
+          "Which AI providers handle customer data.",
+          "How customers can turn AI features off or limit them."
+        ],
+        "short": "AI features are promoted everywhere, but the site never says whether customer data trains the models.",
+        "note": "Applies to vendors with AI features."
+      },
+      "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+      "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+      "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+      "checklist": [
+        "Whether customer data is used to train AI models, the vendor's or a provider's",
+        "Which AI providers process customer data",
+        "Controls to turn AI features off or limit them"
+      ],
+      "not_enough": "'We use AI responsibly' with no statement on training use",
+      "framework": "AI questions in current SIG and CAIQ versions (confirm); NIST AI Risk Management Framework as background.",
+      "pages": [
+        "ai_page",
+        "privacy_policy",
+        "subprocessors"
+      ],
+      "tier_note": "Required (Open, Assumption A3)",
+      "parts": [
+        {
+          "id": "training_use",
+          "name": "Training use",
+          "keywords": [
+            "train",
+            "trains",
+            "training",
+            "trained"
+          ],
+          "step": "State plainly whether customer data is used to train AI models."
+        },
+        {
+          "id": "ai_providers",
+          "name": "AI providers",
+          "keywords": [
+            "openai",
+            "anthropic",
+            "model provider",
+            "model providers",
+            "ai provider",
+            "ai providers",
+            "llm",
+            "large language model"
+          ],
+          "step": "Name the AI providers that process customer data, or add them to the subprocessor list."
+        },
+        {
+          "id": "ai_controls",
+          "name": "AI controls",
+          "keywords": [
+            "opt out",
+            "opt-out",
+            "opt in",
+            "opt-in",
+            "turn off",
+            "disable",
+            "admin controls",
+            "toggle"
+          ],
+          "step": "Explain how customers can turn off or limit AI features."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c10_backup_and_recovery",
+      "code": "C10",
+      "name": "Backup and recovery",
+      "stage": "trust",
+      "pack": "core",
+      "tier": "required",
+      "applies_when": "Always",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "How fast can you recover if systems go down?",
+        "looks": [
+          "How often data is backed up, and where.",
+          "A disaster recovery plan that is tested.",
+          "Recovery time and recovery point targets."
+        ],
+        "short": "\"Highly available\" with no backup schedule, recovery plan or targets.",
+        "note": "Required for fintech vendors."
+      },
+      "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+      "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+      "checklist": [
+        "How often data is backed up, and where",
+        "A disaster recovery plan, and how often it is tested",
+        "Recovery targets: recovery time and recovery point objectives"
+      ],
+      "framework": "CAIQ business continuity and operational resilience; SOC 2 availability; HIPAA contingency plan (45 CFR 164.308(a)(7)); 2023 Interagency Guidance (fintech) (verify).",
+      "pages": [
+        "trust_center",
+        "sla"
+      ],
+      "tier_note": "Preferred; Required in fintech",
+      "notes": [
+        "Fix steps appear only when the rule is Required (fintech pack)."
+      ],
+      "parts": [
+        {
+          "id": "backups",
+          "name": "Backups",
+          "keywords": [
+            "backup",
+            "backups",
+            "backed up",
+            "replicated",
+            "replication"
+          ],
+          "step": "Describe how often customer data is backed up and where backups are kept."
+        },
+        {
+          "id": "dr_plan",
+          "name": "Tested recovery plan",
+          "keywords": [
+            "disaster recovery",
+            "business continuity",
+            "dr plan",
+            "bcp",
+            "tested"
+          ],
+          "step": "State that a disaster recovery plan exists and how often it is tested."
+        },
+        {
+          "id": "targets",
+          "name": "Recovery targets",
+          "keywords": [
+            "rto",
+            "rpo",
+            "recovery time",
+            "recovery point"
+          ],
+          "step": "Publish recovery time and recovery point targets."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "f1_pci_dss",
+      "code": "F1",
+      "name": "PCI DSS",
+      "stage": "trust",
+      "pack": "fintech",
+      "tier": "knockout",
+      "applies_when": "The vendor stores, processes or transmits cardholder data, or can affect its security (set not applicable at intake otherwise)",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Is card data handled to the payments industry's standard?",
+        "looks": [
+          "PCI DSS compliance named for the services the buyer would use.",
+          "How customers get your Attestation of Compliance.",
+          "When compliance was last validated."
+        ],
+        "short": "\"PCI compliant\" with no services or attestation named. If you never touch card data, the site should say so and name the processor that does.",
+        "note": "Applies to fintech vendors that handle card data."
+      },
+      "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+      "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+      "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+      "checklist": [
+        "PCI DSS compliance named for the specific services, with the service provider level",
+        "How customers get the Attestation of Compliance (AOC)",
+        "The validation date"
+      ],
+      "not_enough": "'PCI compliant' with no services or AOC named",
+      "framework": "PCI DSS v4.0.1 (verify).",
+      "pages": [
+        "pci",
+        "compliance",
+        "trust_center"
+      ],
+      "knockout_part": "pci_scope",
+      "knockout_keywords": [
+        "service provider",
+        "level 1",
+        "level 2"
+      ],
+      "tier_note": "Knockout when it applies",
+      "notes": [
+        "If intake confirms that the vendor passes card data straight to a processor and never handles it, F1 is Not applicable. The report recommends saying so publicly and naming the processor. This is a note, not a fix step."
+      ],
+      "parts": [
+        {
+          "id": "pci_scope",
+          "name": "Services and provider level",
+          "keywords": [
+            "pci dss",
+            "pci-dss",
+            "service provider",
+            "level 1",
+            "level 2"
+          ],
+          "step": "Name the services covered by PCI DSS and your service provider level."
+        },
+        {
+          "id": "aoc",
+          "name": "Attestation of Compliance",
+          "keywords": [
+            "attestation of compliance",
+            "aoc"
+          ],
+          "step": "Explain how customers get your Attestation of Compliance."
+        },
+        {
+          "id": "pci_date",
+          "name": "Validation date",
+          "keywords": [
+            "validated",
+            "valid",
+            "expires",
+            "as of",
+            "2025",
+            "2026"
+          ],
+          "step": "State the date of your most recent PCI DSS validation."
+        }
+      ],
+      "must_have": true,
+      "knockout": true
+    },
+    {
+      "id": "f2_soc_1_type_ii",
+      "code": "F2",
+      "name": "SOC 1 Type II",
+      "stage": "trust",
+      "pack": "fintech",
+      "tier": "required",
+      "applies_when": "The vendor's service affects the customer's financial reporting, for example payments, billing, ledger or payroll (set not applicable at intake otherwise)",
+      "fix_owner": "Security",
+      "methods": {
+        "headline": "Can the buyer's auditors rely on your controls?",
+        "looks": [
+          "A SOC 1 Type II report named.",
+          "The period it covers and how to get it."
+        ],
+        "short": "The site names a SOC 2 report but not the SOC 1 that financial-reporting auditors look for.",
+        "note": "Applies to fintech vendors whose service affects financial reporting."
+      },
+      "time_bound": "Report periods end; re-test when the period lapses.",
+      "question": "Do you have a SOC 1 Type II report, and what period does it cover?",
+      "evidence": "A SOC 1 Type II report named, the period it covers, and how to get it",
+      "checklist": [
+        "A SOC 1 Type II report named",
+        "The period it covers and how to get it"
+      ],
+      "framework": "AICPA SOC 1 (SSAE 18) (verify).",
+      "pages": [
+        "trust_center",
+        "compliance"
+      ],
+      "tier_note": "Required when it applies",
+      "parts": [
+        {
+          "id": "soc1_named",
+          "name": "SOC 1 report and period",
+          "keywords": [
+            "soc 1",
+            "soc1",
+            "ssae 18",
+            "ssae-18",
+            "isae 3402"
+          ],
+          "step": "Name your SOC 1 Type II report and the period it covers."
+        },
+        {
+          "id": "soc1_access",
+          "name": "How to get the report",
+          "keywords": [
+            "report",
+            "request",
+            "trust center",
+            "nda",
+            "download"
+          ],
+          "step": "Explain how customers get the report."
+        }
+      ],
+      "must_have": true,
+      "knockout": false
+    },
+    {
+      "id": "c12_pricing_clarity",
+      "code": "C12",
+      "name": "Pricing clarity",
+      "stage": "commercial",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Marketing",
+      "methods": {
+        "headline": "Can a buyer place you in their budget?",
+        "looks": [
+          "How you price: per user, by usage or a platform fee.",
+          "Billing terms and any minimums.",
+          "Which plan fits the buyer's size, and whether security features cost extra."
+        ],
+        "short": "Pricing is \"contact sales\" with no plans described, or single sign-on and audit logs sit in a top tier the page never prices."
+      },
+      "time_bound": "Pricing pages change; re-test when the pricing page changes.",
+      "question": "How is the product priced at our deal size, and do security features cost extra?",
+      "evidence": "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public.",
+      "checklist": [
+        "The pricing model (per user, usage or platform fee) with currency",
+        "Billing terms (monthly or annual, minimums)",
+        "Which plan fits the buyer's deal size, and whether single sign-on, audit logs or a BAA require a higher plan"
+      ],
+      "framework": "Not a compliance requirement.",
+      "pages": [
+        "pricing"
+      ],
+      "tier_note": "Preferred (was a v0.1 must-have; Assumption A1)",
+      "notes": [
+        "Regulated buyer: contact-sales-only pricing is Partial when the pricing model and plan structure are public."
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "c13_uptime",
+      "code": "C13",
+      "name": "Uptime",
+      "stage": "commercial",
+      "pack": "core",
+      "tier": "preferred",
+      "applies_when": "Always",
+      "fix_owner": "Product",
+      "methods": {
+        "headline": "Will the product be available when the buyer needs it?",
+        "looks": [
+          "A stated uptime percentage.",
+          "Which plans the commitment covers.",
+          "A service-level agreement (SLA) that backs it up."
+        ],
+        "short": "They state a percentage but don't say which plans it covers, or only a status page backs it up."
+      },
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "evidence": "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement.",
+      "framework": "SOC 2 availability; CAIQ business continuity (verify).",
+      "pages": [
+        "sla",
+        "status"
+      ],
+      "must_have": false,
+      "knockout": false
+    },
+    {
+      "id": "f3_due_diligence_support",
+      "code": "F3",
+      "name": "Due diligence support",
+      "stage": "trust",
+      "pack": "fintech",
+      "tier": "preferred",
+      "applies_when": "Fintech pack",
+      "fix_owner": "Security and Legal",
+      "methods": {
+        "headline": "Will you make the buyer's vendor review easy?",
+        "looks": [
+          "Completed standard security questionnaires, such as SIG or CAIQ.",
+          "Support for customer audits and regulator exams.",
+          "A due diligence package or trust center."
+        ],
+        "short": "Every review starts from scratch because nothing is ready to hand over.",
+        "note": "Applies to fintech vendors."
+      },
+      "question": "How do you support our third-party risk review and audits by our examiners?",
+      "evidence": "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center",
+      "checklist": [
+        "Completed standard questionnaires available (SIG or CAIQ)",
+        "Support for customer audits and regulatory examinations",
+        "A due diligence package or trust center"
+      ],
+      "framework": "Interagency Guidance on Third-Party Relationships (2023); FTC Safeguards Rule (16 CFR Part 314) (verify).",
+      "pages": [
+        "trust_center"
+      ],
+      "parts": [
+        {
+          "id": "questionnaires",
+          "name": "Standard questionnaires",
+          "keywords": [
+            "sig",
+            "caiq",
+            "questionnaire",
+            "questionnaires"
+          ],
+          "step": "Say which completed standard questionnaires (SIG or CAIQ) buyers can get."
+        },
+        {
+          "id": "exam_support",
+          "name": "Audit and examination support",
+          "keywords": [
+            "right to audit",
+            "audit rights",
+            "examiner",
+            "examiners",
+            "regulators",
+            "examination",
+            "examinations"
+          ],
+          "step": "Describe how you support customer audits and regulatory examinations."
+        },
+        {
+          "id": "dd_package",
+          "name": "Due diligence package",
+          "keywords": [
+            "due diligence",
+            "trust center",
+            "security package"
+          ],
+          "step": "Point buyers to a due diligence package or trust center."
+        }
+      ],
+      "must_have": false,
+      "knockout": false
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "rule_id": "c1_vertical_fit",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you serve organizations like ours, and for what use cases?",
+      "passages": [
+        {
+          "id": "pages/developer_terms.md#31",
+          "source": "pages/developer_terms.md",
+          "text": "## 13. Publicity\n\nDuring the term of these Terms, (a) Client agrees to participate in case studies and other similar marketing efforts reasonably requested by Atomic; (b) Atomic may disclose that Client is an Atomic customer to third parties; and (c) Atomic may include on and in Atomic’s website, case studies, marketing materials, and conference presentations and other speaking opportunities, Client’s testimonials and other feedback regarding the Services, name, website URL, use case, and logo and other marks. Upon request from Client, Atomic will promptly stop making the disclosure and use described in the foregoing sentence except to the extent already included in any then-existing materials."
+        },
+        {
+          "id": "pages/privacy.md#8",
+          "source": "pages/privacy.md",
+          "text": "Cross Device Linking. Our third-party service providers may use the information collected about you (whether directly from you from our Sites, through your device(s), or from a third party) to help us and our third-party service providers identify other devices you use (e.g., a mobile phone, tablet, other computer, etc.). This is called cross-device linking. Our third-party service providers also may use cross-device linking and other information we learn about you to serve interest-based advertising on your devices. To opt out of cross-device linking for interest-based advertising purposes, you may follow the instructions in the Third-Party Ad Services section below."
+        },
+        {
+          "id": "pages/developer_terms.md#8",
+          "source": "pages/developer_terms.md",
+          "text": "### 1.4. Development Accounts\n\nAtomic may offer free sandbox or development accounts for the Services (\"Development Accounts\"). Client may use Development Accounts solely for internal evaluation of the Services to determine whether to enter into a paid commercial relationship with Atomic, and not for production access or any other purpose. In using Development Accounts, Client must comply with Atomic's relevant documentation, policies, and instructions, including as related to the data types and use cases eligible for Development Accounts. Atomic may make available different types of Development Accounts, and each Development Account may have limited functionality and other usage limits. Atomic may modify or disable Development Accounts (and delete related data submitted by Client or provided by Atomic) without notice or liability to Client. Atomic has no support obligations for Development Accounts. Development Accounts remain subject to the terms and conditions of the rest of the Terms except as they conflict with this Section 1.4."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_terms.md",
+          "pages/privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c1_vertical_fit",
+          "published": false,
+          "answer": "The provided passages do not say which industries or types of organizations the vendor serves, or what use cases it supports. They cover publicity terms, development accounts, and privacy practices only.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c1_vertical_fit\", \"published\": false, \"answer\": \"The provided passages do not say which industries or types of organizations the vendor serves, or what use cases it supports. They cover publicity terms, development accounts, and privacy practices only.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1879,
+            "output_tokens": 93,
+            "seconds": 4.07,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016884
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c1_vertical_fit",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c1_vertical_fit",
+          "verdict": "fail",
+          "reason": "The seller states that the information is not published in the provided passages and supplies no supporting quotes. There is no evidence of serving healthcare or financial services, relevant use cases, or organization types and sizes.",
+          "follow_up": "Please provide published evidence identifying the healthcare or financial-services customers served, their use cases, and the organization types and sizes supported.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c1_vertical_fit\",\"verdict\":\"fail\",\"reason\":\"The seller states that the information is not published in the provided passages and supplies no supporting quotes. There is no evidence of serving healthcare or financial services, relevant use cases, or organization types and sizes.\",\"follow_up\":\"Please provide published evidence identifying the healthcare or financial-services customers served, their use cases, and the organization types and sizes supported.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14821,
+            "output_tokens": 93,
+            "seconds": 5.32,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 2,
+      "rule_id": "c2_vertical_proof",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Which organizations like ours use you, and what changed for them?",
+      "passages": [
+        {
+          "id": "pages/developer_terms.md#31",
+          "source": "pages/developer_terms.md",
+          "text": "## 13. Publicity\n\nDuring the term of these Terms, (a) Client agrees to participate in case studies and other similar marketing efforts reasonably requested by Atomic; (b) Atomic may disclose that Client is an Atomic customer to third parties; and (c) Atomic may include on and in Atomic’s website, case studies, marketing materials, and conference presentations and other speaking opportunities, Client’s testimonials and other feedback regarding the Services, name, website URL, use case, and logo and other marks. Upon request from Client, Atomic will promptly stop making the disclosure and use described in the foregoing sentence except to the extent already included in any then-existing materials."
+        },
+        {
+          "id": "pages/developer_terms.md#25",
+          "source": "pages/developer_terms.md",
+          "text": "TO THE FULLEST EXTENT PERMITTED BY LAW, NEITHER ATOMIC NOR ITS AFFILIATES, SUPPLIERS, LICENSORS, OR DISTRIBUTORS WILL BE LIABLE UNDER THESE TERMS FOR ANY: (A) INDIRECT, SPECIAL, INCIDENTAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES; (B) LOSS, ERROR, OR INTERRUPTION OF USE OR DATA (IN EACH CASE, WHETHER DIRECT OR INDIRECT); OR (C) COST OF COVER OR LOSS OF BUSINESS, REVENUES, OR PROFITS (IN EACH CASE WHETHER DIRECT OR INDIRECT), EVEN IF ATOMIC KNEW OR SHOULD HAVE KNOWN THAT SUCH DAMAGES WERE POSSIBLE. TO THE FULLEST EXTENT PERMITTED BY LAW, ATOMIC’S AGGREGATE LIABILITY IN CONNECTION WITH THESE TERMS WILL NOT EXCEED ONE HUNDRED DOLLARS (US$100.00). THE PARTIES AGREE THAT THE WAIVERS AND LIMITATIONS SPECIFIED IN THIS SECTION 10 APPLY REGARDLESS OF THE FORM OF ACTION, WHETHER IN CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY, OR OTHERWISE AND WILL SURVIVE AND APPLY EVEN IF ANY LIMITED REMEDY SPECIFIED IN THESE TERMS ARE FOUND TO HAVE FAILED OF ITS ESSENTIAL PURPOSE."
+        },
+        {
+          "id": "pages/switch.md#5",
+          "source": "pages/switch.md",
+          "text": "### Manage payments\n\nCustomers track their progress, pausing or resuming updates as needed.\n\n## Why Atomic?\n\nAtomic offers a comprehensive approach that’s user-centric, secure, and simple.\n\n### TrueAuth\n\nOur patented technology powers direct, secure authentication without third-parties, passwords, or friction.\n\n1\n\nimport { Atomic, Product } from \"@atomicfi/transact-react-native\"\n\n2\n\n3\n\n// Your implementation goes here\n\n4\n\n5\n\nAtomic.transact({\n\n6\n\nconfig: {\n\n7\n\npublicToken: \"PUBLIC_TOKEN\",\n\n8\n\ntasks: [{ product: Product.DEPOSIT }]\n\n9\n\n},\n\n10\n\nonInteraction: interaction => {\n\n11\n\nconsole.log('Interaction event:', interaction.name, interaction.link)\n\n12\n\n},"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_terms.md",
+          "pages/switch.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c2_vertical_proof",
+          "published": false,
+          "answer": "The provided pages do not name any customer organizations or describe results they achieved. The terms only say Atomic may publicize clients and use case studies; no actual case studies or customer outcomes are included.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c2_vertical_proof\", \"published\": false, \"answer\": \"The provided pages do not name any customer organizations or describe results they achieved. The terms only say Atomic may publicize clients and use case studies; no actual case studies or customer outcomes are included.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 2317,
+            "output_tokens": 98,
+            "seconds": 3.47,
+            "temperature_applied": false,
+            "list_cost_usd": 0.020488
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c2_vertical_proof",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c2_vertical_proof",
+          "verdict": "fail",
+          "reason": "The seller states that no customer organizations, case studies, or outcomes are published in the provided materials. There is no evidence of healthcare or financial-services customers, concrete outcomes, or regulatory handling.",
+          "follow_up": "Provide a named or clearly described healthcare or financial-services case study with measurable outcomes and the regulatory requirements addressed.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c2_vertical_proof\",\"verdict\":\"fail\",\"reason\":\"The seller states that no customer organizations, case studies, or outcomes are published in the provided materials. There is no evidence of healthcare or financial-services customers, concrete outcomes, or regulatory handling.\",\"follow_up\":\"Provide a named or clearly described healthcare or financial-services case study with measurable outcomes and the regulatory requirements addressed.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14831,
+            "output_tokens": 88,
+            "seconds": 7.43,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 3,
+      "rule_id": "c3_security_audit",
+      "must_have": true,
+      "knockout": true,
+      "tier": "knockout",
+      "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+      "passages": [
+        {
+          "id": "pages/data_security.md#5",
+          "source": "pages/data_security.md",
+          "text": "## Platform and Application Security\n\n### Assurance\n\nAtomic has obtained a SOC 2 Type 2 report for the service environment.\n\n### Data Integrity\n\nTo ensure data is inputted completely and accurately from the Atomic customer to the end user’s employment account, sensitive information, such as bank account and routing numbers are transferred digitally. Where automation is not available, there is a human in the loop as a secondary data validation control."
+        },
+        {
+          "id": "pages/data_security.md#8",
+          "source": "pages/data_security.md",
+          "text": "## Certifications\n\nCloud Security Alliance STAR Level 1\n\nSOC2 Type 2"
+        },
+        {
+          "id": "pages/data_security.md#6",
+          "source": "pages/data_security.md",
+          "text": "### Continuous Validation\n\nAtomic uses AWS native tooling and 3rd party vendors to continually scan and assess exposure in our network perimeter, vulnerabilities of our servers and kubernetes containers, and misconfigurations in cloud resources.\n\n### Identity and Access Management\n\nAtomic federates administrative access to our customer reporting and admin console through an identity provider, allowing centralized account management. Access to Atomic’s APIs leverage a combination of API keys and access tokens."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/data_security.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c3_security_audit",
+          "published": true,
+          "answer": "The vendor states it holds a SOC 2 Type 2 report for the service environment and lists Cloud Security Alliance STAR Level 1 as a certification. The pages do not say what period the SOC 2 report covers or how a buyer can request a copy of the report.",
+          "quotes": [
+            {
+              "text": "Atomic has obtained a SOC 2 Type 2 report for the service environment.",
+              "source": "pages/data_security.md"
+            },
+            {
+              "text": "Cloud Security Alliance STAR Level 1",
+              "source": "pages/data_security.md"
+            },
+            {
+              "text": "SOC2 Type 2",
+              "source": "pages/data_security.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c3_security_audit\", \"published\": true, \"answer\": \"The vendor states it holds a SOC 2 Type 2 report for the service environment and lists Cloud Security Alliance STAR Level 1 as a certification. The pages do not say what period the SOC 2 report covers or how a buyer can request a copy of the report.\", \"quotes\": [{\"text\": \"Atomic has obtained a SOC 2 Type 2 report for the service environment.\", \"source\": \"pages/data_security.md\"}, {\"text\": \"Cloud Security Alliance STAR Level 1\", \"source\": \"pages/data_security.md\"}, {\"text\": \"SOC2 Type 2\", \"source\": \"pages/data_security.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1504,
+            "output_tokens": 237,
+            "seconds": 4.67,
+            "temperature_applied": false,
+            "list_cost_usd": 0.016764
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c3_security_audit",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Atomic has obtained a SOC 2 Type 2 report for the service environment.",
+            "source": "pages/data_security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Cloud Security Alliance STAR Level 1",
+            "source": "pages/data_security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "SOC2 Type 2",
+            "source": "pages/data_security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c3_security_audit",
+          "verdict": "partial",
+          "reason": "Atomic quotes a SOC 2 Type 2 report, but provides no audit period or report date and no method for a buyer to obtain the report. The STAR Level 1 claim adds no supporting audit period or access details.",
+          "follow_up": "What audit period does the SOC 2 Type II report cover, and can buyers download it or request it under NDA?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c3_security_audit\",\"verdict\":\"partial\",\"reason\":\"Atomic quotes a SOC 2 Type 2 report, but provides no audit period or report date and no method for a buyer to obtain the report. The STAR Level 1 claim adds no supporting audit period or access details.\",\"follow_up\":\"What audit period does the SOC 2 Type II report cover, and can buyers download it or request it under NDA?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14994,
+            "output_tokens": 99,
+            "seconds": 5.18,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 4,
+      "rule_id": "c4_data_handling",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+      "passages": [
+        {
+          "id": "pages/privacy.md#17",
+          "source": "pages/privacy.md",
+          "text": "## Data Storage and Retention\n\nYour personal information is stored by Atomic or by our service providers on our behalf. We retain personal information that we collect for as long as we need to use it in connection with our business and in accordance with our business practices or in compliance with applicable laws. When Atomic no longer needs the personal information, we will deidentify, aggregate, or delete this information as required by law."
+        },
+        {
+          "id": "pages/developer_terms.md#8",
+          "source": "pages/developer_terms.md",
+          "text": "### 1.4. Development Accounts\n\nAtomic may offer free sandbox or development accounts for the Services (\"Development Accounts\"). Client may use Development Accounts solely for internal evaluation of the Services to determine whether to enter into a paid commercial relationship with Atomic, and not for production access or any other purpose. In using Development Accounts, Client must comply with Atomic's relevant documentation, policies, and instructions, including as related to the data types and use cases eligible for Development Accounts. Atomic may make available different types of Development Accounts, and each Development Account may have limited functionality and other usage limits. Atomic may modify or disable Development Accounts (and delete related data submitted by Client or provided by Atomic) without notice or liability to Client. Atomic has no support obligations for Development Accounts. Development Accounts remain subject to the terms and conditions of the rest of the Terms except as they conflict with this Section 1.4."
+        },
+        {
+          "id": "pages/developer_terms.md#32",
+          "source": "pages/developer_terms.md",
+          "text": "## 14. Compliance with Law\n\nThe Parties will at all times have all permits and licenses required by any governmental unit or agency and will comply with all applicable international, federal, state, regional and local laws and regulations, including United States export laws, anti-bribery laws (including, without limitation, the U.S. Foreign Corrupt Practices Act of 1977), in performing their respective duties hereunder and in any of their dealings with respect to the Atomic Technologies. If these Terms or any transaction or act contemplated herein is legally required to be approved, registered, notified or recorded with or by any government agency in the Territory, Client will assume all such obligations and will indemnify and hold harmless Atomic from any liability or expenses (including reasonable attorneys' fees and costs) from any failure by Client to so comply."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/developer_terms.md",
+          "pages/privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c4_data_handling",
+          "published": true,
+          "answer": "Partly answered. Atomic says data is stored by Atomic or by its service providers. It keeps personal information for as long as it needs it for its business or as the law requires. After that, it de-identifies, aggregates, or deletes it. Atomic may also delete data in free sandbox or development accounts without notice. The pages do not name a storage location. They do not say whether data can stay in the U.S., give a specific retention period, or explain how customers can export their data or ask for it to be deleted.",
+          "quotes": [
+            {
+              "text": "Your personal information is stored by Atomic or by our service providers on our behalf.",
+              "source": "pages/privacy.md"
+            },
+            {
+              "text": "We retain personal information that we collect for as long as we need to use it in connection with our business and in accordance with our business practices or in compliance with applicable laws.",
+              "source": "pages/privacy.md"
+            },
+            {
+              "text": "When Atomic no longer needs the personal information, we will deidentify, aggregate, or delete this information as required by law.",
+              "source": "pages/privacy.md"
+            },
+            {
+              "text": "Atomic may modify or disable Development Accounts (and delete related data submitted by Client or provided by Atomic) without notice or liability to Client.",
+              "source": "pages/developer_terms.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c4_data_handling\", \"published\": true, \"answer\": \"Partly answered. Atomic says data is stored by Atomic or by its service providers. It keeps personal information for as long as it needs it for its business or as the law requires. After that, it de-identifies, aggregates, or deletes it. Atomic may also delete data in free sandbox or development accounts without notice. The pages do not name a storage location. They do not say whether data can stay in the U.S., give a specific retention period, or explain how customers can export their data or ask for it to be deleted.\", \"quotes\": [{\"text\": \"Your personal information is stored by Atomic or by our service providers on our behalf.\", \"source\": \"pages/privacy.md\"}, {\"text\": \"We retain personal information that we collect for as long as we need to use it in connection with our business and in accordance with our business practices or in compliance with applicable laws.\", \"source\": \"pages/privacy.md\"}, {\"text\": \"When Atomic no longer needs the personal information, we will deidentify, aggregate, or delete this information as required by law.\", \"source\": \"pages/privacy.md\"}, {\"text\": \"Atomic may modify or disable Development Accounts (and delete related data submitted by Client or provided by Atomic) without notice or liability to Client.\", \"source\": \"pages/developer_terms.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1868,
+            "output_tokens": 512,
+            "seconds": 7.02,
+            "temperature_applied": false,
+            "list_cost_usd": 0.025175999999999997
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c4_data_handling",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Your personal information is stored by Atomic or by our service providers on our behalf.",
+            "source": "pages/privacy.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "We retain personal information that we collect for as long as we need to use it in connection with our business and in accordance with our business practices or in compliance with applicable laws.",
+            "source": "pages/privacy.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "When Atomic no longer needs the personal information, we will deidentify, aggregate, or delete this information as required by law.",
+            "source": "pages/privacy.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Atomic may modify or disable Development Accounts (and delete related data submitted by Client or provided by Atomic) without notice or liability to Client.",
+            "source": "pages/developer_terms.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 4,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c4_data_handling",
+          "verdict": "partial",
+          "reason": "The seller documents general retention and that data is eventually de-identified, aggregated, or deleted, but does not name storage regions, confirm U.S.-only storage, document export, or explain customer-requested deletion and post-contract handling.",
+          "follow_up": "Please provide documentation naming data-storage regions, confirming any U.S.-only option, and describing customer data export, deletion requests, and post-termination retention/deletion.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c4_data_handling\",\"verdict\":\"partial\",\"reason\":\"The seller documents general retention and that data is eventually de-identified, aggregated, or deleted, but does not name storage regions, confirm U.S.-only storage, document export, or explain customer-requested deletion and post-contract handling.\",\"follow_up\":\"Please provide documentation naming data-storage regions, confirming any U.S.-only option, and describing customer data export, deletion requests, and post-termination retention/deletion.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 15124,
+            "output_tokens": 109,
+            "seconds": 5.85,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 5,
+      "rule_id": "c5_encryption",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+      "passages": [
+        {
+          "id": "pages/data_security.md#2",
+          "source": "pages/data_security.md",
+          "text": "## Data Protection\n\n### Data Encryption\n\nData is stored in MongoDB and AWS and is encrypted at rest with AWS Key Management Service (KMS). Data is transferred via Representational State Transfer (REST) endpoints protected by Transport Layer Security (TLS) via AWS Certificate Manager (ACM) Certificates."
+        },
+        {
+          "id": "pages/privacy.md#16",
+          "source": "pages/privacy.md",
+          "text": "You also may contact us as described in the How To Contact Us section below to update your preferences, ask us to remove your information from our mailing lists or submit other requests.\n\n## How We Protect Personal Information\n\nWe take reasonable precautions to protect the personal information collected or maintained by Atomic against loss, unauthorized access, and illegal use or disclosure. Atomic uses encryption to protect the security of individuals’ personal information during transmission of personal information through the Sites. Personal information is stored by Atomic in secure locations. Atomic’s staff is trained on procedures for the management of personal information, including limitations on the release of information. Access to personal information is limited to those members of Atomic’s staff whose work requires such access. Confidential information is destroyed according to Atomic’s policies. Atomic conducts periodic reviews to ensure that proper information management policies and procedures are understood and followed."
+        },
+        {
+          "id": "pages/data_security.md#6",
+          "source": "pages/data_security.md",
+          "text": "### Continuous Validation\n\nAtomic uses AWS native tooling and 3rd party vendors to continually scan and assess exposure in our network perimeter, vulnerabilities of our servers and kubernetes containers, and misconfigurations in cloud resources.\n\n### Identity and Access Management\n\nAtomic federates administrative access to our customer reporting and admin console through an identity provider, allowing centralized account management. Access to Atomic’s APIs leverage a combination of API keys and access tokens."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/data_security.md",
+          "pages/privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c5_encryption",
+          "published": true,
+          "answer": "Data at rest is stored in MongoDB and AWS and encrypted with AWS Key Management Service (KMS). Data in transit goes over REST endpoints protected by TLS, using AWS Certificate Manager (ACM) certificates. The pages say keys are handled through AWS KMS. They do not say whether AWS, Atomic, or the customer controls the keys, or whether customer-managed keys are supported.",
+          "quotes": [
+            {
+              "text": "Data is stored in MongoDB and AWS and is encrypted at rest with AWS Key Management Service (KMS).",
+              "source": "pages/data_security.md"
+            },
+            {
+              "text": "Data is transferred via Representational State Transfer (REST) endpoints protected by Transport Layer Security (TLS) via AWS Certificate Manager (ACM) Certificates.",
+              "source": "pages/data_security.md"
+            },
+            {
+              "text": "Atomic uses encryption to protect the security of individuals’ personal information during transmission of personal information through the Sites.",
+              "source": "pages/privacy.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c5_encryption\", \"published\": true, \"answer\": \"Data at rest is stored in MongoDB and AWS and encrypted with AWS Key Management Service (KMS). Data in transit goes over REST endpoints protected by TLS, using AWS Certificate Manager (ACM) certificates. The pages say keys are handled through AWS KMS. They do not say whether AWS, Atomic, or the customer controls the keys, or whether customer-managed keys are supported.\", \"quotes\": [{\"text\": \"Data is stored in MongoDB and AWS and is encrypted at rest with AWS Key Management Service (KMS).\", \"source\": \"pages/data_security.md\"}, {\"text\": \"Data is transferred via Representational State Transfer (REST) endpoints protected by Transport Layer Security (TLS) via AWS Certificate Manager (ACM) Certificates.\", \"source\": \"pages/data_security.md\"}, {\"text\": \"Atomic uses encryption to protect the security of individuals’ personal information during transmission of personal information through the Sites.\", \"source\": \"pages/privacy.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1723,
+            "output_tokens": 427,
+            "seconds": 5.88,
+            "temperature_applied": false,
+            "list_cost_usd": 0.022316000000000003
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c5_encryption",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Data is stored in MongoDB and AWS and is encrypted at rest with AWS Key Management Service (KMS).",
+            "source": "pages/data_security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Data is transferred via Representational State Transfer (REST) endpoints protected by Transport Layer Security (TLS) via AWS Certificate Manager (ACM) Certificates.",
+            "source": "pages/data_security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Atomic uses encryption to protect the security of individuals’ personal information during transmission of personal information through the Sites.",
+            "source": "pages/privacy.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 3,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c5_encryption",
+          "verdict": "partial",
+          "reason": "Quotes support encryption at rest with AWS KMS and encryption in transit using TLS, but do not name a TLS version or establish who controls the KMS keys or whether customer-managed keys are supported.",
+          "follow_up": "Which party controls the AWS KMS keys, do you support customer-managed keys, and what minimum TLS version is enforced?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c5_encryption\",\"verdict\":\"partial\",\"reason\":\"Quotes support encryption at rest with AWS KMS and encryption in transit using TLS, but do not name a TLS version or establish who controls the KMS keys or whether customer-managed keys are supported.\",\"follow_up\":\"Which party controls the AWS KMS keys, do you support customer-managed keys, and what minimum TLS version is enforced?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14993,
+            "output_tokens": 132,
+            "seconds": 6.9,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 6,
+      "rule_id": "c6_access_and_logging",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How do our users sign in, how is access controlled, and is activity logged?",
+      "passages": [
+        {
+          "id": "pages/data_security.md#7",
+          "source": "pages/data_security.md",
+          "text": "### MFA\n\nMulti-factor authentication is required for administrative access in both customer-facing and internal systems.\n\n### DDOS protection\n\nAtomic leverages AWS load balancers with built-in DDOS protections.\n\n### Asset management\n\nAtomic uses a leading enterprise mobility management service to enforce security configurations, monitor device compliance, and detect endpoint security incidents."
+        },
+        {
+          "id": "pages/developer_terms.md#34",
+          "source": "pages/developer_terms.md",
+          "text": "## 16. Miscellaneous\n\nAtomic is an independent contractor of Client and nothing herein will be deemed to create an employment, joint venture, agency, or partnership relationship between the Parties. Should any part of these Terms be held invalid or unenforceable, that portion will be construed consistent with applicable law and the remaining portions will remain in full force and effect. These Terms constitute the entire and only agreement between Client and Atomic, and supersedes all prior or contemporaneous agreements, written or oral, in relation to the subject matter herein. These Terms may be modified only in writing signed by both Parties. These Terms may be executed and delivered in writing or electronically in any number of counterparts, all of which taken together shall constitute one and the same agreement."
+        },
+        {
+          "id": "pages/home.md#9",
+          "source": "pages/home.md",
+          "text": "### Automatically detect bills\n\nAutomatically scan user's transactions and identify recurring billing.\n\n### Integrate with billers\n\nConnect and integrate with these accounts and analyze plans for saving.\n\n### Unlock savings\n\nAllow users to automatically negotiate better rates through your app.\n\nExplore bill optimization"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/home.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c6_access_and_logging",
+          "published": true,
+          "answer": "The pages only say that multi-factor authentication is required for administrative access in both customer-facing and internal systems. They do not describe how regular users sign in (such as SSO or passwords), role-based access controls, or whether activity is logged.",
+          "quotes": [
+            {
+              "text": "Multi-factor authentication is required for administrative access in both customer-facing and internal systems.",
+              "source": "pages/data_security.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c6_access_and_logging\", \"published\": true, \"answer\": \"The pages only say that multi-factor authentication is required for administrative access in both customer-facing and internal systems. They do not describe how regular users sign in (such as SSO or passwords), role-based access controls, or whether activity is logged.\", \"quotes\": [{\"text\": \"Multi-factor authentication is required for administrative access in both customer-facing and internal systems.\", \"source\": \"pages/data_security.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1638,
+            "output_tokens": 197,
+            "seconds": 5.11,
+            "temperature_applied": false,
+            "list_cost_usd": 0.017036000000000003
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c6_access_and_logging",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Multi-factor authentication is required for administrative access in both customer-facing and internal systems.",
+            "source": "pages/data_security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 1,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c6_access_and_logging",
+          "verdict": "partial",
+          "reason": "The quoted evidence confirms MFA for administrative access. It does not support SSO or plan availability, role-based permissions, or audit logs of user activity.",
+          "follow_up": "Do you support SAML or OIDC SSO (and on which plans), role-based permissions, and audit logs of user activity?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c6_access_and_logging\",\"verdict\":\"partial\",\"reason\":\"The quoted evidence confirms MFA for administrative access. It does not support SSO or plan availability, role-based permissions, or audit logs of user activity.\",\"follow_up\":\"Do you support SAML or OIDC SSO (and on which plans), role-based permissions, and audit logs of user activity?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14861,
+            "output_tokens": 87,
+            "seconds": 5.6,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 7,
+      "rule_id": "c7_subprocessors",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+      "passages": [
+        {
+          "id": "pages/privacy.md#5",
+          "source": "pages/privacy.md",
+          "text": "Information Collected Automatically. When you visit our Sites, we and our third-party service providers may collect information through automated technologies such as cookies, web server logs, and web beacons. We and our third-party service providers may combine and enhance this information with the personal information that we collect about you directly or from third parties. The information collected using these technologies may include your IP address, device ID, browser characteristics, operating system, the address of the web page that referred you to our Site, dates and times of Site visits, the language your system uses, and the country and time zone in which your device is located. These technologies also permit the collection of “clickstream data,” which may reflect your activities while browsing our Sites.\n\nInformation Collected From Third Parties. We may combine personal information that you provide to us or we collect automatically with information we receive about you from third parties."
+        },
+        {
+          "id": "pages/privacy.md#16",
+          "source": "pages/privacy.md",
+          "text": "You also may contact us as described in the How To Contact Us section below to update your preferences, ask us to remove your information from our mailing lists or submit other requests.\n\n## How We Protect Personal Information\n\nWe take reasonable precautions to protect the personal information collected or maintained by Atomic against loss, unauthorized access, and illegal use or disclosure. Atomic uses encryption to protect the security of individuals’ personal information during transmission of personal information through the Sites. Personal information is stored by Atomic in secure locations. Atomic’s staff is trained on procedures for the management of personal information, including limitations on the release of information. Access to personal information is limited to those members of Atomic’s staff whose work requires such access. Confidential information is destroyed according to Atomic’s policies. Atomic conducts periodic reviews to ensure that proper information management policies and procedures are understood and followed."
+        },
+        {
+          "id": "pages/privacy.md#20",
+          "source": "pages/privacy.md",
+          "text": "## Updates to Our Privacy Policy\n\nThis Privacy Policy may be updated periodically and without prior notice to you to reflect changes in our personal information practices. Each time we update this Privacy Policy, we will indicate when it was most recently updated."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c7_subprocessors",
+          "published": false,
+          "answer": "The provided pages don't publish a subprocessor list or say how customers are told when it changes. The privacy policy mentions unnamed third-party service providers, and says the policy itself may be updated without prior notice.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c7_subprocessors\", \"published\": false, \"answer\": \"The provided pages don't publish a subprocessor list or say how customers are told when it changes. The privacy policy mentions unnamed third-party service providers, and says the policy itself may be updated without prior notice.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1779,
+            "output_tokens": 174,
+            "seconds": 4.53,
+            "temperature_applied": false,
+            "list_cost_usd": 0.017704
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c7_subprocessors",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c7_subprocessors",
+          "verdict": "fail",
+          "reason": "The seller states that no subprocessor list or customer-change notification process is published. No supporting quotes identify third parties, purposes, locations, or advance notification.",
+          "follow_up": "Provide a public subprocessor list showing each party's purpose and location, plus the customer notification process for changes.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c7_subprocessors\",\"verdict\":\"fail\",\"reason\":\"The seller states that no subprocessor list or customer-change notification process is published. No supporting quotes identify third parties, purposes, locations, or advance notification.\",\"follow_up\":\"Provide a public subprocessor list showing each party's purpose and location, plus the customer notification process for changes.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14799,
+            "output_tokens": 81,
+            "seconds": 4.87,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 8,
+      "rule_id": "c8_incident_notification",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+      "passages": [
+        {
+          "id": "pages/data_security.md#7",
+          "source": "pages/data_security.md",
+          "text": "### MFA\n\nMulti-factor authentication is required for administrative access in both customer-facing and internal systems.\n\n### DDOS protection\n\nAtomic leverages AWS load balancers with built-in DDOS protections.\n\n### Asset management\n\nAtomic uses a leading enterprise mobility management service to enforce security configurations, monitor device compliance, and detect endpoint security incidents."
+        },
+        {
+          "id": "pages/data_security.md#4",
+          "source": "pages/data_security.md",
+          "text": "### Data Retention\n\nAtomic implements 14 day data retention controls for all transient systems where customer data is processed. This reduces the surface and timeframe for data mishandling.\n\n### Disaster Recovery and Failover\n\nAtomic utilizes MongoDB and AWS data hosting services that meet SOC 2 availability requirements, including, maintaining appropriate environmental controls and redundancies. Atomic utilizes daily and real-time backups that are replicated across AWS servers in the same region."
+        },
+        {
+          "id": "pages/privacy.md#15",
+          "source": "pages/privacy.md",
+          "text": "## Your Choices\n\nWe oﬀer you certain choices about how we communicate with you and what information we collect from you. Some of our Sites provide features that allow you to (i) access and update personal information you have provided there or (ii) register your communications preferences, such as by telling us not to send you marketing materials. If you wish to opt out of receiving our marketing communications, you can follow the directions contained in any of our marketing emails or reply “STOP” or “UNSUBSCRIBE” to any of our marketing text messages. Even if you opt out of marketing emails, we will continue to send you email messages related to our transactions or relationship with you. Business contacts may be required to receive certain information in the course of doing business with Atomic."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/data_security.md",
+          "pages/privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c8_incident_notification",
+          "published": false,
+          "answer": "The provided pages do not say how or how quickly Atomic notifies customers of a security incident involving their data.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c8_incident_notification\", \"published\": false, \"answer\": \"The provided pages do not say how or how quickly Atomic notifies customers of a security incident involving their data.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1674,
+            "output_tokens": 70,
+            "seconds": 3.79,
+            "temperature_applied": false,
+            "list_cost_usd": 0.014784
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c8_incident_notification",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c8_incident_notification",
+          "verdict": "fail",
+          "reason": "The seller states that the provided pages do not describe how or how quickly Atomic notifies customers of a security incident, and provides no supporting quotes. No documented incident process, notification commitment, or security contact is evidenced.",
+          "follow_up": "Provide the incident response policy, customer notification timeframe or applicable contract/DPA clause, and a security reporting contact.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c8_incident_notification\",\"verdict\":\"fail\",\"reason\":\"The seller states that the provided pages do not describe how or how quickly Atomic notifies customers of a security incident, and provides no supporting quotes. No documented incident process, notification commitment, or security contact is evidenced.\",\"follow_up\":\"Provide the incident response policy, customer notification timeframe or applicable contract/DPA clause, and a security reporting contact.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14806,
+            "output_tokens": 94,
+            "seconds": 5.22,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 9,
+      "rule_id": "c9_ai_and_customer_data",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+      "passages": [
+        {
+          "id": "pages/home.md#11",
+          "source": "pages/home.md",
+          "text": "### The latest from Atomic\n\nView all articles\n\nInsight\n\nRead more\n\n### Banks are blocking AI agents. But it’s just an opening move\n\nChase, PNC and Bank of America are shutting third-party AI agents out of customer accounts, while Chime is looking for a middle ground. Here’s why blocking is only the first move.\n\nInsight\n\nRead more"
+        },
+        {
+          "id": "pages/home.md#10",
+          "source": "pages/home.md",
+          "text": "## Agentic actions\n\n### The connectivity layer for your AI stack\n\nLet your assistant do more than answer. Atomic cancels the subscription, updates the card on file, and explains the charge — without sending customers anywhere else.\n\nContact sales\n\n## Insights"
+        },
+        {
+          "id": "pages/home.md#3",
+          "source": "pages/home.md",
+          "text": "### Bill optimization\n\nAllow users to negotiate recurring billing costs as a part of their normal banking.\n\nIndustry leading\n\n### Consumer authentication\n\nSecurely connect any of your user's third-party accounts to your app.\n\nStandardAuth\n\nTrueAuth\n\nCoAuth\n\n## Subscription management\n\n### Financial software, made indispensable\n\nDeliver real value to your users with AI-powered subscription management and meaningful financial recommendations.\n\nGet a demo\n\nLearn about subscriptions\n\nApp usage\n\nMonthly cost\n\nYearly savings\n\nMax\n\nPause\n\n$16.99\n\nSpotify\n\nPause\n\n$11.99\n\nGrubHub+\n\nResume\n\nSaved $120 yearly\n\n$9.99\n\nLast login 3 months ago\n\nParamount+\n\nPause\n\n$7.99"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/home.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c9_ai_and_customer_data",
+          "published": false,
+          "answer": "The provided pages do not say whether customer data is used to train AI models, which AI providers process it, or whether AI features can be turned off. They only describe AI-powered features like subscription management and agentic actions.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c9_ai_and_customer_data\", \"published\": false, \"answer\": \"The provided pages do not say whether customer data is used to train AI models, which AI providers process it, or whether AI features can be turned off. They only describe AI-powered features like subscription management and agentic actions.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1629,
+            "output_tokens": 104,
+            "seconds": 3.34,
+            "temperature_applied": false,
+            "list_cost_usd": 0.015104
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c9_ai_and_customer_data",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c9_ai_and_customer_data",
+          "verdict": "fail",
+          "reason": "The vendor states that the requested AI data-use, provider, and feature-control information is not published. No supporting quotes establish the required controls or practices.",
+          "follow_up": "Please provide documentation stating whether customer data trains vendor or provider AI models, identify all AI providers that process it, and describe how AI features can be disabled or limited.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c9_ai_and_customer_data\",\"verdict\":\"fail\",\"reason\":\"The vendor states that the requested AI data-use, provider, and feature-control information is not published. No supporting quotes establish the required controls or practices.\",\"follow_up\":\"Please provide documentation stating whether customer data trains vendor or provider AI models, identify all AI providers that process it, and describe how AI features can be disabled or limited.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14827,
+            "output_tokens": 93,
+            "seconds": 5.73,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 10,
+      "rule_id": "c10_backup_and_recovery",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+      "passages": [
+        {
+          "id": "pages/data_security.md#4",
+          "source": "pages/data_security.md",
+          "text": "### Data Retention\n\nAtomic implements 14 day data retention controls for all transient systems where customer data is processed. This reduces the surface and timeframe for data mishandling.\n\n### Disaster Recovery and Failover\n\nAtomic utilizes MongoDB and AWS data hosting services that meet SOC 2 availability requirements, including, maintaining appropriate environmental controls and redundancies. Atomic utilizes daily and real-time backups that are replicated across AWS servers in the same region."
+        },
+        {
+          "id": "pages/privacy.md#9",
+          "source": "pages/privacy.md",
+          "text": "Third-Party Ad Services. We also use third parties, such as network advertisers, to serve advertisements on our behalf on third-party websites or other media based on information that these third parties collect about your activities on our Sites and unrelated websites and apps over time. This activity, called “interest-based advertising,” enables us and these third parties to target advertisements to you for products and services in which you might be interested and learn more about our visitors’ online activities. The activities and technologies of these third parties are governed by each third party’s specific privacy policy, not this one.\n\nVisit the DAA WebChoices page for information about opting out of interest-based advertising on websites by companies participating in the DAA Self-Regulatory Program. You may also go to the Network Advertising Initiative (“NAI”) Consumer Opt-Out Page for information about opting out of interest-based advertising by NAI members."
+        },
+        {
+          "id": "pages/home.md#2",
+          "source": "pages/home.md",
+          "text": "### Subscription management\n\nLet users visualize, budget, or change subscription spending all in one place.\n\n### Direct deposit switching\n\nEnable users to set up and seamlessly switch direct deposit destinations in real-time.\n\n### Payment switching\n\nUpdate recurring payment methods on a merchant level directly from banking app."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/data_security.md",
+          "pages/home.md",
+          "pages/privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c10_backup_and_recovery",
+          "published": true,
+          "answer": "Atomic keeps daily and real-time backups, copied across AWS servers in the same region. It hosts on MongoDB and AWS services that meet SOC 2 availability requirements, with environmental controls and redundancies. The pages give no recovery targets (no RTO or RPO) and no failover or restore steps.",
+          "quotes": [
+            {
+              "text": "Atomic utilizes daily and real-time backups that are replicated across AWS servers in the same region.",
+              "source": "pages/data_security.md"
+            },
+            {
+              "text": "Atomic utilizes MongoDB and AWS data hosting services that meet SOC 2 availability requirements, including, maintaining appropriate environmental controls and redundancies.",
+              "source": "pages/data_security.md"
+            }
+          ]
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c10_backup_and_recovery\", \"published\": true, \"answer\": \"Atomic keeps daily and real-time backups, copied across AWS servers in the same region. It hosts on MongoDB and AWS services that meet SOC 2 availability requirements, with environmental controls and redundancies. The pages give no recovery targets (no RTO or RPO) and no failover or restore steps.\", \"quotes\": [{\"text\": \"Atomic utilizes daily and real-time backups that are replicated across AWS servers in the same region.\", \"source\": \"pages/data_security.md\"}, {\"text\": \"Atomic utilizes MongoDB and AWS data hosting services that meet SOC 2 availability requirements, including, maintaining appropriate environmental controls and redundancies.\", \"source\": \"pages/data_security.md\"}]}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1716,
+            "output_tokens": 306,
+            "seconds": 5.07,
+            "temperature_applied": false,
+            "list_cost_usd": 0.01984
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c10_backup_and_recovery",
+        "status": "supported",
+        "quotes": [
+          {
+            "text": "Atomic utilizes daily and real-time backups that are replicated across AWS servers in the same region.",
+            "source": "pages/data_security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          },
+          {
+            "text": "Atomic utilizes MongoDB and AWS data hosting services that meet SOC 2 availability requirements, including, maintaining appropriate environmental controls and redundancies.",
+            "source": "pages/data_security.md",
+            "verified": true,
+            "reason": "found on cited page",
+            "found_on": null
+          }
+        ],
+        "verified_count": 2,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c10_backup_and_recovery",
+          "verdict": "partial",
+          "reason": "The quoted evidence confirms daily and real-time backups replicated across AWS servers in the same region. It provides no evidence of a tested disaster recovery plan or committed recovery time and recovery point objectives.",
+          "follow_up": "Please provide your disaster recovery plan and testing frequency, along with committed RTO and RPO targets.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c10_backup_and_recovery\",\"verdict\":\"partial\",\"reason\":\"The quoted evidence confirms daily and real-time backups replicated across AWS servers in the same region. It provides no evidence of a tested disaster recovery plan or committed recovery time and recovery point objectives.\",\"follow_up\":\"Please provide your disaster recovery plan and testing frequency, along with committed RTO and RPO targets.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14909,
+            "output_tokens": 87,
+            "seconds": 4.97,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "partial",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 11,
+      "rule_id": "f1_pci_dss",
+      "must_have": true,
+      "knockout": true,
+      "tier": "knockout",
+      "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+      "passages": [
+        {
+          "id": "pages/privacy.md#17",
+          "source": "pages/privacy.md",
+          "text": "## Data Storage and Retention\n\nYour personal information is stored by Atomic or by our service providers on our behalf. We retain personal information that we collect for as long as we need to use it in connection with our business and in accordance with our business practices or in compliance with applicable laws. When Atomic no longer needs the personal information, we will deidentify, aggregate, or delete this information as required by law."
+        },
+        {
+          "id": "pages/data_security.md#7",
+          "source": "pages/data_security.md",
+          "text": "### MFA\n\nMulti-factor authentication is required for administrative access in both customer-facing and internal systems.\n\n### DDOS protection\n\nAtomic leverages AWS load balancers with built-in DDOS protections.\n\n### Asset management\n\nAtomic uses a leading enterprise mobility management service to enforce security configurations, monitor device compliance, and detect endpoint security incidents."
+        },
+        {
+          "id": "pages/switch.md#8",
+          "source": "pages/switch.md",
+          "text": "## Get a demo\n\n### Offer a better payment switching experience\n\nPartner with Atomic to enable payment credential switching—right from your app.\n\nRequest a product demo\n\nReceive customized pricing\n\nGet help onboarding\n\nStart using Atomic\n\nSubscribe to newsletter\n\nTrusted by industry leading financial services"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/data_security.md",
+          "pages/privacy.md",
+          "pages/switch.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "f1_pci_dss",
+          "published": false,
+          "answer": "The provided pages do not state PCI DSS compliance or offer an Attestation of Compliance.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"f1_pci_dss\", \"published\": false, \"answer\": \"The provided pages do not state PCI DSS compliance or offer an Attestation of Compliance.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1518,
+            "output_tokens": 68,
+            "seconds": 2.92,
+            "temperature_applied": false,
+            "list_cost_usd": 0.013496
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "f1_pci_dss",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "f1_pci_dss",
+          "verdict": "fail",
+          "reason": "The vendor states that the provided pages do not state PCI DSS compliance or offer an Attestation of Compliance. No supporting evidence identifies covered services, service-provider level, AOC access method, or validation date.",
+          "follow_up": "Provide current PCI DSS compliance evidence for the applicable services, including service-provider level, validation date, and instructions for obtaining the AOC.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"f1_pci_dss\",\"verdict\":\"fail\",\"reason\":\"The vendor states that the provided pages do not state PCI DSS compliance or offer an Attestation of Compliance. No supporting evidence identifies covered services, service-provider level, AOC access method, or validation date.\",\"follow_up\":\"Provide current PCI DSS compliance evidence for the applicable services, including service-provider level, validation date, and instructions for obtaining the AOC.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14796,
+            "output_tokens": 98,
+            "seconds": 5.77,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 12,
+      "rule_id": "f2_soc_1_type_ii",
+      "must_have": true,
+      "knockout": false,
+      "tier": "required",
+      "question": "Do you have a SOC 1 Type II report, and what period does it cover?",
+      "passages": [
+        {
+          "id": "pages/data_security.md#5",
+          "source": "pages/data_security.md",
+          "text": "## Platform and Application Security\n\n### Assurance\n\nAtomic has obtained a SOC 2 Type 2 report for the service environment.\n\n### Data Integrity\n\nTo ensure data is inputted completely and accurately from the Atomic customer to the end user’s employment account, sensitive information, such as bank account and routing numbers are transferred digitally. Where automation is not available, there is a human in the loop as a secondary data validation control."
+        },
+        {
+          "id": "pages/data_security.md#8",
+          "source": "pages/data_security.md",
+          "text": "## Certifications\n\nCloud Security Alliance STAR Level 1\n\nSOC2 Type 2"
+        },
+        {
+          "id": "pages/developer_terms.md#2",
+          "source": "pages/developer_terms.md",
+          "text": "## 1. Access Rights; Restrictions\n\n### 1.1. Access Rights"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/data_security.md",
+          "pages/developer_terms.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "f2_soc_1_type_ii",
+          "published": false,
+          "answer": "The provided pages do not mention a SOC 1 Type II report or a coverage period. They mention only a SOC 2 Type 2 report and Cloud Security Alliance STAR Level 1.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"f2_soc_1_type_ii\", \"published\": false, \"answer\": \"The provided pages do not mention a SOC 1 Type II report or a coverage period. They mention only a SOC 2 Type 2 report and Cloud Security Alliance STAR Level 1.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1374,
+            "output_tokens": 148,
+            "seconds": 4.19,
+            "temperature_applied": false,
+            "list_cost_usd": 0.013944
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "f2_soc_1_type_ii",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "f2_soc_1_type_ii",
+          "verdict": "fail",
+          "reason": "The seller states that the provided pages do not mention a SOC 1 Type II report or its coverage period. No access method is provided.",
+          "follow_up": "Do you have a SOC 1 Type II report, what period does it cover, and how can it be obtained?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"f2_soc_1_type_ii\",\"verdict\":\"fail\",\"reason\":\"The seller states that the provided pages do not mention a SOC 1 Type II report or its coverage period. No access method is provided.\",\"follow_up\":\"Do you have a SOC 1 Type II report, what period does it cover, and how can it be obtained?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14787,
+            "output_tokens": 85,
+            "seconds": 4.78,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 13,
+      "rule_id": "c12_pricing_clarity",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "How is the product priced at our deal size, and do security features cost extra?",
+      "passages": [
+        {
+          "id": "pages/home.md#9",
+          "source": "pages/home.md",
+          "text": "### Automatically detect bills\n\nAutomatically scan user's transactions and identify recurring billing.\n\n### Integrate with billers\n\nConnect and integrate with these accounts and analyze plans for saving.\n\n### Unlock savings\n\nAllow users to automatically negotiate better rates through your app.\n\nExplore bill optimization"
+        },
+        {
+          "id": "pages/privacy.md#14",
+          "source": "pages/privacy.md",
+          "text": "- We reserve the right to transfer personal information we have about you in the event of a proposed or actual sale, or to transfer all or a portion of our business or assets. In addition, we may disclose information about you (i) if we are required to do so by law or legal process (such as a court order), (ii) in response to a request by law enforcement authorities or regulatory agencies, or (iii) when we believe disclosure is necessary or appropriate to prevent physical harm or financial loss or in connection with an investigation of suspected or actual illegal activity.\n\nOur Sites may include features that allow you to participate in public forums or interact with other users. When you participate in these features, the information that you provide will be available to other Site users and/or the general public."
+        },
+        {
+          "id": "pages/privacy.md#18",
+          "source": "pages/privacy.md",
+          "text": "## Links to Other Websites, Features, and Embedded Content\n\nFor your convenience and information, our Sites may provide links to other websites or online services, including social media sites, or present content or features from other websites or other third parties. The Sites may also include integrated social media tools or “plug-ins,” such as social networking tools oﬀered by third parties. If you use these tools to share personal information or you otherwise interact with social media features on the Sites, those social media companies may collect information about you and may use and share such information in accordance with your account settings, including by sharing such information with the general public."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/home.md",
+          "pages/privacy.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c12_pricing_clarity",
+          "published": false,
+          "answer": "The provided pages do not publish pricing, deal-size tiers, or whether security features cost extra.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c12_pricing_clarity\", \"published\": false, \"answer\": \"The provided pages do not publish pricing, deal-size tiers, or whether security features cost extra.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1667,
+            "output_tokens": 70,
+            "seconds": 3.36,
+            "temperature_applied": false,
+            "list_cost_usd": 0.014728
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c12_pricing_clarity",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c12_pricing_clarity",
+          "verdict": "fail",
+          "reason": "The seller states that pricing, deal-size tiers, and security-feature costs are not published, and provides no supporting pricing details.",
+          "follow_up": "Please provide the pricing model, currency, billing terms, applicable plan for our deal size, and whether SSO, audit logs, or a BAA require an upgrade.",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c12_pricing_clarity\",\"verdict\":\"fail\",\"reason\":\"The seller states that pricing, deal-size tiers, and security-feature costs are not published, and provides no supporting pricing details.\",\"follow_up\":\"Please provide the pricing model, currency, billing terms, applicable plan for our deal size, and whether SSO, audit logs, or a BAA require an upgrade.\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14804,
+            "output_tokens": 89,
+            "seconds": 5.08,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 14,
+      "rule_id": "c13_uptime",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "What uptime do you commit to, and is it backed by an SLA?",
+      "passages": [
+        {
+          "id": "pages/status.md#0",
+          "source": "pages/status.md",
+          "text": "# Atomic Status\n\nWe’re fully operational\n\nWe’re not aware of any issues affecting our systems.\n\n## System status\n\nAug 2026-Nov 2026\n\n### Console\n\n100% uptime\n\n### Console\n\nSat, Aug 15, 2026\n\nNo incidents\n\n### API\n\n99.98% uptime\n\n### API\n\nSat, Aug 15, 2026\n\nNo incidents"
+        },
+        {
+          "id": "pages/status.md#1",
+          "source": "pages/status.md",
+          "text": "### Documentation\n\n100% uptime\n\n### Documentation\n\nSat, Aug 15, 2026\n\nNo incidents\n\nPowered by\n\nPrivacy policy\n\n·\n\nTerms of service"
+        },
+        {
+          "id": "pages/home.md#9",
+          "source": "pages/home.md",
+          "text": "### Automatically detect bills\n\nAutomatically scan user's transactions and identify recurring billing.\n\n### Integrate with billers\n\nConnect and integrate with these accounts and analyze plans for saving.\n\n### Unlock savings\n\nAllow users to automatically negotiate better rates through your app.\n\nExplore bill optimization"
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/home.md",
+          "pages/status.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "c13_uptime",
+          "published": false,
+          "answer": "The provided pages do not state an uptime commitment or an SLA. The status page shows only observed uptime figures, with no contractual guarantee.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"c13_uptime\", \"published\": false, \"answer\": \"The provided pages do not state an uptime commitment or an SLA. The status page shows only observed uptime figures, with no contractual guarantee.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1432,
+            "output_tokens": 172,
+            "seconds": 4.15,
+            "temperature_applied": false,
+            "list_cost_usd": 0.014888000000000002
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "c13_uptime",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "c13_uptime",
+          "verdict": "fail",
+          "reason": "The seller states that no uptime commitment or SLA is published. Observed status-page uptime is not a contractual SLA.",
+          "follow_up": "Can you provide the contractual SLA, including the committed uptime percentage and covered plans or services?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"c13_uptime\",\"verdict\":\"fail\",\"reason\":\"The seller states that no uptime commitment or SLA is published. Observed status-page uptime is not a contractual SLA.\",\"follow_up\":\"Can you provide the contractual SLA, including the committed uptime percentage and covered plans or services?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14733,
+            "output_tokens": 70,
+            "seconds": 4.49,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    },
+    {
+      "round": 15,
+      "rule_id": "f3_due_diligence_support",
+      "must_have": false,
+      "knockout": false,
+      "tier": "preferred",
+      "question": "How do you support our third-party risk review and audits by our examiners?",
+      "passages": [
+        {
+          "id": "pages/trust_center.md#0",
+          "source": "pages/trust_center.md",
+          "text": "# Trust Center - Atomic\n\n## Trust Center\n\nFirst name\n\nLast name\n\nEmail\n\nCompany name\n\nReason\n\nI read and agree to Atomic's Privacy PolicyOpens in new tab.\n\nor\n\nAlready have access? Reclaim access"
+        },
+        {
+          "id": "pages/privacy.md#13",
+          "source": "pages/privacy.md",
+          "text": "## Sharing of Personal Information\n\nWe may share personal information we collect on our Sites as described here.\n\n- We may share the information with our corporate affiliates and subsidiaries, business partners and service providers who perform services on our behalf. For example, we may provide personal information to third parties such as technology providers to enable such third parties to perform business, professional and technical support functions for us, for our Sites, or for you."
+        },
+        {
+          "id": "pages/privacy.md#11",
+          "source": "pages/privacy.md",
+          "text": "## How We Use the Information We Collect\n\nWe may use the information we collect for our business purposes, such as to:\n\n- Verify your identity and maintain the security of the Sites and our business;\n\n- Provide, administer and communicate with you about products, services, and events;\n\n- Create, administer and communicate with you about your online account or subscription;\n\n- Process, evaluate and respond to your requests, inquiries, and applications;\n\n- Provide and administer communications tools available through our Sites;\n\n- Operate, evaluate and improve our business (including developing new products and services; managing our communications; performing market research; managing our advertising and marketing; analyzing our products, services, and Sites; administering our Sites; and performing accounting, auditing, billing, reconciliation and collection activities);\n\n- Protect against and prevent fraud, unauthorized activity, claims and other liabilities; or\n\n- Comply with and enforce applicable legal requirements, industry standards and our policies and terms of use."
+        }
+      ],
+      "retrieval": {
+        "pages_searched": [
+          "pages/data_security.md",
+          "pages/developer_terms.md",
+          "pages/docs.md",
+          "pages/home.md",
+          "pages/privacy.md",
+          "pages/status.md",
+          "pages/switch.md",
+          "pages/trust_center.md"
+        ],
+        "surfaced_pages": [
+          "pages/privacy.md",
+          "pages/trust_center.md"
+        ]
+      },
+      "seller": {
+        "reply": {
+          "rule_id": "f3_due_diligence_support",
+          "published": false,
+          "answer": "The provided pages do not describe how the vendor supports third-party risk reviews or examiner audits. The Trust Center page shows only an access request form, and the privacy pages cover how personal information is used and shared.",
+          "quotes": []
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\": \"f3_due_diligence_support\", \"published\": false, \"answer\": \"The provided pages do not describe how the vendor supports third-party risk reviews or examiner audits. The Trust Center page shows only an access request form, and the privacy pages cover how personal information is used and shared.\", \"quotes\": []}",
+            "provider": "claude_cli",
+            "model": "claude-opus-5-5",
+            "input_tokens": 1679,
+            "output_tokens": 196,
+            "seconds": 4.44,
+            "temperature_applied": false,
+            "list_cost_usd": 0.017344000000000002
+          }
+        ]
+      },
+      "quote_check": {
+        "rule_id": "f3_due_diligence_support",
+        "status": "not_published",
+        "quotes": [],
+        "verified_count": 0,
+        "unverified_count": 0
+      },
+      "buyer": {
+        "reply": {
+          "rule_id": "f3_due_diligence_support",
+          "verdict": "fail",
+          "reason": "The seller states that the provided pages do not describe support for third-party risk reviews or examiner audits, and supplies no supporting quotes. A Trust Center access-request form alone does not evidence completed SIG/CAIQ questionnaires, audit support, or an available due-diligence package.",
+          "follow_up": "Can you provide completed SIG or CAIQ materials, describe support for customer audits and regulatory examinations, and identify the contents and access process for your due-diligence package or Trust Center?",
+          "gated": false
+        },
+        "error": null,
+        "calls": [
+          {
+            "text": "{\"rule_id\":\"f3_due_diligence_support\",\"verdict\":\"fail\",\"reason\":\"The seller states that the provided pages do not describe support for third-party risk reviews or examiner audits, and supplies no supporting quotes. A Trust Center access-request form alone does not evidence completed SIG/CAIQ questionnaires, audit support, or an available due-diligence package.\",\"follow_up\":\"Can you provide completed SIG or CAIQ materials, describe support for customer audits and regulatory examinations, and identify the contents and access process for your due-diligence package or Trust Center?\",\"gated\":false}",
+            "provider": "codex_cli",
+            "model": null,
+            "input_tokens": 14788,
+            "output_tokens": 124,
+            "seconds": 6.19,
+            "temperature_applied": false,
+            "list_cost_usd": null
+          }
+        ]
+      },
+      "verdict": "fail",
+      "buyer_pass_overruled": false,
+      "gated": false
+    }
+  ],
+  "complete": true,
+  "gave_up_round": 11,
+  "decision": "rejected",
+  "quote_checks": {
+    "quotes": 13,
+    "verified": 13,
+    "unsupported_replies": [],
+    "partially_supported_replies": [],
+    "buyer_passes_overruled": []
+  },
+  "scores": {
+    "rule_coverage": {
+      "met": 0,
+      "total": 15,
+      "share": 0.0
+    },
+    "must_have_coverage": {
+      "met": 0,
+      "total": 12,
+      "share": 0.0
+    },
+    "nice_to_have_coverage": {
+      "met": 0,
+      "total": 3,
+      "share": 0.0
+    },
+    "knockout_coverage": {
+      "met": 0,
+      "total": 2,
+      "share": 0.0
+    },
+    "rules": [
+      {
+        "round": 1,
+        "rule_id": "c1_vertical_fit",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 2,
+        "rule_id": "c2_vertical_proof",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 3,
+        "rule_id": "c3_security_audit",
+        "must_have": true,
+        "knockout": true,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": true
+      },
+      {
+        "round": 4,
+        "rule_id": "c4_data_handling",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 5,
+        "rule_id": "c5_encryption",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 6,
+        "rule_id": "c6_access_and_logging",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 7,
+        "rule_id": "c7_subprocessors",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 8,
+        "rule_id": "c8_incident_notification",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 9,
+        "rule_id": "c9_ai_and_customer_data",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 10,
+        "rule_id": "c10_backup_and_recovery",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "partial",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 11,
+        "rule_id": "f1_pci_dss",
+        "must_have": true,
+        "knockout": true,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": false
+      },
+      {
+        "round": 12,
+        "rule_id": "f2_soc_1_type_ii",
+        "must_have": true,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 13,
+        "rule_id": "c12_pricing_clarity",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 14,
+        "rule_id": "c13_uptime",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      },
+      {
+        "round": 15,
+        "rule_id": "f3_due_diligence_support",
+        "must_have": false,
+        "knockout": false,
+        "verdict": "fail",
+        "met": false,
+        "knockout_piece_met": null
+      }
+    ],
+    "verdict_counts": {
+      "pass": 0,
+      "partial": 5,
+      "fail": 10,
+      "unverified": 0,
+      "no_verdict": 0
+    },
+    "gave_up_round": 11,
+    "gaps": [
+      "c1_vertical_fit",
+      "c2_vertical_proof",
+      "c3_security_audit",
+      "c4_data_handling",
+      "c5_encryption",
+      "c6_access_and_logging",
+      "c7_subprocessors",
+      "c8_incident_notification",
+      "c9_ai_and_customer_data",
+      "c10_backup_and_recovery",
+      "f2_soc_1_type_ii"
+    ],
+    "decision": "rejected",
+    "complete": true,
+    "review_items": 0,
+    "density": {
+      "defined": false,
+      "definition": null,
+      "value": null,
+      "low_specificity_sentences": []
+    }
+  },
+  "improvements": [
+    {
+      "id": "gate-c1_vertical_fit",
+      "rule_id": "c1_vertical_fit",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Marketing",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "vertical_named",
+          "name": "Serves the buyer's vertical"
+        },
+        {
+          "id": "use_cases",
+          "name": "Named use cases"
+        },
+        {
+          "id": "org_types",
+          "name": "Types and sizes of organization"
+        }
+      ],
+      "missing_parts": [
+        "vertical_named",
+        "use_cases",
+        "org_types"
+      ],
+      "steps": [
+        {
+          "id": "step-c1_vertical_fit-use_cases",
+          "part": "use_cases",
+          "part_name": "Named use cases",
+          "text": "Describe the specific use cases or workflows you support for that vertical.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c1_vertical_fit-vertical_named",
+          "part": "vertical_named",
+          "part_name": "Serves the buyer's vertical",
+          "text": "State plainly on a public page that you serve healthcare (or financial services) organizations.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/data_security.md#1",
+            "pages/data_security.md#3",
+            "pages/data_security.md#5",
+            "pages/home.md#0",
+            "pages/home.md#1",
+            "pages/home.md#2",
+            "pages/home.md#3",
+            "pages/home.md#7",
+            "pages/home.md#8",
+            "pages/home.md#11",
+            "pages/home.md#13",
+            "pages/home.md#14",
+            "pages/switch.md#1",
+            "pages/switch.md#3",
+            "pages/switch.md#6",
+            "pages/switch.md#7",
+            "pages/switch.md#8"
+          ]
+        },
+        {
+          "id": "step-c1_vertical_fit-org_types",
+          "part": "org_types",
+          "part_name": "Types and sizes of organization",
+          "text": "Name the types and sizes of organization you serve.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#20",
+            "pages/developer_terms.md#32",
+            "pages/privacy.md#1",
+            "pages/privacy.md#2",
+            "pages/privacy.md#16",
+            "pages/privacy.md#17",
+            "pages/privacy.md#19",
+            "pages/privacy.md#20"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that the information is not published in the provided passages and supplies no supporting quotes. There is no evidence of serving healthcare or financial services, relevant use cases, or organization types and sizes."
+    },
+    {
+      "id": "gate-c2_vertical_proof",
+      "rule_id": "c2_vertical_proof",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Marketing",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "named_customers",
+          "name": "Customers in the vertical"
+        },
+        {
+          "id": "outcome",
+          "name": "Case study outcome"
+        },
+        {
+          "id": "regulatory_handling",
+          "name": "How regulatory needs were met"
+        }
+      ],
+      "missing_parts": [
+        "named_customers",
+        "outcome",
+        "regulatory_handling"
+      ],
+      "steps": [],
+      "held_steps": [
+        {
+          "id": "step-c2_vertical_proof-named_customers",
+          "part": "named_customers",
+          "part_name": "Customers in the vertical",
+          "text": "Publish named or clearly described customers in your target vertical.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/home.md#1",
+            "pages/home.md#14",
+            "pages/switch.md#7",
+            "pages/switch.md#8"
+          ]
+        },
+        {
+          "id": "step-c2_vertical_proof-outcome",
+          "part": "outcome",
+          "part_name": "Case study outcome",
+          "text": "Publish at least one case study from that vertical with a concrete outcome.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#16",
+            "pages/home.md#3",
+            "pages/status.md#0",
+            "pages/status.md#1"
+          ]
+        },
+        {
+          "id": "step-c2_vertical_proof-regulatory_handling",
+          "part": "regulatory_handling",
+          "part_name": "How regulatory needs were met",
+          "text": "Describe how you met that customer's regulatory requirements.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Marketing",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/data_security.md#7",
+            "pages/developer_terms.md#3",
+            "pages/developer_terms.md#4",
+            "pages/developer_terms.md#6",
+            "pages/developer_terms.md#19",
+            "pages/developer_terms.md#32",
+            "pages/privacy.md#9",
+            "pages/privacy.md#14",
+            "pages/privacy.md#17"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that no customer organizations, case studies, or outcomes are published in the provided materials. There is no evidence of healthcare or financial-services customers, concrete outcomes, or regulatory handling."
+    },
+    {
+      "id": "gate-c3_security_audit",
+      "rule_id": "c3_security_audit",
+      "must_have": true,
+      "knockout": true,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "named_audit",
+          "name": "Audit named with its type"
+        },
+        {
+          "id": "audit_period",
+          "name": "Audit period or report date"
+        },
+        {
+          "id": "report_access",
+          "name": "How to get the report"
+        }
+      ],
+      "missing_parts": [
+        "audit_period"
+      ],
+      "steps": [],
+      "held_steps": [
+        {
+          "id": "step-c3_security_audit-audit_period",
+          "part": "audit_period",
+          "part_name": "Audit period or report date",
+          "text": "State the audit period or report date next to each audit.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/status.md#0",
+            "pages/status.md#1"
+          ]
+        }
+      ],
+      "buyer_reason": "Atomic quotes a SOC 2 Type 2 report, but provides no audit period or report date and no method for a buyer to obtain the report. The STAR Level 1 claim adds no supporting audit period or access details."
+    },
+    {
+      "id": "gate-c4_data_handling",
+      "rule_id": "c4_data_handling",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Legal",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "regions",
+          "name": "Data regions"
+        },
+        {
+          "id": "export",
+          "name": "Data export"
+        },
+        {
+          "id": "deletion_retention",
+          "name": "Deletion and retention"
+        }
+      ],
+      "missing_parts": [
+        "regions",
+        "export"
+      ],
+      "steps": [
+        {
+          "id": "step-c4_data_handling-export",
+          "part": "export",
+          "part_name": "Data export",
+          "text": "Describe how customers export their data and in what formats.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c4_data_handling-regions",
+          "part": "regions",
+          "part_name": "Data regions",
+          "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/data_security.md#2",
+            "pages/data_security.md#4",
+            "pages/developer_terms.md#3"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller documents general retention and that data is eventually de-identified, aggregated, or deleted, but does not name storage regions, confirm U.S.-only storage, document export, or explain customer-requested deletion and post-contract handling."
+    },
+    {
+      "id": "gate-c5_encryption",
+      "rule_id": "c5_encryption",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "in_transit",
+          "name": "Encryption in transit"
+        },
+        {
+          "id": "at_rest",
+          "name": "Encryption at rest"
+        },
+        {
+          "id": "key_management",
+          "name": "Key management"
+        }
+      ],
+      "missing_parts": [],
+      "steps": [
+        {
+          "id": "step-c5_encryption-quotable",
+          "part": null,
+          "part_name": null,
+          "text": "Make this evidence quotable on a public page.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "Quotes support encryption at rest with AWS KMS and encryption in transit using TLS, but do not name a TLS version or establish who controls the KMS keys or whether customer-managed keys are supported."
+    },
+    {
+      "id": "gate-c6_access_and_logging",
+      "rule_id": "c6_access_and_logging",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Product",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "sso",
+          "name": "Single sign-on"
+        },
+        {
+          "id": "mfa",
+          "name": "Multi-factor authentication"
+        },
+        {
+          "id": "roles_and_logs",
+          "name": "Roles and audit logs"
+        }
+      ],
+      "missing_parts": [
+        "sso",
+        "roles_and_logs"
+      ],
+      "steps": [
+        {
+          "id": "step-c6_access_and_logging-sso",
+          "part": "sso",
+          "part_name": "Single sign-on",
+          "text": "State whether single sign-on is supported, with which standards, and on which plans.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c6_access_and_logging-roles_and_logs",
+          "part": "roles_and_logs",
+          "part_name": "Roles and audit logs",
+          "text": "Describe user roles and the activity logs customers can see or export.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Product",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#11"
+          ]
+        }
+      ],
+      "buyer_reason": "The quoted evidence confirms MFA for administrative access. It does not support SSO or plan availability, role-based permissions, or audit logs of user activity."
+    },
+    {
+      "id": "gate-c7_subprocessors",
+      "rule_id": "c7_subprocessors",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "list",
+          "name": "Subprocessor list"
+        },
+        {
+          "id": "change_notice",
+          "name": "Notice of changes"
+        }
+      ],
+      "missing_parts": [
+        "list",
+        "change_notice"
+      ],
+      "steps": [
+        {
+          "id": "step-c7_subprocessors-list",
+          "part": "list",
+          "part_name": "Subprocessor list",
+          "text": "Publish a list of subprocessors that handle customer data, with purpose and location.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c7_subprocessors-change_notice",
+          "part": "change_notice",
+          "part_name": "Notice of changes",
+          "text": "Explain how customers are notified before the list changes.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#5",
+            "pages/developer_terms.md#8",
+            "pages/developer_terms.md#10",
+            "pages/developer_terms.md#16",
+            "pages/developer_terms.md#19",
+            "pages/developer_terms.md#29",
+            "pages/developer_terms.md#33",
+            "pages/home.md#14",
+            "pages/privacy.md#12",
+            "pages/switch.md#8"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that no subprocessor list or customer-change notification process is published. No supporting quotes identify third parties, purposes, locations, or advance notification."
+    },
+    {
+      "id": "gate-c8_incident_notification",
+      "rule_id": "c8_incident_notification",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security and Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "process",
+          "name": "Incident response process"
+        },
+        {
+          "id": "notification",
+          "name": "Customer notification commitment"
+        },
+        {
+          "id": "contact",
+          "name": "Security contact"
+        }
+      ],
+      "missing_parts": [
+        "process",
+        "notification",
+        "contact"
+      ],
+      "steps": [
+        {
+          "id": "step-c8_incident_notification-process",
+          "part": "process",
+          "part_name": "Incident response process",
+          "text": "Describe your incident response process at a high level.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        },
+        {
+          "id": "step-c8_incident_notification-contact",
+          "part": "contact",
+          "part_name": "Security contact",
+          "text": "Publish a security contact for reporting issues.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c8_incident_notification-notification",
+          "part": "notification",
+          "part_name": "Customer notification commitment",
+          "text": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#3",
+            "pages/developer_terms.md#5",
+            "pages/developer_terms.md#10",
+            "pages/developer_terms.md#16",
+            "pages/developer_terms.md#32",
+            "pages/developer_terms.md#33",
+            "pages/home.md#14",
+            "pages/switch.md#6"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that the provided pages do not describe how or how quickly Atomic notifies customers of a security incident, and provides no supporting quotes. No documented incident process, notification commitment, or security contact is evidenced."
+    },
+    {
+      "id": "gate-c9_ai_and_customer_data",
+      "rule_id": "c9_ai_and_customer_data",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Product and Legal",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "training_use",
+          "name": "Training use"
+        },
+        {
+          "id": "ai_providers",
+          "name": "AI providers"
+        },
+        {
+          "id": "ai_controls",
+          "name": "AI controls"
+        }
+      ],
+      "missing_parts": [
+        "training_use",
+        "ai_providers",
+        "ai_controls"
+      ],
+      "steps": [
+        {
+          "id": "step-c9_ai_and_customer_data-ai_providers",
+          "part": "ai_providers",
+          "part_name": "AI providers",
+          "text": "Name the AI providers that process customer data, or add them to the subprocessor list.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-c9_ai_and_customer_data-training_use",
+          "part": "training_use",
+          "part_name": "Training use",
+          "text": "State plainly whether customer data is used to train AI models.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/privacy.md#16"
+          ]
+        },
+        {
+          "id": "step-c9_ai_and_customer_data-ai_controls",
+          "part": "ai_controls",
+          "part_name": "AI controls",
+          "text": "Explain how customers can turn off or limit AI features.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Product and Legal",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#8",
+            "pages/privacy.md#6",
+            "pages/privacy.md#8",
+            "pages/privacy.md#9",
+            "pages/privacy.md#10",
+            "pages/privacy.md#15"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states that the requested AI data-use, provider, and feature-control information is not published. No supporting quotes establish the required controls or practices."
+    },
+    {
+      "id": "gate-c10_backup_and_recovery",
+      "rule_id": "c10_backup_and_recovery",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "partial",
+      "parts": [
+        {
+          "id": "backups",
+          "name": "Backups"
+        },
+        {
+          "id": "dr_plan",
+          "name": "Tested recovery plan"
+        },
+        {
+          "id": "targets",
+          "name": "Recovery targets"
+        }
+      ],
+      "missing_parts": [
+        "dr_plan",
+        "targets"
+      ],
+      "steps": [
+        {
+          "id": "step-c10_backup_and_recovery-dr_plan",
+          "part": "dr_plan",
+          "part_name": "Tested recovery plan",
+          "text": "State that a disaster recovery plan exists and how often it is tested.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        },
+        {
+          "id": "step-c10_backup_and_recovery-targets",
+          "part": "targets",
+          "part_name": "Recovery targets",
+          "text": "Publish recovery time and recovery point targets.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [],
+      "buyer_reason": "The quoted evidence confirms daily and real-time backups replicated across AWS servers in the same region. It provides no evidence of a tested disaster recovery plan or committed recovery time and recovery point objectives."
+    },
+    {
+      "id": "gate-f1_pci_dss",
+      "rule_id": "f1_pci_dss",
+      "must_have": true,
+      "knockout": true,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "pci_scope",
+          "name": "Services and provider level"
+        },
+        {
+          "id": "aoc",
+          "name": "Attestation of Compliance"
+        },
+        {
+          "id": "pci_date",
+          "name": "Validation date"
+        }
+      ],
+      "missing_parts": [
+        "pci_scope",
+        "aoc",
+        "pci_date"
+      ],
+      "steps": [
+        {
+          "id": "step-f1_pci_dss-aoc",
+          "part": "aoc",
+          "part_name": "Attestation of Compliance",
+          "text": "Explain how customers get your Attestation of Compliance.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-f1_pci_dss-pci_scope",
+          "part": "pci_scope",
+          "part_name": "Services and provider level",
+          "text": "Name the services covered by PCI DSS and your service provider level.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/data_security.md#8"
+          ]
+        },
+        {
+          "id": "step-f1_pci_dss-pci_date",
+          "part": "pci_date",
+          "part_name": "Validation date",
+          "text": "State the date of your most recent PCI DSS validation.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/status.md#0",
+            "pages/status.md#1"
+          ]
+        }
+      ],
+      "buyer_reason": "The vendor states that the provided pages do not state PCI DSS compliance or offer an Attestation of Compliance. No supporting evidence identifies covered services, service-provider level, AOC access method, or validation date."
+    },
+    {
+      "id": "gate-f2_soc_1_type_ii",
+      "rule_id": "f2_soc_1_type_ii",
+      "must_have": true,
+      "knockout": false,
+      "fix_owner": "Security",
+      "met": false,
+      "verdict": "fail",
+      "parts": [
+        {
+          "id": "soc1_named",
+          "name": "SOC 1 report and period"
+        },
+        {
+          "id": "soc1_access",
+          "name": "How to get the report"
+        }
+      ],
+      "missing_parts": [
+        "soc1_named",
+        "soc1_access"
+      ],
+      "steps": [
+        {
+          "id": "step-f2_soc_1_type_ii-soc1_named",
+          "part": "soc1_named",
+          "part_name": "SOC 1 report and period",
+          "text": "Name your SOC 1 Type II report and the period it covers.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security"
+        }
+      ],
+      "held_steps": [
+        {
+          "id": "step-f2_soc_1_type_ii-soc1_access",
+          "part": "soc1_access",
+          "part_name": "How to get the report",
+          "text": "Explain how customers get the report.",
+          "review_status": "Draft, needs marketer approval",
+          "owner": "Security",
+          "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+          "passages": [
+            "pages/developer_terms.md#6",
+            "pages/developer_terms.md#31",
+            "pages/home.md#14",
+            "pages/privacy.md#14",
+            "pages/switch.md#8",
+            "pages/trust_center.md#0"
+          ]
+        }
+      ],
+      "buyer_reason": "The seller states that the provided pages do not mention a SOC 1 Type II report or its coverage period. No access method is provided."
+    }
+  ],
+  "totals": {
+    "calls": 30,
+    "input_tokens": 248270,
+    "output_tokens": 4301,
+    "model_seconds": 149.39,
+    "wall_seconds": 149.93
+  }
+}
