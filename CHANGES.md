@@ -72,6 +72,13 @@ Sources: `docs/Vettro_Rulebook_v0.3_Regulated_Beachhead.docx` and `docs/Vettro_P
 
 These are pipeline checks on the normal set, not accuracy results: nothing is labeled yet, and the buyer model is still the tool default.
 
+## Pass 5: version v0.4, frozen (Nov 13)
+
+- `regulated_v0.4_draft.yaml` is renamed `regulated_v0.4.yaml`, with `version: "0.4"` and `frozen: "2026-11-13"`. The rules are unchanged; only the header, version and freeze date differ.
+- Frozen means: no edits. A change goes in a new file (v0.5). `tests/test_rules_update_v04.py` checks the file's SHA-256, so an edit fails the tests.
+- The five runs saved before the freeze keep recording version `0.4-draft` and the old path. `src/rulebook.py` maps that path to the renamed file (`RENAMED`), so the dashboard reads their rules from v0.4 and compares them with later v0.4 runs.
+- `data/test_cases.csv`, `CLAUDE.md`, `README.md` and `REPORT-LAYOUT.md` name `regulated_v0.4.yaml`.
+
 ## Still not done
 
 - Search once per evidence piece (the stronger retrieval fix); the live-page check before release; a rerun of Asana.
@@ -81,4 +88,4 @@ These are pipeline checks on the normal set, not accuracy results: nothing is la
 
 ## What is open
 
-See `OPEN_DECISIONS.md`: the X8 expected result; E6 scope (and no fix step for format problems); whether C4 residency is a Knockout; how fintech I1–I2 questions are handled (no I1–I2 rules were added); the mini-score; the X case IDs, E8 input and baseline controls that differ in the brief; ratifying the thresholds; the version number.
+See `OPEN_DECISIONS.md`: the X8 expected result; E6 scope (and no fix step for format problems); whether C4 residency is a Knockout; how fintech I1–I2 questions are handled (no I1–I2 rules were added); the mini-score; the X case IDs, E8 input and baseline controls that differ in the brief; ratifying the thresholds. (Version decided: v0.4, frozen Nov 13.)

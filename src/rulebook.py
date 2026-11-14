@@ -3,10 +3,9 @@
 Two rulebooks live in config/rulebooks/:
   baseline_v0.1.yaml   the original five rules and generic buyer (team of 50). Used for vendors
                        with no "vertical" in vendor.json, and as baseline B0 for any vendor.
-  regulated_v0.4_draft.yaml  the regulated rulebook (default): core rules, a healthcare or
-                       fintech pack, and up to four intake rules per vendor. Used for vendors whose
-                       vendor.json names a "vertical" ("healthcare" or "fintech"). The file name is a
-                       placeholder until the team confirms the version number.
+  regulated_v0.4.yaml  the regulated rulebook (default; frozen Nov 13 2026): core rules, a healthcare
+                       or fintech pack, and up to four intake rules per vendor. Used for vendors whose
+                       vendor.json names a "vertical" ("healthcare" or "fintech").
   regulated_v0.3.yaml  the previous regulated rulebook, kept unchanged; use it with --rulebook.
 
 Tiers (regulated rulebook): knockout, required, preferred. A rule without a tier (the
@@ -27,7 +26,9 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 RULEBOOKS = ROOT / "config" / "rulebooks"
 BASELINE = RULEBOOKS / "baseline_v0.1.yaml"
-REGULATED = RULEBOOKS / "regulated_v0.4_draft.yaml"  # rename once the version number is confirmed
+REGULATED = RULEBOOKS / "regulated_v0.4.yaml"
+# Rulebook files that were renamed: runs keep the path they recorded; reading uses the new file.
+RENAMED = {"config/rulebooks/regulated_v0.4_draft.yaml": "config/rulebooks/regulated_v0.4.yaml"}
 METHODS = REGULATED  # the rulebook the website's Methods page explains
 VENDORS_DIR = ROOT / "data" / "vendors"
 

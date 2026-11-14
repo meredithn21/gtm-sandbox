@@ -39,9 +39,10 @@ def load_parts(manifest_path: Path | None = None) -> dict[str, list[dict]]:
 
 def rulebook_path(run: dict) -> str:
     """The rulebook a run used; runs saved before rulebooks were versioned used baseline v0.1."""
-    from src.rulebook import BASELINE, rel
+    from src.rulebook import BASELINE, RENAMED, rel
 
-    return (run.get("rulebook") or {}).get("path") or rel(BASELINE)
+    path = (run.get("rulebook") or {}).get("path") or rel(BASELINE)
+    return RENAMED.get(path, path)
 
 
 def parts_for_run(run: dict) -> dict[str, list[dict]]:

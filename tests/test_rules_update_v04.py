@@ -1,4 +1,4 @@
-"""Rulebook v0.4 draft and the Phase 2 test files: the draft loads for both run sets, the new
+"""Rulebook v0.4 (frozen) and the Phase 2 test files: the rulebook loads for both run sets, the new
 statuses, the evaluation thresholds, the test case table and the failure log. No model calls.
 """
 
@@ -13,7 +13,8 @@ import yaml
 from src.rulebook import RULEBOOKS, load, rules_for_vendor, select_rules, validate
 from src.simulate import ROOT
 
-DRAFT = RULEBOOKS / "regulated_v0.4_draft.yaml"
+DRAFT = RULEBOOKS / "regulated_v0.4.yaml"
+FROZEN_SHA256 = "179a04e94673c6f3c37ad2137d0587d7dde4fa2e29e38522ae842a94af9284fc"
 V03 = RULEBOOKS / "regulated_v0.3.yaml"
 THRESHOLDS = ROOT / "config" / "evaluation_thresholds.yaml"
 CASES = ROOT / "data" / "test_cases.csv"
@@ -50,7 +51,7 @@ class DraftRulebook(unittest.TestCase):
 
     def test_the_engine_loads_the_draft_by_path(self):
         info = rules_for_vendor("none", {"vertical": "fintech"}, {"max_rounds": MAX}, DRAFT)
-        self.assertEqual(info["version"], "0.4-draft")
+        self.assertEqual(info["version"], "0.4")
         self.assertEqual(len(info["rules"]), 15)
 
     def test_fintech_leads(self):
@@ -100,6 +101,16 @@ class DraftRulebook(unittest.TestCase):
         from src.rulebook import METHODS, REGULATED
         self.assertEqual(REGULATED, DRAFT)
         self.assertEqual(METHODS, DRAFT)
+
+    def test_v04_is_frozen(self):
+        # Frozen Nov 13 2026. A change needs a new version file, not an edit (rulebook Section 9.6).
+        self.assertEqual(self.book["frozen"], "2026-11-13")
+        self.assertEqual(hashlib.sha256(DRAFT.read_bytes()).hexdigest(), FROZEN_SHA256)
+
+    def test_runs_saved_on_the_draft_name_read_the_renamed_file(self):
+        from src.report import rulebook_path
+        self.assertEqual(rulebook_path({"rulebook": {"path": "config/rulebooks/regulated_v0.4_draft.yaml"}}),
+                         "config/rulebooks/regulated_v0.4.yaml")
 
     def test_v03_is_unchanged_from_main(self):
         on_main = subprocess.run(["git", "show", "origin/main:config/rulebooks/regulated_v0.3.yaml"],
@@ -161,7 +172,7 @@ class TestCases(unittest.TestCase):
 
     def test_every_case_runs_on_the_draft_rulebook(self):
         for r in rows():
-            self.assertEqual(r["Rulebook"], "regulated_v0.4_draft", r["ID"])
+            self.assertEqual(r["Rulebook"], "regulated_v0.4", r["ID"])
 
     def test_no_archived_vendor_is_in_a_test_set(self):
         text = CASES.read_text().lower()

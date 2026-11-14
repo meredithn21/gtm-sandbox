@@ -20,7 +20,7 @@
  },
  "settings_file": "config/settings.yaml",
  "rulebook": {
-  "path": "config/rulebooks/regulated_v0.4_draft.yaml",
+  "path": "config/rulebooks/regulated_v0.4.yaml",
   "version": "0.4-draft"
  },
  "vertical": "fintech",
