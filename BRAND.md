@@ -10,7 +10,7 @@ To load it automatically, save this file in the repo as `BRAND.md` and add a lin
 
 ## 1. Brand in one paragraph
 
-Vettro is a product that shows whether a vendor's public website gives an AI buyer enough proof to shortlist it. The logo is the wordmark VETTR with the O drawn as a robot head (teal head, visor with two eyes, antenna): the AI buyer is built into the name. The look is calm and evidence-first: mostly quiet ground, Midnight Ink text, teal as the single signal, a wide squared display face for titles and a quiet text face for everything people read.
+Vettro is a product that shows whether a vendor's public website gives an AI buyer enough proof to shortlist it. The logo is the wordmark VETTR with the O drawn as a robot head (teal head, visor with two eyes, antenna): the AI buyer is built into the name. The look is calm and evidence-first: mostly quiet ground, Midnight Ink text, teal as the single signal, a geometric sans for titles and a quiet text face for everything people read.
 
 Write the product name as **Vettro** in running text. Never "VETTRO", "vettro" or "Vettr0".
 
@@ -144,7 +144,7 @@ Dark variants (text on tint, for use on Midnight Ink): green `#7FDCA5` on `#1430
 
 Rules:
 1. **Icon, word and color, always together.** A status is never bare colored text or a dot alone, except the amber dot beside "Simulated · Text Only".
-2. **Chip** (results): pill, padding 4px 10px, Manrope 700 13/18px, 14px icon with 2px stroke, 6px gap. **Tag** (categories and flags): 6px radius, padding 2px 8px, Manrope 700 12/18px.
+2. **Chip** (results): pill, padding 4px 10px, Inter 600 13/18px, 14px icon with 2px stroke, 6px gap. **Tag** (categories and flags): 6px radius, padding 2px 8px, Inter 600 12/18px.
 3. Colored text appears only as the Text shade on its own Tint. Never use the Solid shade for text.
 4. Status color is small and contained: chips, tags, one 2px border on a deciding-factor card. Never a page fill, a panel fill, a button, a link or a headline. The big verdict word in the Overview's verdict box ("Not Met", or "Passes") is set in off-white on the dark panel, with **no chip in the verdict box**; the deciding rule and scoreboard below it carry the detail.
 5. Red is for failing verdicts and the deciding factor only. Do not use it for form errors, delete buttons or generic warnings.
@@ -177,39 +177,40 @@ Three families, all free on Google Fonts:
 
 | Role | Family | Weights |
 |---|---|---|
-| Display | Michroma | 400 only |
-| Text and interface | Manrope | 400, 600, 700 (500 allowed) |
+| Display and headings | Plus Jakarta Sans | 600, 700 |
+| Text and interface | Inter | 400, 500, 600 |
 | Data and quotes | IBM Plex Mono | 400, 500 |
 
 ```html
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 ```
 
-Stacks: `'Michroma', Verdana, sans-serif` · `'Manrope', system-ui, sans-serif` · `'IBM Plex Mono', ui-monospace, monospace`.
+Stacks: `'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` · `'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` · `'IBM Plex Mono', ui-monospace, monospace`.
 
 Hierarchy (size / line height · letter spacing · color · slide size):
 
 | Level | Font | Size / line | Tracking | Color | Slides |
 |---|---|---|---|---|---|
-| Display | Michroma 400 | 56 / 64 | -0.01em | Ink | 50pt |
-| Heading 1 | Michroma 400 | 40 / 48 | -0.01em | Ink | 36pt |
-| Heading 2 | Michroma 400 | 28 / 36 | 0 | Ink | 26pt |
-| Heading 3 | Manrope 700 | 22 / 30 | 0 | Ink | 20pt |
-| Pull quote | Manrope 600 | 24 / 34 | 0 | Deep Teal | 22pt |
-| Body large | Manrope 400 | 19 / 30 | 0 | Ink | 18pt |
-| Body | Manrope 400 | 17 / 27 | 0 | Ink | 16pt |
-| Small | Manrope 400 | 15 / 23 | 0 | Slate | 14pt |
-| Label | Manrope 700, caps | 12 / 16 | +0.12em | Deep Teal (Mint on dark) | 12pt |
-| Button | Manrope 700 | 15 / 20 | 0 | Ink on Teal | 14pt |
+| Display | Plus Jakarta Sans 700 | 56 / 64 | -0.01em | Ink | 50pt |
+| Heading 1 | Plus Jakarta Sans 700 | 40 / 48 | -0.01em | Ink | 36pt |
+| Heading 2 | Plus Jakarta Sans 700 | 28 / 34 | -0.01em | Ink | 26pt |
+| Heading 3 | Inter 600 | 22 / 30 | 0 | Ink | 20pt |
+| Pull quote | Inter 600 | 24 / 34 | 0 | Deep Teal | 22pt |
+| Body large | Inter 400 | 19 / 30 | 0 | Ink | 18pt |
+| Body | Inter 400 | 17 / 27 | 0 | Ink | 16pt |
+| Small | Inter 400 | 15 / 23 | 0 | Slate | 14pt |
+| Label | Inter 600, caps | 12 / 16 | +0.12em | Deep Teal (Mint on dark) | 12pt |
+| Button | Inter 600 | 15 / 20 | 0 | Ink on Teal | 14pt |
 | Data | IBM Plex Mono 400 | 13 / 21 | 0 | Ink | 12pt |
 
 Rules:
-- Michroma is wide. Use it only for Display, H1 and H2, at 28px or larger, in short titles. Never for body copy, buttons, table text or anything under 28px.
+- Plus Jakarta Sans is for Display, H1 and H2 (28px or larger) and the large figures in the verdict, ranking and price boxes. Heading line height stays between 1.15 and 1.25, with no wide tracking. Everything else is Inter.
+- Numbers people compare (gate IDs, counters, scores, prices, dates) use tabular figures (`font-variant-numeric: tabular-nums`). Not on body text, where Inter's tabular setting also widens hyphens.
 - **Title Case** for headings, section titles, navigation and tab labels, button labels, dropdown labels, form labels, table headers, tags and chip labels ("Required", "Preferred", "Deciding Factor", "Partial", "What to Fix", "How It Did, Rule by Rule", "Run Details"). Capitalize the first and last word and all major words; keep articles, short prepositions and conjunctions (a, an, the, and, or, but, of, in, on, to, by, for, at) lowercase unless first or last; capitalize both parts of hyphenated words. Keep AI, PDF, ID, Vettro, vendor names and run IDs as they are.
 - Body copy, helper text, alert and status messages ("1 step still needs a decision."), quoted evidence, buyer explanations, step text and the tagline stay in **sentence case**.
 - Write Title Case strings directly. Never use CSS `text-transform: capitalize` (it capitalizes small words). Labels that come from data (rule names, part names) go through the `titleCase` helper in `dashboard/helpers.js` at display time; stored data is not changed.
 - All caps only for the Label style (the uppercase is CSS on top of a Title Case string).
-- Manrope has no italic. Emphasize with SemiBold or Bold. Never fake an italic.
+- Emphasize with SemiBold (600), not italic. Inter is loaded at 400, 500 and 600 only, so never ask for 700 in the text face.
 - Paragraphs, lists and headings fill their card or column: their left and right edges match the cards' edges. No max-width on text (the site owner chose this over the usual 60 to 75 characters per line).
 - Quoted evidence, source paths, run IDs and file names are always IBM Plex Mono.
 - On dark: off-white `#F5F5F5` text, Bright Mint for small colored text.
@@ -219,16 +220,16 @@ Rules:
 
 ## 8. Components
 
-- **Primary button:** Teal fill, Midnight Ink label (Manrope 700 15/20), 10px radius, 44px minimum height, 0 22px padding. Stays teal on dark pages.
+- **Primary button:** Teal fill, Midnight Ink label (Inter 600 15/20), 10px radius, 44px minimum height, 0 22px padding. Stays teal on dark pages.
 - **Secondary button:** White fill, 1px `--vt-line-strong` border, Ink label.
 - **Link:** Deep Teal on light, Bright Mint on dark, underline on hover. A link is never green.
 - **Card:** White, 1px `--vt-line` border, 16px radius. Panels on Paper use Mist or `--vt-cloud` for contrast.
-- **Navigation band:** Vettro Teal, pinned under the logo, Ink text (Manrope 600 15/20; 700 for the current page with a 3px Ink underline). On phones a Menu button on the band opens a white dropdown.
+- **Navigation band:** Vettro Teal, pinned under the logo, Ink text (Inter 500 15/20; 600 for the current page with a 3px Ink underline). On phones a Menu button on the band opens a white dropdown.
 - **Verdict container:** the Verdict and Ranking boxes sit in one Mist panel with a 2px Deep Teal outline, 24px radius.
 - **Page ground:** Paper. Dark sections: Midnight Ink with a 16 to 24px radius, equal left and right padding, text using the full width between, and buttons or links aligned to the right inner edge (full width on phones).
 - **Reading tip:** a Mist rectangle, 12 px radius, with an info icon, one short sentence and a 44 px dismiss button. It never hides by itself: it stays until the user dismisses it, and the choice is remembered in `localStorage`. Offer a way to bring it back.
 - **Group container:** see Color, Group containers.
-- **Inputs:** 44px minimum height, 1px `--vt-line-strong` border, 10px radius, Manrope 15px, a visible label (placeholder is not a label).
+- **Inputs:** 44px minimum height, 1px `--vt-line-strong` border, 10px radius, Inter 15px, a visible label (placeholder is not a label).
 - **Code and quote blocks:** Mist background, 10px radius, IBM Plex Mono 13/21, source path in Slate.
 - **Radii:** 6px tags, 10px buttons and inputs, 12px inner cards, 16px cards, 24px hero panels, 999px chips.
 - **Icons:** inline SVG, 2px round stroke, `currentColor`. No emoji.
@@ -346,8 +347,8 @@ Ground Midnight Ink, text `#F5F5F5`, small colored text Bright Mint, dividers 1p
   --vt-fail-text: #B3261E;  --vt-fail-tint: #FDE8E6;  --vt-fail-solid: #D92D20;
 
   /* type */
-  --vt-font-display: 'Michroma', Verdana, sans-serif;
-  --vt-font-text: 'Manrope', system-ui, sans-serif;
+  --vt-font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vt-font-text: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --vt-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   /* radii */
@@ -443,7 +444,7 @@ body {
 }
 ```
 
-If the project uses Tailwind v4, mirror the same values in `@theme` (for example `--color-teal: #4BC6A8;`, `--font-display: 'Michroma', Verdana, sans-serif;`) and keep the token names above as the single source.
+If the project uses Tailwind v4, mirror the same values in `@theme` (for example `--color-teal: #4BC6A8;`, `--font-display: 'Plus Jakarta Sans', system-ui, sans-serif;`) and keep the token names above as the single source.
 
 ---
 
@@ -453,7 +454,7 @@ Check each of these and fix before reporting done:
 1. Logo comes from the supplied files, correct variant for its background, clear space and minimum size respected.
 2. Only the five brand colors, the listed neutrals and the three status colors appear. Search the diff for any other hex value.
 3. No white text on teal, no teal text on light backgrounds.
-4. Michroma only at 28px and above and only for titles. Everything else Manrope or IBM Plex Mono.
+4. Plus Jakarta Sans only for titles and large figures at 28px and above. Everything else Inter or IBM Plex Mono.
 5. Every status shows icon, word and color, in a chip or tag, using Text on Tint.
 6. Buttons are teal with Ink labels and at least 44px tall.
 7. Favicon links are in the head and the files exist in `public/`.

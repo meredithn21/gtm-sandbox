@@ -206,16 +206,26 @@ function groupShell(kind, id, rules, inner, attrs = "") {
 // The page's rules split into the two groups, each in the canonical gate order.
 const splitRules = (r) => ({ must: byGateOrder(r.rules.filter((x) => x.must_have)), nice: byGateOrder(r.rules.filter((x) => !x.must_have)) });
 
+// A rule's name split into its gate ID ("C1") and title ("Vertical Fit"); rules without a code keep the whole name.
+function gateParts(x) {
+  const name = ruleName(x.rule_id);
+  return x.code && name.startsWith(`${x.code} `) ? { id: x.code, title: name.slice(x.code.length + 1) } : { id: "", title: name };
+}
+
 function groupBox(kind, title, rules, met, r, deciding, i, animate) {
   if (!rules.length) return "";
-  const cards = rules.map((x) => `
+  // Card order, all in normal flow: Deciding Factor tag (if any), gate ID, title, then the result chip.
+  const cards = rules.map((x) => {
+    const p = gateParts(x);
+    return `
       <li class="rule-card${x.rule_id === deciding ? " deciding" : ""}">
-        ${x.rule_id === deciding ? `<div class="rule-top">${decidingFlag}</div>` : ""}
-        <a class="rule-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</a>
+        ${x.rule_id === deciding ? decidingFlag : ""}
+        <a class="rule-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}">${p.id ? `<span class="gate-id">${esc(p.id)}</span>` : ""}<span class="gate-name">${esc(p.title)}</span></a>
         ${statusChip(x)}
-      </li>`).join("");
+      </li>`;
+  }).join("");
   return `
-    <section class="group group-${kind}${animate ? " vt-reveal" : ""}" aria-labelledby="g-${kind}" style="--i:${i}; --n:${rules.length}">
+    <section class="group group-${kind}${animate ? " vt-reveal" : ""}" aria-labelledby="g-${kind}" style="--i:${i}">
       <div class="group-head"><h3 id="g-${kind}">${title}</h3><span class="group-count">${met} of ${rules.length} met</span></div>
       <ul class="group-cards">${cards}</ul>
     </section>`;
@@ -227,7 +237,7 @@ function groupedRules(r, animate) {
   <section class="rules-section" id="sec-rules" aria-labelledby="h-rules">
     <h2 id="h-rules">Requirements</h2>
     <p class="sub">A vendor passes only when it meets every required gate.</p>
-    <div class="groups${animate ? " animate-groups" : ""}" style="--max:${Math.max(g.must.length, g.nice.length)}">
+    <div class="groups${animate ? " animate-groups" : ""}">
       ${groupBox("must", GROUP_LABELS.must, g.must, g.mustMet, r, g.deciding, 2, animate)}
       ${groupBox("nice", GROUP_LABELS.nice, g.nice, g.niceMet, r, g.deciding, 3, animate)}
     </div>
