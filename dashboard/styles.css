@@ -197,11 +197,27 @@ main:focus { outline: none; }
 .group { border-radius: var(--vt-radius-card); padding: 20px; display: grid; grid-template-rows: auto 1fr; gap: 16px; color: var(--vt-ink); min-width: 0; }
 .group-must { background: var(--vt-teal); }
 .group-nice { background: var(--vt-mint); }
-.group-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.group-head h3 { min-width: 0; }
 .group-head h3 { font: 700 18px/26px var(--vt-font-text); color: var(--vt-ink); }
-.group-count { font: 600 14px/21px var(--vt-font-text); color: var(--vt-ink); }
-/* Each group's cards sit in one row (--n = its card count); cards in a row share one height. */
-.group-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.group-count { font: 600 14px/21px var(--vt-font-text); color: var(--vt-ink); white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
+/* Requirements cards wrap in a grid: as many 150px+ columns as fit (two on a phone), and every card in a row
+   stretches to the row's height. */
+.group-cards {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; align-items: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, calc(50% - 6px)), 1fr));
+}
+.group-cards > * { min-width: 0; }
+/* Each card is a column in normal flow: tag (if any), gate ID, title, chip. No absolute positioning;
+   the chip sits at the bottom so chips line up across a row. */
+.group-cards .rule-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; }
+.group-cards .rule-link {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; margin: 0; max-width: 100%;
+  font: 700 16px/22px var(--vt-font-text); color: var(--vt-ink); overflow-wrap: anywhere;
+}
+.group-cards .rule-link:hover .gate-name { text-decoration: underline; }
+.gate-id { font: 600 13px/18px var(--vt-font-text); color: var(--vt-slate); font-variant-numeric: tabular-nums; }
+.group-cards .rule-card > .chip { margin-top: auto; max-width: 100%; }
 .rule-card {
   position: relative; border: 1px solid var(--vt-line); border-radius: var(--radius-inner); padding: 16px;
   display: grid; gap: 10px; align-content: start; background: var(--vt-white);
@@ -470,19 +486,6 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
 }
 
 /* ---------- Responsive ---------- */
-@media (min-width: 1200px) {
-  /* Groups side by side, both the same height, and every card the same width: each group grows by its
-     card count from a base of its own padding and gaps, so the leftover space splits evenly per card. */
-  .groups { display: flex; align-items: stretch; }
-  .group { flex: var(--n) 1 calc((var(--n) - 1) * 12px + 40px); }
-  .group .rule-card .chip { white-space: normal; }
-}
-@media (min-width: 600px) and (max-width: 1199px) {
-  /* Stacked groups: the same number of columns in both (--max), so every card is the same width,
-     and equal-height rows, so both teal boxes are the same height. */
-  .groups { grid-auto-rows: 1fr; }
-  .group-cards { grid-template-columns: repeat(var(--max), minmax(0, 1fr)); }
-}
 @media (min-width: 1024px) {
   .panels { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   /* "On this page" becomes a left pane that stays in view under the sub-bar. */
@@ -521,7 +524,6 @@ h4 { margin: 0; font: 700 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .switch-btn { flex: 1; justify-content: space-between; }
   .tagline { white-space: normal; }
   .menu { min-width: 0; width: 100%; }
-  .group-cards { grid-template-columns: 1fr; }
   .dark-box { padding: 24px 20px 20px; }
   .scoreboard { display: grid; gap: 12px; }
   .scoreboard li, .scoreboard li:nth-child(3) { padding: 0; border-left: 0; }
