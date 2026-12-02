@@ -13,7 +13,7 @@ const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", 
 const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", report: "Friction Findings · Vettro", methods: "Methods · Vettro",
   sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About · Vettro" };
 // Placeholder prices: change them here and every price and button on the site follows.
-const PRICES = { oneTime: "$1", monthly: "$1" };
+const PRICES = { oneTime: "$5,000", monthly: "$1,000", founding: "$500" };  // pricing model v2: tailored audit, monitoring list price, founding rate
 const SAMPLE_PDF = "sample/vettro-sample-friction-report-asana.pdf";
 const RECENT_RUNS = 5;  // runs listed in the run switcher; "All Runs" opens Run History
 
@@ -917,15 +917,15 @@ const FAQ = [
   ["Who writes the recommended fixes?", "They come from the rulebook as fixed text. A model does not write them, so the advice stays consistent from report to report."],
   ["What if we disagree with a finding?", "Every finding links to the quote behind it. You can skip any step and record a reason."],
   ["Can I share the results with my team?", "Yes. Build your plan from the steps you accept and export it as a PDF. Your plan decisions are saved in your browser only."],
-  ["Which should I choose?", "Choose the one-time report if you want a baseline. Choose unlimited reporting if you plan to fix the gaps and confirm they're closed."],
+  ["Which should I choose?", "Start with the audit to get a baseline. Add monitoring if you plan to fix the gaps and confirm they stay closed after your pages, certifications or the AI tools change."],
 ];
 
 function renderHome() {
   app.innerHTML = `
     <div class="page home">
       <section class="hero" aria-labelledby="h-home">
-        <h1 id="h-home">An AI agent is already shortlisting your category. Make sure it picks you.</h1>
-        <p class="hero-sub">Software buyers now send AI agents to screen vendors before anyone talks to sales, and never make it into your funnel. Vettro's Friction Report shows whether your public website gives that agent enough proof to put you on the shortlist, and exactly what to fix if it doesn't.</p>
+        <h1 id="h-home">Can your buyer's AI confirm what your website claims?</h1>
+        <p class="hero-sub">Banks, insurers, fintechs and health systems now use AI tools to research vendors, and they must confirm specific facts before they sign. When your public pages don't state those facts, their AI can't confirm them. Vettro's Friction Report shows what a buyer's AI can confirm from your public pages, the quote behind each answer, and what to publish where it can't.</p>
         <div class="hero-actions">
           <a class="button" href="#methods">Our Methods</a>
           <a class="button button-secondary" href="#sample">Sample Report</a>
@@ -934,9 +934,9 @@ function renderHome() {
       </section>
 
       <section class="page-sec" aria-labelledby="h-gap">
-        <h2 id="h-gap">The Shortlist Is Being Built Without You</h2>
+        <h2 id="h-gap">The Long List Can Be Built Without You</h2>
         <p class="sub">Your pipeline reports show the deals you were considered for. They can't show the ones you were never considered for.</p>
-        <p>When a buyer's AI agent screens vendors, it reads public pages: pricing, security, documentation, trust centers. If it can't find proof for something the buyer requires, it doesn't ask. It moves on to the next vendor. No form fill, no demo request, nothing for your team to follow up on.</p>
+        <p>When a buyer's analyst asks an AI tool about your product, the tool reads public pages: pricing, security, documentation, trust centers. If your pages don't state something the buyer must confirm, the answer comes back incomplete, and the analyst may move on to a vendor whose pages answer the question. No form fill, no demo request, nothing for your team to follow up on.</p>
         <p>That gap between what your product does and what your website proves is <strong>friction</strong>. Vettro measures it.</p>
       </section>
 
@@ -944,8 +944,8 @@ function renderHome() {
         <h2 id="h-tells">What Vettro's Friction Report Tells You</h2>
         <p class="sub">One page, built to be read in a few minutes and forwarded to the people who can act on it.</p>
         <ul class="tile-grid">${[
-          ["A clear verdict.", "Passes or Not Met, with the single rule that decided it, so you know the first thing to fix."],
-          ["Five gates, grouped by what matters.", "Three Required and two Preferred. A vendor passes only when it clears every Required gate."],
+          ["A clear verdict.", "Passes, Passes With Gaps or Does Not Pass, with the rule that decided it, so you know the first thing to fix."],
+          ["15 rules, grouped by what matters.", "Required rules decide the verdict, and a missed dealbreaker drops you from the list. Preferred rules show where your proof goes beyond the basics."],
           ["Evidence you can check.", "Every finding links to a quote taken from your own public pages, and each quote is verified against the page it cites."],
           ["Fixes, not just scores.", "For each Required gate that falls short, up to three specific action steps. Review the suggested steps and decide what to add to your action plan."],
           ["Your rank against competitors.", "See how your public proof compares with the vendors you're actually up against."],
@@ -956,8 +956,8 @@ function renderHome() {
       <section class="page-sec" aria-labelledby="h-how">
         <h2 id="h-how">How It Works</h2>
         <ol class="how-steps">${[
-          ["Vettro reads your site the way any buyer's agent does.", "We simulate an AI buyer reviewing your public, text-based pages."],
-          ["Vettro checks what it finds against a fixed rulebook.", "Five gates, the same for every vendor, so results are comparable and repeatable."],
+          ["Vettro reads your site the way a buyer's AI research tool does.", "We simulate an AI buyer reviewing your public, text-based pages."],
+          ["Vettro checks what it finds against a fixed rulebook.", "The same 15 rules for every vendor in your market, so results are comparable and repeatable."],
           ["You get the verdict, the proof, and the fixes.", "Review the report, build your plan, and send it to the people who can change the pages."],
         ].map(([lead, text], i) => `<li class="card how-step"><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
       </section>
@@ -974,19 +974,19 @@ function renderHome() {
       </section>
 
       <section class="page-sec" aria-labelledby="h-plans">
-        <h2 id="h-plans">Start With One Report, or Keep Checking</h2>
-        <p class="sub">Get a single report to see where you stand today. Or subscribe, fix what you find, and re-run until the gaps close.</p>
+        <h2 id="h-plans">Start With an Audit, Then Keep Checking</h2>
+        <p class="sub">Get a tailored audit to see where you stand today. Then keep your public proof current as your pages, certifications and the AI tools change.</p>
         <div class="plans">
-          ${planCard("One-Time Friction Report", PRICES.oneTime, "one time", [
-            ["Best For", "Seeing where you stand today."],
-            ["What You Get", "One full report: verdict, five gates, verified evidence, fixes, and a plan PDF."],
+          ${planCard("Tailored Friction Audit", PRICES.oneTime, "one time", [
+            ["Best For", "Seeing what your buyers' AI can confirm today."],
+            ["What You Get", "An intake call on the questions your buyers ask, a full report with every verdict reviewed by a person, verified evidence, fixes, and a plan PDF."],
             ["Re-Run After You Fix", "Not included."],
-          ], `Get My Report: ${PRICES.oneTime}`)}
-          ${planCard("Unlimited Reporting", PRICES.monthly, "per month", [
+          ], `Book My Audit: ${PRICES.oneTime}`)}
+          ${planCard("Monitoring", PRICES.monthly, "per month", [
             ["Best For", "Fixing, re-running, and tracking progress."],
-            ["What You Get", "Everything in the one-time report, run as often as you like."],
-            ["Re-Run After You Fix", "Unlimited."],
-          ], `Start Unlimited: ${PRICES.monthly}/month`)}
+            ["What You Get", "Re-runs after a site redesign, a new certification or an AI model update, with each new gap flagged."],
+            ["Founding Rate", `${PRICES.founding} a month for the first year, for our first 20 subscribers.`],
+          ], `Start Monitoring: ${PRICES.monthly}/month`)}
         </div>
       </section>
 
@@ -1001,11 +1001,11 @@ function renderHome() {
       </section>
 
       <section class="hero closing" aria-labelledby="h-close">
-        <h2 id="h-close">See What the Agent Can't Find.</h2>
-        <p class="hero-sub">You can't see the shortlists you're left off. With Vettro you can see why. Get your Friction Report and know which gap to close first.</p>
+        <h2 id="h-close">See What Your Buyer's AI Can't Confirm.</h2>
+        <p class="hero-sub">You can't see the long lists you're left off. With Vettro you can see which facts are missing. Get your Friction Report and know which gap to close first.</p>
         <div class="hero-actions">
-          ${getStartedButton(`Get My Friction Report: ${PRICES.oneTime}`)}
-          ${getStartedButton(`Start Unlimited Reporting: ${PRICES.monthly}/month`, true)}
+          ${getStartedButton(`Book My Audit: ${PRICES.oneTime}`)}
+          ${getStartedButton(`Start Monitoring: ${PRICES.monthly}/month`, true)}
         </div>
       </section>
     </div>`;
@@ -1034,9 +1034,9 @@ function renderGetStarted(sub) {
   app.innerHTML = `
     <div class="gs">
       <header class="gs-head">
-        <span class="plan-badge">Unlimited Reporting Plan</span>
+        <span class="plan-badge">Monitoring Plan</span>
         <h1>Compare Your Site Against Other Sites</h1>
-        <p>Enter the websites to compare. Vettro reads each site's public pages the way a buyer's AI agent would, checks them against the same five gates, and builds your Friction Findings and Competition ranking.</p>
+        <p>Enter the websites to compare. Vettro reads each site's public pages the way a buyer's AI agent would, checks them against the same rulebook, and builds your Friction Findings and Competition ranking.</p>
       </header>
       <div class="gs-cols">
         <form class="gs-form" id="gs-form" novalidate>
@@ -1062,7 +1062,7 @@ function renderGetStarted(sub) {
           <h2 id="gs-next-h">What Happens Next</h2>
           <ol class="next-steps">${[
             ["We read each site.", "Only public, text-based pages are collected."],
-            ["A simulated buyer checks five gates.", "The same rulebook for every site."],
+            ["A simulated buyer checks the same 15 rules.", "The same rulebook for every site."],
             ["You get your report.", "Verdict, evidence, fixes, and your rank against the comparisons you entered."],
           ].map(([lead, text], i) => `<li><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
         </aside>
@@ -1093,7 +1093,7 @@ function renderRunning() {
     <div class="gs">
       <header class="gs-head">
         <h1>Running Your Friction Report</h1>
-        <p>Each site is read, then checked against the five gates. Results open together when every site is done.</p>
+        <p>Each site is read, then checked against the same rulebook. Results open together when every site is done.</p>
       </header>
       <div class="gs-run">
         <section class="dark-card gs-progress" aria-labelledby="gs-prog-h">
@@ -1268,7 +1268,7 @@ function renderMethods() {
         ${leadList([
           ["It's a simulation.", "Reports are marked simulated and text-only. They show whether the proof exists on your public pages, not what a particular buyer decided."],
           ["It reads public text.", "The agent works from the text of your public pages. A gate counts only when the proof is written there in plain words."],
-          ["It's not an audit.", "The report shows what your public pages say. It is not a security assessment, a compliance certification or legal advice."],
+          ["It's not a security audit.", "The report shows what your public pages say. It is not a security assessment, a compliance certification or legal advice."],
           ["Model notes are labeled.", "Each gate may carry a short buyer's note written by a model. It sits apart from the quoted evidence and is marked as model text."],
         ])}
       </section>
@@ -1286,7 +1286,7 @@ function renderAbout() {
       <section class="card" aria-labelledby="h-pitch">
         <span class="label">The Pitch</span>
         <h2 id="h-pitch" class="sr-only">Elevator Pitch</h2>
-        <p class="pull">Software buyers increasingly have an AI agent screen vendors without your sales team ever knowing about it, and our Friction Report shows you whether your public website gives that agent enough proof to shortlist you, and how you rank against your competition, with practical ideas to improve. With Vettro, ensure your product is the obvious choice to an agentic buyer.</p>
+        <p class="pull">Buyers in regulated markets increasingly use AI tools to research vendors, and they must confirm specific facts before they sign. Our Friction Report shows whether your public website states those facts clearly enough for a buyer's AI to confirm them, how you compare with your competition, and what to publish where it can't. With Vettro, make sure the facts your buyers need are easy to confirm.</p>
       </section>
       <section class="card" aria-labelledby="h-team">
         <h2 id="h-team">Who Built It</h2>

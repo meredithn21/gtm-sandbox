@@ -79,6 +79,18 @@ These are pipeline checks on the normal set, not accuracy results: nothing is la
 - The five runs saved before the freeze keep recording version `0.4-draft` and the old path. `src/rulebook.py` maps that path to the renamed file (`RENAMED`), so the dashboard reads their rules from v0.4 and compares them with later v0.4 runs.
 - `data/test_cases.csv`, `CLAUDE.md`, `README.md` and `REPORT-LAYOUT.md` name `regulated_v0.4.yaml`.
 
+## Pass 6: site copy, prices and recorded decisions (branch `fix/site-copy-pricing-and-decisions`, Dec 2)
+
+So the site, the Phase 2 brief (v6) and the final deck say the same thing.
+
+- **Home, Get Started and About copy** (`dashboard/app.js`): the promise follows brief v6, Section 1: buyers in regulated markets use AI tools to research vendors and must confirm specific facts; Vettro shows what a buyer's AI can confirm from public pages. Removed the claim that buyers "send AI agents to screen vendors before anyone talks to sales". "Five gates, three Required and two Preferred" is now "15 rules" (every saved run checks 15; the Required count varies by vendor, so the copy gives none). The verdict tile names all three verdicts. Methods: "It's not an audit" is now "It's not a security audit", since the paid offer is an audit of public evidence.
+- **Prices** (`PRICES` in `dashboard/app.js`, the one place they live): pricing model v2 as used in brief v6 and the deck. Tailored Friction Audit $5,000 one time (intake call, a person reviews every verdict); Monitoring $1,000 a month, with a $500 founding rate for the first year for the first 20 subscribers. Plan and button names follow ("Book My Audit", "Start Monitoring"; the Get Started badge says "Monitoring Plan"). Still no checkout or sign-up.
+- **Thresholds ratified** (`config/evaluation_thresholds.yaml`): `status: ratified`, `ratified_on: 2026-11-15`, as recorded in brief v6, Section 4. Values unchanged.
+- **X8 decided** (`data/test_cases.csv`): C3 Not met, vendor Disqualified (Knockout piece absent), same case as X4. `OPEN_DECISIONS.md` records this and the other Nov 15 decisions (baseline controls, E8, E6).
+- **Tests**: `tests/test_rules_update_v04.py` now checks the ratified thresholds and the decided X8 (it checked the proposed and TBD states before). 159 tests pass.
+- **Evidence folder**: `docs/Vettro_Phase2_Brief_v6.pdf` and `.docx` added; `docs/README.md` lists each record the brief cites and marks the three still missing (stakeholder log, a pricing model that matches brief v6, member contributions).
+- Not changed: scoring, quote verification, step rules, run data, the tagline "Get shortlisted by AI buyers." (set in `REPORT-LAYOUT.md`, section 2).
+
 ## Still not done
 
 - Search once per evidence piece (the stronger retrieval fix); the live-page check before release; a rerun of Asana.
@@ -88,4 +100,4 @@ These are pipeline checks on the normal set, not accuracy results: nothing is la
 
 ## What is open
 
-See `OPEN_DECISIONS.md`: the X8 expected result; E6 scope (and no fix step for format problems); whether C4 residency is a Knockout; how fintech I1–I2 questions are handled (no I1–I2 rules were added); the mini-score; the X case IDs, E8 input and baseline controls that differ in the brief; ratifying the thresholds. (Version decided: v0.4, frozen Nov 13.)
+See `OPEN_DECISIONS.md`: E6 scope (and no fix step for format problems); whether C4 residency is a Knockout; how fintech I1–I2 questions are handled (no I1–I2 rules were added); the mini-score; the X case IDs, E8 input and baseline controls that differ in the brief. (Decided: v0.4 frozen Nov 13; X8, thresholds and baseline controls on Nov 15.)
