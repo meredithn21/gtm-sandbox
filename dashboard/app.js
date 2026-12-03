@@ -247,16 +247,48 @@ function groupedRules(r, animate) {
   </section>`;
 }
 
-// The PDF's rule summary: Required and Preferred containers, cards in the canonical order; the deciding rule is flagged.
-function pdfRuleGroups(r) {
+// ---------- PDF (Full Report and Improvement Plan) ----------
+
+// PDF order: by gate ID (C1, C2 … then F1 …, H1 …), so the tiles read the same way in both groups.
+// Runs without codes (baseline v0.1) keep the report's order.
+const idKey = (x) => { const m = /^([A-Z]+)(\d+)$/.exec(x.code || ""); return m ? [m[1], Number(m[2])] : ["~", 0]; };
+const byId = (items) => [...items].sort((a, b) => {
+  const [p, n] = idKey(a), [q, m] = idKey(b);
+  return p < q ? -1 : p > q ? 1 : n - m;
+});
+// Severity for the detail cards: Not Met first, then Partial, then the rest.
+const SEVERITY = { "not-met": 0, partial: 1, none: 2, met: 3 };
+
+// What each ID prefix means, from the rule's pack in the rulebook (config/rulebooks/regulated_v0.4.yaml).
+const PACK_MEANING = {
+  core: "core rules, checked for every vendor",
+  fintech: "fintech rules, for vendors that sell to financial services firms",
+  healthcare: "healthcare rules, for vendors that sell to healthcare organizations",
+  intake: "rules written from the vendor's intake call",
+};
+function idLegend(r) {
+  const seen = new Map();
+  for (const x of byId(r.rules)) {
+    const m = /^([A-Z]+)\d+$/.exec(x.code || "");
+    if (m && !seen.has(m[1])) seen.set(m[1], x.pack);
+  }
+  if (!seen.size) return "";
+  return `<p class="pd-legend">${[...seen].map(([prefix, pack]) =>
+    `<strong>${esc(prefix)}</strong> ${esc(PACK_MEANING[pack] || "[placeholder: meaning not found in the rulebook]")}`).join(" · ")}</p>`;
+}
+
+// The PDF's rule summary: Required and Preferred groups, tiles in ID order, each linking to its detail card.
+function pdfRuleGroups(r, linked = new Set()) {
   const deciding = decidingRule(r);
-  const cards = (rules) => rules.map((x) => {
+  const cards = (rules) => byId(rules).map((x) => {
     const isDeciding = deciding && deciding.rule_id === x.rule_id;
     const p = gateParts(x);
+    const long = Math.max(...p.title.split(/\s+/).map((w) => w.length)) > 12;  // one long word steps the font down
+    const name = `${p.id ? `<span class="gate-id">${esc(p.id)}</span>` : ""}<span class="gate-name">${esc(p.title)}</span>`;
     return `
-      <article class="rule-card${isDeciding ? " deciding" : ""}">
+      <article class="rule-card${isDeciding ? " deciding" : ""}${long ? " pd-long" : ""}">
         ${isDeciding ? decidingFlag : ""}
-        <h4>${p.id ? `<span class="gate-id">${esc(p.id)}</span>` : ""}<span class="gate-name">${esc(p.title)}</span></h4>
+        <h4>${linked.has(x.rule_id) ? `<a class="pd-tile-link" href="#pd-${esc(x.rule_id)}">${name}</a>` : name}</h4>
         ${statusChip(x)}
       </article>`;
   }).join("");
@@ -265,7 +297,8 @@ function pdfRuleGroups(r) {
     <div class="pd-rules">
       ${["must", "nice"].filter((k) => g[k].length).map((k) => groupShell(k, `pd-g-${k}`, g[k],
         `<div class="pd-cards">${cards(g[k])}</div>`)).join("")}
-    </div>`;
+    </div>
+    ${idLegend(r)}`;
 }
 
 // ---------- Improvement steps: Add to plan, or Skip with a reason ----------
@@ -687,38 +720,62 @@ const isoDate = (iso) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+const pdfWhen = (iso) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+const pdfDate = (iso) => new Date(iso).toLocaleDateString("en-US", { dateStyle: "medium" });
+const cssString = (s) => `"${String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+
 function planDocument(r, mine, generated, opts = {}) {
-  const { heading = "Improvement Plan", intro = "", showSkipped = true } = opts;
+  const { heading = `Improvement Plan for ${r.vendor}`, intro = "", showSkipped = true, detailsHeading = "In the Plan" } = opts;
   const model = planModel(r, mine);
-  const v = r.verdict;
-  const row = (id) => r.rules.find((x) => x.rule_id === id);
-  const gates = model.inPlan.map((g) => g.kind === "line" ? `
-    <section class="pd-gate pd-line"><div class="pd-gate-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div></section>` : `
-    <section class="pd-gate">
+  const row = (id) => r.rules.find((x) => x.rule_id === id) || { rule_id: id };
+  // Detail cards: Not Met first, then Partial, each group in ID order (the tiles stay in ID order).
+  const inPlan = byId(model.inPlan.map((g) => ({ ...g, code: row(g.rule_id).code })))
+    .sort((a, b) => SEVERITY[ruleStatus(row(a.rule_id)).key] - SEVERITY[ruleStatus(row(b.rule_id)).key]);
+  const card = (g) => {
+    const note = g.buyer_reason || row(g.rule_id).buyer_reason;
+    const steps = g.steps || [];
+    const stepNote = (s) => (s.note ? `<p class="pd-note">Reviewer's note: ${esc(s.note)}</p>` : "");
+    const ask = !steps.length ? "" : `
+      <p class="pd-label">Ask the Vendor</p>
+      ${steps.length === 1 ? `<p class="pd-step">${esc(steps[0].text)}</p>${stepNote(steps[0])}`
+        : `<ol class="pd-steps">${steps.map((s) => `<li><p>${esc(s.text)}</p>${stepNote(s)}</li>`).join("")}</ol>`}`;
+    return `
+    <section class="pd-gate" id="pd-${esc(g.rule_id)}">
       <div class="pd-gate-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div>
-      ${g.buyer_reason ? `<p class="pd-reason"><span class="label">Buyer's Note (Model Text)</span>${esc(g.buyer_reason)}</p>` : ""}
-      <ol class="pd-steps">${g.steps.map((s) => `
-        <li><p>${esc(s.text)}</p>${s.note ? `<p class="pd-note">Reviewer's note: ${esc(s.note)}</p>` : ""}</li>`).join("")}</ol>
-    </section>`).join("");
+      ${note ? `<p class="pd-label">Buyer's Note</p><p class="pd-reason">${esc(note)}</p>` : `<p class="pd-reason">No note for this rule.</p>`}
+      ${ask}
+    </section>`;
+  };
   const skipped = model.skipped.map((s) => `
     <li><p><strong>${esc(ruleName(s.rule_id))}:</strong> ${esc(s.text)}</p>
       <p class="pd-note">Reason: ${esc(s.reason_label)}${s.note ? `. Reviewer's note: ${esc(s.note)}` : ""}</p></li>`).join("");
   return `
     <article class="pd">
+      <style>
+        @page {
+          @bottom-left { content: ${cssString(`${r.vendor} · Run ${pdfDate(r.timestamp)}`)}; font: 400 8pt var(--vt-font-text); color: #55535F; }
+          @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 8pt var(--vt-font-text); color: #55535F; }
+        }
+      </style>
       <header class="pd-head">
         <img class="pd-logo" src="brand/logo-light.svg" alt="Vettro" width="144">
-        <h1>${heading}</h1>
-        <p class="pd-meta">${esc(r.vendor)} · run ${esc(when(r.timestamp))}</p>
+        <h1>${esc(heading)}</h1>
+        <p class="pd-meta">Run ${esc(pdfWhen(r.timestamp))}</p>
       </header>
-      ${pdfRuleGroups(r)}
-      <p class="pd-verdict"><strong>${verdictLabel(v.decision)}</strong> · ${v.must_have_coverage.met} of ${v.must_have_coverage.total} required met · ${v.rule_coverage.met} of ${v.rule_coverage.total} rules met</p>
-      ${intro ? `<p class="pd-intro">${intro}</p>` : ""}
-      <h2>In the Plan</h2>
-      ${gates || `<p>Nothing was added.</p>`}
-      ${showSkipped ? `<h2>Skipped</h2>
+      <h2 class="pd-section">Summary</h2>
+      ${pdfRuleGroups(r, new Set(inPlan.map((g) => g.rule_id)))}
+      <h2 class="pd-section">Verdict</h2>
+      <div class="pd-verdict">${verdictChip(r.verdict.decision)}</div>
+      <section class="pd-details">
+        <h2 class="pd-section">${esc(detailsHeading)}</h2>
+        ${intro ? `<p class="pd-intro">${intro}</p>` : ""}
+        ${inPlan.map(card).join("") || `<p>Nothing was added.</p>`}
+      </section>
+      ${showSkipped ? `<h2 class="pd-section">Skipped</h2>
       ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p>No steps were skipped.</p>`}` : ""}
       <footer class="pd-foot">
         <p>Simulated buyer and seller, text only. Steps are fixed text from the rulebook, with reviewer edits. Nothing here was published or scored. Confirm each change against the live site.</p>
+        <p>Buyer's notes are written by AI from the vendor's public pages.</p>
         <p>Generated ${esc(generated.toLocaleDateString([], { dateStyle: "long" }))}.</p>
       </footer>
     </article>`;
@@ -743,12 +800,13 @@ async function generatePlan(r, { full = false } = {}) {
   const root = document.getElementById("print-root");
   root.innerHTML = full
     ? planDocument(r, allStepsInPlan(r, mine), generated, {
-        heading: "Full Report", showSkipped: false,
-        intro: "Every recommended step is included, whatever was decided in Insights." })
+        heading: `${r.vendor} Report`, detailsHeading: "Details", showSkipped: false,
+        intro: "Every rule is listed, with every recommended step." })
     : planDocument(r, mine, generated);
   await Promise.all([document.fonts.ready, ...[...root.querySelectorAll("img")].map((img) => img.decode().catch(() => {}))]);
   const title = document.title;
-  document.title = `Vettro ${full ? "Full Report" : "Improvement Plan"}, ${r.vendor}, ${isoDate(r.timestamp)}`;
+  // The browser uses the page title for the PDF's file name and its title field.
+  document.title = full ? `Vettro Report on ${r.vendor} ${isoDate(r.timestamp)}` : `Vettro Improvement Plan, ${r.vendor}, ${isoDate(r.timestamp)}`;
   document.body.classList.add("printing-plan");
   window.addEventListener("afterprint", () => {
     document.title = title;
