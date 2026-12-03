@@ -4,7 +4,7 @@
 
 const {
   GROUP_LABELS, GATE_ORDER, byGateOrder, scopeIndex, methodsModel, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
-  SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
+  SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, money, rankVendors, standings,
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
@@ -412,7 +412,7 @@ function runDetails(r) {
       <div><dt>Model Calls</dt><dd>${d.calls}</dd></div>
       <div><dt>Tokens</dt><dd>${d.input_tokens.toLocaleString()} in · ${d.output_tokens.toLocaleString()} out</dd></div>
       <div><dt>Time</dt><dd>${d.wall_seconds} s</dd></div>
-      <div><dt>Estimated Cost</dt><dd>${d.list_cost_usd === null ? "—" : `$${d.list_cost_usd}`}</dd></div>
+      <div><dt>Estimated Cost</dt><dd>${d.list_cost_usd === null ? "—" : money(d.list_cost_usd)}</dd></div>
     </dl>
   </details>`;
 }
