@@ -1170,7 +1170,6 @@ function renderSample() {
 function gateBody(g) {
   return `
           ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If its key evidence is missing, the agent may leave the vendor off the list. If only the other details are missing, the gate is Partial and the vendor stays on the list with gaps.</p>` : ""}
-          ${g.note ? `<p class="gate-note">${esc(g.note)}</p>` : ""}
           <div><span class="label">The Question</span><p>${esc(g.headline)}</p></div>
           ${g.looks.length ? `<div><span class="label">What the Agent Looks For</span><ul class="gate-looks">${g.looks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
           ${g.short ? `<div><span class="label">Where Vendors Fall Short</span><p>${esc(g.short)}</p></div>` : ""}`;
@@ -1181,7 +1180,7 @@ function gateBody(g) {
 function gateAccordion(g) {
   return `
         <details class="rule-card gate-card gate-acc">
-          <summary class="gate-acc-head"><h4>${esc(g.name)}</h4><span class="chev" aria-hidden="true"></span></summary>
+          <summary class="gate-acc-head"><h4>${esc(g.name)}</h4>${g.note ? `<span class="gate-acc-note">${esc(g.note)}</span>` : ""}<span class="chev" aria-hidden="true"></span></summary>
           <div class="gate-acc-body">${gateBody(g)}
           </div>
         </details>`;
@@ -1235,7 +1234,7 @@ function renderMethods() {
         <h2 id="m-how">How the Gates Work</h2>
         <p class="sub">A buyer's AI agent can only shortlist what it can verify. Vettro checks the things a regulated buying team's agent looks for, called gates, and asks one question of each: does your public website prove it?</p>
         <ul class="tile-grid tile-grid-2">${[
-          ["Built for regulated buyers.", "Every report checks the same core gates, plus the healthcare or fintech gates that apply to you and up to two gates built from what your own customers checked before signing."],
+          ["Built for regulated buyers.", "Every report checks the same core gates, plus the healthcare or fintech gates that apply to you and up to two gates built from what your own customers checked before signing. The rulebook has 20 rules. Each vendor is checked against the ones that apply; the fintech set is 15. Healthcare rules are written and will be run on a vendor soon."],
           ["Fit, then trust, then commercial.", "The agent works the way a buying team does: do you serve organizations like theirs, do you clear their security and compliance bar, then price and availability."],
           ["Dealbreakers, Required and Preferred.", "Miss a dealbreaker and a buyer's AI may leave the vendor off the list. Miss another Required gate and you stay on it with a gap to fix. Preferred gates add detail and break ties."],
           ["Every finding quotes your own site.", "Proof counts only when it's on a public page an agent can read. Each quote is checked against the page it cites, and the report shows whether it was verified."],
@@ -1256,6 +1255,7 @@ function renderMethods() {
             <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>Not found on the pages checked, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
           </tbody>
         </table></div></div>
+        <p class="muted small">Where a page needed for a rule was collected but not retrieved, the report holds the suggested fixes for a page check and shows that note instead of the steps.</p>
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Verdict</th><th scope="col">When</th><th scope="col">What It Means for the Shortlist</th></tr></thead>
           <tbody>
