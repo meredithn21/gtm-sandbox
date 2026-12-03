@@ -991,7 +991,7 @@ function renderHome() {
             ["Best For", "Fixing, re-running, and tracking progress."],
             ["What You Get", "Re-runs after a site redesign, a new certification or an AI model update, with each new gap flagged."],
             ["Founding Rate", `${PRICES.founding} a month for the first year, for our first 20 subscribers.`],
-          ], "Join the Monitoring Waitlist", "Not built yet.")}
+          ], "Join the Monitoring Waitlist", "Future enhancement, coming soon.")}
         </div>
       </section>
 
@@ -1059,16 +1059,16 @@ function renderGetStarted(sub) {
             <div class="gs-fields">${Array.from({ length: COMPARISON_SLOTS }, (_, i) => comparisonField(i + 1)).join("")}</div>
           </section>
           <div class="gs-actions">
-            <p class="gs-help" id="gs-run-help">The button turns on once your product and your first comparison are filled in. A person runs your mini-score and reviews it before it is sent.</p>
+            <p class="gs-help" id="gs-run-help">The button turns on once your product and your first comparison are filled in. Your mini-score runs with no human review.</p>
             <button type="submit" class="btn-dark" id="gs-run" aria-describedby="gs-run-help" disabled>Request My Free Mini-Score</button>
           </div>
         </form>
         <aside class="gs-side dark-card" aria-labelledby="gs-next-h">
           <h2 id="gs-next-h">What Happens Next</h2>
           <ol class="next-steps">${[
-            ["A person runs your mini-score.", "Only public, text-based pages are collected."],
+            ["We read each site.", "Only public, text-based pages are collected."],
             ["A simulated buyer checks the same 15 rules.", "The same rulebook for every site."],
-            ["A person reviews it before it is sent.", "You get the count of gaps found and one example gap."],
+            ["You get your mini-score.", "It runs with no human review and shows the count of gaps found and one example gap."],
           ].map(([lead, text], i) => `<li><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
         </aside>
       </div>
