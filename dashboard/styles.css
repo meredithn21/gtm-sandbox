@@ -444,6 +444,7 @@ table.compare tr.is-mine > * { background: var(--vt-mist); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .about .pull { margin: 8px 0 0; }
+.about h3 { margin: 20px 0 4px; }   /* Roles subhead, clear of the details list above it */
 mark { background: var(--vt-mist); color: inherit; }
 
 /* ---------- Improvement plan (inside What to fix) ---------- */
@@ -804,3 +805,4 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
   font: 600 15px/20px var(--vt-font-text); white-space: nowrap;
 }
 @media (max-width: 599px) { .footband-inner > :last-child { display: none; } }   /* one line, so the band keeps its height */
+
