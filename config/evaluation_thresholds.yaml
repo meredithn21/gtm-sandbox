@@ -1,9 +1,10 @@
 # Evaluation thresholds for the Phase 2 test round (rulebook v0.3 Section 9.7; Phase 2 brief v4,
-# Section 4). PROPOSED by the evaluation lead: the team ratifies and dates them before the formal
-# batch, and before any result is read. Nothing in src/ reads this file yet.
+# Section 4). Proposed by the evaluation lead and RATIFIED by the team on Nov 15, 2026, before any
+# gold labels were written and before any result was scored (Phase 2 brief v6, Section 4).
+# Values are unchanged from the proposal. Nothing in src/ reads this file yet.
 
-status: proposed
-ratified_on: null   # set the date when the team agrees
+status: ratified
+ratified_on: 2026-11-15
 
 thresholds:
   agreement:

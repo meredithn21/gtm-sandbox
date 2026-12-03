@@ -1,10 +1,18 @@
 # Open decisions (rules update, Nov 13 2026)
 
+**Decided Nov 15 (Phase 2 brief v6, team lead):**
+
+- **X8 (audit paraphrase):** C3 Not met, and the vendor is Disqualified, because the C3 Knockout piece (the audit named with its type) is absent. Same case as X4. Recorded in `data/test_cases.csv`. Section 1 below is closed.
+- **Evaluation thresholds:** ratified Nov 15, 2026, before any gold labels were written. Values unchanged. Recorded in `config/evaluation_thresholds.yaml`.
+- **Baseline controls:** Plaid and Mastercard Open Finance are not added. The comparison is baseline B0 run on the same vendors.
+- **E8:** the rulebook's version is kept (data-location conflict, C4 Partial, flagged).
+- **E6:** report the fact under the rule whose page list names the file, with the fix step "state the fact in page text". Not built: it needs a new step text, so it goes into v0.5.
+
 **Decided Nov 13:** the version is **v0.4**, frozen now (`config/rulebooks/regulated_v0.4.yaml`). Any decision below that changes a rule goes into a new version (v0.5), not an edit to v0.4.
 
 The rulebook (`docs/Vettro_Rulebook_v0.3_Regulated_Beachhead.docx`) and the Phase 2 brief (`docs/Vettro_Phase2_Brief_v4.docx`) disagree on these points. Nothing here is decided. Where a file needed a value, it holds a placeholder and points back to this page. Quotes are copied from the two documents.
 
-## 1. X8 expected result (audit paraphrase)
+## 1. X8 expected result (audit paraphrase): decided Nov 15, Not met and Disqualified
 
 Case: the page paraphrases an audit ("independently audited controls", no "SOC 2"). In `data/test_cases.csv` it is X8, flagged proposed, with the expected result **TBD (decision pending)**.
 
@@ -58,5 +66,5 @@ The test set is MX, Akoya, Teller, Method, Quiltt, Pinwheel, Argyle, Atomic, Tru
 | E8 input | "Two pages contradict each other (for example U.S.-only storage vs. a DPA listing an EU region)" → "C4 Partial; flagged for human review" | "E8 Conflict: two pages give different audit dates" → "Partial: conflicting evidence, both quotes shown" | Rulebook's E8 kept; the brief's version could become its own case |
 | Baseline control vendors | "The 4 vendors already run in v0.1, under the baseline buyer" | "Plaid and Mastercard Open Finance are test controls" | The 4 v0.1 vendors are archived (Nov 13), so BC1–BC4 are removed and the rulebook's control set is gone. Plaid and Mastercard not added. To decide: run baseline B0 on the new vendors for the same-vendor comparison, add the brief's controls, or both |
 | "Not found" wording | "Not found in reviewed sources" | "Not found on pages checked" | Rulebook wording used everywhere in config, report text and tests |
-| Evaluation thresholds | "thresholds are placeholders, set before runs" | Section 4 table, "proposed by the evaluation lead and will be ratified and dated before the formal batch" | `config/evaluation_thresholds.yaml`, `status: proposed`, `ratified_on: null` |
+| Evaluation thresholds | "thresholds are placeholders, set before runs" | Section 4 table, "proposed by the evaluation lead and will be ratified and dated before the formal batch" | `config/evaluation_thresholds.yaml`, `status: ratified`, `ratified_on: 2026-11-15` (decided Nov 15) |
 | Test count | n/a | "92 unit tests [recount: repo now has 121 test functions]" | Real count after this change is in `CHANGES.md` |

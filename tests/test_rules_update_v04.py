@@ -146,9 +146,10 @@ class Statuses(unittest.TestCase):
 
 
 class Thresholds(unittest.TestCase):
-    def test_thresholds_are_marked_proposed_with_the_agreed_values(self):
+    def test_thresholds_are_ratified_with_the_agreed_values(self):
         t = yaml.safe_load(THRESHOLDS.read_text())
-        self.assertEqual(t["status"], "proposed")
+        self.assertEqual(t["status"], "ratified")
+        self.assertEqual(str(t["ratified_on"]), "2026-11-15")
         th = t["thresholds"]
         self.assertEqual(th["agreement"]["min_percent"], 90)
         self.assertEqual(th["kappa"]["min"], 0.70)
@@ -183,13 +184,14 @@ class TestCases(unittest.TestCase):
         for r in rows():
             self.assertEqual((r["Observed result"], r["Baseline result"]), ("fill", "fill"), r["ID"])
 
-    def test_x7_and_x8_are_proposed_and_x8_is_undecided(self):
+    def test_x7_is_proposed_and_x8_is_decided_not_met(self):
         cases = {r["ID"]: r for r in rows()}
         self.assertEqual(cases["X7"]["Case status"], "proposed")
         self.assertIn("never Met", cases["X7"]["Expected result"])
-        self.assertEqual(cases["X8"]["Case status"], "proposed")
-        self.assertTrue(cases["X8"]["Expected result"].startswith("TBD"))
-        others = [r for r in rows() if r["ID"] not in ("X7", "X8")]
+        self.assertEqual(cases["X8"]["Case status"], "decided")
+        self.assertTrue(cases["X8"]["Expected result"].startswith("C3 Not met"))
+        self.assertIn("Disqualified", cases["X8"]["Expected result"])
+        others = [r for r in rows() if r["ID"] != "X7"]
         self.assertFalse(any(r["Case status"] == "proposed" for r in others))
 
 
