@@ -247,6 +247,20 @@ class ImprovementPlan(unittest.TestCase):
         self.assertEqual((data["text"], data["note"], data["number"]), ("Name the EU region.", "Legal agrees.", 1))
         self.assertEqual([(s["step_id"], s["skip_reason"]) for s in model["skipped"]], [("p2", "not_priority")])
 
+    def test_regulated_plan_follows_the_report_rule_order_with_line_gates_in_place(self):
+        # Regulated rule ids aren't in GATE_ORDER: Required before Preferred, each in the report's rule order, and a
+        # gate added whole (C1, no steps) sits in its place, not after the gates with steps.
+        report = {"verdict": {"decision": "rejected", "complete": True},
+                  "rules": [{"rule_id": r, "must_have": m, "verdict": "fail"} for r, m in
+                            [("c1_vertical_fit", True), ("c5_encryption", True), ("f1_pci_dss", True), ("c12_pricing_clarity", False)]],
+                  "improvements": [{"rule_id": "c5_encryption", "must_have": True, "steps": [step("e1")]},
+                                   {"rule_id": "f1_pci_dss", "must_have": True, "steps": [step("f1")]}]}
+        reviews = {"e1": {"status": "In plan"}, "f1": {"status": "In plan"},
+                   "gate:c12_pricing_clarity": {"status": "In plan"}, "gate:c1_vertical_fit": {"status": "In plan"}}
+        model = plan_js("planModel", report=report, reviews=reviews)
+        self.assertEqual([g["rule_id"] for g in model["inPlan"]],
+                         ["c1_vertical_fit", "c5_encryption", "f1_pci_dss", "c12_pricing_clarity"])
+
 
 
 def index_run(folder, decision, must_met, must_total, met, total, verdict="pass", when="2026-10-24T20:00:00"):

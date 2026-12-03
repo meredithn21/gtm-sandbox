@@ -329,7 +329,11 @@
         inPlan.push({ rule_id: r.rule_id, kind: "line", must_have: r.must_have, steps: [] });
       }
     }
-    const ordered = byGateOrder(inPlan);
+    // The fixed gate order, as on the page: Required before Preferred, each in the report's rule order (the
+    // rulebook's run order); the baseline gates keep GATE_ORDER. Gates with steps and gates added whole interleave.
+    const rulePos = new Map((report.rules || []).map((r, i) => [r.rule_id, i]));
+    const at = (g) => (rulePos.has(g.rule_id) ? rulePos.get(g.rule_id) : Infinity);
+    const ordered = byGateOrder([...inPlan].sort((a, b) => (Number(Boolean(b.must_have)) - Number(Boolean(a.must_have))) || (at(a) - at(b))));
     return { inPlan: ordered, skipped, order: ordered.flatMap((g) => g.steps.map((s) => s.step_id)) };
   }
 
