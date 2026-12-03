@@ -958,8 +958,8 @@ function renderHome() {
       <section class="page-sec" aria-labelledby="h-how">
         <h2 id="h-how">How It Works</h2>
         <ol class="how-steps">${[
-          ["Vettro reads your site the way a buyer's AI research tool does.", "We simulate an AI buyer reviewing your public, text-based pages."],
-          ["Vettro checks what it finds against a fixed rulebook.", "The same 15 rules for every vendor in your market, so results are comparable and repeatable."],
+          ["A seller-side AI answers each rule using only three passages from your saved public pages.", "A separate buyer-side AI, from a different model family, rates whether the answer meets the evidence standard."],
+          ["Vettro checks what it finds against a fixed rulebook.", "The same 15 rules for every vendor in your market, so results are comparable and repeatable. Code, not AI, checks each quote by exact match against the page."],
           ["You get the verdict, the proof, and the fixes.", "Review the report, build your plan, and send it to the people who can change the pages."],
         ].map(([lead, text], i) => `<li class="card how-step"><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
       </section>
@@ -972,6 +972,7 @@ function renderHome() {
           ["Fixes come from a rulebook, not a large language model.", "Recommended steps are fixed text, so the same gap always gets the same advice."],
           ["Interpretation is labeled.", "Where a model adds a note, the report marks it as model text and keeps it apart from the evidence."],
           ["We say what the report is.", "Results are marked as simulated and text-only, so nobody mistakes them for a live buyer's decision."],
+          ["A person reviews every report before release.", "This review step is proposed, not yet in place."],
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
 
