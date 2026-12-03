@@ -930,7 +930,7 @@ function renderHome() {
           <a class="button" href="#methods">Our Methods</a>
           <a class="button button-secondary" href="#sample">Sample Report</a>
         </div>
-        <p class="hero-note">Every finding is tied to a quote from your own public pages.</p>
+        <p class="hero-note">Every Met or Partial finding is tied to a verified quote from your own public pages.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="h-gap">
@@ -945,7 +945,7 @@ function renderHome() {
         <p class="sub">One page, built to be read in a few minutes and forwarded to the people who can act on it.</p>
         <ul class="tile-grid">${[
           ["A clear verdict.", "Passes, Passes With Gaps or Does Not Pass, with the rule that decided it, so you know the first thing to fix."],
-          ["15 rules, grouped by what matters.", "Required rules decide the verdict, and a missed dealbreaker drops you from the list. Preferred rules show where your proof goes beyond the basics."],
+          ["15 rules, grouped by what matters.", "Required rules decide the verdict, and a missed dealbreaker may leave the vendor off the list. Preferred rules show where your proof goes beyond the basics."],
           ["Evidence you can check.", "Every finding links to a quote taken from your own public pages, and each quote is verified against the page it cites."],
           ["Fixes, not just scores.", "For each Required gate that falls short, up to three specific action steps. Review the suggested steps and decide what to add to your action plan."],
           ["Your rank against competitors.", "See how your public proof compares with the vendors you're actually up against."],
@@ -1165,7 +1165,7 @@ function renderSample() {
 
 function gateBody(g) {
   return `
-          ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If its key evidence is missing, the agent drops the vendor from the shortlist. If only the other details are missing, the gate is Partial and the vendor stays on the list with gaps.</p>` : ""}
+          ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If its key evidence is missing, the agent may leave the vendor off the list. If only the other details are missing, the gate is Partial and the vendor stays on the list with gaps.</p>` : ""}
           ${g.note ? `<p class="gate-note">${esc(g.note)}</p>` : ""}
           <div><span class="label">The Question</span><p>${esc(g.headline)}</p></div>
           ${g.looks.length ? `<div><span class="label">What the Agent Looks For</span><ul class="gate-looks">${g.looks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
@@ -1233,7 +1233,7 @@ function renderMethods() {
         <ul class="tile-grid tile-grid-2">${[
           ["Built for regulated buyers.", "Every report checks the same core gates, plus the healthcare or fintech gates that apply to you and up to two gates built from what your own customers checked before signing."],
           ["Fit, then trust, then commercial.", "The agent works the way a buying team does: do you serve organizations like theirs, do you clear their security and compliance bar, then price and availability."],
-          ["Dealbreakers, Required and Preferred.", "Miss a dealbreaker and you're off the shortlist. Miss another Required gate and you stay on it with a gap to fix. Preferred gates add detail and break ties."],
+          ["Dealbreakers, Required and Preferred.", "Miss a dealbreaker and a buyer's AI may leave the vendor off the list. Miss another Required gate and you stay on it with a gap to fix. Preferred gates add detail and break ties."],
           ["Every finding quotes your own site.", "Proof counts only when it's on a public page an agent can read. Each quote is checked against the page it cites, and the report shows whether it was verified."],
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
@@ -1249,7 +1249,7 @@ function renderMethods() {
           <tbody>
             <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The whole evidence standard was found on a public page, backed by at least one verified quote.</td><td>Counts toward the verdict and the ranking.</td></tr>
             <tr><th scope="row">${chip("partial", "half", "Partial")}</th><td>Some of the evidence was found, and at least part of the standard is missing.</td><td>Does not count. For a Required gate, the report names what's missing.</td></tr>
-            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>The evidence wasn't found, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
+            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>Not found on the pages checked, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
           </tbody>
         </table></div></div>
         <div class="card"><div class="scroll"><table class="ratings">
@@ -1257,7 +1257,7 @@ function renderMethods() {
           <tbody>
             <tr><th scope="row">${verdictChip("shortlisted")}</th><td>Every Required gate is Met.</td><td>The agent can shortlist you on the evidence it found.</td></tr>
             <tr><th scope="row">${verdictChip("shortlisted_with_gaps")}</th><td>Every dealbreaker's key evidence is there, but a Required gate isn't fully Met.</td><td>You stay on the list, and the buyer will come back with questions. The report shows what to publish.</td></tr>
-            <tr><th scope="row">${verdictChip("rejected")}</th><td>A dealbreaker's key evidence is missing.</td><td>The agent drops you. The report names the deciding rule, the first gate to fix.</td></tr>
+            <tr><th scope="row">${verdictChip("rejected")}</th><td>A dealbreaker's key evidence is missing.</td><td>A buyer's AI may leave you off the list on the evidence it found. The report names the deciding rule, the first gate to fix.</td></tr>
           </tbody>
         </table></div></div>
         <p>When a Required gate falls short, the report lists one step for each missing part, up to three. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
