@@ -1298,10 +1298,31 @@ function renderAbout() {
         <h2 id="h-team">Who Built It</h2>
         <dl class="details">
           <div><dt>Group</dt><dd>Graduate Group 4</dd></div>
-          <div><dt>Class</dt><dd>AI Applications in Marketing Strategy</dd></div>
+          <div><dt>Class</dt><dd>AI Applications in Marketing Strategy, Prof. Mike Tadesse</dd></div>
+          <div><dt>Team</dt><dd>Samira Albattah, Kuanchen Chen, Chris Clarke, Tommaso Lami, Meredith Newman, Costas Pavlou</dd></div>
         </dl>
+        <h3>Roles</h3>
+        <ul>
+          <li>Kuanchen Chen: labels and evaluation</li>
+          <li>Meredith Newman: system and runs</li>
+          <li>Chris Clarke: rulebook</li>
+          <li>Samira Albattah and Tommaso Lami: recruiting</li>
+          <li>Costas Pavlou: economics</li>
+        </ul>
       </section>
-      <p class="muted small">Placeholder page. More about the team and the method will go here.</p>
+      <section class="card" aria-labelledby="h-not-real">
+        <h2 id="h-not-real">What Is Not Real</h2>
+        <ul>
+          <li>Placeholder rules: the rulebook is not yet confirmed with real buyers.</li>
+          <li>A practice vendor, used only to tune the keyword baseline and never scored.</li>
+          <li>Synthetic pages for the test cases, built by the team and never published.</li>
+          <li>The release review: a person checking each report before release is proposed, not yet in place.</li>
+        </ul>
+      </section>
+      <section class="card" aria-labelledby="h-data">
+        <h2 id="h-data">Your Data</h2>
+        <p>Only public page text goes to the model providers, Anthropic (Claude) and OpenAI (Codex). Nothing is sent to buyers.</p>
+      </section>
     </div>`;
 }
 

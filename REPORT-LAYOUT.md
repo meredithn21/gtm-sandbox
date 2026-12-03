@@ -80,7 +80,8 @@ Do not change data, scoring, quote verification, step rules, the plan PDF logic,
   - `#get-started/running` (tab title "Report Running · Vettro"): H1, intro, a dark Progress card ("1 of N sites complete", a 1/N teal bar and the eye-scan loader fixed at its right end), the line "Our agents are hard at work. Thank you for your patience.", a "Sites in This Report" card (the product row on Mist with a Teal border; chips Done, Checking Gates, Queued) and a disabled **View Friction Findings**. Set `DEMO_REPORT_READY` in `app.js` to `true` for the teal ready link to Friction Findings.
   - The entered sites live in memory only (no localStorage, no cookies); a direct visit or a reload shows the sample rows yourcompany.com, comparison-one.com, comparison-two.com.
 - **Sample Report:** the title, an "Open the PDF" button, one line, a small note ("Run on placeholder rules with a practice-stage setup (Asana). Not the current rulebook."), and the PDF `dashboard/sample/vettro-sample-friction-report-asana.pdf` embedded. No header link.
-- No page shows file paths, run ids, model or provider names, or internal notes.
+- **About:** The Pitch; Who Built It (group, class and Prof. Mike Tadesse, the six team members, and their roles); What Is Not Real (placeholder rules, a practice vendor, synthetic test pages, the proposed release review); Your Data (only public page text goes to the model providers, Anthropic and OpenAI; nothing is sent to buyers).
+- No page shows file paths, run ids, model names or internal notes. Provider names appear only in About's data note.
 
 ## 9. Removed on purpose: do not reintroduce
 
