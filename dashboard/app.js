@@ -101,9 +101,11 @@ const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)")
 function contextBlock(r, animate) {
   return `
     <div class="context-block strip-inner${animate ? " vt-reveal" : ""}" style="--i:2">
-      <span><strong>AI Buyer for: ${esc(r.vendor)}</strong></span>
+      <span><strong>AI Buyer for: ${esc(r.vendor)}</strong> <span class="tag">Example Run</span></span>
       <span>${esc(longWhen(r.timestamp))}</span>
       <span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · Text Only</span>
+      <span class="muted small">Output of an unvalidated prototype. Not yet scored against human labels.</span>
+      <span class="muted small">Vendor pages are public text, used for coursework only.</span>
     </div>`;
 }
 
@@ -1153,6 +1155,7 @@ function renderSample() {
         <a class="button button-secondary" href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the PDF</a>
       </div>
       <p class="sub">A Friction Report for Asana, from a simulated, text-only run.</p>
+      <p class="muted small">Run on placeholder rules with a practice-stage setup (Asana). Not the current rulebook.</p>
       <object class="sample-pdf card" data="${SAMPLE_PDF}" type="application/pdf" aria-label="Sample Friction Report for Asana (PDF)">
         <p>Your browser can't show the PDF here. <a href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the sample report</a>.</p>
       </object>
