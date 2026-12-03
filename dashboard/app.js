@@ -10,7 +10,7 @@ const {
 const REVIEW_KEY = "gtm-sandbox-reviews";
 // The first view is the default route. "sample" and "history" have no header link: one is reached from Home, the other from the run switcher.
 const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", "about"];
-const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", report: "Friction Findings · Vettro", methods: "Methods · Vettro",
+const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", report: "Vettro Verdict", methods: "Methods · Vettro",
   sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About · Vettro" };
 // Placeholder prices: change them here and every price and button on the site follows.
 const PRICES = { oneTime: "$5,000", monthly: "$1,000", founding: "$500" };  // pricing model v2: tailored audit, monitoring list price, founding rate
@@ -86,7 +86,7 @@ async function getReport(runId) {
   return reports[runId];
 }
 
-// ---------- Friction Findings (run report): orient, then verdict, then rules, fixes and evidence (REPORT-LAYOUT.md) ----------
+// ---------- Vettro Verdict (run report): orient, then verdict, then rules, fixes and evidence (REPORT-LAYOUT.md) ----------
 
 const longWhen = (iso) => {
   const d = new Date(iso);
@@ -97,7 +97,7 @@ const longWhen = (iso) => {
 const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Context lines: right-aligned at the top of the page, just above the Verdict box; Friction Findings only.
+// Context lines: right-aligned at the top of the page, just above the Verdict box; Vettro Verdict only.
 function contextBlock(r, animate) {
   return `
     <div class="context-block strip-inner${animate ? " vt-reveal" : ""}" style="--i:2">
@@ -558,7 +558,7 @@ function renderReport(r) {
         </div>
       </aside>
       <div class="report-top">
-        <h1>Friction Findings</h1>
+        <h1>Vettro Verdict</h1>
         ${contextBlock(r, animate)}
       </div>
       <div class="panels" id="sec-verdict">${verdictPanel(r, animate)}${rankPanel(r, animate)}</div>
@@ -780,7 +780,7 @@ function quoteItems(rule) {
     </li>`).join("")}</ul>`;
 }
 
-// Evidence: every quote per rule, checked against its cited page; on the Friction Findings page under Insights.
+// Evidence: every quote per rule, checked against its cited page; on the Vettro Verdict page under Insights.
 function evidenceSection(r) {
   const q = quoteCounts(r.rules);
   const deciding = decidingRule(r);
@@ -850,7 +850,7 @@ function renderHistory() {
     </div>`;
 }
 
-// ---------- Competition (on Friction Findings, under Insights): one row per vendor, sorted by rank ----------
+// ---------- Competition (on Vettro Verdict, under Insights): one row per vendor, sorted by rank ----------
 
 function competitionSection() {
   const scope = scopedIndex(currentRunId);
@@ -1041,7 +1041,7 @@ function renderGetStarted(sub) {
       <header class="gs-head">
         <span class="plan-badge">Monitoring Plan</span>
         <h1>Compare Your Site Against Other Sites</h1>
-        <p>Enter the websites to compare. Vettro reads each site's public pages the way a buyer's AI agent would, checks them against the same rulebook, and builds your Friction Findings and Competition ranking.</p>
+        <p>Enter the websites to compare. Vettro reads each site's public pages the way a buyer's AI agent would, checks them against the same rulebook, and builds your Vettro Verdict and Competition ranking.</p>
       </header>
       <div class="gs-cols">
         <form class="gs-form" id="gs-form" novalidate>
@@ -1078,7 +1078,7 @@ function renderGetStarted(sub) {
 
 // ---------- Get Started, screen 2: Report running. A still demo state: nothing advances on its own. ----------
 
-// Switch to true to show the finished state: "View Friction Findings" becomes a teal link to the report.
+// Switch to true to show the finished state: "View Vettro Verdict" becomes a teal link to the report.
 const DEMO_REPORT_READY = false;
 const SAMPLE_SITES = { product: "yourcompany.com", comparisons: ["comparison-one.com", "comparison-two.com"] };
 
@@ -1092,8 +1092,8 @@ function renderRunning() {
   const total = rows.length;
   const done = 1;
   const view = DEMO_REPORT_READY
-    ? `<a class="button btn-ready" href="#report">View Friction Findings</a>`
-    : `<button type="button" class="btn-wait" disabled>View Friction Findings</button>`;
+    ? `<a class="button btn-ready" href="#report">View Vettro Verdict</a>`
+    : `<button type="button" class="btn-wait" disabled>View Vettro Verdict</button>`;
   app.innerHTML = `
     <div class="gs">
       <header class="gs-head">
@@ -1331,7 +1331,7 @@ function renderAbout() {
 function setNav(view) {
   const runPath = encodeURIComponent(currentRunId || "");
   document.getElementById("nav-report").href = `#report/${runPath}`;
-  const active = view === "history" ? "report" : view;  // Run History belongs to Friction Findings
+  const active = view === "history" ? "report" : view;  // Run History belongs to Vettro Verdict
   document.querySelectorAll("#site-menu a[data-nav]").forEach((a) =>
     a.dataset.nav === active ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.title = PAGE_TITLES[view] || "Vettro";
@@ -1470,9 +1470,9 @@ async function render() {
   const seq = ++renderSeq;  // a newer render wins if the view changes while a report is loading
   const old = decodeURIComponent(location.hash).match(/^#plan(?:\/([^/]*))?/);  // the Plan page moved into Insights
   if (old) history.replaceState(null, "", `#report/${encodeURIComponent(old[1] || currentRunId || "")}`);
-  const oldCompare = /^#compare\b/.test(decodeURIComponent(location.hash));  // Competition moved onto Friction Findings
+  const oldCompare = /^#compare\b/.test(decodeURIComponent(location.hash));  // Competition moved onto Vettro Verdict
   if (oldCompare) history.replaceState(null, "", `#report/${encodeURIComponent(currentRunId || "")}`);
-  const oldEv = decodeURIComponent(location.hash).match(/^#evidence(?:\/([^/]*))?(?:\/([^/]*))?/);  // Evidence moved onto Friction Findings
+  const oldEv = decodeURIComponent(location.hash).match(/^#evidence(?:\/([^/]*))?(?:\/([^/]*))?/);  // Evidence moved onto Vettro Verdict
   if (oldEv) {
     const rule = oldEv[2] || "";
     history.replaceState(null, "", `#report/${encodeURIComponent(oldEv[1] || currentRunId || "")}${rule ? `/${encodeURIComponent(rule)}` : ""}`);

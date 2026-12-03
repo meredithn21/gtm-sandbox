@@ -316,7 +316,7 @@ button.primary[aria-disabled="true"] {
 }
 /* Secondary button look for a link (Customize Report). */
 .button.button-secondary { background: var(--vt-white); border-color: var(--vt-line-strong); color: var(--vt-ink); }
-/* Buttons at the top of Friction Findings. */
+/* Buttons at the top of Vettro Verdict. */
 /* Left pane collapse button (desktop only). */
 .pane-toggle {
   justify-self: start; gap: 8px; padding: 0 12px; margin-left: -12px; border-color: transparent; background: transparent;
@@ -619,7 +619,7 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .site-menu .nav-about { margin: 0; }
 }
 
-/* ---------- Friction Findings title row: the page title left, the run context right ---------- */
+/* ---------- Vettro Verdict title row: the page title left, the run context right ---------- */
 .report-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
 @media (max-width: 1023px) { .overview > .report-top { order: 0; } }
 
@@ -788,7 +788,7 @@ button.btn-dark:disabled, button.btn-wait:disabled {
 .gs-site-name { font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); overflow-wrap: anywhere; }
 .gs-actions-end { justify-content: flex-end; }
 button.btn-wait { min-height: 52px; padding: 0 28px; }
-/* Ready state (switch DEMO_REPORT_READY in app.js): Teal fill, Midnight Ink label, links to Friction Findings. */
+/* Ready state (switch DEMO_REPORT_READY in app.js): Teal fill, Midnight Ink label, links to Vettro Verdict. */
 .button.btn-ready { min-height: 52px; padding: 0 28px; }
 @media (min-width: 960px) {
   .gs-cols { grid-template-columns: minmax(560px, 1fr) minmax(280px, 340px); }
