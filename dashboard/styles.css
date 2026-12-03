@@ -558,12 +558,13 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   body.printing-plan > :not(#print-root) { display: none !important; }
   body.printing-plan #print-root { display: block; }
   #print-root, #print-root * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .pd { font: 400 11pt/1.5 var(--vt-font-text); color: var(--vt-ink); }
+  .pd { font: 400 11pt/1.5 var(--vt-font-text); color: var(--vt-ink); max-width: 100%; overflow-wrap: anywhere; }   /* long links and words wrap inside the margins */
+  .pd img { max-width: 100%; }
   .pd p { max-width: none; }
-  .pd-head { border-bottom: 2px solid var(--vt-teal); padding-bottom: 12pt; margin-bottom: 12pt; }
-  .pd-logo { display: block; width: 144px; height: auto; margin: 0 0 12pt; }
+  .pd-head { border-bottom: 2px solid var(--vt-teal); padding-bottom: 10pt; margin-bottom: 10pt; }
+  .pd-logo { display: block; width: 144px; height: auto; margin: 0 0 8pt; }
   .pd h1 { font: 700 24pt/1.2 var(--vt-font-display); }
-  .pd h2 { font: 600 14pt/1.3 var(--vt-font-text); margin: 18pt 0 8pt; }
+  .pd h2 { font: 600 14pt/1.3 var(--vt-font-text); margin: 14pt 0 6pt; }
   .pd h2, .pd-head { break-after: avoid; page-break-after: avoid; }   /* a heading never ends a page alone */
   .pd h3 { font: 600 12pt/1.3 var(--vt-font-text); }
   .pd-meta { margin: 6pt 0 0; color: var(--vt-slate); }
@@ -594,7 +595,7 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .pd-note { color: var(--vt-slate); font-size: 10pt; }
   .pd-skipped { padding-left: 16pt; }
   .pd-skipped li { margin-bottom: 6pt; break-inside: avoid; }
-  .pd-foot { margin-top: 18pt; padding-top: 8pt; border-top: 1px solid var(--vt-line); color: var(--vt-slate); font-size: 9pt; }
+  .pd-foot { margin-top: 14pt; padding-top: 8pt; border-top: 1px solid var(--vt-line); color: var(--vt-slate); font-size: 9pt; break-inside: avoid; page-break-inside: avoid; }
   .pd-foot p { margin: 0 0 4pt; }
   .pd .mono { font-size: 9pt; }
 }
