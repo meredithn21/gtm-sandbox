@@ -170,6 +170,14 @@
     return { chip: { key: "not-met", label: "Failed a Required Gate" }, sentence: `Deciding rule: ${ruleName(rule.rule_id)}.` };
   }
 
+  // Dollar amounts: rounded up to the next cent, two decimals, thousands separators.
+  // 0.3191 -> "$0.32", 0.3 -> "$0.30", 1234.561 -> "$1,234.57". The inner toFixed drops float noise
+  // (0.1 + 0.2 must stay $0.30, not round up to $0.31).
+  function money(n) {
+    const cents = Math.ceil(Number((Number(n) * 100).toFixed(6)));
+    return `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
   // 1 -> "1st", 2 -> "2nd", 11 -> "11th", 23 -> "23rd"
   function ordinal(n) {
     const tens = n % 100;
@@ -339,7 +347,7 @@
 
   const api = {
     GROUP_LABELS, GATE_ORDER, byGateOrder, isKnockout, scopeIndex, methodsModel, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
-    SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, rankVendors, standings,
+    SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, money, rankVendors, standings,
   };
   root.Dash = api;
   if (typeof module !== "undefined") module.exports = api;

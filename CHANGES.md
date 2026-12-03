@@ -104,16 +104,14 @@ Copy only, plus the Get Started request flow; no scoring, quote check, step rule
   - A note under the ratings table covers held fixes.
 - **Get Started and CTAs:**
   - The submit button is now "Request My Free Mini-Score".
-  - The help line and What Happens Next say a person runs it and reviews it before it is sent.
+  - The help line and What Happens Next say the mini-score runs with no human review (brief v6), and shows the count of gaps and one example.
   - The $5,000 card says "Pilot price, not yet validated."
-  - Monitoring is now "Join the Monitoring Waitlist", marked "Not built yet."
+  - Monitoring is now "Join the Monitoring Waitlist", marked "Future enhancement, coming soon."
   - Still no network requests.
 - **About:** the team, Prof. Mike Tadesse and the roles; What Is Not Real; a data note (only public page text goes to Anthropic and OpenAI; nothing is sent to buyers).
 - **Docs and evidence:** REPORT-LAYOUT.md updated. Before and after shots of six pages at 1440 and 390 px are in `docs/brief-v6-copy/`.
 - **Left for a decision:**
-  - The brief describes the mini-score as running "with no human review"; this pass follows the request that a person runs and reviews it.
-  - The Get Started badge still says "Monitoring Plan".
-  - The FAQ still suggests adding monitoring.
+  - Monitoring stays in the demo (the "Monitoring Plan" badge, the waitlist card and the FAQ) but will not be built.
 
 ## Still not done
 

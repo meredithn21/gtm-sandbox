@@ -179,6 +179,12 @@ def plan_js(call, report=PLAN_REPORT, reviews=None):
     return run_js(f"D.{call}({json.dumps(report)}, {json.dumps(reviews or {})})")
 
 
+class Money(unittest.TestCase):
+    def test_rounds_up_to_the_cent_with_two_decimals(self):
+        got = run_js('[0.3191, 0.3, 0.32, 0.1 + 0.2, 1234.561, 5000, 0.001].map(D.money)')
+        self.assertEqual(got, ["$0.32", "$0.30", "$0.32", "$0.30", "$1,234.57", "$5,000.00", "$0.01"])
+
+
 class ImprovementPlan(unittest.TestCase):
     def test_gates_without_steps_join_the_plan_as_one_line_in_gate_order(self):
         reviews = {**ALL_DECIDED, "gate:uptime": {"status": "In plan"}, "gate:security_cert": {"status": "In plan"},
