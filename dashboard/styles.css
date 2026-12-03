@@ -444,6 +444,7 @@ table.compare tr.is-mine > * { background: var(--vt-mist); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .about .pull { margin: 8px 0 0; }
+.about h3 { margin: 20px 0 4px; }   /* Roles subhead, clear of the details list above it */
 mark { background: var(--vt-mist); color: inherit; }
 
 /* ---------- Improvement plan (inside What to fix) ---------- */
@@ -632,6 +633,8 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
 .hero h2 { font-size: 40px; line-height: 48px; letter-spacing: -0.01em; }
 .hero-sub { font: 400 19px/30px var(--vt-font-text); margin: 20px 0 0; }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin: 28px 0 0; }   /* buttons end at the right inner padding */
+.hero-audience { margin: 12px 0 0; font: 400 15px/23px var(--vt-font-text); color: var(--vt-offwhite); }
+.plan-note { margin: 8px 0 0; }
 .hero-note { text-align: right; margin: 16px 0 0; font: 400 15px/23px var(--vt-font-text); color: var(--vt-offwhite); }
 .hero :focus-visible { outline-color: var(--vt-mint); }
 ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding: 0; }
@@ -668,8 +671,7 @@ ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding:
 .gate-card h4 { font: 600 20px/28px var(--vt-font-text); }
 .gate-card .label { margin-bottom: 4px; }
 .gate-card p { margin: 0; }
-.gate-card .gate-flag, .gate-card .gate-note { font: 400 15px/23px var(--vt-font-text); }
-.gate-card .gate-note { color: var(--vt-slate); }
+.gate-card .gate-flag { font: 400 15px/23px var(--vt-font-text); }
 .gate-looks { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 /* Methods gates (Required and Preferred): two columns of accordion cards (one column on phones), each sized to its own content,
    so opening one never stretches its neighbour. */
@@ -681,6 +683,11 @@ ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding:
   cursor: pointer; list-style: none; border-radius: var(--radius-inner);
 }
 .gate-acc-head::-webkit-details-marker { display: none; }
+/* A gate with a rulebook note ("Required for fintech vendors.") shows it under the name, visible while closed. */
+.gate-acc-head:has(.gate-acc-note) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; }
+.gate-acc-head:has(.gate-acc-note) .chev { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.gate-acc-note { grid-column: 1; font: 400 14px/20px var(--vt-font-text); color: var(--vt-slate); }
+
 .gate-acc-head:hover h4 { text-decoration: underline; }
 .gate-acc[open] .chev { transform: rotate(-135deg); margin-bottom: -4px; }
 .gate-acc-body { display: grid; gap: 14px; padding: 0 16px 16px; }
@@ -798,3 +805,4 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
   font: 600 15px/20px var(--vt-font-text); white-space: nowrap;
 }
 @media (max-width: 599px) { .footband-inner > :last-child { display: none; } }   /* one line, so the band keeps its height */
+

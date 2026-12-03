@@ -101,9 +101,11 @@ const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)")
 function contextBlock(r, animate) {
   return `
     <div class="context-block strip-inner${animate ? " vt-reveal" : ""}" style="--i:2">
-      <span><strong>AI Buyer for: ${esc(r.vendor)}</strong></span>
+      <span><strong>AI Buyer for: ${esc(r.vendor)}</strong> <span class="tag">Example Run</span></span>
       <span>${esc(longWhen(r.timestamp))}</span>
       <span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · Text Only</span>
+      <span class="muted small">Output of an unvalidated prototype. Not yet scored against human labels.</span>
+      <span class="muted small">Vendor pages are public text, used for coursework only.</span>
     </div>`;
 }
 
@@ -901,13 +903,14 @@ const getStartedButton = (label, secondary = false) =>
   `<a class="button${secondary ? " button-secondary" : ""}" href="#get-started">${esc(label)}</a>`;
 const leadList = (items) => `<ul class="lead-list">${items.map(([lead, text]) => `<li><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>`;
 
-function planCard(name, price, unit, rows, button) {
+function planCard(name, price, unit, rows, button, note = "") {
   return `
       <article class="card plan-card">
         <h3>${esc(name)}</h3>
         <p class="plan-price"><span class="plan-amount">${esc(price)}</span> <span class="muted">${esc(unit)}</span></p>
         <dl class="plan-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
         ${getStartedButton(button)}
+        ${note ? `<p class="muted small plan-note">${esc(note)}</p>` : ""}
       </article>`;
 }
 
@@ -930,7 +933,8 @@ function renderHome() {
           <a class="button" href="#methods">Our Methods</a>
           <a class="button button-secondary" href="#sample">Sample Report</a>
         </div>
-        <p class="hero-note">Every finding is tied to a quote from your own public pages.</p>
+        <p class="hero-audience">Built for product marketing teams at mid-market SaaS companies that sell to banks, insurers, fintechs and health systems. Starting with U.S. financial-data integration vendors.</p>
+        <p class="hero-note">Every Met or Partial finding is tied to a verified quote from your own public pages.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="h-gap">
@@ -945,7 +949,7 @@ function renderHome() {
         <p class="sub">One page, built to be read in a few minutes and forwarded to the people who can act on it.</p>
         <ul class="tile-grid">${[
           ["A clear verdict.", "Passes, Passes With Gaps or Does Not Pass, with the rule that decided it, so you know the first thing to fix."],
-          ["15 rules, grouped by what matters.", "Required rules decide the verdict, and a missed dealbreaker drops you from the list. Preferred rules show where your proof goes beyond the basics."],
+          ["15 rules, grouped by what matters.", "Required rules decide the verdict, and a missed dealbreaker may leave the vendor off the list. Preferred rules show where your proof goes beyond the basics."],
           ["Evidence you can check.", "Every finding links to a quote taken from your own public pages, and each quote is verified against the page it cites."],
           ["Fixes, not just scores.", "For each Required gate that falls short, up to three specific action steps. Review the suggested steps and decide what to add to your action plan."],
           ["Your rank against competitors.", "See how your public proof compares with the vendors you're actually up against."],
@@ -956,8 +960,8 @@ function renderHome() {
       <section class="page-sec" aria-labelledby="h-how">
         <h2 id="h-how">How It Works</h2>
         <ol class="how-steps">${[
-          ["Vettro reads your site the way a buyer's AI research tool does.", "We simulate an AI buyer reviewing your public, text-based pages."],
-          ["Vettro checks what it finds against a fixed rulebook.", "The same 15 rules for every vendor in your market, so results are comparable and repeatable."],
+          ["A seller-side AI answers each rule using only three passages from your saved public pages.", "A separate buyer-side AI, from a different model family, rates whether the answer meets the evidence standard."],
+          ["Vettro checks what it finds against a fixed rulebook.", "The same 15 rules for every vendor in your market, so results are comparable and repeatable. Code, not AI, checks each quote by exact match against the page."],
           ["You get the verdict, the proof, and the fixes.", "Review the report, build your plan, and send it to the people who can change the pages."],
         ].map(([lead, text], i) => `<li class="card how-step"><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
       </section>
@@ -970,6 +974,7 @@ function renderHome() {
           ["Fixes come from a rulebook, not a large language model.", "Recommended steps are fixed text, so the same gap always gets the same advice."],
           ["Interpretation is labeled.", "Where a model adds a note, the report marks it as model text and keeps it apart from the evidence."],
           ["We say what the report is.", "Results are marked as simulated and text-only, so nobody mistakes them for a live buyer's decision."],
+          ["A person reviews every report before release.", "This review step is proposed, not yet in place."],
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
 
@@ -981,12 +986,12 @@ function renderHome() {
             ["Best For", "Seeing what your buyers' AI can confirm today."],
             ["What You Get", "An intake call on the questions your buyers ask, a full report with every verdict reviewed by a person, verified evidence, fixes, and a plan PDF."],
             ["Re-Run After You Fix", "Not included."],
-          ], `Book My Audit: ${PRICES.oneTime}`)}
+          ], `Book My Audit: ${PRICES.oneTime}`, "Pilot price, not yet validated.")}
           ${planCard("Monitoring", PRICES.monthly, "per month", [
             ["Best For", "Fixing, re-running, and tracking progress."],
             ["What You Get", "Re-runs after a site redesign, a new certification or an AI model update, with each new gap flagged."],
             ["Founding Rate", `${PRICES.founding} a month for the first year, for our first 20 subscribers.`],
-          ], `Start Monitoring: ${PRICES.monthly}/month`)}
+          ], "Join the Monitoring Waitlist", "Not built yet.")}
         </div>
       </section>
 
@@ -1005,7 +1010,7 @@ function renderHome() {
         <p class="hero-sub">You can't see the long lists you're left off. With Vettro you can see which facts are missing. Get your Friction Report and know which gap to close first.</p>
         <div class="hero-actions">
           ${getStartedButton(`Book My Audit: ${PRICES.oneTime}`)}
-          ${getStartedButton(`Start Monitoring: ${PRICES.monthly}/month`, true)}
+          ${getStartedButton("Join the Monitoring Waitlist", true)}
         </div>
       </section>
     </div>`;
@@ -1054,16 +1059,16 @@ function renderGetStarted(sub) {
             <div class="gs-fields">${Array.from({ length: COMPARISON_SLOTS }, (_, i) => comparisonField(i + 1)).join("")}</div>
           </section>
           <div class="gs-actions">
-            <p class="gs-help" id="gs-run-help">The button turns on once your product and your first comparison are filled in.</p>
-            <button type="submit" class="btn-dark" id="gs-run" aria-describedby="gs-run-help" disabled>Run My Friction Report</button>
+            <p class="gs-help" id="gs-run-help">The button turns on once your product and your first comparison are filled in. A person runs your mini-score and reviews it before it is sent.</p>
+            <button type="submit" class="btn-dark" id="gs-run" aria-describedby="gs-run-help" disabled>Request My Free Mini-Score</button>
           </div>
         </form>
         <aside class="gs-side dark-card" aria-labelledby="gs-next-h">
           <h2 id="gs-next-h">What Happens Next</h2>
           <ol class="next-steps">${[
-            ["We read each site.", "Only public, text-based pages are collected."],
+            ["A person runs your mini-score.", "Only public, text-based pages are collected."],
             ["A simulated buyer checks the same 15 rules.", "The same rulebook for every site."],
-            ["You get your report.", "Verdict, evidence, fixes, and your rank against the comparisons you entered."],
+            ["A person reviews it before it is sent.", "You get the count of gaps found and one example gap."],
           ].map(([lead, text], i) => `<li><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
         </aside>
       </div>
@@ -1153,6 +1158,7 @@ function renderSample() {
         <a class="button button-secondary" href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the PDF</a>
       </div>
       <p class="sub">A Friction Report for Asana, from a simulated, text-only run.</p>
+      <p class="muted small">Run on placeholder rules with a practice-stage setup (Asana). Not the current rulebook.</p>
       <object class="sample-pdf card" data="${SAMPLE_PDF}" type="application/pdf" aria-label="Sample Friction Report for Asana (PDF)">
         <p>Your browser can't show the PDF here. <a href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the sample report</a>.</p>
       </object>
@@ -1165,8 +1171,7 @@ function renderSample() {
 
 function gateBody(g) {
   return `
-          ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If its key evidence is missing, the agent drops the vendor from the shortlist. If only the other details are missing, the gate is Partial and the vendor stays on the list with gaps.</p>` : ""}
-          ${g.note ? `<p class="gate-note">${esc(g.note)}</p>` : ""}
+          ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If its key evidence is missing, the agent may leave the vendor off the list. If only the other details are missing, the gate is Partial and the vendor stays on the list with gaps.</p>` : ""}
           <div><span class="label">The Question</span><p>${esc(g.headline)}</p></div>
           ${g.looks.length ? `<div><span class="label">What the Agent Looks For</span><ul class="gate-looks">${g.looks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
           ${g.short ? `<div><span class="label">Where Vendors Fall Short</span><p>${esc(g.short)}</p></div>` : ""}`;
@@ -1177,7 +1182,7 @@ function gateBody(g) {
 function gateAccordion(g) {
   return `
         <details class="rule-card gate-card gate-acc">
-          <summary class="gate-acc-head"><h4>${esc(g.name)}</h4><span class="chev" aria-hidden="true"></span></summary>
+          <summary class="gate-acc-head"><h4>${esc(g.name)}</h4>${g.note ? `<span class="gate-acc-note">${esc(g.note)}</span>` : ""}<span class="chev" aria-hidden="true"></span></summary>
           <div class="gate-acc-body">${gateBody(g)}
           </div>
         </details>`;
@@ -1231,9 +1236,9 @@ function renderMethods() {
         <h2 id="m-how">How the Gates Work</h2>
         <p class="sub">A buyer's AI agent can only shortlist what it can verify. Vettro checks the things a regulated buying team's agent looks for, called gates, and asks one question of each: does your public website prove it?</p>
         <ul class="tile-grid tile-grid-2">${[
-          ["Built for regulated buyers.", "Every report checks the same core gates, plus the healthcare or fintech gates that apply to you and up to two gates built from what your own customers checked before signing."],
+          ["Built for regulated buyers.", "Every report checks the same core gates, plus the healthcare or fintech gates that apply to you and up to two gates built from what your own customers checked before signing. The rulebook has 20 rules. Each vendor is checked against the ones that apply; the fintech set is 15. Healthcare rules are written and will be run on a vendor soon."],
           ["Fit, then trust, then commercial.", "The agent works the way a buying team does: do you serve organizations like theirs, do you clear their security and compliance bar, then price and availability."],
-          ["Dealbreakers, Required and Preferred.", "Miss a dealbreaker and you're off the shortlist. Miss another Required gate and you stay on it with a gap to fix. Preferred gates add detail and break ties."],
+          ["Dealbreakers, Required and Preferred.", "Miss a dealbreaker and a buyer's AI may leave the vendor off the list. Miss another Required gate and you stay on it with a gap to fix. Preferred gates add detail and break ties."],
           ["Every finding quotes your own site.", "Proof counts only when it's on a public page an agent can read. Each quote is checked against the page it cites, and the report shows whether it was verified."],
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
@@ -1249,15 +1254,16 @@ function renderMethods() {
           <tbody>
             <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The whole evidence standard was found on a public page, backed by at least one verified quote.</td><td>Counts toward the verdict and the ranking.</td></tr>
             <tr><th scope="row">${chip("partial", "half", "Partial")}</th><td>Some of the evidence was found, and at least part of the standard is missing.</td><td>Does not count. For a Required gate, the report names what's missing.</td></tr>
-            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>The evidence wasn't found, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
+            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>Not found on the pages checked, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
           </tbody>
         </table></div></div>
+        <p class="muted small">Where a page needed for a rule was collected but not retrieved, the report holds the suggested fixes for a page check and shows that note instead of the steps.</p>
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Verdict</th><th scope="col">When</th><th scope="col">What It Means for the Shortlist</th></tr></thead>
           <tbody>
             <tr><th scope="row">${verdictChip("shortlisted")}</th><td>Every Required gate is Met.</td><td>The agent can shortlist you on the evidence it found.</td></tr>
             <tr><th scope="row">${verdictChip("shortlisted_with_gaps")}</th><td>Every dealbreaker's key evidence is there, but a Required gate isn't fully Met.</td><td>You stay on the list, and the buyer will come back with questions. The report shows what to publish.</td></tr>
-            <tr><th scope="row">${verdictChip("rejected")}</th><td>A dealbreaker's key evidence is missing.</td><td>The agent drops you. The report names the deciding rule, the first gate to fix.</td></tr>
+            <tr><th scope="row">${verdictChip("rejected")}</th><td>A dealbreaker's key evidence is missing.</td><td>A buyer's AI may leave you off the list on the evidence it found. The report names the deciding rule, the first gate to fix.</td></tr>
           </tbody>
         </table></div></div>
         <p>When a Required gate falls short, the report lists one step for each missing part, up to three. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
@@ -1292,10 +1298,31 @@ function renderAbout() {
         <h2 id="h-team">Who Built It</h2>
         <dl class="details">
           <div><dt>Group</dt><dd>Graduate Group 4</dd></div>
-          <div><dt>Class</dt><dd>AI Applications in Marketing Strategy</dd></div>
+          <div><dt>Class</dt><dd>AI Applications in Marketing Strategy, Prof. Mike Tadesse</dd></div>
+          <div><dt>Team</dt><dd>Samira Albattah, Kuanchen Chen, Chris Clarke, Tommaso Lami, Meredith Newman, Costas Pavlou</dd></div>
         </dl>
+        <h3>Roles</h3>
+        <ul>
+          <li>Kuanchen Chen: labels and evaluation</li>
+          <li>Meredith Newman: system and runs</li>
+          <li>Chris Clarke: rulebook</li>
+          <li>Samira Albattah and Tommaso Lami: recruiting</li>
+          <li>Costas Pavlou: economics</li>
+        </ul>
       </section>
-      <p class="muted small">Placeholder page. More about the team and the method will go here.</p>
+      <section class="card" aria-labelledby="h-not-real">
+        <h2 id="h-not-real">What Is Not Real</h2>
+        <ul>
+          <li>Placeholder rules: the rulebook is not yet confirmed with real buyers.</li>
+          <li>A practice vendor, used only to tune the keyword baseline and never scored.</li>
+          <li>Synthetic pages for the test cases, built by the team and never published.</li>
+          <li>The release review: a person checking each report before release is proposed, not yet in place.</li>
+        </ul>
+      </section>
+      <section class="card" aria-labelledby="h-data">
+        <h2 id="h-data">Your Data</h2>
+        <p>Only public page text goes to the model providers, Anthropic (Claude) and OpenAI (Codex). Nothing is sent to buyers.</p>
+      </section>
     </div>`;
 }
 

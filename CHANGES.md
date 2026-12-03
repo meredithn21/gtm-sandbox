@@ -91,6 +91,30 @@ So the site, the Phase 2 brief (v6) and the final deck say the same thing.
 - **Evidence folder**: `docs/Vettro_Phase2_Brief_v6.pdf` and `.docx` added; `docs/README.md` lists each record the brief cites and marks the three still missing (stakeholder log, a pricing model that matches brief v6, member contributions).
 - Not changed: scoring, quote verification, step rules, run data, the tagline "Get shortlisted by AI buyers." (set in `REPORT-LAYOUT.md`, section 2).
 
+## Pass 7: remaining brief v6 copy (branch `fix/brief-v6-remaining-copy`, Dec 2)
+
+Copy only, plus the Get Started request flow; no scoring, quote check, step rules, run data or layout structure changed. Source: `docs/Vettro_Phase2_Brief_v6.pdf`.
+
+- **Overclaims:** "drops you / off the shortlist" now reads "may leave the vendor off the list" (gate flag, Methods bullet, Home tile, verdict table). Not Met now reads "Not found on the pages checked". The hero note covers only Met or Partial findings with verified quotes. The tagline is now "Can your buyer's AI confirm what your site claims?"
+- **Labels:** Friction Findings shows an "Example Run" tag and two small notes (unvalidated prototype; vendor pages are public text used for coursework). Neither prints. The Sample Report says it ran on placeholder rules (Asana), not the current rulebook.
+- **Home:** How It Works describes the seller and buyer AIs (different model families) and the exact-match quote check. New tile: the pre-release review is proposed, not yet in place. One audience line under the hero.
+- **Methods:**
+  - The rulebook has 20 rules and the fintech set is 15; healthcare rules are written but not yet run.
+  - Rulebook notes such as "Required for fintech vendors." show under the gate name.
+  - A note under the ratings table covers held fixes.
+- **Get Started and CTAs:**
+  - The submit button is now "Request My Free Mini-Score".
+  - The help line and What Happens Next say a person runs it and reviews it before it is sent.
+  - The $5,000 card says "Pilot price, not yet validated."
+  - Monitoring is now "Join the Monitoring Waitlist", marked "Not built yet."
+  - Still no network requests.
+- **About:** the team, Prof. Mike Tadesse and the roles; What Is Not Real; a data note (only public page text goes to Anthropic and OpenAI; nothing is sent to buyers).
+- **Docs and evidence:** REPORT-LAYOUT.md updated. Before and after shots of six pages at 1440 and 390 px are in `docs/brief-v6-copy/`.
+- **Left for a decision:**
+  - The brief describes the mini-score as running "with no human review"; this pass follows the request that a person runs and reviews it.
+  - The Get Started badge still says "Monitoring Plan".
+  - The FAQ still suggests adding monitoring.
+
 ## Still not done
 
 - Search once per evidence piece (the stronger retrieval fix); the live-page check before release; a rerun of Asana.
