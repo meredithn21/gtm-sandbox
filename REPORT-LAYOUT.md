@@ -42,7 +42,7 @@ H2 "Competition" with its full-width explanation line, then one row per vendor (
 
 ## 3b. Plan PDF and Full Report
 
-Same terms and order as the page. Top: the logo, title, vendor, run time and run id; then the Required (Teal) and Preferred (Mint) containers with one white card per gate in the fixed order (Deciding Factor flagged), then "{Verdict} · {x} of {y} required met · {a} of {b} rules met". Then **In the Plan**, in the fixed gate order: a gate with steps shows its result chip, the buyer's note and its numbered steps; a gate added whole is **one line with just its name and result chip**. Then Skipped (Plan PDF only) and the footer.
+Same terms and order as the page. Top: the logo, title, vendor, run time and run id; then the Required (Teal) and Preferred (Mint) containers, Preferred below Required, with one white card per gate in the fixed order in a wrapping grid (about 5 per row on Letter; each card shows the gate ID, title and chip, Deciding Factor flagged), and section headings kept with what follows them, then "{Verdict} · {x} of {y} required met · {a} of {b} rules met". Then **In the Plan**, in the fixed gate order: a gate with steps shows its result chip, the buyer's note and its numbered steps; a gate added whole is **one line with just its name and result chip**. Then Skipped (Plan PDF only) and the footer.
 
 ## 4. Responsive summary
 
