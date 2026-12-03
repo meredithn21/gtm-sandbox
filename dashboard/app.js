@@ -250,10 +250,11 @@ function pdfRuleGroups(r) {
   const deciding = decidingRule(r);
   const cards = (rules) => rules.map((x) => {
     const isDeciding = deciding && deciding.rule_id === x.rule_id;
+    const p = gateParts(x);
     return `
       <article class="rule-card${isDeciding ? " deciding" : ""}">
-        ${isDeciding ? `<div class="rule-top">${decidingFlag}</div>` : ""}
-        <h4>${esc(ruleName(x.rule_id))}</h4>
+        ${isDeciding ? decidingFlag : ""}
+        <h4>${p.id ? `<span class="gate-id">${esc(p.id)}</span>` : ""}<span class="gate-name">${esc(p.title)}</span></h4>
         ${statusChip(x)}
       </article>`;
   }).join("");
@@ -261,8 +262,7 @@ function pdfRuleGroups(r) {
   return `
     <div class="pd-rules">
       ${["must", "nice"].filter((k) => g[k].length).map((k) => groupShell(k, `pd-g-${k}`, g[k],
-        `<div class="pd-cards" style="grid-template-columns: repeat(${g[k].length}, minmax(0, 1fr))">${cards(g[k])}</div>`,
-        ` style="flex: ${g[k].length} 1 0"`)).join("")}
+        `<div class="pd-cards">${cards(g[k])}</div>`)).join("")}
     </div>`;
 }
 
