@@ -903,13 +903,14 @@ const getStartedButton = (label, secondary = false) =>
   `<a class="button${secondary ? " button-secondary" : ""}" href="#get-started">${esc(label)}</a>`;
 const leadList = (items) => `<ul class="lead-list">${items.map(([lead, text]) => `<li><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>`;
 
-function planCard(name, price, unit, rows, button) {
+function planCard(name, price, unit, rows, button, note = "") {
   return `
       <article class="card plan-card">
         <h3>${esc(name)}</h3>
         <p class="plan-price"><span class="plan-amount">${esc(price)}</span> <span class="muted">${esc(unit)}</span></p>
         <dl class="plan-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
         ${getStartedButton(button)}
+        ${note ? `<p class="muted small plan-note">${esc(note)}</p>` : ""}
       </article>`;
 }
 
@@ -932,6 +933,7 @@ function renderHome() {
           <a class="button" href="#methods">Our Methods</a>
           <a class="button button-secondary" href="#sample">Sample Report</a>
         </div>
+        <p class="hero-audience">Built for product marketing teams at mid-market SaaS companies that sell to banks, insurers, fintechs and health systems. Starting with U.S. financial-data integration vendors.</p>
         <p class="hero-note">Every Met or Partial finding is tied to a verified quote from your own public pages.</p>
       </section>
 
@@ -984,12 +986,12 @@ function renderHome() {
             ["Best For", "Seeing what your buyers' AI can confirm today."],
             ["What You Get", "An intake call on the questions your buyers ask, a full report with every verdict reviewed by a person, verified evidence, fixes, and a plan PDF."],
             ["Re-Run After You Fix", "Not included."],
-          ], `Book My Audit: ${PRICES.oneTime}`)}
+          ], `Book My Audit: ${PRICES.oneTime}`, "Pilot price, not yet validated.")}
           ${planCard("Monitoring", PRICES.monthly, "per month", [
             ["Best For", "Fixing, re-running, and tracking progress."],
             ["What You Get", "Re-runs after a site redesign, a new certification or an AI model update, with each new gap flagged."],
             ["Founding Rate", `${PRICES.founding} a month for the first year, for our first 20 subscribers.`],
-          ], `Start Monitoring: ${PRICES.monthly}/month`)}
+          ], "Join the Monitoring Waitlist", "Not built yet.")}
         </div>
       </section>
 
@@ -1008,7 +1010,7 @@ function renderHome() {
         <p class="hero-sub">You can't see the long lists you're left off. With Vettro you can see which facts are missing. Get your Friction Report and know which gap to close first.</p>
         <div class="hero-actions">
           ${getStartedButton(`Book My Audit: ${PRICES.oneTime}`)}
-          ${getStartedButton(`Start Monitoring: ${PRICES.monthly}/month`, true)}
+          ${getStartedButton("Join the Monitoring Waitlist", true)}
         </div>
       </section>
     </div>`;
@@ -1057,16 +1059,16 @@ function renderGetStarted(sub) {
             <div class="gs-fields">${Array.from({ length: COMPARISON_SLOTS }, (_, i) => comparisonField(i + 1)).join("")}</div>
           </section>
           <div class="gs-actions">
-            <p class="gs-help" id="gs-run-help">The button turns on once your product and your first comparison are filled in.</p>
-            <button type="submit" class="btn-dark" id="gs-run" aria-describedby="gs-run-help" disabled>Run My Friction Report</button>
+            <p class="gs-help" id="gs-run-help">The button turns on once your product and your first comparison are filled in. A person runs your mini-score and reviews it before it is sent.</p>
+            <button type="submit" class="btn-dark" id="gs-run" aria-describedby="gs-run-help" disabled>Request My Free Mini-Score</button>
           </div>
         </form>
         <aside class="gs-side dark-card" aria-labelledby="gs-next-h">
           <h2 id="gs-next-h">What Happens Next</h2>
           <ol class="next-steps">${[
-            ["We read each site.", "Only public, text-based pages are collected."],
+            ["A person runs your mini-score.", "Only public, text-based pages are collected."],
             ["A simulated buyer checks the same 15 rules.", "The same rulebook for every site."],
-            ["You get your report.", "Verdict, evidence, fixes, and your rank against the comparisons you entered."],
+            ["A person reviews it before it is sent.", "You get the count of gaps found and one example gap."],
           ].map(([lead, text], i) => `<li><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
         </aside>
       </div>

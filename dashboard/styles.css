@@ -632,6 +632,8 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
 .hero h2 { font-size: 40px; line-height: 48px; letter-spacing: -0.01em; }
 .hero-sub { font: 400 19px/30px var(--vt-font-text); margin: 20px 0 0; }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin: 28px 0 0; }   /* buttons end at the right inner padding */
+.hero-audience { margin: 12px 0 0; font: 400 15px/23px var(--vt-font-text); color: var(--vt-offwhite); }
+.plan-note { margin: 8px 0 0; }
 .hero-note { text-align: right; margin: 16px 0 0; font: 400 15px/23px var(--vt-font-text); color: var(--vt-offwhite); }
 .hero :focus-visible { outline-color: var(--vt-mint); }
 ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding: 0; }
