@@ -31,6 +31,46 @@ from src.verify import check_reply
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def run_round(number: int, rule: dict, retriever: Retriever, loaded: dict, settings: dict,
+              profile: str | None) -> dict:
+    """One rule: search, seller answers, code checks the quotes, buyer judges.
+
+    simulate() and the live demo (src/live.py) both call this, so a live test runs exactly the
+    same steps as a saved run.
+    """
+    temperature = settings["temperature"]
+    # The search uses the question plus the rule's evidence standard; see docs/limitations.md.
+    found = retriever.top(f"{rule['question']} {rule['evidence']}", settings["top_k"])
+    seller = run_agent(settings["seller"], SELLER_SYSTEM, seller_prompt(rule, found),
+                       parse_seller, rule["id"], temperature)
+    buyer = quote_check = None
+    if seller["reply"] is not None:
+        # The buyer judges the seller's reply as given; the quote check runs separately
+        # in code, so we can see when the buyer alone would have been fooled.
+        quote_check = check_reply(seller["reply"], loaded["pages"])
+        buyer = run_agent(settings["buyer"], BUYER_SYSTEM, buyer_prompt(rule, seller["reply"], profile),
+                          parse_buyer, rule["id"], temperature)
+    verdict = buyer["reply"]["verdict"] if buyer and buyer["reply"] else None
+    return {
+        "round": number,
+        "rule_id": rule["id"],
+        "must_have": rule["must_have"],
+        "knockout": rule["knockout"],
+        "tier": rule["tier"],
+        "question": rule["question"],
+        "passages": [{"id": p.id, "source": p.source, "text": p.text} for p in found],
+        # Which saved pages were searched and which the seller's passages came from.
+        "retrieval": {"pages_searched": sorted(loaded["pages"]),
+                      "surfaced_pages": sorted({p.source for p in found})},
+        "seller": seller,
+        "quote_check": quote_check,
+        "buyer": buyer,
+        "verdict": verdict,
+        "buyer_pass_overruled": verdict == "pass" and quote_check["verified_count"] == 0,
+        "gated": bool(buyer and buyer["reply"] and buyer["reply"].get("gated")),
+    }
+
+
 def simulate(vendor: str, settings_path: Path, rulebook: Path | str | None = None) -> dict:
     settings = yaml.safe_load(settings_path.read_text())
     loaded, passages = load_passages(vendor)
@@ -38,42 +78,12 @@ def simulate(vendor: str, settings_path: Path, rulebook: Path | str | None = Non
     rules = book["rules"]
     profile = book["buyer_profile"] if book["vertical"] else None
     retriever = Retriever(passages)
-    temperature = settings["temperature"]
 
     started = time.monotonic()
     rounds = []
     for number, rule in enumerate(rules, start=1):
         print(f"  round {number}: {rule['id']} ...", flush=True)
-        # The search uses the question plus the rule's evidence standard; see docs/limitations.md.
-        found = retriever.top(f"{rule['question']} {rule['evidence']}", settings["top_k"])
-        seller = run_agent(settings["seller"], SELLER_SYSTEM, seller_prompt(rule, found),
-                           parse_seller, rule["id"], temperature)
-        buyer = quote_check = None
-        if seller["reply"] is not None:
-            # The buyer judges the seller's reply as given; the quote check runs separately
-            # in code, so we can see when the buyer alone would have been fooled.
-            quote_check = check_reply(seller["reply"], loaded["pages"])
-            buyer = run_agent(settings["buyer"], BUYER_SYSTEM, buyer_prompt(rule, seller["reply"], profile),
-                              parse_buyer, rule["id"], temperature)
-        verdict = buyer["reply"]["verdict"] if buyer and buyer["reply"] else None
-        rounds.append({
-            "round": number,
-            "rule_id": rule["id"],
-            "must_have": rule["must_have"],
-            "knockout": rule["knockout"],
-            "tier": rule["tier"],
-            "question": rule["question"],
-            "passages": [{"id": p.id, "source": p.source, "text": p.text} for p in found],
-            # Which saved pages were searched and which the seller's passages came from.
-            "retrieval": {"pages_searched": sorted(loaded["pages"]),
-                          "surfaced_pages": sorted({p.source for p in found})},
-            "seller": seller,
-            "quote_check": quote_check,
-            "buyer": buyer,
-            "verdict": verdict,
-            "buyer_pass_overruled": verdict == "pass" and quote_check["verified_count"] == 0,
-            "gated": bool(buyer and buyer["reply"] and buyer["reply"].get("gated")),
-        })
+        rounds.append(run_round(number, rule, retriever, loaded, settings, profile))
 
     scores = score_run({"rounds": rounds, "rules": rules}, loaded["pages"])
     checks = [r["quote_check"] for r in rounds if r["quote_check"]]

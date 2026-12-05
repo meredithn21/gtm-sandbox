@@ -807,3 +807,19 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
 }
 @media (max-width: 599px) { .footband-inner > :last-child { display: none; } }   /* one line, so the band keeps its height */
 
+
+/* Live Test (#live) */
+.live { display: grid; gap: 20px; }
+.live-form { display: grid; gap: 20px; }
+.live-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; }
+.live-rules { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.live-rule { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.live-rule input { width: 20px; height: 20px; }
+.live-result { display: grid; gap: 16px; }
+.live-row { display: grid; gap: 10px; }
+.live-row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.live-row-head h3 { margin: 0; }
+.live-chips { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; }
+.live-note { margin: 0; padding: 10px 12px; background: var(--vt-part-tint); color: var(--vt-part-text); border-radius: 12px; }
+.live-quote { margin: 0; padding: 10px 12px; background: var(--vt-mist); border-radius: var(--vt-radius-control); overflow-wrap: anywhere; }
+.live-error { border-color: var(--vt-fail-solid); }

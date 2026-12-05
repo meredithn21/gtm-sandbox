@@ -4,7 +4,10 @@ Every token, cost, and latency number in the project comes from call_llm().
 v1 runs on subscription plans through the CLIs:
   claude_cli  -> `claude -p`    (Claude Code)
   codex_cli   -> `codex exec`   (Codex)
-anthropic_api and openai_api are reserved for a later live demo.
+  anthropic_api -> Anthropic Messages API   (live demo; needs ANTHROPIC_API_KEY and ANTHROPIC_MODEL)
+  openai_api    -> OpenAI Responses API     (live demo; needs OPENAI_API_KEY and OPENAI_MODEL)
+The API providers use only the standard library and send no tools, so they match the CLIs'
+"answer only" setup. The CLI path is unchanged.
 
 Quick check:  python -m src.llm
 """
@@ -17,6 +20,8 @@ import shutil
 import subprocess
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from dataclasses import asdict, dataclass
 
 CLI_PROVIDERS = {"claude_cli", "codex_cli"}
@@ -54,8 +59,10 @@ def call_llm(
         return _call_claude_cli(model, system, messages, timeout)
     if provider == "codex_cli":
         return _call_codex_cli(model, system, messages, timeout)
-    if provider in API_PROVIDERS:
-        raise NotImplementedError(f"{provider} is not wired up yet; add it when we have API keys.")
+    if provider == "anthropic_api":
+        return _call_anthropic_api(model, system, messages, timeout)
+    if provider == "openai_api":
+        return _call_openai_api(model, system, messages, timeout)
     raise ValueError(f"Unknown provider: {provider!r}")
 
 
@@ -166,8 +173,81 @@ def _call_codex_cli(model, system, messages, timeout) -> LLMResult:
     )
 
 
+# ---------- API providers (live demo) ----------
+# Keys and model names come from environment variables, never from the repo. No model name is
+# guessed: set ANTHROPIC_MODEL and OPENAI_MODEL (or put "model:" in the settings file).
+# Temperature is not sent, so temperature_applied stays False, as with the CLIs.
+
+API_TIMEOUT = int(os.environ.get("LLM_API_TIMEOUT", "40"))  # seconds per call; keeps a live test inside the function limit
+
+
+def _env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise RuntimeError(f"{name} is not set.")
+    return value
+
+
+def _post_json(url: str, headers: dict, body: dict, timeout: int) -> tuple[dict, float]:
+    request = urllib.request.Request(
+        url, data=json.dumps(body).encode("utf-8"), method="POST",
+        headers={"content-type": "application/json", **headers},
+    )
+    start = time.monotonic()
+    try:
+        with urllib.request.urlopen(request, timeout=min(timeout, API_TIMEOUT)) as response:
+            data = json.loads(response.read())
+    except urllib.error.HTTPError as exc:
+        # The body is the provider's error message; request headers (the key) are never included.
+        raise RuntimeError(f"{url.split('/')[2]} returned HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')[:300]}") from None
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise RuntimeError(f"{url.split('/')[2]} could not be reached: {exc}") from None
+    return data, round(time.monotonic() - start, 2)
+
+
+def _call_anthropic_api(model, system, messages, timeout) -> LLMResult:
+    model = model or _env("ANTHROPIC_MODEL")
+    data, seconds = _post_json(
+        "https://api.anthropic.com/v1/messages",
+        {"x-api-key": _env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"},
+        {"model": model, "max_tokens": 1500, "system": system, "messages": messages},
+        timeout,
+    )
+    text = "".join(block.get("text", "") for block in data.get("content", []) if block.get("type") == "text")
+    usage = data.get("usage", {})
+    return LLMResult(
+        text=text, provider="anthropic_api", model=data.get("model", model),
+        input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"),
+        seconds=seconds, temperature_applied=False, list_cost_usd=None,
+    )
+
+
+def _call_openai_api(model, system, messages, timeout) -> LLMResult:
+    model = model or _env("OPENAI_MODEL")
+    data, seconds = _post_json(
+        "https://api.openai.com/v1/responses",
+        {"authorization": f"Bearer {_env('OPENAI_API_KEY')}"},
+        {"model": model, "instructions": system, "input": messages, "store": False},
+        timeout,
+    )
+    if data.get("status") not in (None, "completed"):
+        raise RuntimeError(f"openai response was {data.get('status')}: {data.get('incomplete_details') or data.get('error')}")
+    text = "".join(
+        part.get("text", "")
+        for item in data.get("output", []) if item.get("type") == "message"
+        for part in item.get("content", []) if part.get("type") == "output_text"
+    )
+    usage = data.get("usage", {})
+    return LLMResult(
+        text=text, provider="openai_api", model=data.get("model", model),
+        input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"),
+        seconds=seconds, temperature_applied=False, list_cost_usd=None,
+    )
+
+
 if __name__ == "__main__":
-    for provider in ("claude_cli", "codex_cli"):
+    import sys
+    for provider in (sys.argv[1:] or ["claude_cli", "codex_cli"]):  # e.g. python -m src.llm anthropic_api openai_api
         result = call_llm(
             provider,
             model=None,

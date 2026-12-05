@@ -8,10 +8,10 @@ const {
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
-// The first view is the default route. "sample" and "history" have no header link: one is reached from Home, the other from the run switcher.
-const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", "about"];
+// The first view is the default route. "sample", "history" and "live" have no header link: Home, the run switcher and a direct address reach them.
+const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", "about", "live"];
 const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", report: "Friction Findings · Vettro", methods: "Methods · Vettro",
-  sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About · Vettro" };
+  sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About · Vettro", live: "Live Test · Vettro" };
 // Placeholder prices: change them here and every price and button on the site follows.
 const PRICES = { oneTime: "$5,000", monthly: "$1,000", founding: "$500" };  // pricing model v2: tailored audit, monitoring list price, founding rate
 const SAMPLE_PDF = "sample/vettro-sample-friction-report-asana.pdf";
@@ -1165,6 +1165,136 @@ function renderSample() {
     </div>`;
 }
 
+// ---------- Live Test: run 1 to 3 rules for a saved vendor through the model APIs ----------
+// Reached at #live (no header link). It calls /api/live (api/live.py). The pages are the saved ones in
+// data/vendors; nothing is browsed. A live test covers some rules, so it shows no overall verdict.
+// The demo code lives in this page's memory only, never in browser storage.
+
+const LIVE_API = "api/live";
+let liveOptions = null;  // { max_rules, label, vendors: [{ folder, name, rules: [{ id, code, name, tier }] }] }
+let liveCode = "";
+
+const liveRuleName = (r) => r.name || ruleName(r.rule_id || r.id);
+const liveGroup = (tier) => (tier === "preferred" ? "Preferred" : "Required");
+
+function liveNotice(message, extra = "") {
+  app.innerHTML = `
+    <div class="page live">
+      <div class="page-title-row"><h1>Live Test</h1></div>
+      <p class="sub">${esc(message)}</p>
+      ${extra}
+      <p><a class="button button-secondary" href="#report/${encodeURIComponent(currentRunId || "")}">Use the saved report instead</a></p>
+    </div>`;
+}
+
+async function renderLive() {
+  try {
+    const res = await withLoader(fetch(LIVE_API, { cache: "no-store" }), "Checking the live test");
+    if (!res.ok) throw new Error(String(res.status));
+    liveOptions = await res.json();
+  } catch {
+    return liveNotice("Live testing is switched off or not reachable right now.");
+  }
+  const opts = liveOptions;
+  app.innerHTML = `
+    <div class="page live">
+      <div class="page-title-row"><h1>Live Test</h1></div>
+      <p class="sub">Pick a saved vendor and up to ${opts.max_rules} rules. A simulated seller and buyer answer them now, using only that vendor's saved public pages.</p>
+      <p class="live-flags"><span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · Text Only</span>
+        <span class="muted small">Unvalidated prototype. A live test shows no overall verdict, ranking or fix steps.</span></p>
+      <form class="gs-card live-form" id="live-form" novalidate>
+        <div class="gs-field"><label for="live-code" class="gs-field-label">Demo Code</label>
+          <input id="live-code" class="gs-input" type="password" autocomplete="off" value="${esc(liveCode)}"></div>
+        <div class="gs-field"><label for="live-vendor" class="gs-field-label">Vendor</label>
+          <select id="live-vendor" class="gs-input">
+            <option value="">Choose a vendor</option>
+            ${opts.vendors.map((v) => `<option value="${esc(v.folder)}">${esc(v.name)}</option>`).join("")}
+          </select></div>
+        <fieldset class="live-rules" id="live-rules" disabled>
+          <legend class="gs-field-label">Rules <span class="muted small">(choose up to ${opts.max_rules})</span></legend>
+          <p class="muted small">Choose a vendor first.</p>
+        </fieldset>
+        <div class="gs-actions"><button type="submit" class="btn-dark" id="live-run" disabled>Run Live Test</button></div>
+      </form>
+      <div id="live-out" aria-live="polite"></div>
+    </div>`;
+  wireLive();
+}
+
+function wireLive() {
+  const form = document.getElementById("live-form");
+  const code = document.getElementById("live-code");
+  const vendor = document.getElementById("live-vendor");
+  const rules = document.getElementById("live-rules");
+  const run = document.getElementById("live-run");
+  const max = liveOptions.max_rules;
+  const picked = () => [...rules.querySelectorAll("input:checked")].map((i) => i.value);
+  const sync = () => {
+    const n = picked().length;
+    rules.querySelectorAll("input").forEach((i) => { i.disabled = !i.checked && n >= max; });
+    run.disabled = !(code.value.trim() && vendor.value && n >= 1 && n <= max);
+  };
+  vendor.addEventListener("change", () => {
+    const v = liveOptions.vendors.find((x) => x.folder === vendor.value);
+    rules.disabled = !v;
+    rules.innerHTML = `<legend class="gs-field-label">Rules <span class="muted small">(choose up to ${max})</span></legend>` + (v
+      ? v.rules.map((r) => `<label class="live-rule"><input type="checkbox" value="${esc(r.id)}"> <span>${esc(liveRuleName(r))}</span> <span class="tag">${liveGroup(r.tier)}</span></label>`).join("")
+      : `<p class="muted small">Choose a vendor first.</p>`);
+    sync();
+  });
+  rules.addEventListener("change", sync);
+  code.addEventListener("input", () => { liveCode = code.value; sync(); });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (run.disabled) return;
+    const body = { vendor: vendor.value, rules: picked() };
+    const out = document.getElementById("live-out");
+    run.disabled = true;
+    out.innerHTML = `<span class="vt-loader vt-reveal page-loader" role="status"><img src="brand/loader-eye-scan-light.svg" alt="" width="64" height="82"><span>Checking ${body.rules.length} ${body.rules.length === 1 ? "rule" : "rules"} on saved pages</span></span>`;
+    try {
+      const res = await fetch(LIVE_API, { method: "POST", headers: { "content-type": "application/json", "x-demo-code": liveCode.trim() }, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "The live test failed.");
+      out.innerHTML = liveResult(data);
+      out.querySelector("h2")?.focus({ preventScroll: false });
+    } catch (err) {
+      out.innerHTML = `<div class="gs-card live-error" role="alert"><p><strong>${esc(err.message || "The live test failed.")}</strong></p>
+        <p class="muted">Try again, or <a href="#report/${encodeURIComponent(currentRunId || "")}">open the saved report</a>.</p></div>`;
+    } finally {
+      sync();
+    }
+  });
+}
+
+function liveRow(r) {
+  const head = `<div class="live-row-head"><h3>${esc(liveRuleName(r))}</h3><span class="tag">${liveGroup(r.tier)}</span></div>`;
+  if (r.state !== "done") {
+    return `<article class="rule-card live-row">${head}<p>${esc(r.error || "No result.")}</p><p class="muted small">No verdict was recorded for this rule.</p></article>`;
+  }
+  const held = r.status === "not_retrieved";
+  return `
+    <article class="rule-card live-row">
+      ${head}
+      <p class="live-chips">${statusChip(r)}<span class="muted small">${r.quotes_verified} of ${r.quotes_total} ${r.quotes_total === 1 ? "quote" : "quotes"} verified</span></p>
+      ${r.buyer_pass_overruled ? `<p class="live-note"><strong>The buyer said pass, but no quote could be verified, so this is not Met.</strong></p>` : ""}
+      ${held ? `<p class="live-note"><strong>Not retrieved.</strong> A saved page the seller wasn't given may hold this. Check the page before telling a vendor to publish it.</p>` : ""}
+      ${r.answer ? `<p><span class="label">Seller's Answer</span><br>${esc(r.answer)}</p>` : ""}
+      ${r.quotes.map((q) => `<blockquote class="mono live-quote"><span class="muted small">${q.verified ? "Verified" : "Not verified: " + esc(q.reason)} · ${esc(pageName(q.source))}</span><br>${esc(q.text)}</blockquote>`).join("")}
+      ${r.buyer_reason ? `<p><span class="label">Buyer's Note</span><br>${esc(r.buyer_reason)}</p>` : ""}
+    </article>`;
+}
+
+function liveResult(d) {
+  return `
+    <section class="live-result" aria-labelledby="live-h">
+      <h2 id="live-h" tabindex="-1">${esc(d.vendor)}: ${d.rules_run} of ${d.rules_in_rulebook} rules</h2>
+      <p class="live-flags"><span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · Text Only</span>
+        <span class="muted small">Live test · ${esc(when(d.ran_at))} · ${d.totals.calls} model calls · ${d.totals.wall_seconds} s</span></p>
+      ${d.rules.map(liveRow).join("")}
+      <p class="muted small">Nothing here was published, sent or scored against human labels. A live test is not a full report.</p>
+    </section>`;
+}
+
 // ---------- Methods: the gates and how they're rated ----------
 // The gates come from the rulebook the Methods page explains (index.json "methods_rulebook"), using
 // each rule's front-facing "methods" copy. Edit that copy in config/rulebooks/, not here.
@@ -1487,6 +1617,7 @@ async function render() {
   if (route.view === "get-started") return renderGetStarted(route.runId);  // "#get-started/running" is the second screen
   if (route.view === "methods") return renderMethods();
   if (route.view === "sample") return renderSample();
+  if (route.view === "live") return renderLive();
   if (!currentRunId) {
     app.innerHTML = `<p class="muted">No runs yet. Run <code>python -m src.simulate &lt;vendor&gt;</code>, then <code>python -m src.report</code>.</p>`;
     return;

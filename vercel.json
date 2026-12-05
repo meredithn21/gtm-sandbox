@@ -3,5 +3,12 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "",
-  "outputDirectory": "dashboard"
+  "outputDirectory": "dashboard",
+  "functions": {
+    "api/live.py": {
+      "maxDuration": 60,
+      "includeFiles": "{src,config,data}/**",
+      "excludeFiles": "{runs,dashboard,docs,archive,Vettro_v1_CMO,Vettro_v2_Buyer,tests,tools}/**"
+    }
+  }
 }
