@@ -1176,7 +1176,8 @@ let liveOptions = null;  // { max_rules, label, requires_code, server_keys, vend
 let liveCode = "";
 const liveKeys = { anthropicKey: "", openaiKey: "", anthropicModel: "", openaiModel: "", checked: null };
 
-const liveRuleName = (r) => r.name || ruleName(r.rule_id || r.id);
+// "C3 Security Audit": rulebook names are sentence case, so they go through titleCase (BRAND.md section 7).
+const liveRuleName = (r) => (r.name ? `${r.code ? `${r.code} ` : ""}${titleCase(r.name)}` : ruleName(r.rule_id || r.id));
 const liveGroup = (tier) => (tier === "preferred" ? "Preferred" : "Required");
 const liveHasKeys = () => Boolean(liveKeys.anthropicKey && liveKeys.openaiKey);
 const liveKeysOk = () => Boolean(liveKeys.checked?.anthropic?.ok && liveKeys.checked?.openai?.ok);
@@ -1199,7 +1200,7 @@ function liveNotice(message, extra = "") {
       <div class="page-title-row"><h1>Live Test</h1></div>
       <p class="sub">${esc(message)}</p>
       ${extra}
-      <p><a class="button button-secondary" href="#report/${encodeURIComponent(currentRunId || "")}">Use the saved report instead</a></p>
+      <p><a class="button button-secondary" href="#report/${encodeURIComponent(currentRunId || "")}">Use the Saved Report Instead</a></p>
     </div>`;
 }
 
@@ -1231,7 +1232,7 @@ async function renderLive() {
           <legend class="gs-field-label">Rules <span class="muted small">(choose up to ${opts.max_rules})</span></legend>
           <p class="muted small">Choose a vendor first.</p>
         </fieldset>
-        <div class="gs-actions"><button type="submit" class="btn-dark" id="live-run" disabled>Run Live Test</button></div>
+        <div class="gs-actions"><button type="submit" class="primary live-btn" id="live-run" disabled>Run Live Test</button></div>
       </form>
       <div id="live-out" aria-live="polite"></div>
     </div>`;
@@ -1262,7 +1263,7 @@ function wireLive() {
     const v = liveOptions.vendors.find((x) => x.folder === vendor.value);
     rules.disabled = !v;
     rules.innerHTML = `<legend class="gs-field-label">Rules <span class="muted small">(choose up to ${max})</span></legend>` + (v
-      ? v.rules.map((r) => `<label class="live-rule"><input type="checkbox" value="${esc(r.id)}"> <span>${esc(liveRuleName(r))}</span> <span class="tag">${liveGroup(r.tier)}</span></label>`).join("")
+      ? v.rules.map((r) => `<label class="live-rule"><input type="checkbox" value="${esc(r.id)}"> <span>${esc(liveRuleName(r))}</span> <span class="live-group">${liveGroup(r.tier)}</span></label>`).join("")
       : `<p class="muted small">Choose a vendor first.</p>`);
     sync();
   });
@@ -1315,7 +1316,7 @@ function renderSettings() {
           <div class="gs-field">
             <label for="${id}" class="gs-field-label">${label}</label>
             <input id="${id}" class="gs-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore
-              placeholder="${have ? `Key ${esc(keyTail(have))}. Enter a new key to replace it.` : "Paste the key"}" value="">
+              placeholder="${have ? `Key ${esc(keyTail(have))}` : "Paste the key"}" value="">
             <p class="gs-help">${help}</p>
           </div>`;
   const modelField = (id, label, value) => `
@@ -1343,7 +1344,7 @@ function renderSettings() {
           ${keyField("set-okey", "OpenAI API Key", liveKeys.openaiKey, "Used by the buyer agent. Same handling as the Anthropic key.")}
           ${modelField("set-omodel", "OpenAI Model Name", liveKeys.openaiModel)}
           <div class="gs-actions live-actions">
-            <button type="submit" class="btn-dark" id="set-connect">Test &amp; Connect</button>
+            <button type="submit" class="primary live-btn" id="set-connect">Test &amp; Connect</button>
             <button type="button" class="button button-secondary" id="set-disconnect">Disconnect</button>
           </div>
         </form>
@@ -1408,7 +1409,7 @@ function wireSettings() {
 }
 
 function liveRow(r) {
-  const head = `<div class="live-row-head"><h3>${esc(liveRuleName(r))}</h3><span class="tag">${liveGroup(r.tier)}</span></div>`;
+  const head = `<div class="live-row-head"><h3>${esc(liveRuleName(r))}</h3><span class="live-group">${liveGroup(r.tier)}</span></div>`;
   if (r.state !== "done") {
     return `<article class="rule-card live-row">${head}<p>${esc(r.error || "No result.")}</p><p class="muted small">No verdict was recorded for this rule.</p></article>`;
   }
@@ -1592,7 +1593,7 @@ function renderAbout() {
       </section>
       <section class="card" aria-labelledby="h-data">
         <h2 id="h-data">Your Data</h2>
-        <p>Only public page text goes to the model providers, Anthropic (Claude) and OpenAI (Codex). Nothing is sent to buyers.</p>
+        <p>Only rule text and public page text go to the model providers, Anthropic and OpenAI. In a live test, the API keys pasted on AI Settings are used for that request only and are never stored or logged. Nothing is sent to buyers.</p>
       </section>
     </div>`;
 }
