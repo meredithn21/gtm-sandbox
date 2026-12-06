@@ -968,12 +968,12 @@ const getStartedButton = (label, secondary = false) =>
   `<a class="button${secondary ? " button-secondary" : ""}" href="#get-started">${esc(label)}</a>`;
 const leadList = (items) => `<ul class="lead-list">${items.map(([lead, text]) => `<li><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>`;
 
-function planCard(name, price, unit, rows, button, note = "") {
+function planCard(name, price, unit, text, button, note = "") {
   return `
       <article class="card plan-card">
         <h3>${esc(name)}</h3>
         <p class="plan-price"><span class="plan-amount">${esc(price)}</span> <span class="muted">${esc(unit)}</span></p>
-        <dl class="plan-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        <p class="plan-text">${esc(text)}</p>
         ${getStartedButton(button)}
         ${note ? `<p class="muted small plan-note">${esc(note)}</p>` : ""}
       </article>`;
@@ -989,80 +989,71 @@ const FAQ = [
 ];
 
 function renderHome() {
+  const tiles = (items) => items.map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("");
   app.innerHTML = `
     <div class="page home">
       <section class="hero" aria-labelledby="h-home">
         <h1 id="h-home">Can your buyer's AI confirm what your website claims?</h1>
-        <p class="hero-sub">Banks, insurers, fintechs and health systems now use AI tools to research vendors, and they must confirm specific facts before they sign. When your public pages don't state those facts, their AI can't confirm them. Vettro's Friction Report shows what a buyer's AI can confirm from your public pages, the quote behind each answer, and what to publish where it can't.</p>
+        <p class="hero-sub">Buyers now use AI tools to research vendors, and the AI can only confirm what your public pages say, so your website has to make the case on its own. Vettro shows what it can confirm, the quote behind each answer, and what to publish where it can't.</p>
+        <p class="hero-audience">For product marketing teams at mid-market SaaS companies that sell to banks, insurers, fintechs and health systems. We're starting with U.S. financial-data integration vendors.</p>
         <div class="hero-actions">
           <a class="button" href="#methods">Our Methods</a>
           <a class="button button-secondary" href="#sample">Sample Report</a>
         </div>
-        <p class="hero-audience">Built for product marketing teams at mid-market SaaS companies that sell to banks, insurers, fintechs and health systems. Starting with U.S. financial-data integration vendors.</p>
-        <p class="hero-note">Every Met or Incomplete finding is tied to a verified quote from your own public pages.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="h-gap">
         <h2 id="h-gap">The Long List Can Be Built Without You</h2>
-        <p class="sub">Your pipeline reports show the deals you were considered for. They can't show the ones you were never considered for.</p>
-        <p>When a buyer's analyst asks an AI tool about your product, the tool reads public pages: pricing, security, documentation, trust centers. If your pages don't state something the buyer must confirm, the answer comes back incomplete, and the analyst may move on to a vendor whose pages answer the question. No form fill, no demo request, nothing for your team to follow up on.</p>
-        <p>That gap between what your product does and what your website proves is <strong>friction</strong>. Vettro measures it.</p>
+        <p class="home-lead">Your pipeline reports show the deals you were considered for. They can't show the ones you never were. A buyer's AI tool reads your public pages, and if they don't answer the question, the analyst moves on and your team never finds out. We call the gap between what your product does and what your website proves <strong>friction</strong>.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="h-tells">
         <h2 id="h-tells">What Vettro's Friction Report Tells You</h2>
-        <p class="sub">One page, built to be read in a few minutes and forwarded to the people who can act on it.</p>
-        <ul class="tile-grid">${[
-          ["A clear verdict.", "On the shortlist, on it with gaps, or off it, with the rule that decided it, so you know the first thing to fix."],
-          ["15 rules, grouped by what matters.", "Required rules decide the verdict, and a missed dealbreaker may leave the vendor off the list. Preferred rules show where your proof goes beyond the basics."],
-          ["Evidence you can check.", "Every finding links to a quote taken from your own public pages, and each quote is verified against the page it cites."],
-          ["Fixes, not just scores.", "For each Required gate that falls short, up to three specific action steps. Review the suggested steps and decide what to add to your action plan."],
-          ["Your rank against competitors.", "See how your public proof compares with the vendors you're actually up against."],
-          ["A plan you can hand off.", "Export your decisions as a PDF for your web, product, and security teams."],
-        ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
+        <ul class="tile-grid tile-grid-4">${tiles([
+          ["A verdict and the rule behind it.", "Know whether a buyer's AI can shortlist you and what to fix first."],
+          ["Fixes you can act on.", "Up to three steps for each Required rule that falls short."],
+          ["Your rank against competitors.", "See how your public proof compares."],
+          ["A plan you can hand off.", "Export your decisions as a PDF for your web, product and security teams."],
+        ])}</ul>
       </section>
 
       <section class="page-sec" aria-labelledby="h-how">
         <h2 id="h-how">How It Works</h2>
         <ol class="how-steps">${[
-          ["A seller-side AI answers each rule using only three passages from your saved public pages.", "A separate buyer-side AI, from a different model family, rates whether the answer meets the evidence standard."],
-          ["Vettro checks what it finds against a fixed rulebook.", "The same 15 rules for every vendor in your market, so results are comparable and repeatable. Code, not AI, checks each quote by exact match against the page."],
-          ["You get the verdict, the proof, and the fixes.", "Review the report, build your plan, and send it to the people who can change the pages."],
+          ["Two AIs work through each rule.", "A seller AI answers from three saved passages of your public pages. A buyer AI from a different model family rates the answer."],
+          ["Code checks every quote.", "Each one must match the page exactly. The same 15 rules apply to every vendor, so results are comparable."],
+          ["You get the verdict, the proof and the fixes.", "Then build your plan and send it to the people who can change the pages."],
         ].map(([lead, text], i) => `<li class="card how-step"><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
       </section>
 
       <section class="page-sec" aria-labelledby="h-defend">
         <h2 id="h-defend">Findings You Can Defend in a Meeting</h2>
-        <p class="sub">AI-generated analysis is easy to doubt. The Friction Report is designed so you don't have to take our word for it.</p>
-        <ul class="tile-grid tile-grid-2">${[
-          ["Every quote is checked.", "Each quote is verified against the page it cites, and the report shows the count (for example, 19 of 19)."],
-          ["Fixes come from a rulebook, not a large language model.", "Recommended steps are fixed text, so the same gap always gets the same advice."],
-          ["Interpretation is labeled.", "Where a model adds a note, the report marks it as model text and keeps it apart from the evidence."],
-          ["We say what the report is.", "Results are marked as simulated and text-only, so nobody mistakes them for a live buyer's decision."],
-          ["A person reviews every report before release.", "This review step is proposed, not yet in place."],
-        ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
+        <p class="sub">AI analysis is easy to doubt, so the report is built to be checked.</p>
+        <ul class="tile-grid tile-grid-3">${tiles([
+          ["Every quote is checked.", "Each is verified against its page, with a count such as 19 of 19."],
+          ["Fixes are fixed text.", "A rulebook writes them, not a language model, so the same gap gets the same advice."],
+          ["We say what this is.", "Model notes are labeled, and results are marked simulated and text only."],
+        ])}</ul>
+        <p class="muted small">A person will review every audit report before it's released.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="h-plans">
         <h2 id="h-plans">Start With an Audit, Then Keep Checking</h2>
-        <p class="sub">Get a tailored audit to see where you stand today. Then keep your public proof current as your pages, certifications and the AI tools change.</p>
+        <p class="sub">Get an audit to see where you stand today. Add monitoring to keep your proof current as your pages, certifications and the AI tools change.</p>
         <div class="plans">
-          ${planCard("Tailored Friction Audit", PRICES.oneTime, "one time", [
-            ["Best For", "Seeing what your buyers' AI can confirm today."],
-            ["What You Get", "An intake call on the questions your buyers ask, a full report with every verdict reviewed by a person, verified evidence, fixes, and a plan PDF."],
-            ["Re-Run After You Fix", "Not included."],
-          ], `Book My Audit: ${PRICES.oneTime}`, "Pilot price, not yet validated.")}
-          ${planCard("Monitoring", PRICES.monthly, "per month", [
-            ["Best For", "Fixing, re-running, and tracking progress."],
-            ["What You Get", "Re-runs after a site redesign, a new certification or an AI model update, with each new gap flagged."],
-            ["Founding Rate", `${PRICES.founding} a month for the first year, for our first 20 subscribers.`],
-          ], "Join the Monitoring Waitlist", "Future enhancement, coming soon.")}
+          ${planCard("Tailored Friction Audit", PRICES.oneTime, "one time",
+            "Best for seeing what your buyers' AI can confirm today. Includes an intake call, a full report with every verdict reviewed by a person, verified evidence, fixes and a plan PDF. Re-runs after fixes are not included.",
+            `Book My Audit: ${PRICES.oneTime}`, "Pilot price, not yet validated.")}
+          ${planCard("Monitoring", PRICES.monthly, "per month",
+            `Best for fixing, re-running and tracking progress. Re-runs after a site redesign, a new certification or an AI model update, with each new gap flagged. Founding rate: ${PRICES.founding} a month for the first year, for our first 20 subscribers.`,
+            "Join the Monitoring Waitlist", "Future enhancement, coming soon.")}
         </div>
+        <p><a href="#faq">Read the FAQ</a></p>
       </section>
 
       <section class="hero closing" aria-labelledby="h-close">
         <h2 id="h-close">See What Your Buyer's AI Can't Confirm.</h2>
-        <p class="hero-sub">You can't see the long lists you're left off. With Vettro you can see which facts are missing. Get your Friction Report and know which gap to close first.</p>
+        <p class="hero-sub">Get your Friction Report and close the first gap.</p>
         <div class="hero-actions">
           ${getStartedButton(`Book My Audit: ${PRICES.oneTime}`)}
           ${getStartedButton("Join the Monitoring Waitlist", true)}
