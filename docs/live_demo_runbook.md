@@ -8,14 +8,14 @@ Placeholders marked **[TEAM]** need a decision from the team.
 
 - [ ] Make two demo keys: one Anthropic key and one OpenAI key, each with a low spend limit. Write down the exact model names you will paste (they go in the slide notes). **[TEAM: which models]**
 - [ ] On Vercel, set `LIVE_ENABLED=1` on the environment the demo will use (Preview for the `live-demo` branch, or Production), and redeploy. Optional: `LIVE_DEMO_CODE` if the page should ask for a code.
-- [ ] Open `<site>/#settings`, paste both keys and both model names, choose **Test & Connect**. Both lines should say "connected". Then open `#live`, pick the demo vendor and one rule, and run it once. Note the time it took. **[TEAM: which vendor and rule]**
+- [ ] Open `<site>/#live`, open **AI Settings**, paste both keys and both model names, choose **Test & Connect**. Both lines should say "connected". Then pick the demo vendor and one rule, and run it once. Note the time it took. **[TEAM: which vendor and rule]**
 - [ ] Record a screen capture of a good live run (the fallback recording).
-- [ ] Rehearse offline with no keys if you like: `LIVE_ENABLED=1 python -m tools.dev_live_server --fake`, then http://127.0.0.1:8787/#settings (stand-in results, not evidence).
+- [ ] Rehearse offline with no keys if you like: `LIVE_ENABLED=1 python -m tools.dev_live_server --fake`, then http://127.0.0.1:8787/#live (stand-in results, not evidence).
 
 ## 2. Before sharing the screen
 
-- [ ] Open `<site>/#settings` in a fresh tab **before** sharing the screen, so the keys are never on screen. Paste both keys and model names, choose **Test & Connect**, and wait for "Connected".
-- [ ] Choose **Back to Live Test**. Pick the vendor and the rule, but don't run yet.
+- [ ] Open `<site>/#live` in a fresh tab **before** sharing the screen, so the keys are never on screen. Open **AI Settings**, paste both keys and model names, choose **Test & Connect**, and wait for "Connected".
+- [ ] Close the **AI Settings** panel. Pick the vendor and the rule, but don't run yet.
 - [ ] In a second tab, open the saved Vettro Verdict report for the same vendor (fallback).
 - [ ] Have the fallback recording open and paused.
 - [ ] Keep the run to one rule: each rule is two model calls, and 6 requests a minute is the limit per function instance (Test & Connect counts).
@@ -44,5 +44,5 @@ Placeholders marked **[TEAM]** need a decision from the team.
 
 - [ ] On Vercel, remove `LIVE_ENABLED` (and `LIVE_DEMO_CODE`, and any key or model variables if you set them) and redeploy. `/api/live` then answers 503.
 - [ ] Delete both demo keys at the providers: the Anthropic Console and the OpenAI platform.
-- [ ] Close the browser tab that held the keys (or choose **Disconnect** on `#settings`).
+- [ ] Close the browser tab that held the keys (or choose **Disconnect** in the AI Settings panel).
 - [ ] Note the model names, date and any failure in `docs/failure_log_phase2.csv` if something went wrong.

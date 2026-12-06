@@ -11,7 +11,7 @@ const REVIEW_KEY = "gtm-sandbox-reviews";
 // The first view is the default route. "sample", "history", "live" and "settings" have no header link: Home, the run switcher and a direct address reach them.
 const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", "about", "live", "settings"];
 const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", report: "Vettro Verdict", methods: "Methods · Vettro",
-  sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About · Vettro", live: "Live Test · Vettro", settings: "AI Settings · Vettro" };
+  sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About · Vettro", live: "Live Test · Vettro", settings: "Live Test · Vettro" };
 // Placeholder prices: change them here and every price and button on the site follows.
 const PRICES = { oneTime: "$5,000", monthly: "$1,000", founding: "$500" };  // pricing model v2: tailored audit, monitoring list price, founding rate
 const SAMPLE_PDF = "sample/vettro-sample-friction-report-asana.pdf";
@@ -1232,13 +1232,16 @@ function renderSample() {
 // ---------- Live Test: run 1 to 3 rules for a saved vendor through the model APIs ----------
 // Reached at #live (no header link). It calls /api/live (api/live.py). The pages are the saved ones in
 // data/vendors; nothing is browsed. A live test covers some rules, so it shows no overall verdict.
-// API keys are pasted on #settings and held in this page's memory only (never localStorage, sessionStorage
-// or cookies): a reload or closing the tab clears them. They go to the function in request headers.
+// API keys are pasted in the AI Settings panel on this page (closed on load; old #settings links open it) and
+// held in this page's memory only (never localStorage, sessionStorage or cookies): a reload or closing the tab
+// clears them. They go to the function in request headers.
 
 const LIVE_API = "api/live";
 let liveOptions = null;  // { max_rules, label, requires_code, server_keys, vendors: [{ folder, name, rules }] }
 let liveCode = "";
 const liveKeys = { anthropicKey: "", openaiKey: "", anthropicModel: "", openaiModel: "", checked: null };
+let liveKeysOpen = false;  // the AI Settings panel: closed on page load, kept open while it is in use
+let liveSync = null;       // re-checks the Run Live Test button when the keys change
 
 // "C3 Security Audit": rulebook names are sentence case, so they go through titleCase (BRAND.md section 7).
 const liveRuleName = (r) => (r.name ? `${r.code ? `${r.code} ` : ""}${titleCase(r.name)}` : ruleName(r.rule_id || r.id));
@@ -1279,11 +1282,11 @@ async function renderLive() {
   const opts = liveOptions;
   app.innerHTML = `
     <div class="page live">
-      <div class="page-title-row"><h1>Live Test</h1><a class="button button-secondary" href="#settings">AI Settings</a></div>
+      <div class="page-title-row"><h1>Live Test</h1></div>
       <p class="sub">Pick a saved vendor and up to ${opts.max_rules} rules. A simulated seller and buyer answer them now, using only that vendor's saved public pages.</p>
       <p class="live-flags"><span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · Text Only</span>
         <span class="muted small">Unvalidated prototype. A live test shows no overall verdict, ranking or fix steps.</span></p>
-      <p class="live-keys small" id="live-keys-line" role="status"></p>
+      ${aiPanel()}
       <form class="gs-card live-form" id="live-form" novalidate>
         ${opts.requires_code ? `<div class="gs-field"><label for="live-code" class="gs-field-label">Demo Code</label>
           <input id="live-code" class="gs-input" type="password" autocomplete="off" value="${esc(liveCode)}"></div>` : ""}
@@ -1309,19 +1312,13 @@ function wireLive() {
   const vendor = document.getElementById("live-vendor");
   const rules = document.getElementById("live-rules");
   const run = document.getElementById("live-run");
-  const line = document.getElementById("live-keys-line");
   const max = liveOptions.max_rules;
-  const keysReady = liveHasKeys() || liveOptions.server_keys;
-  line.innerHTML = liveHasKeys()
-    ? `AI keys: pasted for this tab only. <a href="#settings">AI Settings</a>`
-    : liveOptions.server_keys
-      ? `AI keys: supplied by the server.`
-      : `<strong>Add your AI keys first.</strong> <a href="#settings">Open AI Settings</a>`;
+  wireAiPanel();
   const picked = () => [...rules.querySelectorAll("input:checked")].map((i) => i.value);
   const sync = () => {
     const n = picked().length;
     rules.querySelectorAll("input").forEach((i) => { i.disabled = !i.checked && n >= max; });
-    run.disabled = !(keysReady && (!code || code.value.trim()) && vendor.value && n >= 1 && n <= max);
+    run.disabled = !((liveHasKeys() || liveOptions.server_keys) && (!code || code.value.trim()) && vendor.value && n >= 1 && n <= max);
   };
   vendor.addEventListener("change", () => {
     const v = liveOptions.vendors.find((x) => x.folder === vendor.value);
@@ -1332,6 +1329,7 @@ function wireLive() {
     sync();
   });
   rules.addEventListener("change", sync);
+  liveSync = sync;
   code?.addEventListener("input", () => { liveCode = code.value; sync(); });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1356,15 +1354,16 @@ function wireLive() {
   sync();
 }
 
-// ---------- AI Settings (#settings): paste the keys just before the demo ----------
+// ---------- AI Settings: a panel on the Live Test page, closed on load ----------
 // Same idea as a "Connect your AI service" page: keys are typed here, held in memory only, cleared from the
-// fields once connected, and sent in headers with each live-test request. No header link.
+// fields once connected, and sent in headers with each live-test request. Old #settings links open it.
 
 function settingsStatus() {
   if (liveKeysOk()) return { ok: true, text: "Connected", detail: "Both providers answered. You can run a live test." };
   if (liveKeys.checked) return { ok: false, text: "Not Connected", detail: "Fix the item below, then choose Test & Connect again." };
   if (liveHasKeys()) return { ok: false, text: "Keys Entered", detail: "Choose Test & Connect to check them." };
-  return { ok: false, text: "Not Connected", detail: "Enter both keys, then choose Test & Connect." };
+  if (liveOptions?.server_keys) return { ok: true, text: "Server Keys", detail: "The server supplies the keys. Paste your own to use them instead." };
+  return { ok: false, text: "Not Connected", detail: "Add your keys first: enter both, then choose Test & Connect." };
 }
 
 function providerLine(name, r) {
@@ -1374,7 +1373,7 @@ function providerLine(name, r) {
     : `<li><strong>${esc(name)}:</strong> ${esc(r.error || "The check failed.")}</li>`;
 }
 
-function renderSettings() {
+function aiPanel() {
   const st = settingsStatus();
   const keyField = (id, label, have, help) => `
           <div class="gs-field">
@@ -1388,53 +1387,56 @@ function renderSettings() {
             <label for="${id}" class="gs-field-label">${label}</label>
             <input id="${id}" class="gs-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Exact model name" value="${esc(value)}">
           </div>`;
-  app.innerHTML = `
-    <div class="page settings">
-      <header class="gs-head">
-        <a class="back-link" href="#live">Back to Live Test</a>
-        <span class="plan-badge">Live Test · Connections</span>
-        <h1>AI Settings</h1>
-        <p>Connect your Anthropic and OpenAI keys for the live demo test.</p>
-      </header>
-      <section class="gs-card" aria-labelledby="set-conn-h">
-        <h2 id="set-conn-h" class="gs-title">Your AI Connection</h2>
-        <p class="gs-help">This connection applies only to this browser tab.</p>
-        <p class="live-status-row"><span class="live-status${st.ok ? " ok" : ""}" id="set-status">${st.ok ? icon("check") : ""}${esc(st.text)}</span>
-          <span class="small" id="set-detail" role="status">${esc(st.detail)}</span></p>
-        <ul class="small live-check" id="set-check">${providerLine("Anthropic", liveKeys.checked?.anthropic)}${providerLine("OpenAI", liveKeys.checked?.openai)}</ul>
-        <form id="set-form" class="live-form" novalidate>
-          ${keyField("set-akey", "Anthropic API Key", liveKeys.anthropicKey, "Used by the seller agent. Your key is hidden and cleared from this field when you connect. To replace it, enter a new key.")}
-          ${modelField("set-amodel", "Anthropic Model Name", liveKeys.anthropicModel)}
-          ${keyField("set-okey", "OpenAI API Key", liveKeys.openaiKey, "Used by the buyer agent. Same handling as the Anthropic key.")}
-          ${modelField("set-omodel", "OpenAI Model Name", liveKeys.openaiModel)}
-          <div class="gs-actions live-actions">
-            <button type="submit" class="primary live-btn" id="set-connect">Test &amp; Connect</button>
-            <button type="button" class="button button-secondary" id="set-disconnect">Disconnect</button>
-          </div>
-        </form>
-      </section>
-      <section class="gs-card" aria-labelledby="set-priv-h">
-        <h2 id="set-priv-h" class="gs-title">Private to Your Session</h2>
-        <ul class="small live-privacy">
-          <li>Your keys are held in this tab's memory only. They are not saved in a cookie or in browser storage, and reloading or closing the tab clears them.</li>
-          <li>Each live test sends the keys to Vettro's live-test function in request headers, over HTTPS. The function uses them for that request and does not store, log or return them.</li>
-          <li>"Test &amp; Connect" makes one small request to each provider. Live tests then use those accounts' API allowance.</li>
-          <li>Each provider receives the rule text and up to three saved public page passages per rule. No personal or client data is sent.</li>
-          <li>Disconnect clears the keys from this tab. They are never part of a report or a plan export.</li>
-          <li>Use keys made for this demo, with a low spend limit, and delete them afterward.</li>
-        </ul>
-      </section>
-    </div>`;
-  wireSettings();
+  return `
+      <details class="gs-card live-ai" id="live-ai"${liveKeysOpen ? " open" : ""}>
+        <summary class="live-ai-head">
+          <span class="gs-field-label">AI Settings</span>
+          <span class="live-ai-state"><span class="live-status${st.ok ? " ok" : ""}" id="set-status">${st.ok ? icon("check") : ""}${esc(st.text)}</span>${icon("caret")}</span>
+        </summary>
+        <div class="live-ai-body">
+          <p class="small live-ai-detail" id="set-detail" role="status">${esc(st.detail)} Keys apply to this browser tab only.</p>
+          <ul class="small live-check" id="set-check">${providerLine("Anthropic", liveKeys.checked?.anthropic)}${providerLine("OpenAI", liveKeys.checked?.openai)}</ul>
+          <form id="set-form" class="live-form" novalidate>
+            ${keyField("set-akey", "Anthropic API Key", liveKeys.anthropicKey, "Used by the seller agent. Your key is hidden and cleared from this field when you connect. To replace it, enter a new key.")}
+            ${modelField("set-amodel", "Anthropic Model Name", liveKeys.anthropicModel)}
+            ${keyField("set-okey", "OpenAI API Key", liveKeys.openaiKey, "Used by the buyer agent. Same handling as the Anthropic key.")}
+            ${modelField("set-omodel", "OpenAI Model Name", liveKeys.openaiModel)}
+            <div class="gs-actions live-actions">
+              <button type="submit" class="primary live-btn" id="set-connect">Test &amp; Connect</button>
+              <button type="button" class="button button-secondary" id="set-disconnect">Disconnect</button>
+            </div>
+          </form>
+          <h3 class="live-ai-sub">Private to Your Session</h3>
+          <ul class="small live-privacy">
+            <li>Your keys are held in this tab's memory only. They are not saved in a cookie or in browser storage, and reloading or closing the tab clears them.</li>
+            <li>Each live test sends the keys to Vettro's live-test function in request headers, over HTTPS. The function uses them for that request and does not store, log or return them.</li>
+            <li>"Test &amp; Connect" makes one small request to each provider. Live tests then use those accounts' API allowance.</li>
+            <li>Each provider receives the rule text and up to three saved public page passages per rule. No personal or client data is sent.</li>
+            <li>Disconnect clears the keys from this tab. They are never part of a report or a plan export.</li>
+            <li>Use keys made for this demo, with a low spend limit, and delete them afterward.</li>
+          </ul>
+        </div>
+      </details>`;
 }
 
-function wireSettings() {
+// Redraws the panel in place (the vendor and rules above keep their choices) and re-checks the run button.
+function refreshAiPanel(message) {
+  liveKeysOpen = true;
+  document.getElementById("live-ai").outerHTML = aiPanel();
+  wireAiPanel();
+  if (message) document.getElementById("set-detail").textContent = message;
+  document.getElementById("set-connect").focus();
+  liveSync?.();
+}
+
+function wireAiPanel() {
+  const panel = document.getElementById("live-ai");
   const form = document.getElementById("set-form");
   const inputs = { akey: "set-akey", okey: "set-okey", amodel: "set-amodel", omodel: "set-omodel" };
   const el = (k) => document.getElementById(inputs[k]);
-  const statusEl = document.getElementById("set-status");
   const detail = document.getElementById("set-detail");
   const btn = document.getElementById("set-connect");
+  panel.addEventListener("toggle", () => { liveKeysOpen = panel.open; });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1457,18 +1459,15 @@ function wireSettings() {
       liveKeys.checked = data;
     } catch (err) {
       liveKeys.checked = null;
-      renderSettings();
-      document.getElementById("set-detail").textContent = err.message || "The check failed.";
-      return;
+      return refreshAiPanel(err.message || "The check failed.");
     }
-    renderSettings();
+    refreshAiPanel();
   });
 
   document.getElementById("set-disconnect").addEventListener("click", () => {
     Object.assign(liveKeys, { anthropicKey: "", openaiKey: "", anthropicModel: "", openaiModel: "", checked: null });
     liveCode = "";
-    renderSettings();
-    document.getElementById("set-detail").textContent = "Disconnected. The keys are cleared from this tab.";
+    refreshAiPanel("Disconnected. The keys are cleared from this tab.");
   });
 }
 
@@ -1658,7 +1657,7 @@ function renderAbout() {
       </section>
       <section class="card" aria-labelledby="h-data">
         <h2 id="h-data">Your Data</h2>
-        <p>Only rule text and public page text go to the model providers, Anthropic and OpenAI. In a live test, the API keys pasted on AI Settings are used for that request only and are never stored or logged. Nothing is sent to buyers.</p>
+        <p>Only rule text and public page text go to the model providers, Anthropic and OpenAI. In a live test, the API keys pasted in the Live Test's AI Settings panel are used for that request only and are never stored or logged. Nothing is sent to buyers.</p>
       </section>
     </div>`;
 }
@@ -1825,7 +1824,11 @@ async function render() {
   if (route.view === "methods") return renderMethods();
   if (route.view === "sample") return renderSample();
   if (route.view === "live") return renderLive();
-  if (route.view === "settings") return renderSettings();
+  if (route.view === "settings") {  // AI Settings is a panel on Live Test now: old links open it there
+    liveKeysOpen = true;
+    location.replace("#live");
+    return;
+  }
   if (!currentRunId) {
     app.innerHTML = `<p class="muted">No runs yet. Run <code>python -m src.simulate &lt;vendor&gt;</code>, then <code>python -m src.report</code>.</p>`;
     return;

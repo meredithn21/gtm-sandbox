@@ -10,6 +10,6 @@
 
 ## Live test (Dec 2026)
 
-During a live test (`#live`), no new data is collected: the function reads the saved pages in `data/vendors/` (the ten fintech vendors collected Nov 13 2026) and sends, per rule, the rule text and up to three saved public passages to Anthropic (seller) and the rule text plus the seller's reply to OpenAI (buyer). API keys pasted on `#settings` are request-scoped: held in the browser tab's memory, sent in headers, never stored or logged by the function. Results are shown in the browser and not saved as run files.
+During a live test (`#live`), no new data is collected: the function reads the saved pages in `data/vendors/` (the ten fintech vendors collected Nov 13 2026) and sends, per rule, the rule text and up to three saved public passages to Anthropic (seller) and the rule text plus the seller's reply to OpenAI (buyer). API keys pasted in the AI Settings panel on `#live` are request-scoped: held in the browser tab's memory, sent in headers, never stored or logged by the function. Results are shown in the browser and not saved as run files.
 
 Note: the vendor table above still lists the October 2026 work-management vendors, which are archived in `archive/2026-10-work-management/`. The current vendor list is `data/collection_checklist.csv`.

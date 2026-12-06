@@ -99,12 +99,12 @@ Includes fabricated quotes the checker must catch, and the harmful-error case en
 
 The live test runs 1 to 3 rules for one saved vendor on demand, through the Anthropic and OpenAI APIs instead of the
 CLIs. It is the same pipeline (`run_round()` in `src/simulate.py`), the same quote check and the same scoring, on saved
-pages only: nothing browses the web or takes a URL. Pages: `#live` (choose a vendor and rules) and `#settings` (AI Settings:
-paste the keys). Neither has a header link. Code: `api/live.py` (Vercel function), `src/live.py`, `config/settings.live.yaml`.
+pages only: nothing browses the web or takes a URL. Page: `#live` (choose a vendor and rules; paste the keys in its
+AI Settings panel, closed on load). It has no header link; old `#settings` links open the panel. Code: `api/live.py` (Vercel function), `src/live.py`, `config/settings.live.yaml`.
 
 - **Turn it on:** set `LIVE_ENABLED=1` on the Vercel environment (Preview or Production) and redeploy. Without it,
   `/api/live` answers 503 and `#live` says live testing is switched off.
-- **Keys:** paste them on `#settings`, then choose **Test & Connect**. They stay in that browser tab's memory only and go
+- **Keys:** open **AI Settings** on `#live`, paste them, then choose **Test & Connect**. They stay in that browser tab's memory only and go
   to the function in request headers (`X-Anthropic-Key`, `X-OpenAI-Key`, `X-Anthropic-Model`, `X-OpenAI-Model`). The
   function uses them for that request and does not store, log or return them. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
   `ANTHROPIC_MODEL` and `OPENAI_MODEL` on Vercel are only a fallback. Use demo keys with a low spend limit.
@@ -117,7 +117,7 @@ paste the keys). Neither has a header link. Code: `api/live.py` (Vercel function
 LIVE_ENABLED=1 python -m tools.dev_live_server
 ```
 
-Open http://127.0.0.1:8787/#settings. Add `--fake` to rehearse with no model calls (stand-in seller and buyer; a key
+Open http://127.0.0.1:8787/#live. Add `--fake` to rehearse with no model calls (stand-in seller and buyer; a key
 containing "wrong" or a model name containing "bad" shows the error messages). Fake results are not evidence.
 
 See `docs/live_demo_runbook.md` for the demo checklist.

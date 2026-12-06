@@ -866,4 +866,16 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
 .live-check { margin: 0 0 16px; padding-left: 20px; }
 .live-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .live-privacy { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; }
-.live-keys { margin: 0; }
+/* AI Settings: a closed-by-default panel on the Live Test page, styled like the form card below it. */
+.live-ai { padding: 0; }
+.live-ai-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 16px 28px; cursor: pointer; list-style: none; }
+.live-ai-head::-webkit-details-marker { display: none; }
+.live-ai-state { display: inline-flex; align-items: center; gap: 12px; }
+.live-ai-head .ico { width: 20px; height: 20px; color: var(--vt-deep-teal); transition: transform var(--vt-dur-fast) var(--vt-ease-standard); }
+.live-ai[open] .live-ai-head .ico { transform: rotate(180deg); }
+.live-ai-head:focus-visible { outline: 2px solid var(--vt-deep-teal); outline-offset: 2px; border-radius: var(--vt-radius-card); }
+.live-ai-body { padding: 0 28px 28px; }
+.live-ai-detail { margin: 0 0 8px; }
+.live-ai-sub { margin: 24px 0 0; font: 600 15px/23px var(--vt-font-text); color: var(--vt-ink); }
+@media (max-width: 599px) { .live-ai-head { padding: 14px 20px; } .live-ai-body { padding: 0 20px 20px; } }
+@media (prefers-reduced-motion: reduce) { .live-ai-head .ico { transition: none; } }
