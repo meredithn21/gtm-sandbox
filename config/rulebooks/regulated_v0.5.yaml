@@ -1,0 +1,981 @@
+# Vettro regulated rulebook v0.5. DRAFT Dec 6 2026. Not frozen: freeze it before any new gold labels.
+# Built from regulated_v0.4.yaml (frozen Nov 13 2026, left unchanged). Change log: CHANGES_v0.5.md.
+# Every run and every gold label must record which version it used; v0.4 runs and labels stay on v0.4.
+#
+# Why v0.5: under v0.4 a rule was Met only when the buyer said pass AND every checklist piece had a
+# verified quote. The Nov 13 fintech runs produced 4 Met out of 150 rule results, so "Required Met"
+# showed 0 or 1 for every vendor and could not explain why vendors with the same count got different
+# verdicts. v0.5 keeps the AI buyer as the judge, sets a reasonable evidence threshold per rule
+# (core pieces plus a minimum number of pieces), scores Partial as half credit, makes "Passes"
+# reachable, tightens the two keyword-only Knockout tests, and searches once per checklist piece.
+#
+# How it is used (src/rulebook.py):
+# - A vendor whose vendor.json has "vertical": "healthcare" or "fintech" is tested on that
+#   vertical's run set below: up to 15 rules, in order, stages Fit -> Trust -> Commercial.
+# - data/vendors/<vendor>/intake.yaml (written from the intake call) adds intake rules
+#   (the "intake" slots), marks rules not applicable, and can change a tier with a reason.
+# - Free slots are filled from fill_order.
+#
+# Tiers: knockout = an uncleared Knockout disqualifies; required = not met leaves the vendor in with
+# gaps and produces fix steps; preferred = reported only.
+# Parts: a part counts as evidenced when a verified quote the buyer cited for that rule contains one of
+# its keywords (whole words, any case). In v0.5 parts do two jobs: they choose the fixed steps (as
+# before) and, through each rule's met_standard, they decide whether a rule reaches Met (see evaluation).
+# No model writes or picks a step.
+#
+# Status: tiers, keywords, step text and the thresholds marked placeholder are still to be confirmed by
+# the rule-sort test, intake calls and the golden labels. Framework references are unverified
+# (rulebook Appendix B).
+#
+# methods: the plain-language copy the website's Methods page shows for each rule. Keep it in step with
+# the rule's checklist; it is marketing wording, not the buyer's evidence standard.
+
+version: "0.5"
+frozen: null            # set the date when the team freezes v0.5, before gold labeling
+previous_version: "0.4"
+buyer_profile: >-
+  An AI research agent screening vendors for a buying team at a U.S. healthcare organization
+  or financial services firm, before anyone contacts sales. It checks fit first, then the
+  regulated criteria the team's security and compliance reviewers will apply, then commercial fit.
+max_rules_per_run: 15
+
+# ---------------- How statuses, verdicts and scores are decided (new in v0.5) ----------------
+# Engine work needed: src/status.py and the dashboard read this block (CHANGES_v0.5.md, Engine work).
+evaluation:
+  piece_check: >-
+    A piece is evidenced when a quote the buyer cited for this rule passes the word-for-word check and
+    contains one of the piece's keywords (whole words, any case).
+  status_rule:
+    met: >-
+      The buyer rates pass or partial, every core piece in the rule's met_standard is evidenced, and at
+      least min_pieces pieces are evidenced. Rules whose met_standard basis is buyer_rating (no parts) are
+      Met when the buyer rates pass and at least one quote is verified.
+    partial: >-
+      At least one piece is evidenced but the rule does not reach Met. Also used when the buyer rates pass
+      but a core piece has no verified quote (flag review_buyer_pass).
+    not_met: >-
+      No piece is evidenced and the passages reviewed address the topic, or the vendor states that it does
+      not offer it.
+    buyer_fail_override: >-
+      If the buyer rates fail but the met_standard is reached, the status is Partial with flag
+      review_buyer_fail. The evaluation lead reads the quotes before the report ships and sets Met or
+      Not met. Code never upgrades a fail to Met on its own.
+  stale_evidence: >-
+    A time-bound piece (C3 audit_period, F1 pci_date, F2 soc1_named, H3 hitrust_date) does not count as
+    evidenced when the stated period or date ended more than 12 months before the capture date, and a
+    rule with a stale stated date is at most Partial (a stated expired audit is a finding, not a gap).
+  knockout_rule: >-
+    A Knockout is cleared when one verified quote cited for that rule satisfies the rule's knockout_match:
+    for at least one listed combination, the quote contains a keyword from every group. Only an uncleared
+    Knockout disqualifies. Whether the whole rule is Met is decided by status_rule, like any other rule.
+  scoring:
+    required_score:
+      formula: "(Met x 1.0 + Partial x 0.5 + Gated x 0.5) / applicable Knockout and Required rules with a status"
+      excludes: [not_retrieved, not_collected, not_applicable]   # internal gaps are not counted against the vendor
+      display: "Percent, with the Met and Partial counts beside it (for example 41%: 2 Met, 5 Partial of 11)"
+    preferred_score:
+      formula: "Same formula over the Preferred rules in the run"
+  verdict:
+    passes: >-
+      Every applicable Knockout is cleared and Met, no applicable Required rule is Not met or Not found,
+      and required_score is at least the passes threshold.
+    passes_threshold: 0.75     # placeholder: calibrate against the golden labels
+    passes_with_gaps: "Every applicable Knockout is cleared, and the vendor does not reach Passes."
+    does_not_pass: "Any applicable Knockout is not cleared."
+    pending_review: >-
+      No verdict while an applicable Knockout is Not collected, Not retrieved, or flagged for review.
+      Shown as "Pending review."
+    decided_by: >-
+      Every verdict names the rule that decided it: the first uncleared Knockout in run order for Does Not
+      Pass; the lowest-scoring Required rule for Passes With Gaps; the threshold for Passes.
+  ranking: [verdict, knockouts_cleared_share, required_score, preferred_score]   # replaces raw Met counts
+  retrieval:
+    mode: per_piece            # v0.4: one search per rule, top 3 passages
+    top_k_per_piece: 3
+    max_passages_per_rule: 9
+    note: >-
+      Fixes the C1 misses on Argyle and Truv found Nov 15: the evidence was on saved pages, but one search
+      per rule surfaced other pages. Every passage given to the seller is still subject to the quote check.
+  applicability:
+    source: intake
+    without_intake: >-
+      With no intake.yaml, applicability is drafted from public pages, recorded in Run Details, and every
+      verdict carries the note "Applicability drafted from public pages; confirm at intake."
+  display:
+    run_history: [verdict, decided_by, knockouts_cleared, required_score, met_and_partial_counts]
+    comparison_note: >-
+      Slots freed by Not applicable rules and empty intake slots are filled from fill_order, so vendors are
+      not tested on the same Preferred rules. Compare required_score and preferred_score, not raw Rules Met.
+
+# Which vertical the first tests and the demo use. Finance leads, healthcare second (Phase 2
+# brief v4, Section 1; the rulebook left this Open). Run sets are listed in the same order.
+test_plan:
+  lead_vertical: fintech
+  vertical_order: [fintech, healthcare]
+
+# Report statuses (rulebook Section 2, "Report statuses"). v0.5: Met, Partial and Not met follow
+# evaluation.status_rule; not_retrieved is adopted. The engine must assign these (CHANGES_v0.5.md).
+# fix_step: whether the report may show a fix step for a rule with this status.
+statuses:
+  met:
+    label: "Met"
+    when: "Buyer rates pass or partial, every core piece is evidenced and the rule's min_pieces are evidenced (evaluation.status_rule)."
+    fix_step: false
+  partial:
+    label: "Partial"
+    when: "At least one piece is evidenced but the rule does not reach Met. Scores half credit. Flagged for review when the buyer said pass without a core piece, or said fail although the met_standard is reached."
+    fix_step: true   # for the missing pieces
+  not_met:
+    label: "Not met"
+    when: "Reviewed passages address the topic but no piece is evidenced, or the vendor says it does not offer it."
+    fix_step: true
+  gated:
+    label: "Gated"
+    when: "A public page confirms the evidence exists, but the content sits behind a form, login or NDA."
+    fix_step: true   # state publicly that it exists and how to get it
+  not_found:
+    label: "Not found in reviewed sources"
+    when: "No relevant evidence in the collected pages. The report lists the sources checked."
+    fix_step: true   # with the sources listed
+  not_retrieved:
+    label: "Not retrieved"
+    when: "The page was collected, but the passage holding the evidence was not surfaced for this rule (not in the passages the seller was given)."
+    fix_step: false  # internal gap, like not_collected: re-run or check by hand before the report ships (U3)
+    scored: false    # excluded from required_score; never shown to the vendor as Not met
+    status: adopted
+  not_collected:
+    label: "Not collected"
+    when: "A page on the collection list (rulebook Section 7) was not saved."
+    fix_step: false  # internal gap, fixed before the report ships
+  not_applicable:
+    label: "Not applicable"
+    when: "Set at intake. Not scored. If the public pages do not say why, the report adds: Not stated publicly; buyers may still ask."
+    fix_step: false
+
+# Pages to collect for every vendor (rulebook Section 7). Each rule's `pages` lists these ids.
+# A vendor's vendor.json can tag each saved page with "types": [...] from this list; the report then
+# marks a rule Not collected when one of its pages was not saved. Vendors without types are not checked.
+collection_list:
+  home_solutions: "Home page, industry or solutions pages, use-case pages"
+  customers: "Customers page and case studies"
+  trust_center: "Trust center or security overview"
+  compliance: "Compliance or certifications page"
+  privacy_policy: "Privacy policy"
+  dpa: "Data processing agreement (DPA)"
+  subprocessors: "Subprocessor list"
+  hipaa_baa: "HIPAA or BAA page (healthcare)"
+  pci: "PCI page or AOC request page (fintech)"
+  sla: "SLA or service commitments page"
+  status: "Status page (context only)"
+  pricing: "Pricing and plan comparison page"
+  docs: "Product docs, admin guide, API reference"
+  ai_page: "AI, data use or responsible-AI page"
+  security_contact: "Security contact, vulnerability disclosure or security.txt"
+context_only: [status]   # never makes a rule Not collected
+
+run_sets:
+  fintech:
+    order: [c1_vertical_fit, c2_vertical_proof, c3_security_audit, c4_data_handling, c5_encryption,
+            c6_access_and_logging, c7_subprocessors, c8_incident_notification, c9_ai_and_customer_data,
+            c10_backup_and_recovery, f1_pci_dss, f2_soc_1_type_ii, intake, intake, c12_pricing_clarity]
+    fill_order: [c13_uptime, f3_due_diligence_support, c11_security_testing, c14_integration_docs]
+    tier_overrides:
+      c10_backup_and_recovery: required
+  healthcare:
+    order: [c1_vertical_fit, c2_vertical_proof, c3_security_audit, c4_data_handling, c5_encryption,
+            c6_access_and_logging, c7_subprocessors, c8_incident_notification, c9_ai_and_customer_data,
+            h1_business_associate_agreement, h2_hipaa_scope, intake, intake, c12_pricing_clarity, c13_uptime]
+    fill_order: [h3_hitrust, c10_backup_and_recovery, c11_security_testing, c14_integration_docs]
+
+rules:
+  # ---------------- Stage 1: Fit (owned by marketing) ----------------
+  - id: c1_vertical_fit
+    code: C1
+    name: Vertical fit
+    stage: fit
+    pack: core
+    tier: required
+    applies_when: Always
+    fix_owner: Marketing
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Does the agent see that you serve its industry?"
+      looks:
+        - "A plain statement that you serve healthcare or financial services organizations."
+        - "The use cases and workflows you support for that industry."
+        - "The types and sizes of organization you work with."
+      short: "The site speaks to every industry at once, or lists healthcare in a menu without saying what you do for it. The agent can't tell you're built for its buyer."
+    question: "Do you serve organizations like ours, and for what use cases?"
+    evidence: "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served"
+    checklist:
+      - "A plain statement that the vendor serves healthcare or financial services organizations (the buyer's vertical)"
+      - "Named use cases or workflows for that vertical"
+      - "The types and sizes of organization served"
+    not_enough: "Generic 'for every industry' copy, or a vertical listed only in a logo strip or menu with no explanation"
+    framework: "Not a compliance requirement. Screening-stage relevance (Assumption A5)."
+    pages: ["home_solutions"]
+    met_standard:   # v0.5
+      core: [vertical_named]
+      min_pieces: 2
+      note: "Serving the vertical plus one of use cases or organization types."
+    parts:
+      - id: vertical_named
+        name: "Serves the buyer's vertical"
+        keywords: ["healthcare", "health care", "health system", "health systems", "hospital", "hospitals", "payer", "payers", "financial services", "financial institution", "financial institutions", "bank", "banks", "banking", "credit union", "credit unions", "lender", "lenders", "lending", "fintech"]
+        step: "State plainly on a public page that you serve healthcare (or financial services) organizations."
+      - id: use_cases
+        name: "Named use cases"
+        keywords: ["use case", "use cases", "workflow", "workflows", "built for", "designed for", "purpose-built", "solution for", "solutions for"]
+        step: "Describe the specific use cases or workflows you support for that vertical."
+      - id: org_types
+        name: "Types and sizes of organization"
+        keywords: ["health systems", "clinics", "practices", "community banks", "credit unions", "enterprises", "mid-market", "mid-sized", "small and medium", "of all sizes", "employees", "locations"]
+        step: "Name the types and sizes of organization you serve."
+
+  - id: c2_vertical_proof
+    code: C2
+    name: In-vertical proof
+    stage: fit
+    pack: core
+    tier: required
+    applies_when: Always
+    fix_owner: Marketing
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Can the agent find customers like its buyer?"
+      looks:
+        - "Customers in the buyer's industry, named or clearly described."
+        - "At least one case study from that industry with a concrete result."
+        - "How you met that customer's regulatory requirements."
+      short: "A logo wall with no stories behind it, or case studies with no numbers. The agent has nothing to cite as proof you've done this before."
+    time_bound: "Case studies age; re-test when customer pages change."
+    question: "Which organizations like ours use you, and what changed for them?"
+    evidence: "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met"
+    checklist:
+      - "Named customers in the buyer's vertical, or anonymized ones with type and size stated"
+      - "At least one case study from that vertical with a concrete outcome"
+      - "How the vendor handled that customer's regulatory requirements, where stated"
+    not_enough: "Logos with no context; testimonials with no organization type; outcomes with no numbers or specifics"
+    framework: "Not a compliance requirement. Screening-stage relevance (Assumption A5)."
+    pages: ["customers", "home_solutions"]
+    met_standard:   # v0.5
+      core: [named_customers]
+      min_pieces: 2
+      note: "regulatory_handling is a supporting piece (the checklist says where stated)."
+    parts:
+      - id: named_customers
+        name: "Customers in the vertical"
+        keywords: ["trusted by", "our customers", "customers include", "customer story", "customer stories", "case study", "case studies", "clients include", "partnered with"]
+        step: "Publish named or clearly described customers in your target vertical."
+      - id: outcome
+        name: "Case study outcome"
+        keywords: ["%", "reduced", "increased", "saved", "improved", "faster", "hours", "days"]
+        step: "Publish at least one case study from that vertical with a concrete outcome."
+      - id: regulatory_handling
+        name: "How regulatory needs were met"
+        keywords: ["hipaa", "compliance", "regulatory", "regulators", "examiners", "audit", "phi"]
+        step: "Describe how you met that customer's regulatory requirements."
+
+  # ---------------- Stage 2: Trust (core) ----------------
+  - id: c3_security_audit
+    code: C3
+    name: Security audit
+    stage: trust
+    pack: core
+    tier: knockout
+    applies_when: Always
+    fix_owner: Security
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Is there independent proof that you're secure?"
+      looks:
+        - "Each independent audit named with its type, such as SOC 2 Type II or ISO 27001."
+        - "The audit period or report date."
+        - "How a buyer gets the report, including any NDA step."
+      short: "\"Enterprise-grade security\" with no audit named, or \"SOC 2 compliant\" with no type or date. The agent can't verify a claim it can't name."
+    time_bound: "Audit periods end and reports are reissued; re-test when the stated period lapses."
+    question: "Which independent security audits do you hold, what period do they cover, and how do we get the report?"
+    evidence: "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report"
+    checklist:
+      - "Each independent audit named with its type, for example SOC 2 Type II, or ISO/IEC 27001 with the certifying body"
+      - "The audit period or report date. The period ends within 12 months before the capture date."
+      - "How a buyer gets the report (download, trust center, or request with NDA)"
+    not_enough: "'Adheres to', 'aligned with', or 'SOC 2 compliant' with no type. A SOC 2 Type I alone does not clear the Knockout. HIPAA is a law, not an audit."
+    framework: "SOC 2 (AICPA Trust Services Criteria); CAIQ audit and assurance; SIG independent assessments (verify)."
+    pages: ["trust_center", "compliance"]
+    met_standard:   # v0.5
+      core: [named_audit]
+      min_pieces: 2
+      note: "Named audit plus period or report access. The Knockout is judged by knockout_match."
+    knockout_part: named_audit   # the piece that disqualifies when not Met
+    knockout_match:   # v0.5: replaces knockout_keywords. The audit family and its type must be in the same quote.
+      any_of:
+        - [["soc 2", "soc2"], ["type ii", "type 2"]]
+        - [["iso 27001", "iso/iec 27001"]]
+      note: "A SOC 2 Type I alone, or 'Type 2' with no audit named, does not clear it."
+    parts:
+      - id: named_audit
+        name: "Audit named with its type"
+        keywords: ["type ii", "type 2", "type i", "type 1", "iso 27001", "iso/iec 27001", "iso 27017", "iso 27018", "certificate", "certified by"]
+        step: "Name each independent security audit and its type (for example SOC 2 Type II) in plain text on a public page."
+      - id: audit_period
+        name: "Audit period or report date"
+        keywords: ["audit period", "period", "covering", "as of", "issued", "dated", "valid until", "valid through", "bridge letter", "2025", "2026"]
+        step: "State the audit period or report date next to each audit."
+      - id: report_access
+        name: "How to get the report"
+        keywords: ["report", "reports", "trust center", "trust portal", "request", "nda", "download", "attestation"]
+        step: "Explain how a buyer gets the report, including any NDA step."
+
+  - id: c4_data_handling
+    code: C4
+    name: Data handling
+    stage: trust
+    pack: core
+    tier: required
+    applies_when: Always
+    fix_owner: Security and Legal
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Can a buyer tell what happens to their data?"
+      looks:
+        - "Where customer data is stored, and whether it can stay in the U.S."
+        - "How customers export their data."
+        - "How data is deleted, and how long it's kept after the contract ends."
+      short: "Export and deletion are documented, but the site never says where the data lives or how long it's kept."
+    question: "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?"
+    evidence: "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends"
+    checklist:
+      - "Named regions or countries where data is stored, and whether U.S.-only storage is available"
+      - "How customers export their data"
+      - "How deletion works, including on request, and what happens to data after the contract ends. A stated retention period is reported when found; its absence does not make the piece Not met."
+    not_enough: "'Data is stored securely' with no location. An API DELETE method about database objects, not customer data."
+    framework: "CAIQ data security and privacy; SOC 2 confidentiality and privacy; HIPAA business associate terms on data at contract end (verify)."
+    pages: ["privacy_policy", "dpa", "trust_center", "docs"]
+    met_standard:   # v0.5
+      core: [regions]
+      min_pieces: 2
+      note: "Regions plus export or deletion; the third piece becomes a fix step."
+    notes:
+      - "Open: whether U.S.-only storage is a scored piece or a note."
+      - "v0.1 decisions kept: named storage regions are enough; customer selection is not required. Export and deletion on request are acceptable when the process is documented. A specific deletion deadline is not required."
+    parts:
+      - id: regions
+        name: "Data regions"
+        keywords: ["region", "regions", "data center", "data centers", "datacenter", "datacenters", "data residency", "hosted in", "hosted within", "stored in", "stored within", "united states", "european union"]
+        step: "Name the regions or countries where customer data is stored, in plain text on a public page."
+      - id: export
+        name: "Data export"
+        keywords: ["export", "exports", "exporting", "download your data", "csv"]
+        step: "Describe how customers export their data and in what formats."
+      - id: deletion_retention
+        name: "Deletion and retention"
+        keywords: ["delete", "deletes", "deleted", "deletion", "erase", "erasure", "purge", "retain", "retained", "retention", "after termination", "after cancellation"]
+        step: "Describe how customers request deletion and what happens to their data after the contract ends."
+
+  - id: c5_encryption
+    code: C5
+    name: Encryption
+    stage: trust
+    pack: core
+    tier: required
+    applies_when: Always
+    fix_owner: Security
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Is the buyer's data protected in transit and at rest?"
+      looks:
+        - "Encryption in transit, with the protocol named."
+        - "Encryption at rest."
+        - "Who manages the encryption keys."
+      short: "\"Bank-level security\" with no detail. The agent needs the specifics in plain words."
+    question: "How is our data encrypted in transit and at rest, and who manages the keys?"
+    evidence: "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys"
+    checklist:
+      - "Encryption in transit, with the protocol named (for example TLS 1.2 or higher)"
+      - "Encryption at rest"
+      - "Key management: who holds the keys, and whether customers can manage their own"
+    not_enough: "'Bank-level security' or 'military-grade encryption' with no detail"
+    framework: "HIPAA Security Rule technical safeguards (45 CFR 164.312); CAIQ cryptography, encryption and key management; SOC 2 logical access (verify)."
+    pages: ["trust_center"]
+    met_standard:   # v0.5
+      core: [in_transit, at_rest]
+      min_pieces: 2
+      note: "Key management is a supporting piece; few vendors publish it."
+    parts:
+      - id: in_transit
+        name: "Encryption in transit"
+        keywords: ["tls", "ssl", "https", "in transit"]
+        step: "State that customer data is encrypted in transit and name the protocol."
+      - id: at_rest
+        name: "Encryption at rest"
+        keywords: ["at rest", "aes-256", "aes 256", "aes"]
+        step: "State that customer data is encrypted at rest."
+      - id: key_management
+        name: "Key management"
+        keywords: ["key management", "kms", "encryption keys", "customer-managed", "byok", "bring your own key", "hsm"]
+        step: "Explain who manages encryption keys and whether customers can manage their own."
+
+  - id: c6_access_and_logging
+    code: C6
+    name: Access and logging
+    stage: trust
+    pack: core
+    tier: required
+    applies_when: Always
+    fix_owner: Security and Product
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Can the buyer control who gets in and see what they did?"
+      looks:
+        - "Single sign-on, and which plans include it."
+        - "Multi-factor authentication."
+        - "User roles and activity logs."
+      short: "Single sign-on appears only on a pricing grid, or access controls are described without naming anything a buyer can check."
+    question: "How do our users sign in, how is access controlled, and is activity logged?"
+    evidence: "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs"
+    checklist:
+      - "Single sign-on (SAML or OIDC) and which plans include it"
+      - "Multi-factor authentication"
+      - "Role-based permissions and audit logs of user activity"
+    not_enough: "'Enterprise-grade access controls' with nothing named"
+    framework: "HIPAA Security Rule access control, audit controls, authentication (45 CFR 164.312); CAIQ identity and access management, logging and monitoring; SOC 2 logical access (verify)."
+    pages: ["trust_center", "docs", "pricing"]
+    met_standard:   # v0.5
+      core: []
+      min_pieces: 2
+      note: "Any two of SSO, MFA, roles and logs."
+    notes:
+      - "If single sign-on or audit logs are only on the top plan, record which plan. That finding also feeds C12."
+    parts:
+      - id: sso
+        name: "Single sign-on"
+        keywords: ["sso", "single sign-on", "saml", "oidc", "openid connect"]
+        step: "State whether single sign-on is supported, with which standards, and on which plans."
+      - id: mfa
+        name: "Multi-factor authentication"
+        keywords: ["mfa", "multi-factor", "two-factor", "2fa"]
+        step: "State whether multi-factor authentication is available or required."
+      - id: roles_and_logs
+        name: "Roles and audit logs"
+        keywords: ["role-based", "rbac", "roles", "permissions", "audit log", "audit logs", "activity log", "activity logs"]
+        step: "Describe user roles and the activity logs customers can see or export."
+
+  - id: c7_subprocessors
+    code: C7
+    name: Subprocessors
+    stage: trust
+    pack: core
+    tier: required
+    applies_when: Always
+    fix_owner: Legal
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Who else touches the buyer's data?"
+      looks:
+        - "A public list of the third parties that handle customer data, with what each does."
+        - "How customers are told before that list changes."
+      short: "\"We work with trusted partners\" and no list. Regulated buyers have to account for every party that touches their data."
+    time_bound: "Subprocessor lists change; re-test when the list page changes."
+    question: "Which third parties handle our data, and how will you tell us when that list changes?"
+    evidence: "A public list of subprocessors with purpose and location, and how customers are notified of changes"
+    checklist:
+      - "A public list of the third parties that handle customer data, with what each does and where"
+      - "How customers are notified before that list changes"
+    not_enough: "'We work with trusted partners.'"
+    framework: "CAIQ supply chain management; SIG third-party risk; 2023 Interagency Guidance on Third-Party Relationships (fintech); HIPAA subcontractor agreements (healthcare) (verify)."
+    pages: ["subprocessors", "dpa", "trust_center"]
+    met_standard:   # v0.5
+      core: [list]
+      min_pieces: 1
+      note: "A public subprocessor list is the substance; change notice becomes a fix step."
+    parts:
+      - id: list
+        name: "Subprocessor list"
+        keywords: ["subprocessor", "subprocessors", "sub-processor", "sub-processors"]
+        step: "Publish a list of subprocessors that handle customer data, with purpose and location."
+      - id: change_notice
+        name: "Notice of changes"
+        keywords: ["notify", "notification", "notice", "advance notice", "subscribe"]
+        step: "Explain how customers are notified before the list changes."
+
+  - id: c8_incident_notification
+    code: C8
+    name: Incident notification
+    stage: trust
+    pack: core
+    tier: required
+    applies_when: Always
+    fix_owner: Security and Legal
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "If something goes wrong, will the buyer hear about it in time?"
+      looks:
+        - "How you respond to security incidents."
+        - "How quickly customers are notified, or where that commitment is written."
+        - "Where to report a security issue."
+      short: "A status page and nothing else. Status pages cover outages, not a breach of the buyer's data."
+    question: "If our data is involved in a security incident, how and how fast will you tell us?"
+    evidence: "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact"
+    checklist:
+      - "A documented incident response process"
+      - "A stated customer notification commitment: a timeframe, or where the commitment is set out (contract or DPA)"
+      - "A security contact or channel for reporting issues"
+    not_enough: "A status page alone; status pages cover outages, not data incidents"
+    framework: "HIPAA Breach Notification Rule (45 CFR 164.410); CAIQ security incident management; SOC 2 system operations (verify)."
+    pages: ["trust_center", "dpa", "security_contact"]
+    met_standard:   # v0.5
+      core: [notification]
+      min_pieces: 2
+      note: "The notification commitment answers the buyer's question; plus process or contact."
+    notes:
+      - "Open: whether 'as set out in our DPA', with no timeframe on a public page, counts as Met or Partial."
+      - "Healthcare note (verify before freeze): under the HIPAA Breach Notification Rule, a business associate must notify the covered entity without unreasonable delay and no later than 60 days after discovering a breach (45 CFR 164.410)."
+    parts:
+      - id: process
+        name: "Incident response process"
+        keywords: ["incident response", "incident management", "security incident", "security incidents"]
+        step: "Describe your incident response process at a high level."
+      - id: notification
+        name: "Customer notification commitment"
+        keywords: ["notify", "notified", "notification", "without undue delay", "without unreasonable delay", "within"]
+        step: "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out."
+      - id: contact
+        name: "Security contact"
+        keywords: ["security@", "report a vulnerability", "report a security", "security contact", "responsible disclosure", "vulnerability disclosure", "bug bounty"]
+        step: "Publish a security contact for reporting issues."
+
+  - id: c9_ai_and_customer_data
+    code: C9
+    name: AI and customer data
+    stage: trust
+    pack: core
+    tier: required   # Open: Assumption A3
+    applies_when: "The vendor offers AI features or sends customer data to AI providers (set not applicable at intake otherwise)"
+    fix_owner: Product and Legal
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "What does your AI do with the buyer's data?"
+      looks:
+        - "Whether customer data is used to train AI models."
+        - "Which AI providers handle customer data."
+        - "How customers can turn AI features off or limit them."
+      short: "AI features are promoted everywhere, but the site never says whether customer data trains the models."
+      note: "Applies to vendors with AI features."
+    time_bound: "AI policies and providers change; re-test when the AI or privacy page changes."
+    question: "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?"
+    evidence: "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off"
+    checklist:
+      - "Whether customer data is used to train AI models, the vendor's or a provider's"
+      - "Which AI providers process customer data"
+      - "Controls to turn AI features off or limit them"
+    not_enough: "'We use AI responsibly' with no statement on training use"
+    framework: "AI questions in current SIG and CAIQ versions (confirm); NIST AI Risk Management Framework as background."
+    pages: ["ai_page", "privacy_policy", "subprocessors"]
+    met_standard:   # v0.5
+      core: [training_use]
+      min_pieces: 2
+      note: "A training-use statement plus providers or controls."
+    tier_note: "Required (Open, Assumption A3)"
+    parts:
+      - id: training_use
+        name: "Training use"
+        keywords: ["train", "trains", "training", "trained"]
+        step: "State plainly whether customer data is used to train AI models."
+      - id: ai_providers
+        name: "AI providers"
+        keywords: ["openai", "anthropic", "model provider", "model providers", "ai provider", "ai providers", "llm", "large language model"]
+        step: "Name the AI providers that process customer data, or add them to the subprocessor list."
+      - id: ai_controls
+        name: "AI controls"
+        keywords: ["opt out", "opt-out", "opt in", "opt-in", "turn off", "disable", "admin controls", "toggle"]
+        step: "Explain how customers can turn off or limit AI features."
+
+  - id: c10_backup_and_recovery
+    code: C10
+    name: Backup and recovery
+    stage: trust
+    pack: core
+    tier: preferred   # required in the fintech run set
+    applies_when: Always
+    fix_owner: Security
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "How fast can you recover if systems go down?"
+      looks:
+        - "How often data is backed up, and where."
+        - "A disaster recovery plan that is tested."
+        - "Recovery time and recovery point targets."
+      short: "\"Highly available\" with no backup schedule, recovery plan or targets."
+      note: "Required for fintech vendors."
+    question: "How do you back up our data and recover from an outage, and what recovery targets do you commit to?"
+    evidence: "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets"
+    checklist:
+      - "How often data is backed up, and where"
+      - "A disaster recovery plan, and how often it is tested"
+      - "Recovery targets: recovery time and recovery point objectives"
+    framework: "CAIQ business continuity and operational resilience; SOC 2 availability; HIPAA contingency plan (45 CFR 164.308(a)(7)); 2023 Interagency Guidance (fintech) (verify)."
+    pages: ["trust_center", "sla"]
+    met_standard:   # v0.5
+      core: [backups]
+      min_pieces: 2
+      note: "Recovery targets (RTO, RPO) are a supporting piece; few vendors publish them."
+    tier_note: "Preferred; Required in fintech"
+    notes:
+      - "Fix steps appear only when the rule is Required (fintech pack)."
+    parts:   # used when the tier is required (fintech)
+      - id: backups
+        name: "Backups"
+        keywords: ["backup", "backups", "backed up", "replicated", "replication"]
+        step: "Describe how often customer data is backed up and where backups are kept."
+      - id: dr_plan
+        name: "Tested recovery plan"
+        keywords: ["disaster recovery", "business continuity", "dr plan", "bcp", "tested"]
+        step: "State that a disaster recovery plan exists and how often it is tested."
+      - id: targets
+        name: "Recovery targets"
+        keywords: ["rto", "rpo", "recovery time", "recovery point"]
+        step: "Publish recovery time and recovery point targets."
+
+  - id: c11_security_testing
+    code: C11
+    name: Security testing
+    stage: trust
+    pack: core
+    tier: preferred
+    applies_when: Always
+    fix_owner: Security
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Do outside experts test your defenses?"
+      looks:
+        - "Independent penetration testing at least once a year."
+        - "Whether a summary of results is available."
+        - "A way to report a vulnerability."
+      short: "Testing is mentioned with no date, no tester and no way for a researcher to reach you."
+    time_bound: "Annual tests; re-test when the stated test date is more than a year old."
+    question: "Do independent testers check your security, and how can we report a vulnerability?"
+    evidence: "Independent penetration testing at least yearly, whether a summary is available, and a way to report vulnerabilities"
+    checklist:
+      - "Independent penetration testing at least yearly"
+      - "Whether a summary of results is available"
+      - "A way to report vulnerabilities (a disclosure policy or security.txt)"
+    framework: "CAIQ threat and vulnerability management; SIG security testing (verify)."
+    pages: ["trust_center", "security_contact"]
+    met_standard:   # v0.5
+      basis: buyer_rating
+      note: "No parts defined."
+
+  # ---------------- Stage 3: Commercial ----------------
+  - id: c12_pricing_clarity
+    code: C12
+    name: Pricing clarity
+    stage: commercial
+    pack: core
+    tier: preferred   # was a v0.1 must-have; Assumption A1
+    applies_when: Always
+    fix_owner: Marketing
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Can a buyer place you in their budget?"
+      looks:
+        - "How you price: per user, by usage or a platform fee."
+        - "Billing terms and any minimums."
+        - "Which plan fits the buyer's size, and whether security features cost extra."
+      short: "Pricing is \"contact sales\" with no plans described, or single sign-on and audit logs sit in a top tier the page never prices."
+    time_bound: "Pricing pages change; re-test when the pricing page changes."
+    question: "How is the product priced at our deal size, and do security features cost extra?"
+    evidence: "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public."
+    checklist:
+      - "The pricing model (per user, usage or platform fee) with currency"
+      - "Billing terms (monthly or annual, minimums)"
+      - "Which plan fits the buyer's deal size, and whether single sign-on, audit logs or a BAA require a higher plan"
+    framework: "Not a compliance requirement."
+    pages: ["pricing"]
+    met_standard:   # v0.5
+      basis: buyer_rating
+      note: "No parts defined."
+    tier_note: "Preferred (was a v0.1 must-have; Assumption A1)"
+    notes:
+      - "Regulated buyer: contact-sales-only pricing is Partial when the pricing model and plan structure are public."
+
+  - id: c13_uptime
+    code: C13
+    name: Uptime
+    stage: commercial
+    pack: core
+    tier: preferred
+    applies_when: Always
+    fix_owner: Product
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Will the product be available when the buyer needs it?"
+      looks:
+        - "A stated uptime percentage."
+        - "Which plans the commitment covers."
+        - "A service-level agreement (SLA) that backs it up."
+      short: "They state a percentage but don't say which plans it covers, or only a status page backs it up."
+    question: "What uptime do you commit to, and is it backed by an SLA?"
+    evidence: "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement."
+    framework: "SOC 2 availability; CAIQ business continuity (verify)."
+    pages: ["sla", "status"]
+    met_standard:   # v0.5
+      basis: buyer_rating
+      note: "No parts defined."
+
+  - id: c14_integration_docs
+    code: C14
+    name: Integration docs
+    stage: commercial
+    pack: core
+    tier: preferred
+    applies_when: Always
+    fix_owner: Product
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Can a technical buyer see how this fits their stack?"
+      looks:
+        - "Public documentation with specific, step-by-step instructions, or an API reference."
+      short: "Documentation sits behind a login, or it names an API without specific steps for using it."
+    question: "Where is the integration documentation?"
+    evidence: "Public docs with specific steps or an API reference"
+    framework: "Not a compliance requirement."
+    pages: ["docs"]
+    met_standard:   # v0.5
+      basis: buyer_rating
+      note: "No parts defined."
+
+  # ---------------- Healthcare pack ----------------
+  - id: h1_business_associate_agreement
+    code: H1
+    name: Business associate agreement
+    stage: trust
+    pack: healthcare
+    tier: knockout
+    applies_when: "The vendor will create, receive, keep or transmit protected health information for the customer (set not applicable at intake otherwise)"
+    fix_owner: Legal
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Will you sign a business associate agreement?"
+      looks:
+        - "A plain statement that you sign business associate agreements (BAAs)."
+        - "Which plans or products a BAA covers."
+        - "How a customer requests one."
+      short: "\"HIPAA compliant\" with no word on a BAA. A healthcare buyer can't share patient data without one."
+      note: "Applies to healthcare vendors that handle patient data."
+    question: "Will you sign a business associate agreement, and on which plans?"
+    evidence: "A public statement that the vendor signs business associate agreements, which plans or products a BAA covers, and how to request one"
+    checklist:
+      - "A public statement that the vendor signs business associate agreements (BAAs)"
+      - "Which plans or products a BAA covers"
+      - "How a customer requests one"
+    not_enough: "'HIPAA compliant' with no BAA statement. HIPAA compliance is not a certification and does not say whether a BAA is available."
+    framework: "HIPAA business associate contracts (45 CFR 164.502(e), 164.504(e), 164.314(a)) (verify)."
+    pages: ["hipaa_baa", "trust_center", "pricing"]
+    met_standard:   # v0.5
+      core: [baa_offered]
+      min_pieces: 2
+      note: "BAA statement plus plans or how to request."
+    knockout_part: baa_offered   # the piece that disqualifies when not Met
+    parts:
+      - id: baa_offered
+        name: "BAA offered"
+        keywords: ["baa", "baas", "business associate agreement", "business associate agreements", "business associate addendum"]
+        step: "State publicly whether you sign business associate agreements."
+      - id: baa_plans
+        name: "Plans a BAA covers"
+        keywords: ["plan", "plans", "tier", "edition", "editions", "enterprise"]
+        step: "Name the plans or products a BAA covers."
+      - id: baa_request
+        name: "How to request a BAA"
+        keywords: ["request", "contact", "available upon", "available on request", "execute", "sign"]
+        step: "Explain how a customer requests a BAA."
+
+  - id: h2_hipaa_scope
+    code: H2
+    name: HIPAA scope
+    stage: trust
+    pack: healthcare
+    tier: required
+    applies_when: "Same as H1"
+    fix_owner: Product and Legal
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Which parts of your product are cleared for patient data?"
+      looks:
+        - "Which products and features may be used with patient data."
+        - "What the customer has to set up on their side."
+      short: "A blanket \"HIPAA-compliant platform\" claim that never says which features are covered."
+      note: "Applies to healthcare vendors that handle patient data."
+    question: "Which of your products and features may be used with patient data, and what must we configure?"
+    evidence: "Which products and features may be used with patient data, and what the customer must configure (shared responsibility)"
+    checklist:
+      - "Which products and features may be used with patient data"
+      - "What the customer must configure on its side (shared responsibility)"
+    not_enough: "A blanket 'HIPAA-compliant platform'"
+    framework: "HIPAA Security Rule (verify)."
+    pages: ["hipaa_baa", "docs"]
+    met_standard:   # v0.5
+      core: [eligible_scope]
+      min_pieces: 1
+      note: "Customer configuration becomes a fix step."
+    parts:
+      - id: eligible_scope
+        name: "Products eligible for patient data"
+        keywords: ["hipaa-eligible", "hipaa eligible", "eligible services", "covered services", "phi", "protected health information"]
+        step: "List which products and features may be used with patient data."
+      - id: customer_configuration
+        name: "Customer configuration"
+        keywords: ["shared responsibility", "customer is responsible", "customers are responsible", "configure", "configuration", "must enable"]
+        step: "Describe what customers must configure to use them with patient data."
+
+  - id: h3_hitrust
+    code: H3
+    name: HITRUST
+    stage: trust
+    pack: healthcare
+    tier: preferred
+    applies_when: Healthcare pack
+    fix_owner: Security
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Do you hold the certification many health systems ask for?"
+      looks:
+        - "A HITRUST certification named, with its type and date."
+      short: "\"Aligned with HITRUST\" without a certification behind it."
+      note: "Applies to healthcare vendors."
+    time_bound: "Certifications carry dates; re-test when the stated date lapses."
+    question: "Do you hold a HITRUST certification, and which type?"
+    evidence: "A HITRUST certification named, with assessment type (e1, i1 or r2) and date"
+    not_enough: "'Aligned with HITRUST'"
+    framework: "HITRUST CSF (verify)."
+    pages: ["trust_center", "compliance"]
+    met_standard:   # v0.5
+      core: [hitrust_named]
+      min_pieces: 1
+      note: "Used if an intake raises the tier; a stale date does not count."
+    parts:   # used if an intake raises the tier
+      - id: hitrust_named
+        name: "HITRUST certification and type"
+        keywords: ["hitrust", "r2", "i1", "e1"]
+        step: "Name your HITRUST certification and its assessment type."
+      - id: hitrust_date
+        name: "Certification date"
+        keywords: ["certified", "valid", "valid through", "expires", "2025", "2026"]
+        step: "State the certification date and when it expires."
+
+  # ---------------- Fintech pack ----------------
+  - id: f1_pci_dss
+    code: F1
+    name: PCI DSS
+    stage: trust
+    pack: fintech
+    tier: knockout
+    applies_when: "The vendor stores, processes or transmits cardholder data, or can affect its security (set not applicable at intake otherwise)"
+    fix_owner: Security
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Is card data handled to the payments industry's standard?"
+      looks:
+        - "PCI DSS compliance named for the services the buyer would use."
+        - "How customers get your Attestation of Compliance."
+        - "When compliance was last validated."
+      short: "\"PCI compliant\" with no services or attestation named. If you never touch card data, the site should say so and name the processor that does."
+      note: "Applies to fintech vendors that handle card data."
+    time_bound: "Attestations are revalidated; re-test when the validation date lapses."
+    question: "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?"
+    evidence: "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date"
+    checklist:
+      - "PCI DSS compliance named for the specific services, with the service provider level"
+      - "How customers get the Attestation of Compliance (AOC)"
+      - "The validation date"
+    not_enough: "'PCI compliant' with no services or AOC named"
+    framework: "PCI DSS v4.0.1 (verify)."
+    pages: ["pci", "compliance", "trust_center"]
+    met_standard:   # v0.5
+      core: [pci_scope]
+      min_pieces: 2
+      note: "Services and level plus AOC access or validation date. The Knockout is judged by knockout_match."
+    knockout_part: pci_scope   # the piece that disqualifies when not Met
+    knockout_match:   # v0.5: replaces knockout_keywords. PCI and the provider level must be in the same quote.
+      any_of:
+        - [["pci dss", "pci-dss", "pci"], ["service provider", "level 1", "level 2"]]
+      note: "Stops 'our service providers' in a privacy policy, or 'Level 1 support', from clearing PCI."
+    tier_note: "Knockout when it applies"
+    notes:
+      - "If intake confirms that the vendor passes card data straight to a processor and never handles it, F1 is Not applicable. The report recommends saying so publicly and naming the processor. This is a note, not a fix step."
+    parts:
+      - id: pci_scope
+        name: "Services and provider level"
+        keywords: ["pci dss", "pci-dss", "service provider", "level 1", "level 2"]
+        step: "Name the services covered by PCI DSS and your service provider level."
+      - id: aoc
+        name: "Attestation of Compliance"
+        keywords: ["attestation of compliance", "aoc"]
+        step: "Explain how customers get your Attestation of Compliance."
+      - id: pci_date
+        name: "Validation date"
+        keywords: ["validated", "valid", "expires", "as of", "2025", "2026"]
+        step: "State the date of your most recent PCI DSS validation."
+
+  - id: f2_soc_1_type_ii
+    code: F2
+    name: SOC 1 Type II
+    stage: trust
+    pack: fintech
+    tier: required
+    applies_when: "The vendor's service affects the customer's financial reporting, for example payments, billing, ledger or payroll (set not applicable at intake otherwise)"
+    fix_owner: Security
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Can the buyer's auditors rely on your controls?"
+      looks:
+        - "A SOC 1 Type II report named."
+        - "The period it covers and how to get it."
+      short: "The site names a SOC 2 report but not the SOC 1 that financial-reporting auditors look for."
+      note: "Applies to fintech vendors whose service affects financial reporting."
+    time_bound: "Report periods end; re-test when the period lapses."
+    question: "Do you have a SOC 1 Type II report, and what period does it cover?"
+    evidence: "A SOC 1 Type II report named, the period it covers, and how to get it"
+    checklist:
+      - "A SOC 1 Type II report named"
+      - "The period it covers and how to get it"
+    framework: "AICPA SOC 1 (SSAE 18) (verify)."
+    pages: ["trust_center", "compliance"]
+    met_standard:   # v0.5
+      core: [soc1_named]
+      min_pieces: 1
+      note: "Report access becomes a fix step. A stale period does not count."
+    tier_note: "Required when it applies"
+    parts:
+      - id: soc1_named
+        name: "SOC 1 report and period"
+        keywords: ["soc 1", "soc1", "ssae 18", "ssae-18", "isae 3402"]
+        step: "Name your SOC 1 Type II report and the period it covers."
+      - id: soc1_access
+        name: "How to get the report"
+        keywords: ["report", "request", "trust center", "nda", "download"]
+        step: "Explain how customers get the report."
+
+  - id: f3_due_diligence_support
+    code: F3
+    name: Due diligence support
+    stage: trust
+    pack: fintech
+    tier: preferred
+    applies_when: Fintech pack
+    fix_owner: Security and Legal
+    methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      headline: "Will you make the buyer's vendor review easy?"
+      looks:
+        - "Completed standard security questionnaires, such as SIG or CAIQ."
+        - "Support for customer audits and regulator exams."
+        - "A due diligence package or trust center."
+      short: "Every review starts from scratch because nothing is ready to hand over."
+      note: "Applies to fintech vendors."
+    question: "How do you support our third-party risk review and audits by our examiners?"
+    evidence: "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center"
+    checklist:
+      - "Completed standard questionnaires available (SIG or CAIQ)"
+      - "Support for customer audits and regulatory examinations"
+      - "A due diligence package or trust center"
+    framework: "Interagency Guidance on Third-Party Relationships (2023); FTC Safeguards Rule (16 CFR Part 314) (verify)."
+    pages: ["trust_center"]
+    met_standard:   # v0.5
+      core: []
+      min_pieces: 2
+      note: "Any two of questionnaires, exam support, due diligence package."
+    parts:   # used if an intake raises the tier
+      - id: questionnaires
+        name: "Standard questionnaires"
+        keywords: ["sig", "caiq", "questionnaire", "questionnaires"]
+        step: "Say which completed standard questionnaires (SIG or CAIQ) buyers can get."
+      - id: exam_support
+        name: "Audit and examination support"
+        keywords: ["right to audit", "audit rights", "examiner", "examiners", "regulators", "examination", "examinations"]
+        step: "Describe how you support customer audits and regulatory examinations."
+      - id: dd_package
+        name: "Due diligence package"
+        keywords: ["due diligence", "trust center", "security package"]
+        step: "Point buyers to a due diligence package or trust center."
