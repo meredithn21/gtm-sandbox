@@ -9,9 +9,10 @@ const {
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
 // The first view is the default route. "sample", "history", "live" and "settings" have no header link: Home, the run switcher and a direct address reach them.
-const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", "about", "live", "settings"];
+// "about" and "faq" are linked from the footer only.
+const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", "about", "faq", "live", "settings"];
 const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", report: "Vettro Verdict", methods: "Methods · Vettro",
-  sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About · Vettro", live: "Live Test · Vettro", settings: "Live Test · Vettro" };
+  sample: "Sample Report · Vettro", history: "Run History · Vettro", about: "About Vettro", faq: "FAQ · Vettro", live: "Live Test · Vettro", settings: "Live Test · Vettro" };
 // Placeholder prices: change them here and every price and button on the site follows.
 const PRICES = { oneTime: "$5,000", monthly: "$1,000", founding: "$500" };  // pricing model v2: tailored audit, monitoring list price, founding rate
 const SAMPLE_PDF = "sample/vettro-sample-friction-report-asana.pdf";
@@ -984,7 +985,7 @@ const FAQ = [
   ["Who writes the recommended fixes?", "They come from the rulebook as fixed text. A model does not write them, so the advice stays consistent from report to report."],
   ["What if we disagree with a finding?", "Every finding links to the quote behind it. You can skip any step and record a reason."],
   ["Can I share the results with my team?", "Yes. Build your plan from the steps you accept and export it as a PDF. Your plan decisions are saved in your browser only."],
-  ["Which should I choose?", "Start with the audit to get a baseline. Add monitoring if you plan to fix the gaps and confirm they stay closed after your pages, certifications or the AI tools change."],
+  ["Which plan should I choose?", "Start with the audit to get a baseline. Add monitoring if you plan to fix the gaps and confirm they stay closed after your pages, certifications or the AI tools change."],
 ];
 
 function renderHome() {
@@ -1056,16 +1057,6 @@ function renderHome() {
             ["What You Get", "Re-runs after a site redesign, a new certification or an AI model update, with each new gap flagged."],
             ["Founding Rate", `${PRICES.founding} a month for the first year, for our first 20 subscribers.`],
           ], "Join the Monitoring Waitlist", "Future enhancement, coming soon.")}
-        </div>
-      </section>
-
-      <section class="page-sec" aria-labelledby="h-faq">
-        <h2 id="h-faq">FAQ</h2>
-        <div class="card faq">${FAQ.map(([q, a]) => `
-          <details class="faq-item">
-            <summary><span>${esc(q)}</span>${icon("caret")}</summary>
-            <p>${esc(a)}</p>
-          </details>`).join("")}
         </div>
       </section>
 
@@ -1523,41 +1514,30 @@ function gateAccordion(g) {
         </details>`;
 }
 
-// Gates with dealbreakers (knockout gates) first: the dealbreakers sit together in a mint "Dealbreakers"
-// box at the top of the left column. The other gates fill the right column from the top, in rulebook
-// order, and the rest follow under the box. Two independent columns, so opening a card only moves the
-// cards below it in its own column. Without dealbreakers it is the plain two-column accordion.
-function methodsCards(gates) {
-  const knock = gates.filter((g) => g.knockout);
-  if (!knock.length) return `<div class="methods-cards methods-acc">${gates.map(gateAccordion).join("")}</div>`;
-  const rest = gates.filter((g) => !g.knockout);
-  // Balance the closed columns: the box is about one card taller than its cards (label and padding).
-  const underBox = Math.max(0, Math.round((rest.length - knock.length - 1) / 2));
-  const right = rest.slice(0, rest.length - underBox);
-  const left = rest.slice(rest.length - underBox);
+// Two columns of accordion cards (one on phones). Each card sizes to its own content, so opening one
+// never stretches its neighbour.
+const methodsCards = (gates) => `<div class="methods-cards methods-acc">${gates.map(gateAccordion).join("")}</div>`;
+
+// One container per group. The dealbreakers (knockout gates) get their own Midnight Ink container above
+// the teal Required one, so the fills escalate Preferred (Mint) → Required (Teal) → Dealbreakers (Ink).
+function methodsContainer(kind, label, gates) {
+  if (!gates.length) return "";
   return `
-          <div class="methods-cols">
-            <div class="methods-col">
-              <div class="dealbreakers" role="group" aria-labelledby="dealbreakers-label">
-                <p class="dealbreakers-label" id="dealbreakers-label">Dealbreakers</p>
-                ${knock.map(gateAccordion).join("")}
-              </div>
-              ${left.map(gateAccordion).join("")}
-            </div>
-            <div class="methods-col">${right.map(gateAccordion).join("")}</div>
-          </div>`;
+        <div class="group group-${kind} methods-group" role="group" aria-labelledby="m-${kind}-h">
+          <div class="group-head"><h3 id="m-${kind}-h">${esc(label)}</h3><span class="group-count">${gates.length} ${gates.length === 1 ? "gate" : "gates"}</span></div>
+          ${methodsCards(gates)}
+        </div>`;
 }
 
 function methodsGroup(kind, gates, intro) {
   if (!gates.length) return "";
+  const knock = kind === "must" ? gates.filter((g) => g.knockout) : [];
   return `
       <section class="page-sec" aria-labelledby="m-${kind}">
         <h2 id="m-${kind}">${GROUP_LABELS[kind]} Gates</h2>
         <p class="sub">${esc(intro)}</p>
-        <div class="group group-${kind} methods-group">
-          <div class="group-head"><h3>${GROUP_LABELS[kind]}</h3><span class="group-count">${gates.length} ${gates.length === 1 ? "gate" : "gates"}</span></div>
-          ${methodsCards(gates)}
-        </div>
+        ${methodsContainer("dealbreak", "Dealbreakers", knock)}
+        ${methodsContainer(kind, GROUP_LABELS[kind], gates.filter((g) => !knock.includes(g)))}
       </section>`;
 }
 
@@ -1619,6 +1599,23 @@ function renderMethods() {
 
 // ---------- About Vettro (placeholder) ----------
 
+// ---------- FAQ (#faq): its own page, linked from the footer only ----------
+
+function renderFaq() {
+  app.innerHTML = `
+    <div class="stack faq-page">
+      <header class="page-head">
+        <h1>FAQ</h1>
+      </header>
+      <div class="card faq">${FAQ.map(([q, a]) => `
+        <details class="faq-item">
+          <summary><span>${esc(q)}</span>${icon("caret")}</summary>
+          <p>${esc(a)}</p>
+        </details>`).join("")}
+      </div>
+    </div>`;
+}
+
 function renderAbout() {
   app.innerHTML = `
     <div class="stack about">
@@ -1668,7 +1665,7 @@ function setNav(view) {
   const runPath = encodeURIComponent(currentRunId || "");
   document.getElementById("nav-report").href = `#report/${runPath}`;
   const active = view === "history" ? "report" : view;  // Run History belongs to Vettro Verdict
-  document.querySelectorAll("#site-menu a[data-nav]").forEach((a) =>
+  document.querySelectorAll("#site-menu a[data-nav], .footband a[data-nav]").forEach((a) =>
     a.dataset.nav === active ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.title = PAGE_TITLES[view] || "Vettro";
   // The run picker belongs to the report pages only.
@@ -1819,6 +1816,7 @@ async function render() {
   if (spy && route.view !== "report") { spy.disconnect(); spy = null; window.removeEventListener("scroll", spyAtBottom); }
   if (route.view === "history") return renderHistory();
   if (route.view === "about") return renderAbout();
+  if (route.view === "faq") return renderFaq();
   if (route.view === "home") return renderHome();
   if (route.view === "get-started") return renderGetStarted(route.runId);  // "#get-started/running" is the second screen
   if (route.view === "methods") return renderMethods();

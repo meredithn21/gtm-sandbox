@@ -35,7 +35,6 @@
         <li><a href="#get-started" data-nav="get-started">Get Started</a></li>
         <li><a href="#report" data-nav="report" id="nav-report">Vettro Verdict</a></li>
         <li><a href="#methods" data-nav="methods">Methods</a></li>
-        <li class="nav-about"><a href="#about" data-nav="about">About</a></li>
       </ul>
     </nav>
   </div>
@@ -52,12 +51,12 @@
     </div>
   </div>
   <main id="app" tabindex="-1"></main>
-  <!-- Teal footer band: the same color and height token as the navigation band (--subbar-h). -->
+  <!-- Teal footer band: the same color and height token as the navigation band (--subbar-h). Links only. -->
   <footer class="footband">
-    <div class="footband-inner">
-      <span>Vettro · a class demo by Graduate Group 4</span>
-      <span>Simulated · text only</span>
-    </div>
+    <nav class="footband-inner" aria-label="Footer">
+      <a href="#about" data-nav="about">About Vettro</a>
+      <a href="#faq" data-nav="faq">FAQ</a>
+    </nav>
   </footer>
   <div id="live" class="sr-only" aria-live="polite"></div>
   <div id="print-root"></div>
