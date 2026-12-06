@@ -136,9 +136,9 @@ Three status colors, used only for report results. They sit beside the brand col
 
 | Status | Meaning | Text | Tint | Solid (dots, bars, borders) | Icon |
 |---|---|---|---|---|---|
-| Green | Met, Passes | `#0F6B36` | `#E3F5EA` | `#2E9E5B` | check |
-| Amber | Partial, Draft, Simulated | `#8A4A06` | `#FDF0D0` | `#B86E00` | half-filled circle |
-| Red | Does not pass, Deciding factor, Fix first | `#B3261E` | `#FDE8E6` | `#D92D20` | X (flag for Deciding factor) |
+| Green | Met | `#0F6B36` | `#E3F5EA` | `#2E9E5B` | check |
+| Amber | Incomplete, Draft, Simulated | `#8A4A06` | `#FDF0D0` | `#B86E00` | half-filled circle |
+| Red | Not Met, Deciding factor, Fix first | `#B3261E` | `#FDE8E6` | `#D92D20` | X (flag for Deciding factor) |
 
 Dark variants (text on tint, for use on Midnight Ink): green `#7FDCA5` on `#14301F`, amber `#F6C760` on `#3A2C0C`, red `#FF9C94` on `#3E1815`.
 
@@ -146,22 +146,24 @@ Rules:
 1. **Icon, word and color, always together.** A status is never bare colored text or a dot alone, except the amber dot beside "Simulated · Text Only".
 2. **Chip** (results): pill, padding 4px 10px, Inter 600 13/18px, 14px icon with 2px stroke, 6px gap. **Tag** (categories and flags): 6px radius, padding 2px 8px, Inter 600 12/18px.
 3. Colored text appears only as the Text shade on its own Tint. Never use the Solid shade for text.
-4. Status color is small and contained: chips, tags, one 2px border on a deciding-factor card. Never a page fill, a panel fill, a button, a link or a headline. The big verdict word in the Overview's verdict box ("Not Met", or "Passes") is set in off-white on the dark panel, with **no chip in the verdict box**; the deciding rule and scoreboard below it carry the detail.
-5. Red is for failing verdicts and the deciding factor only. Do not use it for form errors, delete buttons or generic warnings.
+4. Status color is small and contained: chips, tags, one 2px border on a deciding-factor card. Never a page fill, a panel fill, a button, a link or a headline. The verdict is never a chip (see Verdict words below). In the verdict box its words ("Off the Shortlist", "On the Shortlist, With Gaps", "On the Shortlist") are set in off-white on the dark panel; the deciding rule and scoreboard below it carry the detail.
+5. Red is for Not Met gate results, the deciding factor and Fix First only (verdicts are never colored). Do not use it for form errors, delete buttons or generic warnings.
 6. Teal never means "met". A result is green with a check.
 7. No fourth status: no blue info state, no purple, no gold.
 8. One result chip per item. Flags such as Deciding factor sit beside it as tags.
-9. Labels use Title Case ("Deciding Factor"); see section 7. The partially-met chip says just **"Partial"**, never "Partial · Not Met" or "Partial · not met".
+9. Labels use Title Case ("Deciding Factor"); see section 7. The partially-met chip says just **"Incomplete"** (it was "Partial" until Dec 2026), never "Incomplete · Not Met" or "Partial · Not Met".
+
+**Verdict words (Dec 2026).** The verdict is never a colored pill: on every page the pill colors mean one gate's result (Met, Incomplete, Not Met). The verdict uses its own shortlist words in plain Ink text (Inter 600): **On the Shortlist**, **On the Shortlist, With Gaps**, **Off the Shortlist** (`verdictLabel()` in `dashboard/helpers.js`; "With Gaps" never breaks across lines). Beside it, the gates Met in each group, in this order: "Dealbreakers 0 of 1 · Other Required 0 of 10 · Preferred 0 of 4" (Inter 400, tabular figures, Ink; `scorecard()`). "Other Required" means the required gates that are not dealbreakers, so the numbers never clash with "Required Met", which counts all required gates. A group with no gates in the run is left out; runs of the original five-rule rulebook show the words only. Display only: scoring, the decision and the ranking are unchanged.
 
 Where each appears in the report:
 
 | Element | Style |
 |---|---|
 | Rule met | green chip "Met" |
-| Rule partially met | amber chip "Partial" (never "Partial · Not Met") |
-| Verdict box on the Overview | the word "Not Met" in the display face, off-white, **no chip** |
-| Run History, Competition result, run switcher | red chip "Does Not Pass" |
-| Verdict when every required gate is met | green chip "Passes" |
+| Rule partially met | amber chip "Incomplete" (never "Incomplete · Not Met") |
+| Verdict box | the verdict words ("Off the Shortlist") in the display face, off-white, **no chip** |
+| Competition result, Run History, PDF verdict banner | the verdict words in Ink text, no chip, with the group counts ("Dealbreakers 0 of 1 · Other Required 0 of 10 · Preferred 0 of 4") |
+| Run switcher, Methods verdict table | the verdict words in Ink text, no chip |
 | Deciding factor | red tag "Deciding Factor" plus 2px `#D92D20` card border |
 | Fix first | red tag "Fix First" |
 | Draft fix | amber tag "Draft · Needs Marketer Approval" |
@@ -206,7 +208,7 @@ Hierarchy (size / line height · letter spacing · color · slide size):
 Rules:
 - Plus Jakarta Sans is for Display, H1 and H2 (28px or larger) and the large figures in the verdict, ranking and price boxes. Heading line height stays between 1.15 and 1.25, with no wide tracking. Everything else is Inter.
 - Numbers people compare (gate IDs, counters, scores, prices, dates) use tabular figures (`font-variant-numeric: tabular-nums`). Not on body text, where Inter's tabular setting also widens hyphens.
-- **Title Case** for headings, section titles, navigation and tab labels, button labels, dropdown labels, form labels, table headers, tags and chip labels ("Required", "Preferred", "Deciding Factor", "Partial", "What to Fix", "How It Did, Rule by Rule", "Run Details"). Capitalize the first and last word and all major words; keep articles, short prepositions and conjunctions (a, an, the, and, or, but, of, in, on, to, by, for, at) lowercase unless first or last; capitalize both parts of hyphenated words. Keep AI, PDF, ID, Vettro, vendor names and run IDs as they are.
+- **Title Case** for headings, section titles, navigation and tab labels, button labels, dropdown labels, form labels, table headers, tags and chip labels ("Required", "Preferred", "Deciding Factor", "Incomplete", "What to Fix", "How It Did, Rule by Rule", "Run Details"). Capitalize the first and last word and all major words; keep articles, short prepositions and conjunctions (a, an, the, and, or, but, of, in, on, to, by, for, at) lowercase unless first or last; capitalize both parts of hyphenated words. Keep AI, PDF, ID, Vettro, vendor names and run IDs as they are.
 - Body copy, helper text, alert and status messages ("1 step still needs a decision."), quoted evidence, buyer explanations, step text and the tagline stay in **sentence case**.
 - Write Title Case strings directly. Never use CSS `text-transform: capitalize` (it capitalizes small words). Labels that come from data (rule names, part names) go through the `titleCase` helper in `dashboard/helpers.js` at display time; stored data is not changed.
 - All caps only for the Label style (the uppercase is CSS on top of a Title Case string).
@@ -277,7 +279,7 @@ Vettro is calm and evidence-first. Motion confirms and explains; it never decora
 
 | Element | Behavior |
 |---|---|
-| Verdict chip | Fade in and rise 4 px, 200 ms, enter. It comes first. |
+| Verdict box | Fade in and rise 4 px, 200 ms, enter. It comes first. |
 | Rule cards | Same, in page order, 50 ms steps. Total stagger never exceeds 400 ms (set `--i` from 0 to 7 and no higher). Plays once. |
 | Deciding-factor border | The 2 px red border fades in after the cards land, 300 ms, standard |
 | Evidence panel | Height and opacity, 200 ms open (enter), 150 ms close (exit) |

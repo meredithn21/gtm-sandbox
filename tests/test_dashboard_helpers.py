@@ -59,8 +59,8 @@ class DashboardHelpers(unittest.TestCase):
         self.assertEqual(run_js(f"{json.dumps(list(cases))}.map(D.titleCase)"), list(cases.values()))
 
     def test_verdict_words(self):
-        self.assertEqual(run_js('["rejected", "shortlisted"].map(D.verdictWord)'), ["Not Met", "Passes"])
-        self.assertEqual(run_js('["rejected", "shortlisted"].map(D.verdictLabel)'), ["Does Not Pass", "Passes"])
+        self.assertEqual(run_js('["rejected", "shortlisted"].map(D.verdictWord)'), ["Off the Shortlist", "On the Shortlist"])
+        self.assertEqual(run_js('["rejected", "shortlisted"].map(D.verdictLabel)'), ["Off the Shortlist", "On the Shortlist"])
 
     def test_status_chips_pair_an_icon_with_text(self):
         statuses = run_js("""[
@@ -70,7 +70,7 @@ class DashboardHelpers(unittest.TestCase):
             D.ruleStatus({verdict: "pass", met: false}),
             D.ruleStatus({verdict: null, met: false})]""")
         self.assertEqual([s["label"] for s in statuses],
-                         ["Met", "Partial", "Not Met", "Not Met", "No Verdict"])
+                         ["Met", "Incomplete", "Not Met", "Not Met", "No Verdict"])
         self.assertTrue(all(s["icon"] for s in statuses))
 
     def test_deciding_rule_is_the_first_unmet_required_gate(self):
@@ -368,7 +368,7 @@ class RulebookV03(unittest.TestCase):
 
     def test_with_gaps_verdict_words(self):
         self.assertEqual(run_js('[D.verdictWord("shortlisted_with_gaps"), D.verdictLabel("shortlisted_with_gaps")]'),
-                         ["Passes With Gaps", "Passes With Gaps"])
+                         ["On the Shortlist, With Gaps", "On the Shortlist, With Gaps"])
 
     def test_deciding_rule_is_the_first_knockout_not_met(self):
         report = {"verdict": {"decision": "rejected", "complete": True}, "rules": [
@@ -402,6 +402,35 @@ class RulebookV03(unittest.TestCase):
             {"run_id": "b1", "vendor": "B", "vendor_folder": "b", "decision": "shortlisted_with_gaps", "rules": {"x": {"must_have": True, "met": False, "verdict": "partial"}}},
             {"run_id": "c1", "vendor": "C", "vendor_folder": "c", "decision": "shortlisted", "rules": {"x": {"must_have": True, "met": True, "verdict": "pass"}}}]}
         self.assertEqual(run_js(f"D.rankVendors({json.dumps(index)}).entries.map((e) => e.folder)"), ["c", "b", "a"])
+
+
+class Scorecard(unittest.TestCase):
+    def rule(self, met, must_have=True, knockout=False, verdict=None):
+        return {"met": met, "must_have": must_have, "knockout": knockout, "verdict": verdict or ("pass" if met else "partial")}
+
+    def texts(self, run):
+        card = run_js(f"D.scorecard({json.dumps(run)})")
+        return None if card is None else [g["text"] for g in card]
+
+    def test_counts_in_order(self):
+        run = {"rulebook": "config/rulebooks/regulated_v0.4.yaml", "rules": {
+            "p1": self.rule(False, must_have=False), "r1": self.rule(True), "k1": self.rule(True, knockout=True),
+            "r2": self.rule(False), "p2": self.rule(False, must_have=False, verdict="fail"), "k2": self.rule(False, knockout=True)}}
+        self.assertEqual(self.texts(run), ["Dealbreakers 1 of 2", "Other Required 1 of 2", "Preferred 0 of 2"])
+
+    def test_partial_counts_as_not_met_and_empty_groups_are_left_out(self):
+        run = {"rulebook": {"path": "config/rulebooks/regulated_v0.4.yaml", "version": "0.4"},
+               "rules": [{"rule_id": "k", **self.rule(False, knockout=True, verdict="partial")}]}
+        self.assertEqual(self.texts(run), ["Dealbreakers 0 of 1"])
+
+    def test_original_rulebook_runs_get_no_counts(self):
+        by_id = {"rulebook": "config/rulebooks/baseline_v0.1.yaml", "rules": {"x": self.rule(True, knockout=True)}}
+        no_id = {"rules": {"x": {"met": True, "must_have": True, "verdict": "pass"}}}  # no knockout field: pre-tier run
+        self.assertIsNone(self.texts(by_id))
+        self.assertIsNone(self.texts(no_id))
+
+    def test_no_id_with_a_knockout_gate_gets_counts(self):
+        self.assertEqual(self.texts({"rules": {"x": self.rule(True, knockout=True)}}), ["Dealbreakers 1 of 1"])
 
 
 class MethodsPage(unittest.TestCase):

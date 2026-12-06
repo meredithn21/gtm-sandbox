@@ -3,7 +3,7 @@
 // Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
 const {
-  GROUP_LABELS, GATE_ORDER, byGateOrder, scopeIndex, methodsModel, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, parseRoute,
+  GROUP_LABELS, GATE_ORDER, byGateOrder, scopeIndex, methodsModel, pageName, siteName, titleCase, ruleName, ruleStatus, decidingRule, verdictLabel, scorecard, quoteCounts, decidingSentence, runCounts, parseRoute,
   SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, money, rankVendors, standings,
 } = window.Dash;
 
@@ -55,10 +55,16 @@ function statusChip(rule) {
   const s = ruleStatus(rule);
   return chip(s.key, STATUS_ICON[s.key], s.label);
 }
-// "Passes With Gaps" (rulebook v0.3) uses the amber Partial style: every knockout met, a required gate not.
-const verdictChip = (decision) => decision === "shortlisted" ? chip("met", "check", verdictLabel(decision))
-  : decision === "shortlisted_with_gaps" ? chip("partial", "half", verdictLabel(decision))
-  : chip("not-met", "x", verdictLabel(decision));
+// The verdict in plain Ink words, never a colored pill: the pill colors mean one gate's result only.
+// Beside it, the gates Met in each group ("Dealbreakers 0 of 1"); original five-rule runs show the words only.
+// "With Gaps" stays together, so a long verdict breaks after the comma.
+const verdictHtml = (decision) => esc(verdictLabel(decision)).replace("With Gaps", "With&nbsp;Gaps");
+const verdictText = (decision) => `<span class="verdict-text">${verdictHtml(decision)}</span>`;
+function verdictResult(run, decision, layout = "stack") {
+  const card = scorecard(run);
+  const counts = card ? `<span class="verdict-counts">${card.map((g) => `<span>${esc(g.text)}</span>`).join("")}</span>` : "";
+  return `<span class="verdict-result verdict-result-${layout}">${verdictText(decision)}${counts}</span>`;
+}
 // Vendors are ranked and compared only against vendors run on the same rulebook as this report.
 const rulebookOf = (runId) => INDEX.runs.find((x) => x.run_id === runId)?.rulebook || null;
 const scopedIndex = (runId) => scopeIndex(INDEX, rulebookOf(runId));
@@ -140,7 +146,7 @@ function verdictPanel(r, animate) {
   <section class="panel verdict-panel" aria-labelledby="h-hero">
     <p class="label panel-label">Verdict</p>
     <div class="dark-box verdict${animate ? " vt-reveal" : ""}" style="--i:0">
-      <h2 id="h-hero" class="headline" tabindex="-1">${verdictWord(v.decision)}</h2>
+      <h2 id="h-hero" class="headline" tabindex="-1">${verdictHtml(v.decision)}</h2>
       <p class="lede">${esc(s.sentence)}</p>
       <button type="button" class="see-why" aria-expanded="false" aria-controls="why-text">See Why ${icon("caret")}</button>
       <div id="why-text" class="why-text" hidden><p>${esc(decidingSentence(r))}</p></div>
@@ -238,7 +244,7 @@ function groupedRules(r, animate) {
   return `
   <section class="rules-section" id="sec-rules" aria-labelledby="h-rules">
     <h2 id="h-rules">Requirements</h2>
-    <p class="sub">A vendor passes only when it meets every required gate.</p>
+    <p class="sub">A vendor is on the shortlist with no gaps only when it meets every required gate.</p>
     <div class="groups${animate ? " animate-groups" : ""}">
       ${groupBox("must", GROUP_LABELS.must, g.must, g.mustMet, r, g.deciding, 2, animate)}
       ${groupBox("nice", GROUP_LABELS.nice, g.nice, g.niceMet, r, g.deciding, 3, animate)}
@@ -256,7 +262,7 @@ const byId = (items) => [...items].sort((a, b) => {
   const [p, n] = idKey(a), [q, m] = idKey(b);
   return p < q ? -1 : p > q ? 1 : n - m;
 });
-// Severity for the detail cards: Not Met first, then Partial, then the rest.
+// Severity for the detail cards: Not Met first, then Incomplete, then the rest.
 const SEVERITY = { "not-met": 0, partial: 1, none: 2, met: 3 };
 
 // What each ID prefix means, from the rule's pack in the rulebook (config/rulebooks/regulated_v0.4.yaml).
@@ -728,7 +734,7 @@ function planDocument(r, mine, generated, opts = {}) {
   const { heading = `Improvement Plan for ${r.vendor}`, intro = "", showSkipped = true, detailsHeading = "In the Plan" } = opts;
   const model = planModel(r, mine);
   const row = (id) => r.rules.find((x) => x.rule_id === id) || { rule_id: id };
-  // Detail cards: Not Met first, then Partial, each group in ID order (the tiles stay in ID order).
+  // Detail cards: Not Met first, then Incomplete, each group in ID order (the tiles stay in ID order).
   const inPlan = byId(model.inPlan.map((g) => ({ ...g, code: row(g.rule_id).code })))
     .sort((a, b) => SEVERITY[ruleStatus(row(a.rule_id)).key] - SEVERITY[ruleStatus(row(b.rule_id)).key]);
   const card = (g) => {
@@ -765,7 +771,7 @@ function planDocument(r, mine, generated, opts = {}) {
       <h2 class="pd-section">Summary</h2>
       ${pdfRuleGroups(r, new Set(inPlan.map((g) => g.rule_id)))}
       <h2 class="pd-section">Verdict</h2>
-      <div class="pd-verdict">${verdictChip(r.verdict.decision)}</div>
+      <div class="pd-verdict">${verdictResult(r, r.verdict.decision, "row")}</div>
       <section class="pd-details">
         <h2 class="pd-section">${esc(detailsHeading)}</h2>
         ${intro ? `<p class="pd-intro">${intro}</p>` : ""}
@@ -888,7 +894,7 @@ function renderHistory() {
         <div class="h-title"><strong>${esc(run.vendor)}</strong>${viewing ? `<span class="tag tag-accent">Viewing Now</span>` : ""}</div>
         <div class="muted small">${esc(when(run.timestamp))}</div>
       </div>
-      ${verdictChip(run.decision)}
+      ${verdictResult(run, run.decision)}
       <dl class="h-stats">
         <div><dt>Required Met</dt><dd>${c.mustMet}/${c.mustTotal}</dd></div>
         <div><dt>Rules Met</dt><dd>${c.met}/${c.total}</dd></div>
@@ -930,7 +936,7 @@ function competitionSection() {
       const cell = v.run?.rules[rule.id];
       return cell ? `<td class="gate-col">${statusChip(cell)}</td>` : `<td class="gate-col muted">—</td>`;
     }).join("");
-    const result = v.run ? verdictChip(v.run.decision) : `<span class="muted">Not run yet</span>`;
+    const result = v.run ? verdictResult(v.run, v.run.decision) : `<span class="muted">Not run yet</span>`;
     return `
     <tr${isMine ? ' class="is-mine"' : ""}>
       <td class="rank-cell pin pin-1">${rank}</td>
@@ -992,7 +998,7 @@ function renderHome() {
           <a class="button button-secondary" href="#sample">Sample Report</a>
         </div>
         <p class="hero-audience">Built for product marketing teams at mid-market SaaS companies that sell to banks, insurers, fintechs and health systems. Starting with U.S. financial-data integration vendors.</p>
-        <p class="hero-note">Every Met or Partial finding is tied to a verified quote from your own public pages.</p>
+        <p class="hero-note">Every Met or Incomplete finding is tied to a verified quote from your own public pages.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="h-gap">
@@ -1006,7 +1012,7 @@ function renderHome() {
         <h2 id="h-tells">What Vettro's Friction Report Tells You</h2>
         <p class="sub">One page, built to be read in a few minutes and forwarded to the people who can act on it.</p>
         <ul class="tile-grid">${[
-          ["A clear verdict.", "Passes, Passes With Gaps or Does Not Pass, with the rule that decided it, so you know the first thing to fix."],
+          ["A clear verdict.", "On the shortlist, on it with gaps, or off it, with the rule that decided it, so you know the first thing to fix."],
           ["15 rules, grouped by what matters.", "Required rules decide the verdict, and a missed dealbreaker may leave the vendor off the list. Preferred rules show where your proof goes beyond the basics."],
           ["Evidence you can check.", "Every finding links to a quote taken from your own public pages, and each quote is verified against the page it cites."],
           ["Fixes, not just scores.", "For each Required gate that falls short, up to three specific action steps. Review the suggested steps and decide what to add to your action plan."],
@@ -1501,7 +1507,7 @@ function liveResult(d) {
 
 function gateBody(g) {
   return `
-          ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If its key evidence is missing, the agent may leave the vendor off the list. If only the other details are missing, the gate is Partial and the vendor stays on the list with gaps.</p>` : ""}
+          ${g.knockout ? `<p class="gate-flag"><strong>Dealbreaker.</strong> If its key evidence is missing, the agent may leave the vendor off the list. If only the other details are missing, the gate is Incomplete and the vendor stays on the list with gaps.</p>` : ""}
           <div><span class="label">The Question</span><p>${esc(g.headline)}</p></div>
           ${g.looks.length ? `<div><span class="label">What the Agent Looks For</span><ul class="gate-looks">${g.looks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
           ${g.short ? `<div><span class="label">Where Vendors Fall Short</span><p>${esc(g.short)}</p></div>` : ""}`;
@@ -1573,17 +1579,17 @@ function renderMethods() {
         ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
       </section>
 
-      ${methodsGroup("must", gates.must, "Miss a dealbreaker and the verdict is Not Met. Miss any other Required gate and the verdict is Passes With Gaps.")}
+      ${methodsGroup("must", gates.must, "Miss a dealbreaker's key evidence and the vendor is Off the Shortlist. Miss any other Required gate and the vendor is On the Shortlist, With Gaps.")}
       ${methodsGroup("nice", gates.nice, "These don't decide the verdict on their own. They show how much proof you offer beyond the basics, and they separate vendors who both clear the Required gates.")}
 
       <section class="page-sec" aria-labelledby="m-ratings">
         <h2 id="m-ratings">What the Ratings Mean</h2>
-        <p class="sub">Partial is not a pass. Each gate has an evidence standard. A gate is Met only when the buyer agent finds the whole standard and at least one supporting quote is verified on the page it cites.</p>
+        <p class="sub">Incomplete is not a pass. Each gate has an evidence standard. A gate is Met only when the buyer agent finds the whole standard and at least one supporting quote is verified on the page it cites.</p>
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Rating</th><th scope="col">What It Means</th><th scope="col">Effect</th></tr></thead>
           <tbody>
             <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The whole evidence standard was found on a public page, backed by at least one verified quote.</td><td>Counts toward the verdict and the ranking.</td></tr>
-            <tr><th scope="row">${chip("partial", "half", "Partial")}</th><td>Some of the evidence was found, and at least part of the standard is missing.</td><td>Does not count. For a Required gate, the report names what's missing.</td></tr>
+            <tr><th scope="row">${chip("partial", "half", "Incomplete")}</th><td>Some of the evidence was found, and at least part of the standard is missing.</td><td>Does not count. For a Required gate, the report names what's missing.</td></tr>
             <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>Not found on the pages checked, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
           </tbody>
         </table></div></div>
@@ -1591,11 +1597,12 @@ function renderMethods() {
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Verdict</th><th scope="col">When</th><th scope="col">What It Means for the Shortlist</th></tr></thead>
           <tbody>
-            <tr><th scope="row">${verdictChip("shortlisted")}</th><td>Every Required gate is Met.</td><td>The agent can shortlist you on the evidence it found.</td></tr>
-            <tr><th scope="row">${verdictChip("shortlisted_with_gaps")}</th><td>Every dealbreaker's key evidence is there, but a Required gate isn't fully Met.</td><td>You stay on the list, and the buyer will come back with questions. The report shows what to publish.</td></tr>
-            <tr><th scope="row">${verdictChip("rejected")}</th><td>A dealbreaker's key evidence is missing.</td><td>A buyer's AI may leave you off the list on the evidence it found. The report names the deciding rule, the first gate to fix.</td></tr>
+            <tr><th scope="row">${verdictText("shortlisted")}</th><td>Every Required gate, dealbreakers included, is Met.</td><td>The agent can shortlist you on the evidence it found.</td></tr>
+            <tr><th scope="row">${verdictText("shortlisted_with_gaps")}</th><td>Every dealbreaker's key evidence is there, but at least one Required gate is Incomplete or Not Met.</td><td>You stay on the list, and the buyer will come back with questions. The counts show how many gaps remain.</td></tr>
+            <tr><th scope="row">${verdictText("rejected")}</th><td>A dealbreaker's key evidence is missing.</td><td>A buyer's AI may leave you off the list on the evidence it found. The report names the deciding rule, the first gate to fix.</td></tr>
           </tbody>
         </table></div></div>
+        <p class="muted small">The verdict is written in words, not a colored pill: on every page the colors mean one gate's result. Beside each verdict, the counts show how many gates are Met in each group: Dealbreakers, Other Required and Preferred.</p>
         <p>When a Required gate falls short, the report lists one step for each missing part, up to three. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
       </section>
 
@@ -1679,7 +1686,7 @@ function runMenuItems() {
     return `
     <li role="none"><a role="menuitem" href="#report/${encodeURIComponent(run.run_id)}"${viewing ? ' aria-current="true"' : ""}>
       <span class="menu-run"><strong>${esc(run.vendor)}</strong><span class="muted small">${esc(when(run.timestamp))}</span></span>
-      <span class="menu-run-status">${viewing ? `<span class="tag tag-accent">Viewing Now</span>` : ""}${verdictChip(run.decision)}</span>
+      <span class="menu-run-status">${viewing ? `<span class="tag tag-accent">Viewing Now</span>` : ""}${verdictText(run.decision)}</span>
     </a></li>`;
   }).join("");
   return `${recent}<li role="none" class="menu-sep"><a role="menuitem" href="#history">All Runs</a></li>`;

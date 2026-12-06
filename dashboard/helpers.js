@@ -63,7 +63,7 @@
   function ruleStatus(rule) {
     if (rule.verdict === null || rule.verdict === undefined) return { key: "none", icon: "–", label: "No Verdict" };
     if (rule.met) return { key: "met", icon: "✓", label: "Met" };
-    if (rule.verdict === "partial") return { key: "partial", icon: "!", label: "Partial" };
+    if (rule.verdict === "partial") return { key: "partial", icon: "!", label: "Incomplete" };
     return { key: "not-met", icon: "✕", label: "Not Met" };
   }
 
@@ -78,18 +78,44 @@
     return report.rules.find((r) => isKnockout(r) && !r.met && r.knockout_piece_met !== true) || null;
   }
 
-  // shortlisted_with_gaps (rulebook v0.3): every knockout met, a required rule not met.
+  // The verdict in shortlist words. It is never a colored pill: on every page the pill colors mean one gate's
+  // result (Met, Incomplete, Not Met), so the verdict uses its own words in plain Ink text.
+  // shortlisted_with_gaps (rulebook v0.3): every knockout's key evidence found, a required rule not met.
   function verdictLabel(decision) {
-    if (decision === "shortlisted") return "Passes";
-    if (decision === "shortlisted_with_gaps") return "Passes With Gaps";
-    return "Does Not Pass";
+    if (decision === "shortlisted") return "On the Shortlist";
+    if (decision === "shortlisted_with_gaps") return "On the Shortlist, With Gaps";
+    return "Off the Shortlist";
   }
 
-  // The large word in the Overview's verdict box (chips elsewhere keep verdictLabel).
-  function verdictWord(decision) {
-    if (decision === "shortlisted") return "Passes";
-    if (decision === "shortlisted_with_gaps") return "Passes With Gaps";
-    return "Not Met";
+  // The large word in the verdict box: the same words as everywhere else.
+  const verdictWord = verdictLabel;
+
+  // The counts shown beside the verdict (display only; the decision is unchanged): gates Met in each group,
+  // always in this order: Dealbreakers (knockout gates), Other Required (the rest of the required gates),
+  // Preferred. Partial is not Met. A group with no gates in the run is left out. Runs of the original
+  // five-rule rulebook have no dealbreaker tier and return null (verdict words only): told by the run's
+  // rulebook id when present (index.json gives a path, a run file {path, version}), otherwise by no
+  // explicit knockout gate in the run.
+  const SCORECARD_GROUPS = [["dealbreakers", "Dealbreakers"], ["required", "Other Required"], ["preferred", "Preferred"]];
+
+  function hasDealbreakerTier(run, rules) {
+    const id = typeof run.rulebook === "string" ? run.rulebook : run.rulebook && run.rulebook.path;
+    if (id) return /regulated_v/.test(id);
+    return rules.some((r) => r.knockout === true);
+  }
+
+  function scorecard(run) {
+    const rules = Array.isArray(run.rules) ? run.rules : Object.values(run.rules || {});
+    if (!hasDealbreakerTier(run, rules)) return null;
+    const members = {
+      dealbreakers: rules.filter((r) => isKnockout(r)),
+      required: rules.filter((r) => r.must_have && !isKnockout(r)),
+      preferred: rules.filter((r) => !r.must_have),
+    };
+    return SCORECARD_GROUPS.filter(([key]) => members[key].length).map(([key, label]) => {
+      const total = members[key].length, met = members[key].filter((r) => r.met).length;
+      return { key, label, met, total, text: `${label} ${met} of ${total}` };
+    });
   }
 
   function quoteCounts(rules) {
@@ -346,7 +372,7 @@
   }
 
   const api = {
-    GROUP_LABELS, GATE_ORDER, byGateOrder, isKnockout, scopeIndex, methodsModel, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
+    GROUP_LABELS, GATE_ORDER, byGateOrder, isKnockout, scopeIndex, methodsModel, pageName, siteName, titleCase, verdictWord, ruleName, ruleStatus, decidingRule, verdictLabel, scorecard, quoteCounts, decidingSentence, runCounts, sortFixes, parseRoute,
     SKIP_REASONS, gateKey, stepDecision, reviewProgress, canGeneratePlan, planModel, ruleGroups, verdictSummary, ordinal, money, rankVendors, standings,
   };
   root.Dash = api;
