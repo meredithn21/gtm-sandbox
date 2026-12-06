@@ -103,7 +103,7 @@ flowchart TD
 | Evaluation lead | Write gold labels and keyword lists; tune the baseline on the practice vendor only | Tune on test vendors |
 | Marketer (site visitor) | Read the report, add or skip steps, print a PDF | Trigger a run, change data, send anything to the team |
 
-API keys: none. Both models run on subscription sign-ins on the operator's machine. `.env` is git-ignored; `.env.example` holds empty placeholders only.
+API keys: none for saved runs, which run on subscription sign-ins on the operator's machine. The live test (below) uses API keys pasted for one browser tab. `.env` is git-ignored; `.env.example` holds empty placeholders only.
 
 ## 4. Human checkpoints
 
@@ -151,3 +151,23 @@ Text sent to a model leaves the operator's machine and goes to Anthropic (Claude
 - The CLIs are replaced by the Anthropic and OpenAI APIs (`anthropic_api` and `openai_api` are reserved in `src/llm.py`). That allows temperature control and pinned model versions, and requires key management.
 - The Get Started form needs a backend and a job queue: one vendor takes about 61 to 70 seconds and 10 model calls in the saved runs.
 - Customer runs move to `runs/private/` (already git-ignored) instead of the public repo.
+
+## 9. Live test (`#live`, added Dec 2026)
+
+The class demo can run 1 to 3 rules for one saved vendor on demand, through the Anthropic and OpenAI APIs (`api/live.py`, `src/live.py`). It reuses `run_round()`, the quote check and the scoring unchanged, on saved pages only.
+
+**What leaves the function.** For each rule, the seller call (Anthropic) receives the rule's question and up to three saved public passages (`top_k: 3`); the buyer call (OpenAI) receives the rule text (question, evidence standard, checklist, the buyer profile) and the seller's reply with its quotes. Test & Connect sends one short test message to each provider. No personal or client data is part of any of these.
+
+| Protection | Status (what is true in the code) |
+|---|---|
+| Off unless `LIVE_ENABLED=1`; 503 otherwise | Implemented; tested (`test_off_by_default`) |
+| Keys held in the browser tab's memory only (not cookies, localStorage, sessionStorage or IndexedDB) | Implemented; checked by hand Dec 6 2026 with the fake providers (page HTML, storage, cookies, request URLs) |
+| Keys sent in request headers, used for that request only (a context variable, not the environment), never returned | Implemented; tested (`test_pasted_keys_run_a_test_without_a_demo_code_and_are_not_stored_or_returned`, `test_two_requests_never_see_each_others_keys`) |
+| Keys never logged: pasted keys and anything key-shaped (including the masked key OpenAI echoes on a wrong-key error) are cut from error text | Implemented; tested (`test_a_failed_run_logs_no_key`, `tests/test_llm_api.py`) |
+| Provider error text is never sent to the browser; the page gets a short fixed message | Implemented; tested (`test_check_reports_each_provider_without_echoing_a_key`); messages checked by hand with the fake providers |
+| OpenAI requests ask not to store the response (`store: false`) | Implemented; tested (request body). What each provider keeps is governed by its API terms; not checked |
+| Saved vendors and their rulebook rules only; at most `LIVE_MAX_RULES` (3) per test; request body at most 2 KB | Implemented; tested (`test_rejects_unlisted_vendor_unknown_rule_duplicates_and_too_many`) |
+| Optional demo code, compared in constant time | Implemented; tested (`test_needs_the_demo_code`, `test_demo_code_is_only_required_when_one_is_set`) |
+| At most 6 requests a minute per warm function instance (Test & Connect counts) | Implemented; checked by hand. Not a real cap: each new instance starts fresh |
+| A rule that runs past `LIVE_BUDGET_SECONDS` returns "timeout" with no verdict | Implemented; tested (`test_a_slow_rule_times_out_without_a_verdict`). Gap: the timed-out model call keeps running in the background until it finishes or hits its own timeout, and its tokens are still billed |
+| Real provider responses parsed correctly | **Not verified with a live call.** The parsing follows the providers' documented shapes (`tests/test_llm_api.py`); confirm with a real key before the demo |

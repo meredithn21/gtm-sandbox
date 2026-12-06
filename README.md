@@ -95,6 +95,33 @@ python -m unittest discover tests
 
 Includes fabricated quotes the checker must catch, and the harmful-error case end to end: a seller invents a certification, a fooled buyer passes it, and the vendor must still be rejected. These tests make no model calls.
 
+## Live test (class demo)
+
+The live test runs 1 to 3 rules for one saved vendor on demand, through the Anthropic and OpenAI APIs instead of the
+CLIs. It is the same pipeline (`run_round()` in `src/simulate.py`), the same quote check and the same scoring, on saved
+pages only: nothing browses the web or takes a URL. Pages: `#live` (choose a vendor and rules) and `#settings` (AI Settings:
+paste the keys). Neither has a header link. Code: `api/live.py` (Vercel function), `src/live.py`, `config/settings.live.yaml`.
+
+- **Turn it on:** set `LIVE_ENABLED=1` on the Vercel environment (Preview or Production) and redeploy. Without it,
+  `/api/live` answers 503 and `#live` says live testing is switched off.
+- **Keys:** paste them on `#settings`, then choose **Test & Connect**. They stay in that browser tab's memory only and go
+  to the function in request headers (`X-Anthropic-Key`, `X-OpenAI-Key`, `X-Anthropic-Model`, `X-OpenAI-Model`). The
+  function uses them for that request and does not store, log or return them. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
+  `ANTHROPIC_MODEL` and `OPENAI_MODEL` on Vercel are only a fallback. Use demo keys with a low spend limit.
+- **Optional:** `LIVE_DEMO_CODE` (the page then asks for the code), `LIVE_MAX_RULES` (default 3), `LIVE_BUDGET_SECONDS`
+  (default 50), `LIVE_VENDORS` (comma-separated allow list).
+- **Switch it off:** remove `LIVE_ENABLED` and redeploy. Then delete the demo keys at both providers.
+- **Run it locally** (serves `dashboard/` and routes `/api/live` to the same handler; 127.0.0.1 only):
+
+```bash
+LIVE_ENABLED=1 python -m tools.dev_live_server
+```
+
+Open http://127.0.0.1:8787/#settings. Add `--fake` to rehearse with no model calls (stand-in seller and buyer; a key
+containing "wrong" or a model name containing "bad" shows the error messages). Fake results are not evidence.
+
+See `docs/live_demo_runbook.md` for the demo checklist.
+
 ## Configuration
 
 - `config/settings.yaml`: which tool plays buyer and seller, rounds, passages per question, repeats

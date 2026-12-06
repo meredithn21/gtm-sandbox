@@ -43,6 +43,7 @@ The models draft; code decides. Two models take part in each round (the seller a
 | Changing the rulebook, keywords or step text | Evaluation lead, with the change logged | Process only |
 | Writing gold labels and freezing the baseline | Evaluation lead, before any test results are read | Process only (rule written in `src/baseline.py`) |
 | Adding any step to a vendor's improvement plan | The marketer: Add to Plan, or Skip with a reason | Yes (Plan PDF blocked until every step has a decision) |
+| Switching the live test on (`LIVE_ENABLED=1` on Vercel) and pasting API keys | The demo presenter, for the demo only; keys are demo keys with a low spend limit | Yes (off unless set; keys only in the browser tab) |
 | **PROPOSED:** Showing a report to anyone outside the team (customer test, judge, IDC) | A second team member reviews the run's evidence first, especially any Partial or Not Met on a Required gate | Not yet |
 | **PROPOSED:** Running a report on a real company's site during customer testing | That company's written OK, and only its public pages | Not yet |
 | **PROPOSED:** Naming a competitor in a report shared outside the team | Team agrees the competitor's result has been checked against its live pages | Not yet |
@@ -54,6 +55,8 @@ The models draft; code decides. Two models take part in each round (the seller a
 | Mark a gate Met without a verified quote | The evidence rule is the product | Yes (`rule_met`) |
 | Present a paraphrase or invented text as a quote | Same | Yes (quote check) |
 | Let a model write improvement advice | Same gap must always get the same advice; models can invent claims | Yes |
+| Store, log or return an API key pasted for the live test | A key spends money on its owner's account | Yes (request-scoped; key-shaped text cut from logs and errors; tested in `tests/test_live.py` and `tests/test_llm_api.py`) |
+| Browse the web or take a URL in a live test | Saved pages only, the same evidence as a saved run | Yes (`api/live.py` accepts only saved vendors and their rules) |
 | Present results as a real buyer's decision | It is a simulation of text on public pages | Yes ("Simulated · Text Only" on every report) |
 | Log in, pass a paywall, or submit a form (for example a trust-center report request) to collect pages | Public pages only | Process only |
 | **PROPOSED:** Generate or publish website copy for a vendor, or serve AI agents different pages than people see | See `docs/responsible_growth_constraint.md` | Not built, by choice |
