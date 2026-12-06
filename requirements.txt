@@ -1,4 +1,4 @@
 # Pin versions after the first run that works.
 pyyaml
 rank-bm25
-# Add later only if we switch to the APIs: anthropic, openai
+# No SDKs needed: the live test calls the Anthropic and OpenAI APIs with the standard library (src/llm.py).

@@ -827,3 +827,34 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
 }
 @media (max-width: 599px) { .footband-inner > :last-child { display: none; } }   /* one line, so the band keeps its height */
 
+
+/* Live Test (#live) */
+.live { display: grid; gap: 20px; }
+.live-form { display: grid; gap: 20px; }
+.live-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; }
+.live-rules { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.live-rule { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.live-rule input { width: 20px; height: 20px; }
+/* Required / Preferred: plain Slate text, never a tag on a card (BRAND.md section 6). */
+.live-group { font: 400 14px/21px var(--vt-font-text); color: var(--vt-slate); }
+.live-btn { min-height: 48px; padding: 0 24px; }
+@media (max-width: 599px) { .live-btn { width: 100%; } }
+.live-result { display: grid; gap: 16px; }
+.live-row { display: grid; gap: 10px; }
+.live-row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.live-row-head h3 { margin: 0; }
+.live-chips { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; }
+.live-note { margin: 0; padding: 10px 12px; background: var(--vt-mist); color: var(--vt-ink); border-radius: 12px; }   /* a callout, not a status: Mist, not amber */
+.live-quote { margin: 0; padding: 10px 12px; background: var(--vt-mist); border-radius: var(--vt-radius-control); overflow-wrap: anywhere; }
+.live-error { border-color: var(--vt-line-strong); }   /* red is for failing verdicts only (BRAND.md section 6) */
+
+/* AI Settings (#settings) */
+.settings { display: grid; gap: 24px; }
+.back-link { color: var(--vt-deep-teal); font: 600 15px/23px var(--vt-font-text); }
+.live-status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; }
+.live-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--vt-cloud); color: var(--vt-ink); font: 600 13px/18px var(--vt-font-text); }
+.live-status.ok { background: var(--vt-mist); color: var(--vt-deep-teal); }
+.live-check { margin: 0 0 16px; padding-left: 20px; }
+.live-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.live-privacy { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.live-keys { margin: 0; }
