@@ -259,7 +259,14 @@ class PastedKeyTests(unittest.TestCase):
         with self.env():
             status, text = self.post({"action": "check"}, headers={})
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(text)["anthropic"]["error"], "Not provided.")
+        self.assertEqual(json.loads(text)["anthropic"]["error"], "No key entered.")
+
+    def test_missing_model_name_is_named_in_the_check_result(self):
+        # Keys pasted but the model name fields left empty: say which is missing, not "no key".
+        with self.env():
+            status, text = self.post({"action": "check"}, headers={"x-anthropic-key": self.A_KEY, "x-openai-key": self.O_KEY})
+        self.assertEqual(status, 200)
+        self.assertEqual([json.loads(text)[p]["error"] for p in ("anthropic", "openai")], ["No model name entered."] * 2)
 
     def test_malformed_key_header_is_rejected(self):
         with self.env():

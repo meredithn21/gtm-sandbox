@@ -247,10 +247,11 @@ def _post_json(url: str, headers: dict, body: dict, timeout: int) -> tuple[dict,
 
 
 def _call_anthropic_api(model, system, messages, timeout) -> LLMResult:
+    key = _env("ANTHROPIC_API_KEY")  # read the key first, so a missing key is reported before a missing model
     model = model or _env("ANTHROPIC_MODEL")
     data, seconds = _post_json(
         "https://api.anthropic.com/v1/messages",
-        {"x-api-key": _env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"},
+        {"x-api-key": key, "anthropic-version": "2023-06-01"},
         {"model": model, "max_tokens": 1500, "system": system, "messages": messages},
         timeout,
     )
@@ -272,10 +273,11 @@ def _call_anthropic_api(model, system, messages, timeout) -> LLMResult:
 
 
 def _call_openai_api(model, system, messages, timeout) -> LLMResult:
+    key = _env("OPENAI_API_KEY")
     model = model or _env("OPENAI_MODEL")
     data, seconds = _post_json(
         "https://api.openai.com/v1/responses",
-        {"authorization": f"Bearer {_env('OPENAI_API_KEY')}"},
+        {"authorization": f"Bearer {key}"},
         {"model": model, "instructions": system, "input": messages, "store": False},
         timeout,
     )

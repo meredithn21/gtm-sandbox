@@ -197,8 +197,10 @@ def redact(text: str, keys: dict | None) -> str:
 
 def _check_message(error: str) -> str:
     """A short, safe reason for a failed key check. Never the provider's own text."""
+    if "_MODEL is not set" in error:
+        return "No model name entered."
     if "is not set" in error:
-        return "Not provided."
+        return "No key entered."
     if "HTTP 401" in error or "HTTP 403" in error:
         return "The provider rejected this key."
     if "HTTP 404" in error or "model" in error.lower() and "HTTP 400" in error:
