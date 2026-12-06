@@ -82,7 +82,10 @@ def live_options(settings: dict | None = None) -> dict:
         })
     return {"max_rules": max_rules(), "label": LABEL, "vendors": vendors,
             "requires_code": bool(os.environ.get("LIVE_DEMO_CODE")),
-            "server_keys": bool(os.environ.get("ANTHROPIC_API_KEY") and os.environ.get("OPENAI_API_KEY"))}
+            "server_keys": bool(os.environ.get("ANTHROPIC_API_KEY") and os.environ.get("OPENAI_API_KEY")),
+            # used when no model name is pasted (names only, nothing secret)
+            "default_models": {"anthropic": os.environ.get("ANTHROPIC_MODEL") or settings["seller"].get("model"),
+                               "openai": os.environ.get("OPENAI_MODEL") or settings["buyer"].get("model")}}
 
 
 def _row(rule: dict, round_: dict | None, met: bool | None, gaps: dict, uncollected, labels: dict,

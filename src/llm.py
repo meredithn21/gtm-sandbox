@@ -201,6 +201,15 @@ def request_keys(keys: dict | None):
         _REQUEST_KEYS.reset(token)
 
 
+def _model(name: str, default: str | None) -> str:
+    """The model name: one pasted for this request, then the environment, then the settings default."""
+    pasted = ((_REQUEST_KEYS.get() or {}).get(name) or "").strip()
+    value = pasted or os.environ.get(name, "").strip() or (default or "").strip()
+    if not value:
+        raise RuntimeError(f"{name} is not set.")
+    return value
+
+
 def _env(name: str) -> str:
     value = ((_REQUEST_KEYS.get() or {}).get(name) or os.environ.get(name, "")).strip()
     if not value:
@@ -248,7 +257,7 @@ def _post_json(url: str, headers: dict, body: dict, timeout: int) -> tuple[dict,
 
 def _call_anthropic_api(model, system, messages, timeout) -> LLMResult:
     key = _env("ANTHROPIC_API_KEY")  # read the key first, so a missing key is reported before a missing model
-    model = model or _env("ANTHROPIC_MODEL")
+    model = _model("ANTHROPIC_MODEL", model)
     data, seconds = _post_json(
         "https://api.anthropic.com/v1/messages",
         {"x-api-key": key, "anthropic-version": "2023-06-01"},
@@ -274,7 +283,7 @@ def _call_anthropic_api(model, system, messages, timeout) -> LLMResult:
 
 def _call_openai_api(model, system, messages, timeout) -> LLMResult:
     key = _env("OPENAI_API_KEY")
-    model = model or _env("OPENAI_MODEL")
+    model = _model("OPENAI_MODEL", model)
     data, seconds = _post_json(
         "https://api.openai.com/v1/responses",
         {"authorization": f"Bearer {key}"},

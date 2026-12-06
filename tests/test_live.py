@@ -14,6 +14,7 @@ from http.server import HTTPServer
 from unittest import mock
 
 from src import agents
+import src.live as live
 from src.ingest import load_passages
 from src.live import LiveRequestError, allowed_vendors, live_options, run_live
 import src.llm as llm
@@ -261,9 +262,23 @@ class PastedKeyTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(text)["anthropic"]["error"], "No key entered.")
 
-    def test_missing_model_name_is_named_in_the_check_result(self):
-        # Keys pasted but the model name fields left empty: say which is missing, not "no key".
-        with self.env():
+    def test_blank_model_names_use_the_defaults_and_pasted_names_win(self):
+        source, quote = _page_quote()
+        defaults = live.load_settings()
+        for headers, want in (({"x-anthropic-key": self.A_KEY, "x-openai-key": self.O_KEY},
+                               [defaults["seller"]["model"], defaults["buyer"]["model"]]),
+                              (self.HEADERS, ["claude-test", "gpt-test"])):
+            seen = []
+            with self.env(), mock.patch.object(llm, "_post_json", provider_fake(quote, source, seen)):
+                status, text = self.post({"action": "check"}, headers=headers)
+            self.assertEqual(status, 200)
+            self.assertTrue(all(r["ok"] for r in json.loads(text).values()))
+            self.assertEqual([m for _, _, m in seen], want)
+
+    def test_missing_model_name_is_named_when_there_is_no_default(self):
+        no_defaults = {**live.load_settings(), "seller": {"provider": "anthropic_api", "model": None},
+                       "buyer": {"provider": "openai_api", "model": None}}
+        with self.env(), mock.patch.object(live, "load_settings", return_value=no_defaults):
             status, text = self.post({"action": "check"}, headers={"x-anthropic-key": self.A_KEY, "x-openai-key": self.O_KEY})
         self.assertEqual(status, 200)
         self.assertEqual([json.loads(text)[p]["error"] for p in ("anthropic", "openai")], ["No model name entered."] * 2)

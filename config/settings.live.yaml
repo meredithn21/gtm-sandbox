@@ -1,13 +1,14 @@
 # Settings for the live demo (src/live.py, api/live.py). Same pipeline as settings.yaml, but the
 # two agents run through the model APIs instead of the CLIs.
-# model: null reads ANTHROPIC_MODEL / OPENAI_MODEL from the environment. Set both before the demo,
-# and write them down: they belong in the Slide 4 / Slide 7 notes.
+# model: the default when no model name is pasted on the Live Test page. Order: a name pasted for the
+# request, then ANTHROPIC_MODEL / OPENAI_MODEL in the environment, then these. Team choice, Dec 6 2026
+# ("balanced"): write the names used into the slide notes.
 buyer:
   provider: openai_api
-  model: null
+  model: gpt-6.2-sol
 seller:
   provider: anthropic_api
-  model: null
+  model: claude-sonnet-5-5
 
 temperature: 0.0   # not sent: the API providers here don't send it, same as the CLIs
 max_rounds: 15     # picks the same rules a saved run would
