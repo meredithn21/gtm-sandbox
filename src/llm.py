@@ -14,6 +14,8 @@ Quick check:  python -m src.llm
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import json
 import os
 import shutil
@@ -174,15 +176,32 @@ def _call_codex_cli(model, system, messages, timeout) -> LLMResult:
 
 
 # ---------- API providers (live demo) ----------
-# Keys and model names come from environment variables, never from the repo. No model name is
-# guessed: set ANTHROPIC_MODEL and OPENAI_MODEL (or put "model:" in the settings file).
+# Keys and model names come from the request (pasted on the dashboard's AI Settings page and sent in
+# headers) or from environment variables, never from the repo. No model name is guessed: set
+# ANTHROPIC_MODEL and OPENAI_MODEL (or put "model:" in the settings file).
 # Temperature is not sent, so temperature_applied stays False, as with the CLIs.
 
 API_TIMEOUT = int(os.environ.get("LLM_API_TIMEOUT", "40"))  # seconds per call; keeps a live test inside the function limit
 
 
+# Keys and model names a live-test request brought with it (headers). They live in a context variable,
+# not in os.environ or the settings dicts, so two requests on one warm instance can't see each other's
+# keys and a key can't end up in a saved run. Each request's worker threads set it themselves.
+_REQUEST_KEYS: contextvars.ContextVar = contextvars.ContextVar("llm_request_keys", default=None)
+
+
+@contextlib.contextmanager
+def request_keys(keys: dict | None):
+    """Use these keys (ANTHROPIC_API_KEY, OPENAI_API_KEY, ANTHROPIC_MODEL, OPENAI_MODEL) inside the block."""
+    token = _REQUEST_KEYS.set({k: v for k, v in (keys or {}).items() if v})
+    try:
+        yield
+    finally:
+        _REQUEST_KEYS.reset(token)
+
+
 def _env(name: str) -> str:
-    value = os.environ.get(name, "").strip()
+    value = ((_REQUEST_KEYS.get() or {}).get(name) or os.environ.get(name, "")).strip()
     if not value:
         raise RuntimeError(f"{name} is not set.")
     return value

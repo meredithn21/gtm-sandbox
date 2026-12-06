@@ -8,7 +8,9 @@ buyer says pass AND at least one quote is verified against the cited page (src/s
 A live test covers some of a vendor's rules, so it has no overall verdict, no ranking and no
 fix steps. It returns one row per rule for the dashboard's Live Test page (#live).
 
-Settings come from config/settings.live.yaml (API providers). Environment variables:
+Settings come from config/settings.live.yaml (API providers). API keys come with the request (headers, pasted
+on the dashboard's AI Settings page and never stored here) or, failing that, from ANTHROPIC_API_KEY and
+OPENAI_API_KEY in the environment. Environment variables:
   LIVE_MAX_RULES        most rules per test (default 3)
   LIVE_BUDGET_SECONDS   stop waiting after this long; unfinished rules return "timeout" (default 50)
   LIVE_VENDORS          comma-separated vendor folders to allow (default: every saved vendor that
@@ -27,6 +29,7 @@ from pathlib import Path
 import yaml
 
 from src.ingest import VENDORS_DIR, load_passages
+from src.llm import call_llm, request_keys
 from src.report import _rulebook_file, _vendor_json, parts_for_run, round_gaps
 from src.retrieve import Retriever
 from src.rulebook import rules_for_vendor
@@ -77,7 +80,9 @@ def live_options(settings: dict | None = None) -> dict:
             "rules": [{"id": r["id"], "code": r.get("code"), "name": r.get("name"), "tier": r.get("tier")}
                       for r in book["rules"]],
         })
-    return {"max_rules": max_rules(), "label": LABEL, "vendors": vendors}
+    return {"max_rules": max_rules(), "label": LABEL, "vendors": vendors,
+            "requires_code": bool(os.environ.get("LIVE_DEMO_CODE")),
+            "server_keys": bool(os.environ.get("ANTHROPIC_API_KEY") and os.environ.get("OPENAI_API_KEY"))}
 
 
 def _row(rule: dict, round_: dict | None, met: bool | None, gaps: dict, uncollected, labels: dict,
@@ -108,7 +113,7 @@ def _row(rule: dict, round_: dict | None, met: bool | None, gaps: dict, uncollec
 
 
 def run_live(vendor: str, rule_ids: list[str], settings: dict | None = None, round_fn=run_round,
-             budget: float | None = None) -> dict:
+             budget: float | None = None, keys: dict | None = None) -> dict:
     """Run the chosen rules for one saved vendor and return one row per rule."""
     settings = settings or load_settings()
     if vendor not in allowed_vendors():
@@ -130,9 +135,14 @@ def run_live(vendor: str, rule_ids: list[str], settings: dict | None = None, rou
     retriever = Retriever(passages)
     budget = float(os.environ.get("LIVE_BUDGET_SECONDS", "50")) if budget is None else budget
 
+    def keyed_round(*args):
+        # Each worker thread sets this request's keys itself (threads don't inherit them).
+        with request_keys(keys):
+            return round_fn(*args)
+
     started = time.monotonic()
     pool = futures.ThreadPoolExecutor(max_workers=len(rules))
-    jobs = {pool.submit(round_fn, n, rule, retriever, loaded, settings, profile): rule
+    jobs = {pool.submit(keyed_round, n, rule, retriever, loaded, settings, profile): rule
             for n, rule in enumerate(rules, start=1)}
     done, pending = futures.wait(jobs, timeout=budget)
     pool.shutdown(wait=False, cancel_futures=True)  # a stuck model call must not hold the response
@@ -150,7 +160,7 @@ def run_live(vendor: str, rule_ids: list[str], settings: dict | None = None, rou
         try:
             round_ = job.result()
         except Exception as exc:  # a failed model call: report it, log the detail, never a verdict
-            print(f"[live] {vendor}/{rule['id']} failed: {exc}", file=sys.stderr, flush=True)
+            print(f"[live] {vendor}/{rule['id']} failed: {redact(str(exc), keys)}", file=sys.stderr, flush=True)
             rows.append(_row(rule, None, None, {}, None, labels, "error", "The model call failed. Try again."))
             continue
         rounds[rule["id"]] = round_
@@ -175,3 +185,45 @@ def run_live(vendor: str, rule_ids: list[str], settings: dict | None = None, rou
                    "output_tokens": sum(c["output_tokens"] or 0 for c in calls),
                    "wall_seconds": round(time.monotonic() - started, 2)},
     }
+
+
+def redact(text: str, keys: dict | None) -> str:
+    """Remove any pasted key from text that is about to be logged."""
+    for name, value in (keys or {}).items():
+        if value and name.endswith("_KEY") and len(value) >= 8:
+            text = text.replace(value, "[key]")
+    return text
+
+
+def _check_message(error: str) -> str:
+    """A short, safe reason for a failed key check. Never the provider's own text."""
+    if "is not set" in error:
+        return "Not provided."
+    if "HTTP 401" in error or "HTTP 403" in error:
+        return "The provider rejected this key."
+    if "HTTP 404" in error or "model" in error.lower() and "HTTP 400" in error:
+        return "The provider does not recognise this model name."
+    if "HTTP 429" in error:
+        return "The provider says this key is out of quota or rate limited."
+    if "could not be reached" in error:
+        return "The provider could not be reached."
+    return "The check failed."
+
+
+def check_keys(keys: dict | None) -> dict:
+    """One tiny request to each provider, to confirm the pasted keys and model names work before the demo."""
+    settings = load_settings()
+    out = {}
+    for name, role, provider in (("anthropic", "seller", "anthropic_api"), ("openai", "buyer", "openai_api")):
+        started = time.monotonic()
+        try:
+            with request_keys(keys):
+                result = call_llm(provider, settings[role].get("model"), "You are a terse test assistant.",
+                                  [{"role": "user", "content": "Reply with exactly: ok"}], timeout=20)
+            out[name] = {"ok": True, "model": result.model, "seconds": result.seconds,
+                         "reply_ok": "ok" in (result.text or "").lower()}
+        except Exception as exc:
+            print(f"[live] key check ({name}) failed: {redact(str(exc), keys)}", file=sys.stderr, flush=True)
+            out[name] = {"ok": False, "error": _check_message(str(exc)),
+                         "seconds": round(time.monotonic() - started, 2)}
+    return out

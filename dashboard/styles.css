@@ -823,3 +823,14 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
 .live-note { margin: 0; padding: 10px 12px; background: var(--vt-part-tint); color: var(--vt-part-text); border-radius: 12px; }
 .live-quote { margin: 0; padding: 10px 12px; background: var(--vt-mist); border-radius: var(--vt-radius-control); overflow-wrap: anywhere; }
 .live-error { border-color: var(--vt-fail-solid); }
+
+/* AI Settings (#settings) */
+.settings { display: grid; gap: 24px; }
+.back-link { color: var(--vt-deep-teal); font: 600 15px/23px var(--vt-font-text); }
+.live-status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; }
+.live-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--vt-cloud); color: var(--vt-ink); font: 600 13px/18px var(--vt-font-text); }
+.live-status.ok { background: var(--vt-mist); color: var(--vt-deep-teal); }
+.live-check { margin: 0 0 16px; padding-left: 20px; }
+.live-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.live-privacy { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.live-keys { margin: 0; }

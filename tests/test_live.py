@@ -1,5 +1,7 @@
 """Live demo tests: no network, no model calls. A fake call_llm stands in for both agents."""
 
+import contextlib
+import io
 import json
 import os
 import re
@@ -14,6 +16,7 @@ from unittest import mock
 from src import agents
 from src.ingest import load_passages
 from src.live import LiveRequestError, allowed_vendors, live_options, run_live
+import src.llm as llm
 from src.llm import LLMResult
 
 VENDOR, RULE = "truv", "c3_security_audit"
@@ -97,7 +100,8 @@ class RunLiveTests(unittest.TestCase):
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
-        from api.live import handler
+        from api.live import _recent, handler
+        _recent.clear()  # the rate limit is per process; each test starts fresh
         self.server = HTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.url = f"http://127.0.0.1:{self.server.server_port}/api/live"
@@ -140,6 +144,136 @@ class ApiTests(unittest.TestCase):
             status, data = self.call(body={"vendor": VENDOR, "rules": [RULE]}, code="right")
         self.assertEqual(status, 200)
         self.assertEqual(data["rules"][0]["met"], True)
+
+
+def provider_fake(quote, source, seen=None):
+    """Stands in for src.llm._post_json: Anthropic URL = seller, OpenAI URL = buyer."""
+    def post(url, headers, body, timeout):
+        prompt = body["messages"][0]["content"] if "anthropic" in url else body["input"][0]["content"]
+        if "Rule id:" not in prompt:  # the key check: a plain "ok" reply
+            if seen is not None:
+                seen.append((url, headers.get("x-api-key") or headers.get("authorization"), body.get("model")))
+            if "anthropic" in url:
+                return {"content": [{"type": "text", "text": "ok"}], "model": "claude-test", "usage": {}}, 0.01
+            return {"status": "completed", "model": "gpt-test", "usage": {},
+                    "output": [{"type": "message", "content": [{"type": "output_text", "text": "ok"}]}]}, 0.01
+        if "anthropic" in url:
+            rule_id = re.search(r"Rule id: (\S+)", body["messages"][0]["content"]).group(1)
+            reply = {"rule_id": rule_id, "published": True, "answer": "Yes.", "quotes": [{"text": quote, "source": source}]}
+            data = {"content": [{"type": "text", "text": json.dumps(reply)}], "model": "claude-test",
+                    "usage": {"input_tokens": 1, "output_tokens": 1}}
+            used = headers.get("x-api-key")
+        else:
+            rule_id = re.search(r"Rule id: (\S+)", body["input"][0]["content"]).group(1)
+            reply = {"rule_id": rule_id, "verdict": "pass", "reason": "ok", "follow_up": None, "gated": False}
+            data = {"status": "completed", "model": "gpt-test", "usage": {"input_tokens": 1, "output_tokens": 1},
+                    "output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(reply)}]}]}
+            used = headers.get("authorization")
+        if seen is not None:
+            seen.append((url, used, body.get("model")))
+        return data, 0.01
+    return post
+
+
+class PastedKeyTests(unittest.TestCase):
+    A_KEY, O_KEY = "sk-ant-TESTKEY-aaaaaaaa", "sk-TESTKEY-bbbbbbbb"
+    HEADERS = {"x-anthropic-key": A_KEY, "x-openai-key": O_KEY, "x-anthropic-model": "claude-test", "x-openai-model": "gpt-test"}
+
+    def setUp(self):
+        from api.live import _recent, handler
+        _recent.clear()  # the rate limit is per process; each test starts fresh
+        self.server = HTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.server.server_port}/api/live"
+        self.addCleanup(self.server.shutdown)
+
+    def post(self, body, headers=None):
+        h = {"content-type": "application/json", **(headers if headers is not None else self.HEADERS)}
+        req = urllib.request.Request(self.url, data=json.dumps(body).encode(), headers=h, method="POST")
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, r.read().decode()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode()
+
+    def env(self, **extra):
+        return mock.patch.dict(os.environ, {"LIVE_ENABLED": "1", **extra}, clear=True)
+
+    def test_pasted_keys_run_a_test_without_a_demo_code_and_are_not_stored_or_returned(self):
+        source, quote = _page_quote()
+        seen = []
+        with self.env(), mock.patch.object(llm, "_post_json", provider_fake(quote, source, seen)):
+            status, text = self.post({"vendor": VENDOR, "rules": [RULE]})
+            self.assertNotIn("ANTHROPIC_API_KEY", os.environ)
+            self.assertNotIn("OPENAI_API_KEY", os.environ)
+        self.assertEqual(status, 200)
+        self.assertTrue(json.loads(text)["rules"][0]["met"])
+        self.assertNotIn(self.A_KEY, text)
+        self.assertNotIn(self.O_KEY, text)
+        by_url = {u: (k, m) for u, k, m in seen}
+        self.assertEqual(by_url["https://api.anthropic.com/v1/messages"], (self.A_KEY, "claude-test"))
+        self.assertEqual(by_url["https://api.openai.com/v1/responses"], (f"Bearer {self.O_KEY}", "gpt-test"))
+
+    def test_two_requests_never_see_each_others_keys(self):
+        seen = {}
+        def post(url, headers, body, timeout):
+            time.sleep(0.05)  # let the threads overlap
+            seen.setdefault(threading.current_thread().name, []).append(headers.get("x-api-key"))
+            return {"content": [{"type": "text", "text": "x"}], "usage": {}}, 0.0
+        def call(key):
+            with llm.request_keys({"ANTHROPIC_API_KEY": key, "ANTHROPIC_MODEL": "m"}):
+                llm.call_llm("anthropic_api", None, "s", [{"role": "user", "content": "u"}])
+        with mock.patch.object(llm, "_post_json", post), mock.patch.dict(os.environ, {}, clear=True):
+            threads = [threading.Thread(target=call, args=(f"key-number-{i}",), name=f"t{i}") for i in range(4)]
+            [t.start() for t in threads]
+            [t.join() for t in threads]
+        for i in range(4):
+            self.assertEqual(seen[f"t{i}"], [f"key-number-{i}"])
+
+    def test_check_reports_each_provider_without_echoing_a_key(self):
+        def post(url, headers, body, timeout):
+            if "openai" in url:
+                raise RuntimeError(f"api.openai.com returned HTTP 401: Incorrect API key provided: {self.O_KEY}")
+            return {"content": [{"type": "text", "text": "ok"}], "model": "claude-test", "usage": {}}, 0.01
+        err = io.StringIO()
+        with self.env(), mock.patch.object(llm, "_post_json", post), contextlib.redirect_stderr(err):
+            status, text = self.post({"action": "check"})
+        out = json.loads(text)
+        self.assertEqual(status, 200)
+        self.assertTrue(out["anthropic"]["ok"])
+        self.assertEqual(out["openai"], {"ok": False, "error": "The provider rejected this key.", "seconds": out["openai"]["seconds"]})
+        self.assertNotIn(self.O_KEY, text + err.getvalue())
+
+    def test_a_failed_run_logs_no_key(self):
+        def post(url, headers, body, timeout):
+            raise RuntimeError(f"{url} returned HTTP 500: echo {self.A_KEY} and {self.O_KEY}")
+        err = io.StringIO()
+        with self.env(), mock.patch.object(llm, "_post_json", post), contextlib.redirect_stderr(err):
+            status, text = self.post({"vendor": VENDOR, "rules": [RULE]})
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(text)["rules"][0]["state"], "error")
+        self.assertNotIn(self.A_KEY, text + err.getvalue())
+        self.assertNotIn(self.O_KEY, text + err.getvalue())
+
+    def test_missing_keys_give_a_clear_check_result_not_a_crash(self):
+        with self.env():
+            status, text = self.post({"action": "check"}, headers={})
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(text)["anthropic"]["error"], "Not provided.")
+
+    def test_malformed_key_header_is_rejected(self):
+        with self.env():
+            status, _ = self.post({"action": "check"}, headers={"x-anthropic-key": "has a space in it"})
+        self.assertEqual(status, 400)
+
+    def test_demo_code_is_only_required_when_one_is_set(self):
+        with self.env(LIVE_DEMO_CODE="right"):
+            self.assertEqual(self.post({"action": "check"})[0], 401)
+            self.assertEqual(self.post({"action": "check"}, headers={**self.HEADERS, "x-demo-code": "right"})[0], 200)
+        with self.env():
+            req = urllib.request.Request(self.url)
+            with urllib.request.urlopen(req) as r:
+                self.assertFalse(json.loads(r.read())["requires_code"])
 
 
 if __name__ == "__main__":
