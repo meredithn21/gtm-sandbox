@@ -1373,10 +1373,11 @@ function aiPanel() {
               placeholder="${have ? `Key ${esc(keyTail(have))}` : "Paste the key"}" value="">
             <p class="gs-help">${help}</p>
           </div>`;
-  const modelField = (id, label, value) => `
+  // Optional: left blank, the function uses its default model (named in the placeholder).
+  const modelField = (id, label, value, fallback) => `
           <div class="gs-field">
-            <label for="${id}" class="gs-field-label">${label}</label>
-            <input id="${id}" class="gs-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Exact model name" value="${esc(value)}">
+            <label for="${id}" class="gs-field-label">${label} <span class="muted small">(Optional)</span></label>
+            <input id="${id}" class="gs-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${fallback ? `Blank uses ${esc(fallback)}` : "Exact model name"}" value="${esc(value)}">
           </div>`;
   return `
       <details class="gs-card live-ai" id="live-ai"${liveKeysOpen ? " open" : ""}>
@@ -1389,9 +1390,9 @@ function aiPanel() {
           <ul class="small live-check" id="set-check">${providerLine("Anthropic", liveKeys.checked?.anthropic)}${providerLine("OpenAI", liveKeys.checked?.openai)}</ul>
           <form id="set-form" class="live-form" novalidate>
             ${keyField("set-akey", "Anthropic API Key", liveKeys.anthropicKey, "Used by the seller agent. Your key is hidden and cleared from this field when you connect. To replace it, enter a new key.")}
-            ${modelField("set-amodel", "Anthropic Model Name", liveKeys.anthropicModel)}
+            ${modelField("set-amodel", "Anthropic Model Name", liveKeys.anthropicModel, liveOptions?.default_models?.anthropic)}
             ${keyField("set-okey", "OpenAI API Key", liveKeys.openaiKey, "Used by the buyer agent. Same handling as the Anthropic key.")}
-            ${modelField("set-omodel", "OpenAI Model Name", liveKeys.openaiModel)}
+            ${modelField("set-omodel", "OpenAI Model Name", liveKeys.openaiModel, liveOptions?.default_models?.openai)}
             <div class="gs-actions live-actions">
               <button type="submit" class="primary live-btn" id="set-connect">Test &amp; Connect</button>
               <button type="button" class="button button-secondary" id="set-disconnect">Disconnect</button>
@@ -1441,8 +1442,9 @@ function wireAiPanel() {
       detail.textContent = "Enter both keys first.";
       return;
     }
-    // Both model names are needed too (unless the server supplies its own); without them the check can only fail.
-    if (!liveOptions?.server_keys && !(liveKeys.anthropicModel && liveKeys.openaiModel)) {
+    // Model names are needed only when the server has no default for one of them.
+    const defaults = liveOptions?.default_models || {};
+    if (!(liveKeys.anthropicModel || defaults.anthropic) || !(liveKeys.openaiModel || defaults.openai)) {
       detail.textContent = "Enter both model names first.";
       return;
     }

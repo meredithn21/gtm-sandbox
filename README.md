@@ -107,7 +107,9 @@ AI Settings panel, closed on load). It has no header link; old `#settings` links
 - **Keys:** open **AI Settings** on `#live`, paste them, then choose **Test & Connect**. They stay in that browser tab's memory only and go
   to the function in request headers (`X-Anthropic-Key`, `X-OpenAI-Key`, `X-Anthropic-Model`, `X-OpenAI-Model`). The
   function uses them for that request and does not store, log or return them. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
-  `ANTHROPIC_MODEL` and `OPENAI_MODEL` on Vercel are only a fallback. Use demo keys with a low spend limit.
+  `ANTHROPIC_MODEL` and `OPENAI_MODEL` on Vercel are only a fallback. Model names are optional on the page: left
+  blank, the function uses `ANTHROPIC_MODEL` / `OPENAI_MODEL` if set, else the defaults in `config/settings.live.yaml`
+  (`claude-sonnet-5-5` seller, `gpt-6.2-sol` buyer). Use demo keys with a low spend limit.
 - **Optional:** `LIVE_DEMO_CODE` (the page then asks for the code), `LIVE_MAX_RULES` (default 3), `LIVE_BUDGET_SECONDS`
   (default 50), `LIVE_VENDORS` (comma-separated allow list).
 - **Switch it off:** remove `LIVE_ENABLED` and redeploy. Then delete the demo keys at both providers.
