@@ -6,6 +6,24 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8765", "-d", "dashboard"],
       "port": 8765
+    },
+    {
+      "name": "live-fake",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["LIVE_ENABLED=1", ".venv/bin/python", "-m", "tools.dev_live_server", "--fake", "--port", "8787"],
+      "port": 8787
+    },
+    {
+      "name": "live-fake-slow",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["LIVE_ENABLED=1", "LIVE_BUDGET_SECONDS=1", "FAKE_DELAY=3", ".venv/bin/python", "-m", "tools.dev_live_server", "--fake", "--port", "8788"],
+      "port": 8788
+    },
+    {
+      "name": "live-off",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["-m", "tools.dev_live_server", "--fake", "--port", "8789"],
+      "port": 8789
     }
   ]
 }
