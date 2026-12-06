@@ -18,6 +18,7 @@ import contextlib
 import contextvars
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -207,6 +208,27 @@ def _env(name: str) -> str:
     return value
 
 
+# Anything shaped like an API key (sk-..., sk-ant-..., sk-proj-..., including the masked form OpenAI echoes in
+# a wrong-key error) is cut out of error text before it is raised, logged or shown.
+_KEY_LIKE = re.compile(r"sk-[A-Za-z0-9_\-\*\.]{4,}")
+
+
+def _error_text(raw: bytes) -> str:
+    """The provider's error message, from its JSON error body if it has one, with key-like text removed.
+
+    Both providers send {"error": {"type" or "code": ..., "message": ...}} (Anthropic wraps it in
+    {"type": "error", ...}). Anything else is cut to 300 characters.
+    """
+    text = raw.decode("utf-8", "replace")
+    try:
+        err = json.loads(text).get("error") or {}
+        kind = err.get("code") or err.get("type")
+        text = f"{kind}: {err.get('message', '')}" if kind else err.get("message", text)
+    except (ValueError, AttributeError):
+        pass
+    return _KEY_LIKE.sub("[key]", text)[:300]
+
+
 def _post_json(url: str, headers: dict, body: dict, timeout: int) -> tuple[dict, float]:
     request = urllib.request.Request(
         url, data=json.dumps(body).encode("utf-8"), method="POST",
@@ -218,7 +240,7 @@ def _post_json(url: str, headers: dict, body: dict, timeout: int) -> tuple[dict,
             data = json.loads(response.read())
     except urllib.error.HTTPError as exc:
         # The body is the provider's error message; request headers (the key) are never included.
-        raise RuntimeError(f"{url.split('/')[2]} returned HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')[:300]}") from None
+        raise RuntimeError(f"{url.split('/')[2]} returned HTTP {exc.code}: {_error_text(exc.read())}") from None
     except (urllib.error.URLError, TimeoutError) as exc:
         raise RuntimeError(f"{url.split('/')[2]} could not be reached: {exc}") from None
     return data, round(time.monotonic() - start, 2)
@@ -232,11 +254,19 @@ def _call_anthropic_api(model, system, messages, timeout) -> LLMResult:
         {"model": model, "max_tokens": 1500, "system": system, "messages": messages},
         timeout,
     )
+    # Messages API: {"type": "message", "content": [{"type": "text", "text": ...}], "model", "stop_reason",
+    # "usage": {"input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"}}.
+    stop = data.get("stop_reason")
+    if stop in ("max_tokens", "refusal"):
+        raise RuntimeError(f"anthropic reply stopped early: stop_reason={stop}")
     text = "".join(block.get("text", "") for block in data.get("content", []) if block.get("type") == "text")
+    if not text:
+        raise RuntimeError(f"anthropic returned no text (stop_reason={stop})")
     usage = data.get("usage", {})
+    input_tokens = sum(usage.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
     return LLMResult(
         text=text, provider="anthropic_api", model=data.get("model", model),
-        input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"),
+        input_tokens=input_tokens, output_tokens=usage.get("output_tokens"),
         seconds=seconds, temperature_applied=False, list_cost_usd=None,
     )
 
@@ -249,13 +279,21 @@ def _call_openai_api(model, system, messages, timeout) -> LLMResult:
         {"model": model, "instructions": system, "input": messages, "store": False},
         timeout,
     )
-    if data.get("status") not in (None, "completed"):
-        raise RuntimeError(f"openai response was {data.get('status')}: {data.get('incomplete_details') or data.get('error')}")
-    text = "".join(
-        part.get("text", "")
-        for item in data.get("output", []) if item.get("type") == "message"
-        for part in item.get("content", []) if part.get("type") == "output_text"
-    )
+    # Responses API: {"status": "completed" | "incomplete" | "failed" | ..., "error", "incomplete_details",
+    # "model", "output": [{"type": "reasoning", ...}, {"type": "message", "content": [{"type": "output_text",
+    # "text"} | {"type": "refusal", "refusal"}]}], "usage": {"input_tokens", "output_tokens", ...}}.
+    # "output_text" is a convenience the SDKs add; the raw JSON doesn't have it, so the text is read from the
+    # message items. Reasoning items carry no text and are skipped.
+    status = data.get("status")
+    if status == "incomplete":
+        raise RuntimeError(f"openai response was incomplete: {(data.get('incomplete_details') or {}).get('reason')}")
+    if status not in (None, "completed"):
+        raise RuntimeError(f"openai response was {status}: {_KEY_LIKE.sub('[key]', str((data.get('error') or {}).get('message')))}")
+    parts = [part for item in data.get("output", []) if item.get("type") == "message" for part in item.get("content", [])]
+    text = "".join(part.get("text", "") for part in parts if part.get("type") == "output_text")
+    if not text:
+        refused = next((part.get("refusal") for part in parts if part.get("type") == "refusal"), None)
+        raise RuntimeError("openai refused the request" if refused else "openai returned no text")
     usage = data.get("usage", {})
     return LLMResult(
         text=text, provider="openai_api", model=data.get("model", model),
