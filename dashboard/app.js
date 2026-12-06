@@ -1351,7 +1351,7 @@ function wireLive() {
 
 function settingsStatus() {
   if (liveKeysOk()) return { ok: true, text: "Connected", detail: "Both providers answered. You can run a live test." };
-  if (liveKeys.checked) return { ok: false, text: "Not Connected", detail: "Fix the item below, then choose Test & Connect again." };
+  if (liveKeys.checked) return { ok: false, text: "Check Failed", detail: "A provider said no. Fix the item below, then choose Test & Connect again." };
   if (liveHasKeys()) return { ok: false, text: "Keys Entered", detail: "Choose Test & Connect to check them." };
   if (liveOptions?.server_keys) return { ok: true, text: "Server Keys", detail: "The server supplies the keys. Paste your own to use them instead." };
   return { ok: false, text: "Not Connected", detail: "Add your keys first: enter both, then choose Test & Connect." };
@@ -1441,7 +1441,13 @@ function wireAiPanel() {
       detail.textContent = "Enter both keys first.";
       return;
     }
+    // Both model names are needed too (unless the server supplies its own); without them the check can only fail.
+    if (!liveOptions?.server_keys && !(liveKeys.anthropicModel && liveKeys.openaiModel)) {
+      detail.textContent = "Enter both model names first.";
+      return;
+    }
     btn.disabled = true;
+    document.getElementById("set-status").textContent = "Checking…";
     detail.textContent = "Checking both providers…";
     try {
       const res = await fetch(LIVE_API, { method: "POST", headers: liveHeaders(), body: JSON.stringify({ action: "check" }) });
