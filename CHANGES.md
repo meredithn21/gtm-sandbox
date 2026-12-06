@@ -96,7 +96,7 @@ So the site, the Phase 2 brief (v6) and the final deck say the same thing.
 Copy only, plus the Get Started request flow; no scoring, quote check, step rules, run data or layout structure changed. Source: `docs/Vettro_Phase2_Brief_v6.pdf`.
 
 - **Overclaims:** "drops you / off the shortlist" now reads "may leave the vendor off the list" (gate flag, Methods bullet, Home tile, verdict table). Not Met now reads "Not found on the pages checked". The hero note covers only Met or Partial findings with verified quotes. The tagline is now "Can your buyer's AI confirm what your site claims?"
-- **Labels:** Friction Findings shows an "Example Run" tag and two small notes (unvalidated prototype; vendor pages are public text used for coursework). Neither prints. The Sample Report says it ran on placeholder rules (Asana), not the current rulebook.
+- **Labels:** Vettro Verdict shows an "Example Run" tag and two small notes (unvalidated prototype; vendor pages are public text used for coursework). Neither prints. The Sample Report says it ran on placeholder rules (Asana), not the current rulebook.
 - **Home:** How It Works describes the seller and buyer AIs (different model families) and the exact-match quote check. New tile: the pre-release review is proposed, not yet in place. One audience line under the hero.
 - **Methods:**
   - The rulebook has 20 rules and the fintech set is 15; healthcare rules are written but not yet run.
@@ -112,6 +112,11 @@ Copy only, plus the Get Started request flow; no scoring, quote check, step rule
 - **Docs and evidence:** REPORT-LAYOUT.md updated. Before and after shots of six pages at 1440 and 390 px are in `docs/brief-v6-copy/`.
 - **Left for a decision:**
   - Monitoring stays in the demo (the "Monitoring Plan" badge, the waitlist card and the FAQ) but will not be built.
+
+## Pass 8: Vendor Report PDF and the Vettro Verdict name (branch `feat/vendor-report-pdf`, Dec 2)
+
+- "Friction Findings" is renamed "Vettro Verdict" everywhere in the site and docs (nav, page title, tab title "Vettro Verdict", Get Started's ready button, comments, REPORT-LAYOUT.md, README.md).
+- The Full Report PDF is now the Vendor Report ("{Vendor} Report", file "Vettro Report on {Vendor} {YYYY-MM-DD}"), with Summary, Verdict and Details sections, 4-across tiles in ID order with an ID-prefix legend and links to the detail cards, gray panels with accent lines (BRAND.md PDF exception), a verdict banner without counts, cards sorted Not Met then Partial with "Buyer's Note" / "Ask the Vendor" labels, Details on a new page, and a running footer with "Page X of Y". The Improvement Plan PDF shares the template. Details in REPORT-LAYOUT.md 3b.
 
 ## Still not done
 
