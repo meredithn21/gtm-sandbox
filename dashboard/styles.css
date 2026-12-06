@@ -57,7 +57,6 @@ html { scroll-padding-top: calc(var(--subbar-h) + 8px); }
 .site-menu a[aria-current="page"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 8px; height: 3px; border-radius: 2px; background: var(--vt-ink); }
 .site-menu a[aria-current="page"]:hover { text-decoration: none; }
 .navband :focus-visible { outline-color: var(--vt-ink); outline-offset: -4px; }
-.site-menu .nav-about { margin-left: auto; margin-right: -14px; }
 .nav-toggle { display: none; }
 
 .menu-wrap { position: relative; }
@@ -645,7 +644,6 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .site-menu a[aria-current="page"] { background: var(--vt-mist); }
   .site-menu a[aria-current="page"]::after { left: 12px; right: auto; width: 32px; bottom: 6px; }
   .navband :focus-visible { outline-color: var(--vt-deep-teal); }
-  .site-menu .nav-about { margin: 0; }
 }
 
 /* ---------- Vettro Verdict title row: the page title left, the run context right ---------- */
@@ -723,13 +721,10 @@ ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding:
 .gate-acc-body { display: grid; gap: 14px; padding: 0 16px 16px; }
 .gate-acc[open] .gate-acc-body { animation: vt-fade-in var(--vt-dur-base) var(--vt-ease-enter) both; }
 @media (prefers-reduced-motion: reduce) { .gate-acc[open] .gate-acc-body { animation: none; } }
-/* Required gates with dealbreakers: two independent columns (one on phones); the dealbreakers sit in a
-   Bright Mint box with an Ink label at the top of the left column. */
-.methods-cols { display: grid; gap: 12px; align-items: start; }
-@media (min-width: 600px) { .methods-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.methods-col { display: grid; gap: 12px; align-content: start; min-width: 0; }
-.dealbreakers { display: grid; gap: 8px; padding: 12px; border-radius: var(--radius-inner); background: var(--vt-mint); }
-.dealbreakers-label { margin: 0 0 0 4px; font: 600 15px/23px var(--vt-font-text); color: var(--vt-ink); }
+/* Dealbreakers: their own Midnight Ink container above Required (Mint → Teal → Ink escalates); white cards inside. */
+.group-dealbreak { background: var(--vt-ink); margin-bottom: 16px; }
+.group-dealbreak .group-head h3, .group-dealbreak .group-count { color: var(--vt-offwhite); }
+.group-dealbreak > .group-head :focus-visible { outline-color: var(--vt-mint); }
 table.ratings th[scope="row"] { width: 1%; white-space: nowrap; }
 table.ratings td { min-width: 180px; }
 .page-title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; }
@@ -831,10 +826,14 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
 .footband { background: var(--vt-teal); color: var(--vt-ink); }
 .footband-inner {
   max-width: 1200px; height: var(--subbar-h); margin: 0 auto; padding: 0 16px;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  font: 600 15px/20px var(--vt-font-text); white-space: nowrap;
+  display: flex; align-items: stretch; gap: 8px;
+  font: 500 15px/20px var(--vt-font-text); white-space: nowrap;
 }
-@media (max-width: 599px) { .footband-inner > :last-child { display: none; } }   /* one line, so the band keeps its height */
+.footband a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; color: var(--vt-ink); text-decoration: none; }
+.footband a:first-child { margin-left: -14px; }
+.footband a:hover { text-decoration: underline; }
+.footband a[aria-current="page"] { font-weight: 600; }
+.footband :focus-visible { outline-color: var(--vt-ink); outline-offset: -4px; }
 
 
 /* Live Test (#live) */
@@ -866,4 +865,16 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
 .live-check { margin: 0 0 16px; padding-left: 20px; }
 .live-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .live-privacy { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; }
-.live-keys { margin: 0; }
+/* AI Settings: a closed-by-default panel on the Live Test page, styled like the form card below it. */
+.live-ai { padding: 0; }
+.live-ai-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 16px 28px; cursor: pointer; list-style: none; }
+.live-ai-head::-webkit-details-marker { display: none; }
+.live-ai-state { display: inline-flex; align-items: center; gap: 12px; }
+.live-ai-head .ico { width: 20px; height: 20px; color: var(--vt-deep-teal); transition: transform var(--vt-dur-fast) var(--vt-ease-standard); }
+.live-ai[open] .live-ai-head .ico { transform: rotate(180deg); }
+.live-ai-head:focus-visible { outline: 2px solid var(--vt-deep-teal); outline-offset: 2px; border-radius: var(--vt-radius-card); }
+.live-ai-body { padding: 0 28px 28px; }
+.live-ai-detail { margin: 0 0 8px; }
+.live-ai-sub { margin: 24px 0 0; font: 600 15px/23px var(--vt-font-text); color: var(--vt-ink); }
+@media (max-width: 599px) { .live-ai-head { padding: 14px 20px; } .live-ai-body { padding: 0 20px 20px; } }
+@media (prefers-reduced-motion: reduce) { .live-ai-head .ico { transition: none; } }
