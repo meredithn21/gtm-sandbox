@@ -111,8 +111,6 @@ function contextBlock(r, animate) {
       <span><strong>AI Buyer for: ${esc(r.vendor)}</strong> <span class="tag">Example Run</span></span>
       <span>${esc(longWhen(r.timestamp))}</span>
       <span class="sim"><span class="sim-dot" aria-hidden="true"></span>Simulated · Text Only</span>
-      <span class="muted small">Output of an unvalidated prototype. Not yet scored against human labels.</span>
-      <span class="muted small">Vendor pages are public text, used for coursework only.</span>
     </div>`;
 }
 
@@ -1015,7 +1013,7 @@ function renderHome() {
       </section>
 
       <section class="page-sec" aria-labelledby="h-tells">
-        <h2 id="h-tells">What the Vettro Verdict Report Tells You</h2>
+        <h2 id="h-tells">What You'll Find in Your Vettro Verdict Report</h2>
         <ul class="tile-grid tile-grid-4">${tiles([
           ["A verdict and the rule behind it.", "Know whether a buyer's AI can shortlist you and what to fix first."],
           ["Fixes you can act on.", "Up to three steps for each Required rule that falls short."],
@@ -1039,7 +1037,7 @@ function renderHome() {
         <ul class="tile-grid tile-grid-3">${tiles([
           ["Every quote is checked.", "Each is verified against its page, with a count such as 19 of 19."],
           ["Fixes are fixed text.", "A rulebook writes them, not a language model, so the same gap gets the same advice."],
-          ["We say what this is.", "Model notes are labeled, and results are marked simulated and text only."],
+          ["Limits are labeled.", "Model notes are labeled, and results are marked simulated and text only."],
         ])}</ul>
         <p class="muted small">A person will review every audit report before it's released.</p>
       </section>
