@@ -1329,8 +1329,17 @@ function wireLive() {
     if (run.disabled) return;
     const body = { vendor: vendor.value, rules: picked() };
     const out = document.getElementById("live-out");
+    // While it runs: the button turns gray and says so, and the eye-scan loader (BRAND.md section 9) is drawn
+    // large enough for a room to see. Nothing shows for the first 300 ms.
     run.disabled = true;
-    out.innerHTML = `<span class="vt-loader vt-reveal page-loader" role="status"><img src="brand/loader-eye-scan-light.svg" alt="" width="64" height="82"><span>Checking ${body.rules.length} ${body.rules.length === 1 ? "rule" : "rules"} on saved pages</span></span>`;
+    run.textContent = "Running Live Test";
+    const name = vendor.options[vendor.selectedIndex]?.text || "the vendor";
+    const n = body.rules.length;
+    out.innerHTML = "";
+    const show = setTimeout(() => {
+      out.innerHTML = `<div class="vt-loader vt-reveal live-loader" role="status"><img src="brand/loader-eye-scan-light.svg" alt="" width="128" height="164">
+        <span>Checking ${n} ${n === 1 ? "rule" : "rules"} on ${esc(name)}'s saved pages. This can take up to a minute.</span></div>`;
+    }, 300);
     try {
       const res = await fetch(LIVE_API, { method: "POST", headers: liveHeaders(), body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
@@ -1341,6 +1350,8 @@ function wireLive() {
       out.innerHTML = `<div class="gs-card live-error" role="alert"><p><strong>${esc(err.message || "The live test failed.")}</strong></p>
         <p class="muted">Try again, or <a href="#report/${encodeURIComponent(currentRunId || "")}">open the saved report</a>.</p></div>`;
     } finally {
+      clearTimeout(show);
+      run.textContent = "Run Live Test";
       sync();
     }
   });

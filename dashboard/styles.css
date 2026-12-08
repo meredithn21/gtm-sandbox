@@ -858,6 +858,14 @@ button.btn-wait { min-height: 52px; padding: 0 28px; }
 /* Required / Preferred: plain Slate text, never a tag on a card (BRAND.md section 6). */
 .live-group { font: 400 14px/21px var(--vt-font-text); color: var(--vt-slate); }
 .live-btn { min-height: 48px; padding: 0 24px; }
+/* Gray while it can't run, including while a live test is running. */
+button.live-btn:disabled {
+  background: var(--vt-line); border-color: var(--vt-line); color: var(--vt-slate); cursor: not-allowed; filter: none; transform: none;
+}
+/* Live test in progress: a large eye-scan loader, so the moving eyes read from the back of a room. */
+.live-loader { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 40px 0; text-align: center;
+  color: var(--vt-ink); font: 400 19px/30px var(--vt-font-text); }
+.live-loader img { width: 128px; height: auto; }
 @media (max-width: 599px) { .live-btn { width: 100%; } }
 .live-result { display: grid; gap: 16px; }
 .live-row { display: grid; gap: 10px; }
