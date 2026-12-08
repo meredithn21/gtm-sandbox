@@ -8,7 +8,7 @@ const {
 } = window.Dash;
 
 const REVIEW_KEY = "gtm-sandbox-reviews";
-// The first view is the default route. "sample", "history", "live" and "settings" have no header link: Home, the run switcher and a direct address reach them.
+// The first view is the default route. "sample", "history" and "settings" have no header link: Home, the run switcher and a direct address reach them.
 // "about" and "faq" are linked from the footer only.
 const VIEWS = ["home", "get-started", "report", "methods", "sample", "history", "about", "faq", "live", "settings"];
 const PAGE_TITLES = { home: "Vettro", "get-started": "Get Started · Vettro", report: "Vettro Verdict", methods: "Methods · Vettro",
@@ -1219,7 +1219,7 @@ function renderSample() {
 }
 
 // ---------- Live Test: run 1 to 3 rules for a saved vendor through the model APIs ----------
-// Reached at #live (no header link). It calls /api/live (api/live.py). The pages are the saved ones in
+// Reached at #live (Live Demo in the header). It calls /api/live (api/live.py). The pages are the saved ones in
 // data/vendors; nothing is browsed. A live test covers some rules, so it shows no overall verdict.
 // API keys are pasted in the AI Settings panel on this page (closed on load; old #settings links open it) and
 // held in this page's memory only (never localStorage, sessionStorage or cookies): a reload or closing the tab
@@ -1670,7 +1670,8 @@ function renderAbout() {
 function setNav(view) {
   const runPath = encodeURIComponent(currentRunId || "");
   document.getElementById("nav-report").href = `#report/${runPath}`;
-  const active = view === "history" ? "report" : view;  // Run History belongs to Vettro Verdict
+  // Run History belongs to Vettro Verdict; old #settings links open Live Test
+  const active = view === "history" ? "report" : view === "settings" ? "live" : view;
   document.querySelectorAll("#site-menu a[data-nav], .footband a[data-nav]").forEach((a) =>
     a.dataset.nav === active ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.title = PAGE_TITLES[view] || "Vettro";
