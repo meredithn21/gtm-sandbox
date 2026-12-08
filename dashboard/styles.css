@@ -284,8 +284,8 @@ ul.fixes, ul.plain, ul.quote-list, ul.history { list-style: none; padding: 0; ma
 .step > .actions { margin: 0; flex-wrap: nowrap; gap: 4px; justify-content: flex-end; }
 .step > .skip-row { grid-column: 1 / -1; }
 .fix > .held-note { margin-top: 2px; }
-/* Add to Plan: Midnight Ink with a Bright Mint label (as Request My Free Mini-Score). Skip, Undo, Restore: quiet text buttons. */
-button.ink { background: var(--vt-ink); border-color: var(--vt-ink); color: var(--vt-mint); }
+/* Add to Plan: white with a 2px Deep Teal outline and Deep Teal label (6.5:1). Skip, Undo, Restore: quiet text buttons. */
+button.outline { background: var(--vt-white); border: 2px solid var(--vt-deep-teal); color: var(--vt-deep-teal); }
 button.quiet { background: transparent; border-color: transparent; color: var(--vt-slate); padding: 0 12px; }
 .decided-note { display: inline-flex; align-items: center; gap: 6px; font: 600 15px/20px var(--vt-font-text); color: var(--vt-slate); }
 .decided-note.in-plan { color: var(--vt-deep-teal); }
@@ -756,6 +756,8 @@ ul.tile-grid, ol.how-steps, ul.lead-list { list-style: none; margin: 0; padding:
 .group-dealbreak { background: var(--vt-ink); margin-bottom: 16px; }
 .group-dealbreak .group-head h3, .group-dealbreak .group-count { color: var(--vt-offwhite); }
 .group-dealbreak > .group-head :focus-visible { outline-color: var(--vt-mint); }
+/* Dealbreakers that don't apply to this vendor: one quiet line under the cards. */
+.group-foot { margin: 12px 0 0; font: 400 15px/23px var(--vt-font-text); color: var(--vt-offwhite); }
 table.ratings th[scope="row"] { width: 1%; white-space: nowrap; }
 table.ratings td { min-width: 180px; }
 .page-title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; }
