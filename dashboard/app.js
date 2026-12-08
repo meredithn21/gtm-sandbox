@@ -890,33 +890,45 @@ function evidenceSection(r) {
 
 // ---------- Run history ----------
 
-function renderHistory() {
-  const rows = INDEX.runs.map((run) => {
-    const c = runCounts(run);
-    const viewing = run.run_id === currentRunId;
-    return `
-    <li class="h-row${viewing ? " viewing" : ""}">
+// One row per run: vendor and time, the verdict words, Rules Met, and See Report. The full counts live on the report.
+function historyRow(run) {
+  const c = runCounts(run);
+  return `
+    <li class="h-row">
       <div class="h-main">
-        <div class="h-title"><strong>${esc(run.vendor)}</strong>${viewing ? `<span class="tag tag-accent">Viewing Now</span>` : ""}</div>
+        <div class="h-title"><strong>${esc(run.vendor)}</strong></div>
         <div class="muted small">${esc(when(run.timestamp))}</div>
       </div>
-      ${verdictResult(run, run.decision)}
+      <span class="h-verdict">${verdictText(run.decision)}</span>
       <dl class="h-stats">
-        <div><dt>Required Met</dt><dd>${c.mustMet}/${c.mustTotal}</dd></div>
         <div><dt>Rules Met</dt><dd>${c.met}/${c.total}</dd></div>
       </dl>
-      <a class="button" href="#report/${encodeURIComponent(run.run_id)}" aria-label="Open report for ${esc(run.vendor)}, ${esc(when(run.timestamp))}">Open Report</a>
+      <a class="button" href="#report/${encodeURIComponent(run.run_id)}" aria-label="See report for ${esc(run.vendor)}, ${esc(when(run.timestamp))}">See Report</a>
     </li>`;
-  }).join("");
+}
+
+const runCount = (n) => `${n} ${n === 1 ? "Run" : "Runs"}`;
+
+// Current runs first; runs marked "archived" (config/archived_runs.yaml) sit in a closed Archive below.
+// The Archive opens by itself when the report being viewed is one of its runs.
+function renderHistory() {
+  const current = INDEX.runs.filter((run) => !run.archived);
+  const archived = INDEX.runs.filter((run) => run.archived);
+  const viewingArchived = archived.some((run) => run.run_id === currentRunId);
+  const archive = archived.length ? `
+      <details class="card run-details history-archive"${viewingArchived ? " open" : ""}>
+        <summary><h2 id="h-archive">Archive</h2><span class="archive-meta"><span class="chip chip-neutral">${runCount(archived.length)}</span>${icon("caret")}</span></summary>
+        <p class="muted">Earlier test runs, kept for reference.</p>
+        <ul class="history">${archived.map(historyRow).join("")}</ul>
+      </details>` : "";
   app.innerHTML = `
     <div class="stack">
       <header class="page-head">
         <h1>Run History</h1>
-        <span class="chip chip-neutral">${INDEX.runs.length} ${INDEX.runs.length === 1 ? "Run" : "Runs"}</span>
       </header>
       <section class="card">
-        ${rows ? `<ul class="history">${rows}</ul>` : `<p class="muted">No runs yet.</p>`}
-      </section>
+        ${current.length ? `<ul class="history">${current.map(historyRow).join("")}</ul>` : `<p class="muted">No runs yet.</p>`}
+      </section>${archive}
     </div>`;
 }
 

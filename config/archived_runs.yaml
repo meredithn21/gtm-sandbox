@@ -1,0 +1,10 @@
+# Runs that move into the collapsed Archive on Run History (#history).
+# Display only: archived runs keep their files, scores and reports, and still open from the Archive.
+# src/report.py reads this file and marks each matching run "archived": true in dashboard/data/index.json.
+
+# Every run saved before this date (UTC, from the run's timestamp) is archived.
+archive_before: 2026-12-06
+
+# Individual runs to archive as well, by run id.
+archive_runs:
+  - 20261206T191426Z_truv_5d576e   # extra Truv run on Dec 6 with no rules met (0 of 11 required)
