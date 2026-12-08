@@ -55,8 +55,8 @@ def knockout_piece_met(round_: dict, rule: dict | None) -> bool:
     return any(_has_keyword(q, k) for q in quotes for k in keywords)
 
 
-def _coverage(rounds: list[dict]) -> dict:
-    met = sum(rule_met(r) for r in rounds)
+def _coverage(rounds: list[dict], met_of=rule_met) -> dict:
+    met = sum(met_of(r) for r in rounds)
     total = len(rounds)
     return {"met": met, "total": total, "share": round(met / total, 3) if total else None}
 
@@ -78,6 +78,10 @@ def density_score(pages: dict[str, str] | None = None) -> dict:
 
 
 def score_run(run: dict, pages: dict[str, str] | None = None) -> dict:
+    from src.evaluate import evaluate, uses_v05
+
+    if uses_v05(run):
+        return _score_v05(run, evaluate(run), pages)
     rounds = run["rounds"]
     rules = {r["id"]: r for r in run.get("rules") or [] if isinstance(r, dict) and r.get("id")}
     must = [r for r in rounds if r["must_have"]]
@@ -118,6 +122,50 @@ def score_run(run: dict, pages: dict[str, str] | None = None) -> dict:
         # Improvement steps are added to this count in report.py and run_tests.py.
         "review_items": sum(c["status"] in ("unsupported", "partially_supported") for c in checks),
         "density": density_score(pages),
+    }
+
+
+def _score_v05(run: dict, ev: dict, pages: dict[str, str] | None) -> dict:
+    """Rulebook v0.5 (src/evaluate.py): Met, the Knockout test and the verdict follow the rulebook's
+    evaluation block. The same fields as score_run, plus the v0.5 scores and decided_by."""
+    rounds = run["rounds"]
+    row = {r["rule_id"]: r for r in ev["rows"]}
+    met_of = lambda r: row[r["rule_id"]]["status"] == "met"
+    must = [r for r in rounds if r["must_have"]]
+    knockouts = [r for r in rounds if is_knockout(r)]
+    decided = next((r for r in rounds if r["rule_id"] == ev["decided_by"]), None)
+    checks = [r["quote_check"] for r in rounds if r.get("quote_check")]
+    return {
+        "rule_coverage": _coverage(rounds, met_of),
+        "must_have_coverage": _coverage(must, met_of),
+        "nice_to_have_coverage": _coverage([r for r in rounds if not r["must_have"]], met_of),
+        "knockout_coverage": _coverage(knockouts, met_of),
+        "rules": [
+            {"round": r["round"], "rule_id": r["rule_id"], "must_have": r["must_have"],
+             "knockout": is_knockout(r), "verdict": r.get("verdict"), "met": met_of(r),
+             "knockout_piece_met": row[r["rule_id"]]["knockout_cleared"],
+             "status": row[r["rule_id"]]["status"], "flag": row[r["rule_id"]]["flag"],
+             "stale_parts": row[r["rule_id"]]["stale_parts"]}
+            for r in rounds
+        ],
+        "verdict_counts": {
+            **{v: sum(r.get("verdict") == v for r in rounds) for v in ("pass", "partial", "fail", "unverified")},
+            "no_verdict": sum(r.get("verdict") is None for r in rounds),
+        },
+        "gave_up_round": decided["round"] if decided and ev["verdict"] == "does_not_pass" else None,
+        "gaps": [r["rule_id"] for r in must if not met_of(r) and row[r["rule_id"]]["knockout_cleared"] is not False],
+        "decision": ev["decision"],
+        "complete": all(r.get("verdict") is not None for r in rounds),
+        "review_items": sum(c["status"] in ("unsupported", "partially_supported") for c in checks),
+        "density": density_score(pages),
+        "rulebook_verdict": ev["verdict"],
+        "decided_by": ev["decided_by"],
+        "required_score": ev["required_score"],
+        "preferred_score": ev["preferred_score"],
+        "knockouts_cleared": ev["knockouts_cleared"],
+        "passes_threshold": ev["passes_threshold"],
+        "review_flags": [r for r in ev["rows"] if r["flag"]],
+        "retrieval_gaps": {r["rule_id"]: r["retrieval_gaps"] for r in ev["rows"] if r["retrieval_gaps"]},
     }
 
 

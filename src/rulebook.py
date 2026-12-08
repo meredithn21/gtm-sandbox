@@ -136,7 +136,9 @@ def rules_for_vendor(vendor: str, meta: dict, settings: dict, override: Path | s
     intake = load_intake(vendor) if manifest.get("run_sets") else {}
     picked = select_rules(manifest, meta, intake, settings["max_rounds"])
     return {"path": rel(path), "version": str(manifest.get("version", "0.1")),
-            "buyer_profile": manifest.get("buyer_profile"), **picked}
+            "buyer_profile": manifest.get("buyer_profile"),
+            "evaluation": manifest.get("evaluation"),  # v0.5: status, verdict, score and search rules
+            **picked}
 
 
 def check_rule(rule: dict, where: str) -> list[str]:

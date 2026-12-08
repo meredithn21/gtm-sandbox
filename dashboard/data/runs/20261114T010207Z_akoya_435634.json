@@ -91,6 +91,9 @@
    "knockout_piece_met": null,
    "status": "met",
    "status_label": "Met",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -162,6 +165,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "outcome": [
      "pages/financial_institutions.md#1",
@@ -238,6 +244,9 @@
    "knockout_piece_met": true,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "report_access": [
      "pages/docs.md#3",
@@ -301,6 +310,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "regions": [
      "pages/fintechs.md#3",
@@ -347,6 +359,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -397,6 +412,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -461,6 +479,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "change_notice": [
      "pages/privacy.md#10",
@@ -504,6 +525,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "notification": [
      "pages/docs.md#4",
@@ -548,6 +572,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "ai_controls": [
      "pages/privacy.md#6",
@@ -588,6 +615,9 @@
    "knockout_piece_met": null,
    "status": "not_found",
    "status_label": "Not found in reviewed sources",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": false,
@@ -623,6 +653,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -680,6 +713,9 @@
    "knockout_piece_met": null,
    "status": "not_met",
    "status_label": "Not met",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -737,6 +773,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "exam_support": [
      "pages/financial_institutions.md#8"
@@ -791,6 +830,9 @@
    "knockout_piece_met": null,
    "status": "not_found",
    "status_label": "Not found in reviewed sources",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": false,
@@ -826,6 +868,9 @@
    "knockout_piece_met": null,
    "status": "met",
    "status_label": "Met",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -896,6 +941,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "outcome": [
      "pages/financial_institutions.md#1",
@@ -972,6 +1020,9 @@
    "knockout_piece_met": true,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "report_access": [
      "pages/docs.md#3",
@@ -1035,6 +1086,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "regions": [
      "pages/fintechs.md#3",
@@ -1081,6 +1135,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -1131,6 +1188,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -1195,6 +1255,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "change_notice": [
      "pages/privacy.md#10",
@@ -1238,6 +1301,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "notification": [
      "pages/docs.md#4",
@@ -1282,6 +1348,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "ai_controls": [
      "pages/privacy.md#6",
@@ -1322,6 +1391,9 @@
    "knockout_piece_met": null,
    "status": "not_found",
    "status_label": "Not found in reviewed sources",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": false,

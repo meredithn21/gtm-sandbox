@@ -1,6 +1,6 @@
 # Vettro brand instructions for Claude Code
 
-Follow this file whenever you build or change anything that carries the Vettro brand: web pages, the Friction Report, components, emails, slides, docs and exports. If a request conflicts with this file, say so and ask before breaking a rule.
+Follow this file whenever you build or change anything that carries the Vettro brand: web pages, the Vettro Verdict Report, components, emails, slides, docs and exports. If a request conflicts with this file, say so and ask before breaking a rule.
 
 Source of truth: the Vettro brand guidelines canvas (https://claude.ai/artifact/QAwywhJvjSrEDwGuyUo15J), pages 01 Logo, 02 Favicon, 03 Color, 04 Typography, 05 Status indicators, 06 Motion. Tokens below are copied from it. Do not invent values. If something is not defined here, use the nearest defined token and flag the gap in your summary.
 
@@ -130,7 +130,7 @@ Rough proportion on a page or slide: Paper and White about 55%, Ink about 22%, T
 
 ---
 
-## 6. Status indicators (Friction Report)
+## 6. Status indicators (Vettro Verdict Report)
 
 Three status colors, used only for report results. They sit beside the brand colors and never replace them.
 

@@ -1,0 +1,2319 @@
+{
+ "run_id": "20261207T024521Z_argyle_416522",
+ "timestamp": "2026-12-07T02:45:21+00:00",
+ "vendor": "Argyle",
+ "vendor_folder": "argyle",
+ "role": "test",
+ "synthetic": false,
+ "models": {
+  "seller": "claude-opus-5-5",
+  "buyer": "tool default (not reported)"
+ },
+ "providers": {
+  "seller": "claude_cli",
+  "buyer": "codex_cli"
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_rounds": 15,
+  "top_k": 3
+ },
+ "settings_file": "config/settings.yaml",
+ "rulebook": {
+  "path": "config/rulebooks/regulated_v0.5.yaml",
+  "version": "0.5"
+ },
+ "vertical": "fintech",
+ "not_applicable": [
+  "f2_soc_1_type_ii"
+ ],
+ "tier_overrides": {
+  "c10_backup_and_recovery": {
+   "tier": "required",
+   "reason": "Run set for this vertical"
+  }
+ },
+ "verdict": {
+  "decision": "shortlisted",
+  "gave_up_round": null,
+  "complete": true,
+  "rule_coverage": {
+   "met": 7,
+   "total": 15,
+   "share": 0.467
+  },
+  "must_have_coverage": {
+   "met": 7,
+   "total": 11,
+   "share": 0.636
+  },
+  "nice_to_have_coverage": {
+   "met": 0,
+   "total": 4,
+   "share": 0.0
+  },
+  "knockout_coverage": {
+   "met": 2,
+   "total": 2,
+   "share": 1.0
+  },
+  "gaps": [
+   "c2_vertical_proof",
+   "c4_data_handling",
+   "c6_access_and_logging",
+   "c9_ai_and_customer_data"
+  ],
+  "rulebook_verdict": "passes",
+  "decided_by": null,
+  "required_score": 0.85,
+  "preferred_score": 0.125,
+  "knockouts_cleared": {
+   "cleared": 2,
+   "total": 2
+  },
+  "passes_threshold": 0.75
+ },
+ "rules": [
+  {
+   "round": 1,
+   "rule_id": "c1_vertical_fit",
+   "code": "C1",
+   "name": "Vertical fit",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": null,
+   "question": "Do you serve organizations like ours, and for what use cases?",
+   "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": null,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "org_types": [
+     "pages/dpa.md#19",
+     "pages/dpa.md#22",
+     "pages/dpa.md#30",
+     "pages/privacy.md#5",
+     "pages/privacy.md#6",
+     "pages/privacy.md#20",
+     "pages/privacy.md#26",
+     "pages/privacy.md#31",
+     "pages/privacy.md#37",
+     "pages/security_measures.md#1",
+     "pages/security_measures.md#3",
+     "pages/service_levels.md#3",
+     "pages/service_levels.md#9",
+     "pages/subprocessors.md#1",
+     "pages/subprocessors.md#3",
+     "pages/subprocessors.md#4",
+     "pages/trust_center.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The vendor's customers are lenders and banks: mortgage lenders, personal lenders, credit unions, community banks, and a neobank. The use case shown is replacing slow, manual, costly verification in loan origination. The pages don't say what kind of organization you are, so we can't confirm a match until you tell us.",
+   "quotes": [
+    {
+     "text": "A Chattanooga-based credit union offering members home loans, personal banking, and lending services.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "An Atlanta-based lender offering affordable, employment-based loans as an alternative to high-cost credit.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "An Austin-based mortgage lender helping homebuyers finance and refinance their homes.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "A Kansas City community bank offering mortgage lending alongside personal and business banking.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "A cross-border neobank helping people who move to the US access credit cards, banking, and financial products from day one.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The manual nature of the origination process drives operational costs. Meanwhile, the cost of legacy verification solutions like The Work Number is always rising.",
+     "source": "pages/industries_personal_lending.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Manual verification workflows delay approvals, increase drop-off, and frustrate applicants.",
+     "source": "pages/industries_personal_lending.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The reply states the vendor serves lenders, banks, credit unions, and a neobank, with loan-origination verification as a named use case. It does not provide organization sizes, and the quoted customer descriptions do not establish size or confirm fit for healthcare organizations.",
+   "follow_up": "What organization sizes do you serve (for example, asset range, employee count, or annual loan volume), and do you serve healthcare organizations?",
+   "passages": [
+    "pages/dpa.md#9",
+    "pages/industries_personal_lending.md#1",
+    "pages/customers.md#3",
+    "pages/customers.md#1",
+    "pages/customers.md#4",
+    "pages/customers.md#2",
+    "pages/customers.md#5"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "named_customers": [
+     "pages/customers.md#2",
+     "pages/customers.md#3",
+     "pages/customers.md#4",
+     "pages/home.md#0",
+     "pages/industries_mortgage.md#0",
+     "pages/industries_mortgage.md#8",
+     "pages/industries_mortgage.md#9",
+     "pages/industries_personal_lending.md#0",
+     "pages/industries_personal_lending.md#5",
+     "pages/industries_personal_lending.md#6",
+     "pages/industries_personal_lending.md#7"
+    ],
+    "regulatory_handling": [
+     "pages/dpa.md#2",
+     "pages/dpa.md#15",
+     "pages/dpa.md#17",
+     "pages/dpa.md#18",
+     "pages/dpa.md#21",
+     "pages/dpa.md#22",
+     "pages/dpa.md#25",
+     "pages/dpa.md#32",
+     "pages/dpa.md#33",
+     "pages/home.md#4",
+     "pages/industries_mortgage.md#2",
+     "pages/industries_personal_lending.md#2",
+     "pages/privacy.md#12",
+     "pages/privacy.md#25",
+     "pages/security_measures.md#5",
+     "pages/subprocessors.md#2",
+     "pages/subprocessors.md#3",
+     "pages/subprocessors.md#4",
+     "pages/trust_center.md#0",
+     "pages/trust_center.md#1",
+     "pages/trust_center.md#7",
+     "pages/trust_center.md#8",
+     "pages/trust_center.md#9",
+     "pages/trust_center.md#10",
+     "pages/trust_controls.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages don't say which organization the buyer is, so this covers each sector they list. Named customers include mortgage lenders (LMCU, NFM Lending, GNB Mortgage, Sente Mortgage), a community bank (Farmers Bank of Kansas City), a consumer lender (Regional Finance), tenant screening (RentPrep from Roofstock), and background checks (Checkr). The only measured result shown is for LMCU: 3 weeks saved in verification time and $100 saved per loan, plus faster closings. The other customers describe changes without numbers: NFM Lending gets income data and documents before turning to higher-cost options, and Regional Finance automates verification and validates data quickly. The pages show no measured results for tenant screening or banking customers.",
+   "quotes": [
+    {
+     "text": "Saved 3 weeks in verification time and $100 per loan",
+     "source": "pages/industries_mortgage.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle helps us compete by improving turnaround times, letting us close faster with fewer gaps and a smoother borrower experience.",
+     "source": "pages/industries_mortgage.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Director of Mortgage Processing, LMCU",
+     "source": "pages/industries_mortgage.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle sits at the top of our waterfall, giving us instant access to the income data and documents we need before turning to higher-cost options.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Chief Strategy Officer, NFM Lending",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle makes open banking work—giving consumers control, while helping us automate verification, validate data quickly, and simplify the borrower experience.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "VP, Head of Digital Product, Regional Finance",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We’re always pushing the boundaries for faster, fairer background checks. Argyle is critical to our infrastructure—and we’re just getting started.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "A tenant screening service from Roofstock that helps landlords and property managers find qualified renters.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "A Kansas City community bank offering mortgage lending alongside personal and business banking.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The mortgage division of Great North Bank, helping homebuyers finance and refinance their homes.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "An Austin-based mortgage lender helping homebuyers finance and refinance their homes.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes identify mortgage, banking, lending, and screening customers and provide a concrete LMCU outcome: three weeks saved and $100 per loan. They do not show how any customer's regulatory requirements were met.",
+   "follow_up": "Provide a healthcare or financial-services case study describing the customer's regulatory requirements and how they were addressed.",
+   "passages": [
+    "pages/customers.md#0",
+    "pages/industries_mortgage.md#10",
+    "pages/trust_controls.md#6",
+    "pages/customers.md#5",
+    "pages/home.md#6",
+    "pages/dpa.md#29",
+    "pages/customers.md#1",
+    "pages/home.md#3",
+    "pages/dpa.md#34"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "c3_security_audit",
+   "code": "C3",
+   "name": "Security audit",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+   "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+   "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+   "must_have": true,
+   "knockout": true,
+   "gated": true,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": true,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Argyle holds a SOC 2 Type II report (2026) covering the Security, Availability, and Confidentiality trust categories, an ISO 27001:2022 certificate (2026), and a PCI DSS v4.0.1 SAQ D Service Provider report and attestation letter (2026). A SOC 2 Type II bridge letter dated June 2026 is also listed. The pages do not state the exact audit observation period, only that the reports are 2026 reports. To get the reports, the customer sends a written request. Argyle then provides summary copies of its most recent Audit Reports, subject to confidentiality controls. The reports are also listed as resources on the trust center.",
+   "quotes": [
+    {
+     "text": "ISO 27001:2022",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 2 Type II",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "PCI DSS 4.0.1",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle continues to maintain SOC 2 Type II compliance, receiving the 2026 report covering the Security, Availability, and Confidentiality trust categories.",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle - SOC 2 Type II Report (2026)",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "PCI-DSS v4.0.1 SAQ D Service Provider r2 (2026)",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 2 Type II Bridge Letter (June 2026)",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "PCI DSS SAQ Attestation Letter (2026)",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "On Customer’s written request at reasonable intervals, and subject to reasonable confidentiality controls, Argyle must make available to Customer summary copies of its most recent Audit Report(s).",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes identify a 2026 SOC 2 Type II report and list 2026 PCI DSS materials, but do not provide a specific SOC 2 observation period or report date. The ISO 27001:2022 quote lacks a report date and certifying body.",
+   "follow_up": "Please provide each audit's exact report date or observation period, the ISO 27001 certifying body, and access instructions for the full reports.",
+   "passages": [
+    "pages/trust_center.md#1",
+    "pages/trust_center.md#3",
+    "pages/trust_center.md#10",
+    "pages/privacy.md#17",
+    "pages/dpa.md#34",
+    "pages/dpa.md#33"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "c4_data_handling",
+   "code": "C4",
+   "name": "Data handling",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+   "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "regions": [
+     "pages/dpa.md#3",
+     "pages/dpa.md#35",
+     "pages/dpa.md#37",
+     "pages/legal_trust_center.md#2",
+     "pages/legal_trust_center.md#3",
+     "pages/privacy.md#12",
+     "pages/privacy.md#24",
+     "pages/privacy.md#36",
+     "pages/service_levels.md#3",
+     "pages/subprocessors.md#1",
+     "pages/subprocessors.md#2",
+     "pages/subprocessors.md#4",
+     "pages/trust_center.md#7"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The passages list subprocessor processing locations, mostly in the United States, but one subprocessor that extracts data from payroll and tax documents also processes in India. The passages do not include any commitment or option to keep data only in the U.S. During the contract, you can access, return to yourself (export) or delete Customer Personal Data through features of the Services. After the agreement ends, Argyle must delete Customer Data within 90 days and will issue a certificate of deletion if you ask. There is no fixed retention period: Argyle keeps Customer Personal Data as long as it is needed to provide the Services, for Argyle's or a subprocessor's legitimate business needs, or as required by law.",
+   "quotes": [
+    {
+     "text": "AI-powered optical character recognition and data extraction from payroll and tax documents, with automated data entry, and document authenticity scoring, which assesses the technical characteristics of a document and does not evaluate the Consumer.",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "India",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "During the Order Term, Customer may, through the applicable features of the Services, access, return to itself or delete Customer Personal Data.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "After termination or expiration of the Agreement, Argyle must delete Customer Data (including Customer Personal Data) from Argyle’s systems within ninety (90) days.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle must issue a certificate of deletion on Customer’s request",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle and its Subprocessors must process Customer Personal Data as long as required (a) to provide the Services to Customer; (b) for Argyle’s or the applicable Subprocessor’s legitimate business needs; or (c) by applicable law or regulation.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted DPA documents customer-data return/export, deletion during the term, deletion within 90 days after termination, and deletion certification on request. The supplied quotes do not establish named storage regions, U.S.-only storage availability, or tie the quoted India location to customer-data storage.",
+   "follow_up": "Please provide documentation naming all customer-data storage/processing regions and confirming whether U.S.-only storage is available.",
+   "passages": [
+    "pages/dpa.md#36",
+    "pages/dpa.md#40",
+    "pages/dpa.md#30",
+    "pages/dpa.md#41",
+    "pages/dpa.md#8",
+    "pages/privacy.md#19",
+    "pages/subprocessors.md#3",
+    "pages/dpa.md#11",
+    "pages/privacy.md#18"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "c5_encryption",
+   "code": "C5",
+   "name": "Encryption",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+   "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": null,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Only partly published. At rest: data on end points is encrypted with AES-256 at minimum. In transit: the pages do not describe how data is encrypted in transit, and the privacy policy says the vendor cannot guarantee data won't be intercepted in transit. Keys: the vendor lists a control saying rules for cryptographic key management are defined and implemented, but does not say who manages the keys or whether customer-managed keys are supported.",
+   "quotes": [
+    {
+     "text": "Encryption of data at rest using AES256 bit as a minimum; and",
+     "source": "pages/security_measures.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We cannot guarantee the security of our databases, or that information will not be intercepted while in transit between us and you, a Data Location, or a Partner.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Rules for the effective use of cryptography, including cryptographic key management, shall be defined and implemented.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller quotes AES-256 encryption at rest. It does not provide a named in-transit encryption protocol or identify who manages keys or whether customer-managed keys are available.",
+   "follow_up": "What protocol and minimum version protect data in transit, who manages encryption keys, and is customer-managed key support available?",
+   "passages": [
+    "pages/security_txt.md#0",
+    "pages/security_measures.md#8",
+    "pages/privacy.md#29",
+    "pages/security_measures.md#1",
+    "pages/customers.md#0",
+    "pages/trust_controls.md#1"
+   ],
+   "error": null
+  },
+  {
+   "round": 6,
+   "rule_id": "c6_access_and_logging",
+   "code": "C6",
+   "name": "Access and logging",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Product",
+   "time_bound": null,
+   "question": "How do our users sign in, how is access controlled, and is activity logged?",
+   "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "roles_and_logs": [
+     "pages/security_measures.md#3",
+     "pages/subprocessors.md#2",
+     "pages/trust_center.md#7",
+     "pages/trust_controls.md#4",
+     "pages/trust_controls.md#8"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not describe how your users sign in to the service, how their access is controlled, or whether their activity is logged. The pages only cover consumers' own credentials for connecting their payroll accounts and the records each party keeps of its data processing.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that the provided pages do not describe sign-in, access controls, or activity logging, and provides no supporting quotes for SSO, MFA, role-based permissions, or audit logs.",
+   "follow_up": "Provide public documentation for SAML/OIDC SSO and included plans, MFA, role-based permissions, and user activity audit logs.",
+   "passages": [
+    "pages/privacy.md#3",
+    "pages/legal_trust_center.md#4",
+    "pages/dpa.md#2",
+    "pages/privacy.md#34",
+    "pages/dpa.md#6",
+    "pages/dpa.md#32",
+    "pages/privacy.md#23",
+    "pages/legal_trust_center.md#0",
+    "pages/dpa.md#34"
+   ],
+   "error": null
+  },
+  {
+   "round": 7,
+   "rule_id": "c7_subprocessors",
+   "code": "C7",
+   "name": "Subprocessors",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Legal",
+   "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+   "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+   "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": null,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Argyle keeps a public list of its subprocessors, with each one's function and location. Listed examples include Google Cloud Platform (hosting and storage, United States), Cloudflare (content distribution, security, abuse prevention and DNS, Global), Confluent (audit log and analytics streaming, United States), Databricks (data processing and storage, United States), HotJar (end-user behavior analytics, Global) and Looker (business intelligence, United States). Argyle signs a written agreement with each subprocessor that sets data protection duties substantially the same as those in the DPA. Customers can subscribe to change notices through Argyle's Change Management Notification System (CMNS) at changelog.argyle.com, by email, Slack, or RSS. Argyle must add any new subprocessor to the list and announce it through the CMNS at least 30 days before that subprocessor processes customer data.",
+   "quotes": [
+    {
+     "text": "Argyle maintains an up-to-date list of its Subprocessors, including their functions and locations here (“Subprocessor List”). Argyle may update the Subprocessor List from time to time, and Customer may subscribe to receive notification of such updates via the CMNS (as defined in the Support Policy). At least 30 days before any new Subprocessor Processes any Transferred Consumer Data or Customer Data, Argyle must add that Subprocessor to the Subprocessor List and must notify of that new Subprocessor via the CMNS.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle’s customers and others may subscribe to receive notices about changes to Subprocessors using Argyle’s Change Management Notification System (or successor system or mechanism designated by Argyle).",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle enters into a written agreement with each Subprocessor imposing data Processing and protection obligations substantially the same as those set out in the Data Protection Addendum",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "“CMNS” means Argyle’s change management notification system available at changelog.argyle.com (or a successor system or website Argyle designates). Customer may subscribe to receive CMNS updates as described on the CMNS (e.g., via email, Slack, or RSS).",
+     "source": "pages/service_levels.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Infrastructure Provider providing hosting services and storage.",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Content distribution, security, abuse prevention and DNS services",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Kafka managed streaming storage platform used for in-product audit log data and analytics",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Data platform providing processing and storage services",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "End-user behavior analytics services",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Business intelligence and analytics generation",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes support an up-to-date Subprocessor List, purposes for listed subprocessors, and CMNS notice at least 30 days before a new subprocessor processes customer data. The provided quotes do not substantiate the listed subprocessors’ locations, which is required by the evidence standard.",
+   "follow_up": "Provide the public Subprocessor List showing each subprocessor’s name, purpose, and location.",
+   "passages": [
+    "pages/dpa.md#19",
+    "pages/subprocessors.md#5",
+    "pages/subprocessors.md#1",
+    "pages/service_levels.md#1",
+    "pages/subprocessors.md#2"
+   ],
+   "error": null
+  },
+  {
+   "round": 8,
+   "rule_id": "c8_incident_notification",
+   "code": "C8",
+   "name": "Incident notification",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+   "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": null,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Argyle commits to notify the customer without undue delay, and no later than 72 hours after it discovers a Security Incident affecting Customer Data or Transferred Consumer Data, to the extent the law allows. For incidents affecting other Consumer Data, the customer gets the same notice Argyle gives its other customers. Argyle will also work to find the cause, limit the effects, and fix the cause. On request, it will provide information the customer needs to meet its own notification duties. The passages do not say which channel the notice is sent through.",
+   "quotes": [
+    {
+     "text": "Argyle must, to the extent permitted by Applicable Data Protection Law, notify Customer without undue delay, but in no event later than seventy-two (72) hours after Argyle’s discovery of a Security Incident impacting Customer Data or Transferred Consumer Data.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "As to Security Incidents impacting Consumer Data that is not Transferred Consumer Data, Argyle must, to the extent permitted by Law, provide Customer with the same notification as it generally provides its other customers.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle must make reasonable efforts to identify the cause of the Security Incident, mitigate the effects and remediate the cause to the extent within Argyle’s reasonable control.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "On Customer’s request and taking into account the nature of the applicable Processing, Argyle must assist Customer by providing, when available, information reasonably necessary for Customer to meet its Security Incident notification obligations under Applicable Data Protection Laws.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle must, to the extent permitted by Applicable Data Protection Law and as is reasonably practicable, communicate and coordinate with Customer in good faith towards minimizing potential adverse impacts on Customer and its clients and customers as may result from Argyle’s compliance with Security Incident notification laws",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The DPA commits to notification within 72 hours for incidents affecting Customer Data or Transferred Consumer Data and describes mitigation and remediation actions. It does not provide a security contact or reporting channel, and notification for other Consumer Data has no stated timeframe.",
+   "follow_up": "What security contact or channel should customers use to report incidents, and can you provide the documented incident response process?",
+   "passages": [
+    "pages/dpa.md#25",
+    "pages/dpa.md#23",
+    "pages/security_measures.md#8",
+    "pages/security_txt.md#0",
+    "pages/dpa.md#24",
+    "pages/dpa.md#19",
+    "pages/dpa.md#8"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Partly answered. Argyle and its subprocessors may turn Doc VOI data (paystubs, W-2s, tax documents) into aggregate or de-identified information. They may use that information to train, tune, or develop AI or machine learning models, with safeguards against reidentification. The passages do not say Argyle trains AI on identifiable customer data. On providers, the subprocessor list includes a provider of AI-powered OCR and data extraction from payroll and tax documents, processed in the United States and India, but the passage does not name it. Mintlify provides hosting, storage, and AI chatbot services in the United States. The passages do not say whether customers can turn AI features off.",
+   "quotes": [
+    {
+     "text": "Argyle may, and may permit its Subprocessors to, (i) use Doc VOI Data to create aggregate or de-identified information that does not identify (and cannot reasonably be used to identify) a specific person, and (ii) use that aggregate or de-identified information for any purpose permitted by Laws (including to train, tune, or develop artificial intelligence or machine learning models or other systems), or share that information with third parties as permitted by Laws.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "As to such aggregate or de-identified information, Argyle must, and must require that such Subprocessors, implement (i) technical safeguards designed to prevent reidentification of the individual to whom the information may pertain; (ii) business processes that specifically prohibit reidentification of the information;",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "AI-powered optical character recognition and data extraction from payroll and tax documents, with automated data entry, and document authenticity scoring, which assesses the technical characteristics of a document and does not evaluate the Consumer.",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Infrastructure Provider providing hosting, storage and AI chatbot services",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Argyle states that it and subprocessors may use aggregate or de-identified Doc VOI Data to train, tune, or develop AI/ML models, with safeguards against reidentification. Quotes identify AI-powered OCR/data extraction and AI chatbot services but do not name the providers or establish a customer control to disable AI features.",
+   "follow_up": "Please identify every AI provider/subprocessor that processes customer data, confirm whether identifiable customer data is ever used to train any AI model, and document how customers can disable or restrict each AI feature.",
+   "passages": [
+    "pages/dpa.md#16",
+    "pages/subprocessors.md#3",
+    "pages/privacy.md#27",
+    "pages/legal_trust_center.md#1",
+    "pages/privacy.md#12",
+    "pages/privacy.md#33",
+    "pages/privacy.md#1",
+    "pages/legal_trust_center.md#4",
+    "pages/privacy.md#23"
+   ],
+   "error": null
+  },
+  {
+   "round": 10,
+   "rule_id": "c10_backup_and_recovery",
+   "code": "C10",
+   "name": "Backup and recovery",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+   "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": null,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Argyle keeps and regularly tests backup copies of information, software and systems under a backup policy. It plans and tests ICT readiness for business continuity. For availability it lists backup procedures, disk mirroring (RAID), uninterruptible power supply, remote storage and a disaster recovery plan. A 2026 Backup Policy is listed in its trust center. The passages give no specific recovery targets, such as RTO or RPO.",
+   "quotes": [
+    {
+     "text": "Backup copies of information, software and systems shall be maintained and regularly tested in accordance with the agreed topic-specific policy on backup.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "ICT readiness shall be planned, implemented, maintained and tested based on business continuity objectives and ICT continuity requirements.",
+     "source": "pages/trust_controls.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Technical and organizational measures to ensure that Personal Information is protected against accidental destruction or loss (physical/logical) including at least:",
+     "source": "pages/security_measures.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Mirroring of hard disks (e.g., RAID technology);",
+     "source": "pages/security_measures.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Uninterruptible power supply (UPS);",
+     "source": "pages/security_measures.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Remote storage;",
+     "source": "pages/security_measures.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Disaster recovery plan.",
+     "source": "pages/security_measures.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle – Backup Policy (2026)",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes support that backups are maintained and regularly tested, include remote storage, and that ICT continuity readiness is planned and tested; they also identify a disaster recovery plan. They do not state backup frequency or locations beyond remote storage, DR-plan test frequency, or committed RTO/RPO targets.",
+   "follow_up": "Please provide the backup frequency and storage locations, disaster-recovery testing cadence, and committed RTO and RPO.",
+   "passages": [
+    "pages/trust_controls.md#6",
+    "pages/security_measures.md#6",
+    "pages/trust_center.md#2",
+    "pages/industries_personal_lending.md#7",
+    "pages/dpa.md#31",
+    "pages/trust_center.md#5",
+    "pages/security_measures.md#8"
+   ],
+   "error": null
+  },
+  {
+   "round": 11,
+   "rule_id": "f1_pci_dss",
+   "code": "F1",
+   "name": "PCI DSS",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+   "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+   "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": true,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Yes. The trust center lists PCI DSS 4.0.1 under Compliance. It also lists a 2026 PCI DSS SAQ Attestation Letter and a 2026 PCI-DSS v4.0.1 SAQ D Service Provider report as available resources. The pages do not say which services the PCI DSS scope covers or how the documents are shared, so you would need to request them and confirm scope.",
+   "quotes": [
+    {
+     "text": "PCI DSS 4.0.1",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "PCI DSS SAQ Attestation Letter (2026)",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "PCI-DSS v4.0.1 SAQ D Service Provider r2 (2026)",
+     "source": "pages/trust_center.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes name PCI DSS 4.0.1 and identify a 2026 SAQ D Service Provider report and attestation letter, supporting service-provider validation. They do not identify which services are in scope or how customers obtain the Attestation of Compliance.",
+   "follow_up": "Which specific services are covered by the 2026 PCI DSS validation, what service provider level applies, and how can we obtain the AOC?",
+   "passages": [
+    "pages/trust_center.md#1",
+    "pages/industries_personal_lending.md#6",
+    "pages/trust_center.md#3",
+    "pages/trust_center.md#10",
+    "pages/trust_center.md#2",
+    "pages/service_levels.md#0",
+    "pages/trust_center.md#7",
+    "pages/home.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 12,
+   "rule_id": "c12_pricing_clarity",
+   "code": "C12",
+   "name": "Pricing clarity",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Marketing",
+   "time_bound": "Pricing pages change; re-test when the pricing page changes.",
+   "question": "How is the product priced at our deal size, and do security features cost extra?",
+   "evidence": "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_found",
+   "status_label": "Not found in reviewed sources",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not publish pricing for any deal size, and they do not say whether security features cost extra.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that pricing is not published and does not disclose whether security features cost extra. No pricing model, currency, billing terms, plan fit, or security-feature requirements are evidenced.",
+   "follow_up": "Please provide pricing model, currency, billing terms/minimums, the recommended plan for our deal size, and whether SSO, audit logs, or a BAA require a higher-priced plan.",
+   "passages": [
+    "pages/industries_mortgage.md#1",
+    "pages/security_measures.md#6",
+    "pages/privacy.md#35"
+   ],
+   "error": null
+  },
+  {
+   "round": 13,
+   "rule_id": "c13_uptime",
+   "code": "C13",
+   "name": "Uptime",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Product",
+   "time_bound": null,
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "evidence": "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_found",
+   "status_label": "Not found in reviewed sources",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The pages give no uptime commitment or SLA. The status page shows only past uptime by system for Aug-Nov 2026 (for example, API 99.94%, Payroll 99.96%). It does not promise any uptime level or say an SLA backs it.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no uptime commitment or SLA is published. Historical status-page percentages do not meet the requirement for a stated, SLA-backed commitment.",
+   "follow_up": "What uptime percentage do you contractually commit to, which services and plans does it cover, and where is the SLA published?",
+   "passages": [
+    "pages/status.md#0",
+    "pages/status.md#1",
+    "pages/status.md#2"
+   ],
+   "error": null
+  },
+  {
+   "round": 14,
+   "rule_id": "f3_due_diligence_support",
+   "code": "F3",
+   "name": "Due diligence support",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "preferred",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "How do you support our third-party risk review and audits by our examiners?",
+   "evidence": "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_met",
+   "status_label": "Not met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "dd_package": [
+     "pages/legal_trust_center.md#0",
+     "pages/status.md#0",
+     "pages/subprocessors.md#3",
+     "pages/subprocessors.md#4",
+     "pages/trust_controls.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Argyle has independent third-party security professionals audit its Security Measures at least once a year, at Argyle's expense. On your written request at reasonable intervals, Argyle will give you summary copies of its most recent Audit Reports, subject to reasonable confidentiality controls. You may share those reports with relevant government authorities when they ask for them, but you must make reasonable efforts to get them treated as confidential. Each party also keeps processing records and must provide, on request, the records reasonably needed to show compliance. The passages do not describe on-site audits or direct examiner access beyond this.",
+   "quotes": [
+    {
+     "text": "Argyle uses external auditors to verify the adequacy of its Security Measures with respect to its Processing of Consumer Data and Customer Data. Those audits are performed at least once annually at Argyle’s expense by independent third-party security professionals at Argyle’s selection and result in the generation of confidential audit report(s) (each an “Audit Report”).",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "On Customer’s written request at reasonable intervals, and subject to reasonable confidentiality controls, Argyle must make available to Customer summary copies of its most recent Audit Report(s).",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Customer may share a copy of those Audit Reports with relevant government authorities as required upon their request, provided that Customer must use reasonable efforts to seek confidential treatment of those reports by those government authorities.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Each party must keep records of its Processing in compliance with Applicable Data Protection Law and, on the other party’s request, make available to that other party any records reasonably necessary to demonstrate compliance with that party’s obligations hereunder.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Argyle provides summaries of annual independent audit reports upon written request and permits sharing them with government authorities upon request. The quotes do not evidence completed SIG/CAIQ questionnaires or a due diligence package/trust center.",
+   "follow_up": "Do you provide completed SIG or CAIQ questionnaires and a publicly accessible or requestable due diligence package/trust center?",
+   "passages": [
+    "pages/security_measures.md#8",
+    "pages/dpa.md#33",
+    "pages/subprocessors.md#2",
+    "pages/privacy.md#27",
+    "pages/dpa.md#2",
+    "pages/trust_center.md#4",
+    "pages/dpa.md#31",
+    "pages/dpa.md#32",
+    "pages/trust_center.md#0"
+   ],
+   "error": null
+  },
+  {
+   "round": 15,
+   "rule_id": "c11_security_testing",
+   "code": "C11",
+   "name": "Security testing",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Security",
+   "time_bound": "Annual tests; re-test when the stated test date is more than a year old.",
+   "question": "Do independent testers check your security, and how can we report a vulnerability?",
+   "evidence": "Independent penetration testing at least yearly, whether a summary is available, and a way to report vulnerabilities",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Yes. Independent third-party security professionals audit Argyle's security measures at least once a year, and customers can request summary copies of the latest audit reports. Argyle's security measures also list penetration testing and/or vulnerability management. The provided pages do not describe how to report a vulnerability, so no reporting channel is published here.",
+   "quotes": [
+    {
+     "text": "Those audits are performed at least once annually at Argyle’s expense by independent third-party security professionals at Argyle’s selection and result in the generation of confidential audit report(s) (each an “Audit Report”).",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle uses external auditors to verify the adequacy of its Security Measures with respect to its Processing of Consumer Data and Customer Data.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "On Customer’s written request at reasonable intervals, and subject to reasonable confidentiality controls, Argyle must make available to Customer summary copies of its most recent Audit Report(s).",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Routing penetration testing and/or vulnerability management and review.",
+     "source": "pages/security_measures.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Annual independent audits and customer-requestable audit summaries are supported, but the quotes do not establish annual independent penetration testing. The seller states no vulnerability-reporting channel is published.",
+   "follow_up": "Please provide a public vulnerability disclosure policy or security.txt, and confirm the frequency and independence of penetration testing.",
+   "passages": [
+    "pages/security_measures.md#8",
+    "pages/dpa.md#32",
+    "pages/dpa.md#33"
+   ],
+   "error": null
+  }
+ ],
+ "rule_order": [
+  "c1_vertical_fit",
+  "c2_vertical_proof",
+  "c3_security_audit",
+  "c4_data_handling",
+  "c5_encryption",
+  "c6_access_and_logging",
+  "c7_subprocessors",
+  "c8_incident_notification",
+  "c9_ai_and_customer_data",
+  "c10_backup_and_recovery",
+  "f1_pci_dss",
+  "c12_pricing_clarity",
+  "c13_uptime",
+  "f3_due_diligence_support",
+  "c11_security_testing"
+ ],
+ "disqualifications": [],
+ "gaps": [
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "named_customers": [
+     "pages/customers.md#2",
+     "pages/customers.md#3",
+     "pages/customers.md#4",
+     "pages/home.md#0",
+     "pages/industries_mortgage.md#0",
+     "pages/industries_mortgage.md#8",
+     "pages/industries_mortgage.md#9",
+     "pages/industries_personal_lending.md#0",
+     "pages/industries_personal_lending.md#5",
+     "pages/industries_personal_lending.md#6",
+     "pages/industries_personal_lending.md#7"
+    ],
+    "regulatory_handling": [
+     "pages/dpa.md#2",
+     "pages/dpa.md#15",
+     "pages/dpa.md#17",
+     "pages/dpa.md#18",
+     "pages/dpa.md#21",
+     "pages/dpa.md#22",
+     "pages/dpa.md#25",
+     "pages/dpa.md#32",
+     "pages/dpa.md#33",
+     "pages/home.md#4",
+     "pages/industries_mortgage.md#2",
+     "pages/industries_personal_lending.md#2",
+     "pages/privacy.md#12",
+     "pages/privacy.md#25",
+     "pages/security_measures.md#5",
+     "pages/subprocessors.md#2",
+     "pages/subprocessors.md#3",
+     "pages/subprocessors.md#4",
+     "pages/trust_center.md#0",
+     "pages/trust_center.md#1",
+     "pages/trust_center.md#7",
+     "pages/trust_center.md#8",
+     "pages/trust_center.md#9",
+     "pages/trust_center.md#10",
+     "pages/trust_controls.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages don't say which organization the buyer is, so this covers each sector they list. Named customers include mortgage lenders (LMCU, NFM Lending, GNB Mortgage, Sente Mortgage), a community bank (Farmers Bank of Kansas City), a consumer lender (Regional Finance), tenant screening (RentPrep from Roofstock), and background checks (Checkr). The only measured result shown is for LMCU: 3 weeks saved in verification time and $100 saved per loan, plus faster closings. The other customers describe changes without numbers: NFM Lending gets income data and documents before turning to higher-cost options, and Regional Finance automates verification and validates data quickly. The pages show no measured results for tenant screening or banking customers.",
+   "quotes": [
+    {
+     "text": "Saved 3 weeks in verification time and $100 per loan",
+     "source": "pages/industries_mortgage.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle helps us compete by improving turnaround times, letting us close faster with fewer gaps and a smoother borrower experience.",
+     "source": "pages/industries_mortgage.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Director of Mortgage Processing, LMCU",
+     "source": "pages/industries_mortgage.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle sits at the top of our waterfall, giving us instant access to the income data and documents we need before turning to higher-cost options.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Chief Strategy Officer, NFM Lending",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle makes open banking work—giving consumers control, while helping us automate verification, validate data quickly, and simplify the borrower experience.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "VP, Head of Digital Product, Regional Finance",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We’re always pushing the boundaries for faster, fairer background checks. Argyle is critical to our infrastructure—and we’re just getting started.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "A tenant screening service from Roofstock that helps landlords and property managers find qualified renters.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "A Kansas City community bank offering mortgage lending alongside personal and business banking.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The mortgage division of Great North Bank, helping homebuyers finance and refinance their homes.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "An Austin-based mortgage lender helping homebuyers finance and refinance their homes.",
+     "source": "pages/customers.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes identify mortgage, banking, lending, and screening customers and provide a concrete LMCU outcome: three weeks saved and $100 per loan. They do not show how any customer's regulatory requirements were met.",
+   "follow_up": "Provide a healthcare or financial-services case study describing the customer's regulatory requirements and how they were addressed.",
+   "passages": [
+    "pages/customers.md#0",
+    "pages/industries_mortgage.md#10",
+    "pages/trust_controls.md#6",
+    "pages/customers.md#5",
+    "pages/home.md#6",
+    "pages/dpa.md#29",
+    "pages/customers.md#1",
+    "pages/home.md#3",
+    "pages/dpa.md#34"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "c4_data_handling",
+   "code": "C4",
+   "name": "Data handling",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+   "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "regions": [
+     "pages/dpa.md#3",
+     "pages/dpa.md#35",
+     "pages/dpa.md#37",
+     "pages/legal_trust_center.md#2",
+     "pages/legal_trust_center.md#3",
+     "pages/privacy.md#12",
+     "pages/privacy.md#24",
+     "pages/privacy.md#36",
+     "pages/service_levels.md#3",
+     "pages/subprocessors.md#1",
+     "pages/subprocessors.md#2",
+     "pages/subprocessors.md#4",
+     "pages/trust_center.md#7"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The passages list subprocessor processing locations, mostly in the United States, but one subprocessor that extracts data from payroll and tax documents also processes in India. The passages do not include any commitment or option to keep data only in the U.S. During the contract, you can access, return to yourself (export) or delete Customer Personal Data through features of the Services. After the agreement ends, Argyle must delete Customer Data within 90 days and will issue a certificate of deletion if you ask. There is no fixed retention period: Argyle keeps Customer Personal Data as long as it is needed to provide the Services, for Argyle's or a subprocessor's legitimate business needs, or as required by law.",
+   "quotes": [
+    {
+     "text": "AI-powered optical character recognition and data extraction from payroll and tax documents, with automated data entry, and document authenticity scoring, which assesses the technical characteristics of a document and does not evaluate the Consumer.",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "India",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "During the Order Term, Customer may, through the applicable features of the Services, access, return to itself or delete Customer Personal Data.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "After termination or expiration of the Agreement, Argyle must delete Customer Data (including Customer Personal Data) from Argyle’s systems within ninety (90) days.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle must issue a certificate of deletion on Customer’s request",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Argyle and its Subprocessors must process Customer Personal Data as long as required (a) to provide the Services to Customer; (b) for Argyle’s or the applicable Subprocessor’s legitimate business needs; or (c) by applicable law or regulation.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted DPA documents customer-data return/export, deletion during the term, deletion within 90 days after termination, and deletion certification on request. The supplied quotes do not establish named storage regions, U.S.-only storage availability, or tie the quoted India location to customer-data storage.",
+   "follow_up": "Please provide documentation naming all customer-data storage/processing regions and confirming whether U.S.-only storage is available.",
+   "passages": [
+    "pages/dpa.md#36",
+    "pages/dpa.md#40",
+    "pages/dpa.md#30",
+    "pages/dpa.md#41",
+    "pages/dpa.md#8",
+    "pages/privacy.md#19",
+    "pages/subprocessors.md#3",
+    "pages/dpa.md#11",
+    "pages/privacy.md#18"
+   ],
+   "error": null
+  },
+  {
+   "round": 6,
+   "rule_id": "c6_access_and_logging",
+   "code": "C6",
+   "name": "Access and logging",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Product",
+   "time_bound": null,
+   "question": "How do our users sign in, how is access controlled, and is activity logged?",
+   "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "roles_and_logs": [
+     "pages/security_measures.md#3",
+     "pages/subprocessors.md#2",
+     "pages/trust_center.md#7",
+     "pages/trust_controls.md#4",
+     "pages/trust_controls.md#8"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not describe how your users sign in to the service, how their access is controlled, or whether their activity is logged. The pages only cover consumers' own credentials for connecting their payroll accounts and the records each party keeps of its data processing.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that the provided pages do not describe sign-in, access controls, or activity logging, and provides no supporting quotes for SSO, MFA, role-based permissions, or audit logs.",
+   "follow_up": "Provide public documentation for SAML/OIDC SSO and included plans, MFA, role-based permissions, and user activity audit logs.",
+   "passages": [
+    "pages/privacy.md#3",
+    "pages/legal_trust_center.md#4",
+    "pages/dpa.md#2",
+    "pages/privacy.md#34",
+    "pages/dpa.md#6",
+    "pages/dpa.md#32",
+    "pages/privacy.md#23",
+    "pages/legal_trust_center.md#0",
+    "pages/dpa.md#34"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Partly answered. Argyle and its subprocessors may turn Doc VOI data (paystubs, W-2s, tax documents) into aggregate or de-identified information. They may use that information to train, tune, or develop AI or machine learning models, with safeguards against reidentification. The passages do not say Argyle trains AI on identifiable customer data. On providers, the subprocessor list includes a provider of AI-powered OCR and data extraction from payroll and tax documents, processed in the United States and India, but the passage does not name it. Mintlify provides hosting, storage, and AI chatbot services in the United States. The passages do not say whether customers can turn AI features off.",
+   "quotes": [
+    {
+     "text": "Argyle may, and may permit its Subprocessors to, (i) use Doc VOI Data to create aggregate or de-identified information that does not identify (and cannot reasonably be used to identify) a specific person, and (ii) use that aggregate or de-identified information for any purpose permitted by Laws (including to train, tune, or develop artificial intelligence or machine learning models or other systems), or share that information with third parties as permitted by Laws.",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "As to such aggregate or de-identified information, Argyle must, and must require that such Subprocessors, implement (i) technical safeguards designed to prevent reidentification of the individual to whom the information may pertain; (ii) business processes that specifically prohibit reidentification of the information;",
+     "source": "pages/dpa.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "AI-powered optical character recognition and data extraction from payroll and tax documents, with automated data entry, and document authenticity scoring, which assesses the technical characteristics of a document and does not evaluate the Consumer.",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Infrastructure Provider providing hosting, storage and AI chatbot services",
+     "source": "pages/subprocessors.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Argyle states that it and subprocessors may use aggregate or de-identified Doc VOI Data to train, tune, or develop AI/ML models, with safeguards against reidentification. Quotes identify AI-powered OCR/data extraction and AI chatbot services but do not name the providers or establish a customer control to disable AI features.",
+   "follow_up": "Please identify every AI provider/subprocessor that processes customer data, confirm whether identifiable customer data is ever used to train any AI model, and document how customers can disable or restrict each AI feature.",
+   "passages": [
+    "pages/dpa.md#16",
+    "pages/subprocessors.md#3",
+    "pages/privacy.md#27",
+    "pages/legal_trust_center.md#1",
+    "pages/privacy.md#12",
+    "pages/privacy.md#33",
+    "pages/privacy.md#1",
+    "pages/legal_trust_center.md#4",
+    "pages/privacy.md#23"
+   ],
+   "error": null
+  }
+ ],
+ "retest_watchlist": [
+  {
+   "rule_id": "c2_vertical_proof",
+   "trigger": "Case studies age; re-test when customer pages change."
+  },
+  {
+   "rule_id": "c3_security_audit",
+   "trigger": "Audit periods end and reports are reissued; re-test when the stated period lapses."
+  },
+  {
+   "rule_id": "c7_subprocessors",
+   "trigger": "Subprocessor lists change; re-test when the list page changes."
+  },
+  {
+   "rule_id": "c9_ai_and_customer_data",
+   "trigger": "AI policies and providers change; re-test when the AI or privacy page changes."
+  },
+  {
+   "rule_id": "f1_pci_dss",
+   "trigger": "Attestations are revalidated; re-test when the validation date lapses."
+  },
+  {
+   "rule_id": "c12_pricing_clarity",
+   "trigger": "Pricing pages change; re-test when the pricing page changes."
+  },
+  {
+   "rule_id": "c11_security_testing",
+   "trigger": "Annual tests; re-test when the stated test date is more than a year old."
+  }
+ ],
+ "density": {
+  "defined": false,
+  "definition": null,
+  "value": null,
+  "low_specificity_sentences": []
+ },
+ "improvements": [
+  {
+   "id": "gate-c1_vertical_fit",
+   "rule_id": "c1_vertical_fit",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "vertical_named",
+     "name": "Serves the buyer's vertical"
+    },
+    {
+     "id": "use_cases",
+     "name": "Named use cases"
+    },
+    {
+     "id": "org_types",
+     "name": "Types and sizes of organization"
+    }
+   ],
+   "missing_parts": [
+    "org_types"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c1_vertical_fit-org_types",
+     "part": "org_types",
+     "part_name": "Types and sizes of organization",
+     "text": "Name the types and sizes of organization you serve.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/dpa.md#19",
+      "pages/dpa.md#22",
+      "pages/dpa.md#30",
+      "pages/privacy.md#5",
+      "pages/privacy.md#6",
+      "pages/privacy.md#20",
+      "pages/privacy.md#26",
+      "pages/privacy.md#31",
+      "pages/privacy.md#37",
+      "pages/security_measures.md#1",
+      "pages/security_measures.md#3",
+      "pages/service_levels.md#3",
+      "pages/service_levels.md#9",
+      "pages/subprocessors.md#1",
+      "pages/subprocessors.md#3",
+      "pages/subprocessors.md#4",
+      "pages/trust_center.md#0"
+     ]
+    }
+   ],
+   "buyer_reason": "The reply states the vendor serves lenders, banks, credit unions, and a neobank, with loan-origination verification as a named use case. It does not provide organization sizes, and the quoted customer descriptions do not establish size or confirm fit for healthcare organizations."
+  },
+  {
+   "id": "gate-c2_vertical_proof",
+   "rule_id": "c2_vertical_proof",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "named_customers",
+     "name": "Customers in the vertical"
+    },
+    {
+     "id": "outcome",
+     "name": "Case study outcome"
+    },
+    {
+     "id": "regulatory_handling",
+     "name": "How regulatory needs were met"
+    }
+   ],
+   "missing_parts": [
+    "named_customers",
+    "regulatory_handling"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c2_vertical_proof-named_customers",
+     "part": "named_customers",
+     "part_name": "Customers in the vertical",
+     "text": "Publish named or clearly described customers in your target vertical.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/customers.md#2",
+      "pages/customers.md#3",
+      "pages/customers.md#4",
+      "pages/home.md#0",
+      "pages/industries_mortgage.md#0",
+      "pages/industries_mortgage.md#8",
+      "pages/industries_mortgage.md#9",
+      "pages/industries_personal_lending.md#0",
+      "pages/industries_personal_lending.md#5",
+      "pages/industries_personal_lending.md#6",
+      "pages/industries_personal_lending.md#7"
+     ]
+    },
+    {
+     "id": "step-c2_vertical_proof-regulatory_handling",
+     "part": "regulatory_handling",
+     "part_name": "How regulatory needs were met",
+     "text": "Describe how you met that customer's regulatory requirements.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/dpa.md#2",
+      "pages/dpa.md#15",
+      "pages/dpa.md#17",
+      "pages/dpa.md#18",
+      "pages/dpa.md#21",
+      "pages/dpa.md#22",
+      "pages/dpa.md#25",
+      "pages/dpa.md#32",
+      "pages/dpa.md#33",
+      "pages/home.md#4",
+      "pages/industries_mortgage.md#2",
+      "pages/industries_personal_lending.md#2",
+      "pages/privacy.md#12",
+      "pages/privacy.md#25",
+      "pages/security_measures.md#5",
+      "pages/subprocessors.md#2",
+      "pages/subprocessors.md#3",
+      "pages/subprocessors.md#4",
+      "pages/trust_center.md#0",
+      "pages/trust_center.md#1",
+      "pages/trust_center.md#7",
+      "pages/trust_center.md#8",
+      "pages/trust_center.md#9",
+      "pages/trust_center.md#10",
+      "pages/trust_controls.md#0"
+     ]
+    }
+   ],
+   "buyer_reason": "Quotes identify mortgage, banking, lending, and screening customers and provide a concrete LMCU outcome: three weeks saved and $100 per loan. They do not show how any customer's regulatory requirements were met."
+  },
+  {
+   "id": "gate-c3_security_audit",
+   "rule_id": "c3_security_audit",
+   "must_have": true,
+   "knockout": true,
+   "fix_owner": "Security",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "named_audit",
+     "name": "Audit named with its type"
+    },
+    {
+     "id": "audit_period",
+     "name": "Audit period or report date"
+    },
+    {
+     "id": "report_access",
+     "name": "How to get the report"
+    }
+   ],
+   "missing_parts": [],
+   "steps": [],
+   "held_steps": [],
+   "buyer_reason": "Quotes identify a 2026 SOC 2 Type II report and list 2026 PCI DSS materials, but do not provide a specific SOC 2 observation period or report date. The ISO 27001:2022 quote lacks a report date and certifying body."
+  },
+  {
+   "id": "gate-c4_data_handling",
+   "rule_id": "c4_data_handling",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "regions",
+     "name": "Data regions"
+    },
+    {
+     "id": "export",
+     "name": "Data export"
+    },
+    {
+     "id": "deletion_retention",
+     "name": "Deletion and retention"
+    }
+   ],
+   "missing_parts": [
+    "regions",
+    "export"
+   ],
+   "steps": [
+    {
+     "id": "step-c4_data_handling-export",
+     "part": "export",
+     "part_name": "Data export",
+     "text": "Describe how customers export their data and in what formats.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c4_data_handling-regions",
+     "part": "regions",
+     "part_name": "Data regions",
+     "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/dpa.md#3",
+      "pages/dpa.md#35",
+      "pages/dpa.md#37",
+      "pages/legal_trust_center.md#2",
+      "pages/legal_trust_center.md#3",
+      "pages/privacy.md#12",
+      "pages/privacy.md#24",
+      "pages/privacy.md#36",
+      "pages/service_levels.md#3",
+      "pages/subprocessors.md#1",
+      "pages/subprocessors.md#2",
+      "pages/subprocessors.md#4",
+      "pages/trust_center.md#7"
+     ]
+    }
+   ],
+   "buyer_reason": "The quoted DPA documents customer-data return/export, deletion during the term, deletion within 90 days after termination, and deletion certification on request. The supplied quotes do not establish named storage regions, U.S.-only storage availability, or tie the quoted India location to customer-data storage."
+  },
+  {
+   "id": "gate-c5_encryption",
+   "rule_id": "c5_encryption",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "in_transit",
+     "name": "Encryption in transit"
+    },
+    {
+     "id": "at_rest",
+     "name": "Encryption at rest"
+    },
+    {
+     "id": "key_management",
+     "name": "Key management"
+    }
+   ],
+   "missing_parts": [],
+   "steps": [],
+   "held_steps": [],
+   "buyer_reason": "The seller quotes AES-256 encryption at rest. It does not provide a named in-transit encryption protocol or identify who manages keys or whether customer-managed keys are available."
+  },
+  {
+   "id": "gate-c6_access_and_logging",
+   "rule_id": "c6_access_and_logging",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Product",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "sso",
+     "name": "Single sign-on"
+    },
+    {
+     "id": "mfa",
+     "name": "Multi-factor authentication"
+    },
+    {
+     "id": "roles_and_logs",
+     "name": "Roles and audit logs"
+    }
+   ],
+   "missing_parts": [
+    "sso",
+    "mfa",
+    "roles_and_logs"
+   ],
+   "steps": [
+    {
+     "id": "step-c6_access_and_logging-sso",
+     "part": "sso",
+     "part_name": "Single sign-on",
+     "text": "State whether single sign-on is supported, with which standards, and on which plans.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product"
+    },
+    {
+     "id": "step-c6_access_and_logging-mfa",
+     "part": "mfa",
+     "part_name": "Multi-factor authentication",
+     "text": "State whether multi-factor authentication is available or required.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c6_access_and_logging-roles_and_logs",
+     "part": "roles_and_logs",
+     "part_name": "Roles and audit logs",
+     "text": "Describe user roles and the activity logs customers can see or export.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/security_measures.md#3",
+      "pages/subprocessors.md#2",
+      "pages/trust_center.md#7",
+      "pages/trust_controls.md#4",
+      "pages/trust_controls.md#8"
+     ]
+    }
+   ],
+   "buyer_reason": "The vendor states that the provided pages do not describe sign-in, access controls, or activity logging, and provides no supporting quotes for SSO, MFA, role-based permissions, or audit logs."
+  },
+  {
+   "id": "gate-c7_subprocessors",
+   "rule_id": "c7_subprocessors",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Legal",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "list",
+     "name": "Subprocessor list"
+    },
+    {
+     "id": "change_notice",
+     "name": "Notice of changes"
+    }
+   ],
+   "missing_parts": [],
+   "steps": [],
+   "held_steps": [],
+   "buyer_reason": "Quotes support an up-to-date Subprocessor List, purposes for listed subprocessors, and CMNS notice at least 30 days before a new subprocessor processes customer data. The provided quotes do not substantiate the listed subprocessors’ locations, which is required by the evidence standard."
+  },
+  {
+   "id": "gate-c8_incident_notification",
+   "rule_id": "c8_incident_notification",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "process",
+     "name": "Incident response process"
+    },
+    {
+     "id": "notification",
+     "name": "Customer notification commitment"
+    },
+    {
+     "id": "contact",
+     "name": "Security contact"
+    }
+   ],
+   "missing_parts": [
+    "contact"
+   ],
+   "steps": [
+    {
+     "id": "step-c8_incident_notification-contact",
+     "part": "contact",
+     "part_name": "Security contact",
+     "text": "Publish a security contact for reporting issues.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The DPA commits to notification within 72 hours for incidents affecting Customer Data or Transferred Consumer Data and describes mitigation and remediation actions. It does not provide a security contact or reporting channel, and notification for other Consumer Data has no stated timeframe."
+  },
+  {
+   "id": "gate-c9_ai_and_customer_data",
+   "rule_id": "c9_ai_and_customer_data",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Product and Legal",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "training_use",
+     "name": "Training use"
+    },
+    {
+     "id": "ai_providers",
+     "name": "AI providers"
+    },
+    {
+     "id": "ai_controls",
+     "name": "AI controls"
+    }
+   ],
+   "missing_parts": [
+    "ai_providers",
+    "ai_controls"
+   ],
+   "steps": [
+    {
+     "id": "step-c9_ai_and_customer_data-ai_providers",
+     "part": "ai_providers",
+     "part_name": "AI providers",
+     "text": "Name the AI providers that process customer data, or add them to the subprocessor list.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    },
+    {
+     "id": "step-c9_ai_and_customer_data-ai_controls",
+     "part": "ai_controls",
+     "part_name": "AI controls",
+     "text": "Explain how customers can turn off or limit AI features.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "Argyle states that it and subprocessors may use aggregate or de-identified Doc VOI Data to train, tune, or develop AI/ML models, with safeguards against reidentification. Quotes identify AI-powered OCR/data extraction and AI chatbot services but do not name the providers or establish a customer control to disable AI features."
+  },
+  {
+   "id": "gate-c10_backup_and_recovery",
+   "rule_id": "c10_backup_and_recovery",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "backups",
+     "name": "Backups"
+    },
+    {
+     "id": "dr_plan",
+     "name": "Tested recovery plan"
+    },
+    {
+     "id": "targets",
+     "name": "Recovery targets"
+    }
+   ],
+   "missing_parts": [
+    "targets"
+   ],
+   "steps": [
+    {
+     "id": "step-c10_backup_and_recovery-targets",
+     "part": "targets",
+     "part_name": "Recovery targets",
+     "text": "Publish recovery time and recovery point targets.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The quotes support that backups are maintained and regularly tested, include remote storage, and that ICT continuity readiness is planned and tested; they also identify a disaster recovery plan. They do not state backup frequency or locations beyond remote storage, DR-plan test frequency, or committed RTO/RPO targets."
+  },
+  {
+   "id": "gate-f1_pci_dss",
+   "rule_id": "f1_pci_dss",
+   "must_have": true,
+   "knockout": true,
+   "fix_owner": "Security",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "pci_scope",
+     "name": "Services and provider level"
+    },
+    {
+     "id": "aoc",
+     "name": "Attestation of Compliance"
+    },
+    {
+     "id": "pci_date",
+     "name": "Validation date"
+    }
+   ],
+   "missing_parts": [
+    "aoc"
+   ],
+   "steps": [
+    {
+     "id": "step-f1_pci_dss-aoc",
+     "part": "aoc",
+     "part_name": "Attestation of Compliance",
+     "text": "Explain how customers get your Attestation of Compliance.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The quotes name PCI DSS 4.0.1 and identify a 2026 SAQ D Service Provider report and attestation letter, supporting service-provider validation. They do not identify which services are in scope or how customers obtain the Attestation of Compliance."
+  }
+ ],
+ "review_burden": {
+  "unverified_replies": 0,
+  "steps": 8,
+  "held_steps": 5,
+  "total": 13
+ },
+ "run_details": {
+  "calls": 30,
+  "input_tokens": 259840,
+  "output_tokens": 12118,
+  "model_seconds": 190.52,
+  "wall_seconds": 191.89,
+  "list_cost_usd": 0.4704,
+  "cost_note": "List-price estimate from Claude calls only; Codex reports none. Not billed per call on subscription plans.",
+  "temperature_applied": false
+ }
+}

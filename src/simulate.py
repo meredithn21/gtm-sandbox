@@ -31,16 +31,40 @@ from src.verify import check_reply
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def search(rule: dict, retriever: Retriever, settings: dict, retrieval: dict | None = None) -> list:
+    """The passages the seller is given for one rule.
+
+    Default (rulebook v0.4 and earlier): one search per rule, top_k passages. Rulebook v0.5 with
+    evaluation.retrieval.mode per_piece: one search per checklist piece (its name and keywords),
+    top_k_per_piece each, taken in turn and without repeats up to max_passages_per_rule. Rules
+    with no pieces search once, as before.
+    """
+    query = f"{rule['question']} {rule['evidence']}"
+    if not retrieval or retrieval.get("mode") != "per_piece" or not rule.get("parts"):
+        return retriever.top(query, settings["top_k"])
+    k = retrieval.get("top_k_per_piece", settings["top_k"])
+    cap = retrieval.get("max_passages_per_rule", 9)
+    lists = [retriever.top(f"{p['name']} {' '.join(p['keywords'])}", k) for p in rule["parts"]]
+    found, seen = [], set()
+    for rank in range(k):
+        for hits in lists:
+            if rank < len(hits) and hits[rank].id not in seen and len(found) < cap:
+                seen.add(hits[rank].id)
+                found.append(hits[rank])
+    return found
+
+
 def run_round(number: int, rule: dict, retriever: Retriever, loaded: dict, settings: dict,
-              profile: str | None) -> dict:
+              profile: str | None, retrieval: dict | None = None) -> dict:
     """One rule: search, seller answers, code checks the quotes, buyer judges.
 
     simulate() and the live demo (src/live.py) both call this, so a live test runs exactly the
     same steps as a saved run.
     """
     temperature = settings["temperature"]
-    # The search uses the question plus the rule's evidence standard; see docs/limitations.md.
-    found = retriever.top(f"{rule['question']} {rule['evidence']}", settings["top_k"])
+    # The search uses the question plus the rule's evidence standard (or, on v0.5, each piece);
+    # see docs/limitations.md.
+    found = search(rule, retriever, settings, retrieval)
     seller = run_agent(settings["seller"], SELLER_SYSTEM, seller_prompt(rule, found),
                        parse_seller, rule["id"], temperature)
     buyer = quote_check = None
@@ -78,14 +102,16 @@ def simulate(vendor: str, settings_path: Path, rulebook: Path | str | None = Non
     rules = book["rules"]
     profile = book["buyer_profile"] if book["vertical"] else None
     retriever = Retriever(passages)
+    retrieval = (book["evaluation"] or {}).get("retrieval")
 
     started = time.monotonic()
     rounds = []
     for number, rule in enumerate(rules, start=1):
         print(f"  round {number}: {rule['id']} ...", flush=True)
-        rounds.append(run_round(number, rule, retriever, loaded, settings, profile))
+        rounds.append(run_round(number, rule, retriever, loaded, settings, profile, retrieval))
 
-    scores = score_run({"rounds": rounds, "rules": rules}, loaded["pages"])
+    scores = score_run({"rounds": rounds, "rules": rules, "evaluation": book["evaluation"],
+                        "vendor_folder": vendor}, loaded["pages"])
     checks = [r["quote_check"] for r in rounds if r["quote_check"]]
     calls = [c for r in rounds for agent in (r["seller"], r["buyer"]) if agent for c in agent["calls"]]
 
@@ -99,6 +125,7 @@ def simulate(vendor: str, settings_path: Path, rulebook: Path | str | None = Non
         "settings_file": str(settings_path.relative_to(ROOT)),
         "settings": settings,
         "rulebook": {"path": book["path"], "version": book["version"]},
+        "evaluation": book["evaluation"],
         "vertical": book["vertical"],
         "not_applicable": book["not_applicable"],
         "tier_overrides": book["tier_overrides"],
