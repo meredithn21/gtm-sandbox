@@ -578,17 +578,23 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .pull { font-size: 21px; line-height: 30px; }
 }
 
-/* ---------- Plan PDF (printed from #print-root only while generating) ---------- */
+/* ---------- Plan PDF (printed from #print-root only while generating) ----------
+   The PDF styles apply on screen too: while a PDF is being printed, #print-root is shown at the page's content
+   width (Letter with 0.75 in margins: 7 x 9.5 in), so layoutPlanPages() in app.js can measure every block and
+   place the page breaks and page footers itself. Every browser then breaks the pages the same way; Safari
+   ignores CSS page footers and cut off the end of long reports when it paginated on its own. */
+body.printing-plan { display: block; background: var(--vt-white); }
+body.printing-plan > :not(#print-root) { display: none !important; }
+body.printing-plan #print-root { display: block; width: 7in; margin: 0 auto; }
 @media print {
   @page { size: Letter; margin: 0.75in; }
-  body.printing-plan { display: block; background: var(--vt-white); }
-  body.printing-plan > :not(#print-root) { display: none !important; }
-  body.printing-plan #print-root { display: block; }
+  body.printing-plan #print-root { margin: 0; }
   #print-root, #print-root * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
   .pd { font: 400 11pt/1.5 var(--vt-font-text); color: var(--vt-ink); max-width: 100%; overflow-wrap: anywhere; }   /* long links and words wrap inside the margins */
   .pd img { max-width: 100%; }
   .pd p { max-width: none; }
-  .pd-head { border-bottom: 2px solid var(--vt-teal); padding-bottom: 10pt; margin-bottom: 10pt; }
+  .pd-head { border-bottom: 2px solid var(--vt-teal); padding-bottom: 8pt; margin-bottom: 4pt; }
   .pd h1 { font: 700 24pt/1.2 var(--vt-font-display); }
   /* Title: the logo set inline like a word, then "Verdict Report: {Vendor}" on the same baseline */
   .pd-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.3em; margin: 0; }
@@ -600,12 +606,13 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   /* Section headings (Summary, Verdict, Details): one small, muted style, never left alone at a page end. */
   .pd .pd-section {
     font: 600 9pt/1.3 var(--vt-font-text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--vt-slate);
-    margin: 14pt 0 6pt; break-after: avoid; page-break-after: avoid;
+    margin: 12pt 0 5pt; break-after: avoid; page-break-after: avoid;
   }
   /* Required, then Preferred below it. In the PDF the groups sit on a light gray panel with a thin accent line
-     (BRAND.md exception), so the red and amber chips carry the color. Tiles: 4 across. */
-  .pd-rules { display: grid; gap: 8pt; margin: 0 0 4pt; break-inside: avoid; }
-  .pd .group, .pd .group-must, .pd .group-nice { padding: 8pt 10pt; gap: 6pt; border-radius: 10pt; grid-template-rows: auto 1fr; background: var(--vt-cloud); }
+     (BRAND.md exception), so the red and amber chips carry the color. Tiles: 4 across, compact, so the
+     Verdict and the whole Summary fit on page 1. */
+  .pd-rules { display: grid; gap: 6pt; margin: 0 0 4pt; break-inside: avoid; }
+  .pd .group, .pd .group-must, .pd .group-nice { padding: 7pt 9pt; gap: 5pt; border-radius: 10pt; grid-template-rows: auto 1fr; background: var(--vt-cloud); }
   .pd .group-must { border-left: 4pt solid var(--vt-teal); }
   .pd .group-nice { border-left: 4pt solid var(--vt-mint); }
   .pd .group-dealbreak { border-left: 4pt solid var(--vt-ink); background: var(--vt-cloud); margin-bottom: 0; }
@@ -614,34 +621,36 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .pd-first { break-inside: avoid; page-break-inside: avoid; }
   .pd .group-head { align-items: center; }
   .pd .group-head h3 { font-size: 10pt; line-height: 1.3; }
-  .pd .group-count { font: 600 16pt/1.1 var(--vt-font-text); }
-  .pd-cards { display: grid; gap: 6pt; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+  .pd .group-count { font: 600 13pt/1.1 var(--vt-font-text); }
+  .pd-cards { display: grid; gap: 5pt; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
   .pd-cards > * { min-width: 0; }
-  /* Card in normal flow: tag (deciding card only), gate ID, title, chip at the bottom. */
-  .pd .rule-card { display: flex; flex-direction: column; align-items: flex-start; padding: 6pt 8pt; border-radius: 8pt; gap: 4pt; break-inside: avoid; }
-  /* Tile names break only between words; a single long word steps down a size, and hyphenates as a last resort. */
-  .pd .rule-card h4 { font: 600 9.5pt/1.25 var(--vt-font-text); overflow-wrap: normal; word-break: normal; hyphens: auto; max-width: 100%; }
-  .pd .rule-card.pd-long h4 { font-size: 8.5pt; }
-  .pd .rule-card h4, .pd-tile-link { display: flex; flex-direction: column; }
+  /* Card in normal flow: tag (deciding card only), the name with its gate ID after it, chip at the bottom. */
+  .pd .rule-card { display: flex; flex-direction: column; align-items: flex-start; padding: 5pt 7pt; border-radius: 8pt; gap: 4pt; break-inside: avoid; }
+  /* Tile names wrap whole words to the next line ("Access and / Logging"), never hyphenated. A word longer than
+     the whole line, which no gate name has, is the only thing that may break; one long word steps down a size. */
+  .pd .rule-card h4 { font: 600 8.5pt/1.25 var(--vt-font-text); overflow-wrap: break-word; word-break: normal; hyphens: manual; max-width: 100%; }
+  .pd .rule-card.pd-long h4 { font-size: 8pt; }
   .pd-tile-link { color: inherit; text-decoration: none; }
-  .pd .rule-card .gate-id { font: 400 7.5pt/1.3 var(--vt-font-text); color: var(--vt-slate); }
+  .pd .rule-card .gate-id { font: 400 7pt/1.25 var(--vt-font-text); color: var(--vt-slate); white-space: nowrap; }
   .pd-legend { margin: 0 0 4pt; font-size: 9pt; color: var(--vt-slate); }
   .pd .rule-card .tag { font-size: 7.5pt; line-height: 1.3; padding: 1pt 5pt; }
-  .pd .rule-card .chip { font-size: 7.5pt; padding: 2pt 6pt; gap: 3pt; white-space: nowrap; margin-top: auto; }
-  .pd .rule-card .ico { width: 10px; height: 10px; }
+  .pd .rule-card .chip { font-size: 7pt; line-height: 1.3; padding: 1.5pt 5pt; gap: 3pt; white-space: nowrap; margin-top: auto; }
+  .pd .rule-card .ico { width: 9px; height: 9px; }
   /* Verdict: the shortlist words in a bordered banner (the group counts are in the Summary below). */
-  .pd-verdict { display: flex; align-items: center; padding: 10pt 12pt; border: 1px solid var(--vt-line-strong); border-radius: 10pt; background: var(--vt-white); break-inside: avoid; }
+  .pd-verdict { display: flex; align-items: center; padding: 8pt 12pt; border: 1px solid var(--vt-line-strong); border-radius: 10pt; background: var(--vt-white); break-inside: avoid; }
   .pd .pd-verdict .chip { font-size: 15pt; line-height: 1.3; padding: 5pt 14pt; gap: 7pt; }
   .pd .pd-verdict .ico { width: 18px; height: 18px; }
   .pd .pd-verdict .verdict-text { font-size: 15pt; line-height: 1.3; }
   .pd .pd-verdict .verdict-counts { font-size: 10pt; line-height: 1.4; gap: 2pt 16pt; }
-  .pd-details { break-before: page; page-break-before: always; }   /* Details start on a new page */
   .pd .pd-details-head { font: 700 16pt/1.25 var(--vt-font-display); letter-spacing: 0; text-transform: none; color: var(--vt-ink); margin: 0 0 8pt; }
-  .pd-more { margin: 14pt 0 0; font-size: 10pt; color: var(--vt-ink); break-inside: avoid; }
+  /* Closing block: the Methods note, then the footer notes and the signature, at the bottom of the last page. */
+  .pd-end { padding: 14pt 0 10pt; break-inside: avoid; page-break-inside: avoid; }
+  .pd-more { margin: 0; font-size: 10pt; color: var(--vt-ink); }
   .pd-more a { color: var(--vt-deep-teal); }
   .pd-sign { display: flex; align-items: center; gap: 10pt; margin-top: 10pt; }
   .pd-sign img { width: 72px; height: auto; }
-  .pd-sign span { font-size: 9pt; color: var(--vt-slate); }
+  /* The tagline matches the wordmark's letters: Midnight Ink, and the heaviest text weight allowed (600). */
+  .pd-sign span { font: 600 9pt/1.3 var(--vt-font-text); color: var(--vt-ink); }
   .pd-intro { margin: 0 0 8pt; color: var(--vt-slate); }
   .pd-gate { break-inside: avoid; border: 1px solid var(--vt-line); border-radius: 8pt; padding: 10pt 12pt; margin-bottom: 10pt; }
   .pd-gate-head { display: flex; gap: 8pt; align-items: center; justify-content: space-between; }
@@ -656,10 +665,12 @@ h4 { margin: 0; font: 600 17px/27px var(--vt-font-text); color: var(--vt-ink); }
   .pd-note { color: var(--vt-slate); font-size: 10pt; }
   .pd-skipped { padding-left: 16pt; }
   .pd-skipped li { margin-bottom: 6pt; break-inside: avoid; }
-  .pd-foot { margin-top: 14pt; padding-top: 8pt; border-top: 1px solid var(--vt-line); color: var(--vt-slate); font-size: 9pt; break-inside: avoid; page-break-inside: avoid; }
+  .pd-foot { margin-top: 12pt; padding-top: 8pt; border-top: 1px solid var(--vt-line); color: var(--vt-slate); font-size: 9pt; }
   .pd-foot p { margin: 0 0 4pt; }
   .pd .mono { font-size: 9pt; }
-}
+  /* Page footers, placed by layoutPlanPages(): the vendor and run date left, the page number right. */
+  .pd-pagefoot { display: flex; justify-content: space-between; height: 14pt; font: 400 8pt/14pt var(--vt-font-text); color: var(--vt-slate); }
+  .pd-break { break-before: page; page-break-before: always; }
 
 /* ---------- Phones: the band holds a Menu button; the list opens as a dropdown under the band ---------- */
 @media (max-width: 767px) {

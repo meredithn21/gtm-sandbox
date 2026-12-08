@@ -333,7 +333,7 @@ function pdfRuleGroups(r, linked = new Set()) {
     const isDeciding = deciding && deciding.rule_id === x.rule_id;
     const p = gateParts(x);
     const long = Math.max(...p.title.split(/\s+/).map((w) => w.length)) > 12;  // one long word steps the font down
-    const name = `<span class="gate-name">${esc(p.title)}</span>${p.id ? `<span class="gate-id">${esc(p.id)}</span>` : ""}`;
+    const name = `<span class="gate-name">${esc(p.title)}</span>${p.id ? ` <span class="gate-id">${esc(p.id)}</span>` : ""}`;
     return `
       <article class="rule-card${isDeciding ? " deciding" : ""}${long ? " pd-long" : ""}">
         ${isDeciding ? decidingFlag : ""}
@@ -772,7 +772,6 @@ const pdfWhen = (iso) => new Date(iso).toLocaleString("en-US", { dateStyle: "med
 const pdfDate = (iso) => new Date(iso).toLocaleDateString("en-US", { dateStyle: "medium" });
 // The Methods page, linked at the end of the PDFs (the site's own address, so it works on any deploy).
 const METHODS_URL = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}#methods`;
-const cssString = (s) => `"${String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 
 function planDocument(r, mine, generated, opts = {}) {
   const { heading = `Improvement Plan: ${r.vendor}`, intro = "", showSkipped = true, detailsHeading = "In the Plan" } = opts;
@@ -790,51 +789,101 @@ function planDocument(r, mine, generated, opts = {}) {
       ${steps.length === 1 ? `<p class="pd-step">${esc(steps[0].text)}</p>${stepNote(steps[0])}`
         : `<ol class="pd-steps">${steps.map((s) => `<li><p>${esc(s.text)}</p>${stepNote(s)}</li>`).join("")}</ol>`}`;
     return `
-    <section class="pd-gate" id="pd-${esc(g.rule_id)}">
+    <section class="pd-gate pd-atom" id="pd-${esc(g.rule_id)}">
       <div class="pd-gate-head"><h3>${quietName(g.rule_id)}</h3>${statusChip(row(g.rule_id))}</div>
       ${note ? `<p class="pd-label">AI Buyer's Note</p><p class="pd-reason">${esc(note)}</p>` : `<p class="pd-reason">No note for this rule.</p>`}
       ${ask}
     </section>`;
   };
   const skipped = model.skipped.map((s) => `
-    <li><p><strong>${quietName(s.rule_id)}:</strong> ${esc(s.text)}</p>
+    <li class="pd-atom"><p><strong>${quietName(s.rule_id)}:</strong> ${esc(s.text)}</p>
       <p class="pd-note">Reason: ${esc(s.reason_label)}${s.note ? `. Reviewer's note: ${esc(s.note)}` : ""}</p></li>`).join("");
   return `
-    <article class="pd">
-      <style>
-        @page {
-          @bottom-left { content: ${cssString(`${r.vendor} · Run ${pdfDate(r.timestamp)}`)}; font: 400 8pt var(--vt-font-text); color: #55535F; }
-          @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 8pt var(--vt-font-text); color: #55535F; }
-        }
-      </style>
-      <header class="pd-head">
+    <article class="pd" data-foot="${esc(`${r.vendor} · Run ${pdfDate(r.timestamp)}`)}">
+      <header class="pd-head pd-atom">
         <h1 class="pd-title"><img class="pd-logo" src="brand/logo-light.svg" alt="Vettro" width="453" height="100"><span>${esc(heading)}</span></h1>
         <p class="pd-meta">Run ${esc(pdfWhen(r.timestamp))}</p>
       </header>
-      <div class="pd-first">
+      <div class="pd-first pd-atom">
         <h2 class="pd-section">Verdict</h2>
         <div class="pd-verdict">${verdictText(r.verdict.decision)}</div>
         <h2 class="pd-section">Summary</h2>
         ${pdfRuleGroups(r, new Set(inPlan.map((g) => g.rule_id)))}
       </div>
       <section class="pd-details">
-        <h2 class="pd-section pd-details-head">${esc(detailsHeading)}</h2>
-        ${intro ? `<p class="pd-intro">${intro}</p>` : ""}
-        ${inPlan.map(card).join("") || `<p>Nothing was added.</p>`}
+        <h2 class="pd-section pd-details-head pd-atom pd-keep pd-newpage">${esc(detailsHeading)}</h2>
+        ${intro ? `<p class="pd-intro pd-atom">${intro}</p>` : ""}
+        ${inPlan.map(card).join("") || `<p class="pd-atom">Nothing was added.</p>`}
       </section>
-      ${showSkipped ? `<h2 class="pd-section">Skipped</h2>
-      ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p>No steps were skipped.</p>`}` : ""}
-      <p class="pd-more">More on how Vettro's rules, testing and reporting work is on our Methods page: <a href="${esc(METHODS_URL)}">${esc(METHODS_URL.replace(/^https?:\/\//, ""))}</a></p>
-      <footer class="pd-foot">
-        <p>Simulated buyer and seller, text only. Steps are fixed text from the rulebook, with reviewer edits. Nothing here was published or scored. Confirm each change against the live site.</p>
-        <p>AI buyer's notes are written by AI from the vendor's public pages, not by a person.</p>
-        <p>Generated ${esc(generated.toLocaleDateString([], { dateStyle: "long" }))}.</p>
-        <div class="pd-sign">
-          <img src="brand/logo-light.svg" alt="Vettro" width="453" height="100">
-          <span>Can your buyer's AI confirm what your site claims?</span>
-        </div>
-      </footer>
+      ${showSkipped ? `<h2 class="pd-section pd-atom pd-keep">Skipped</h2>
+      ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p class="pd-atom">No steps were skipped.</p>`}` : ""}
+      <div class="pd-end pd-atom">
+        <p class="pd-more">More on how Vettro's rules, testing and reporting work is on our Methods page: <a href="${esc(METHODS_URL)}">${esc(METHODS_URL.replace(/^https?:\/\//, ""))}</a></p>
+        <footer class="pd-foot">
+          <p>AI buyer's notes are written by AI from the vendor's public pages, not by a person.</p>
+          <p>Generated ${esc(generated.toLocaleDateString([], { dateStyle: "long" }))}.</p>
+          <div class="pd-sign">
+            <img src="brand/logo-light.svg" alt="Vettro" width="453" height="100">
+            <span>Can your buyer's AI confirm what your site claims?</span>
+          </div>
+        </footer>
+      </div>
     </article>`;
+}
+
+// Page layout for both PDFs, done here instead of by the browser, so Chrome and Safari print the same pages:
+// Safari ignores CSS page footers and cut off the end of long reports when it paginated on its own.
+// #print-root is shown at the page's content width (Letter, 0.75 in margins: 7 x 9.5 in), each block marked
+// .pd-atom is measured, and every page gets its blocks, a forced break, and a footer at its bottom
+// ("{Vendor} · Run {date}" and "Page X of Y"). The closing block (.pd-end) sits at the bottom of the last page.
+// Blocks never split; a heading marked .pd-keep never ends a page; .pd-newpage starts one.
+const PD_PAGE_H = 9.5 * 96;    // content height of a Letter page with 0.75 in margins, in CSS px
+const PD_FOOT_H = 14 * 4 / 3;  // .pd-pagefoot: 14pt
+const PD_SAFETY = 16;          // room for rounding between this measurement and the printed layout
+
+function layoutPlanPages(article) {
+  const atoms = [...article.querySelectorAll(".pd-atom")];
+  const box = (el) => el.getBoundingClientRect();
+  const marginTop = (el) => parseFloat(getComputedStyle(el).marginTop) || 0;
+  const usable = PD_PAGE_H - PD_FOOT_H - PD_SAFETY;
+  const pages = [];  // [{ atoms: [el], used: px }]
+  let page = null;
+  atoms.forEach((el, i) => {
+    const r = box(el);
+    const gap = i ? r.top - box(atoms[i - 1]).bottom : 0;
+    // A heading that keeps with the next block needs room for both.
+    const next = atoms[i + 1];
+    const need = el.classList.contains("pd-keep") && next ? box(next).bottom - r.top : r.height;
+    const fresh = !page || el.classList.contains("pd-newpage") || page.used + gap + need > usable;
+    if (fresh) {
+      page = { atoms: [], used: marginTop(el) };
+      pages.push(page);
+      if (pages.length > 1) el.classList.add("pd-break");
+    } else {
+      page.used += gap;
+    }
+    page.atoms.push(el);
+    page.used += r.height;
+  });
+  // The closing block goes to the bottom of the last page.
+  const last = pages[pages.length - 1];
+  const end = article.querySelector(".pd-end");
+  if (end && last.atoms.includes(end)) {
+    // Padding, not margin: it never collapses or gets dropped at the top of a page.
+    const room = usable - last.used;
+    end.style.paddingTop = `${(parseFloat(getComputedStyle(end).paddingTop) || 0) + room}px`;
+    last.used += room;
+  }
+  // A footer at the bottom of every page, after its last block.
+  const label = article.dataset.foot || "";
+  pages.forEach((p, i) => {
+    const foot = document.createElement("div");
+    foot.className = "pd-pagefoot";
+    foot.innerHTML = `<span>${esc(label)}</span><span>Page ${i + 1} of ${pages.length}</span>`;
+    const lastAtom = p.atoms[p.atoms.length - 1];
+    lastAtom.after(foot);
+    foot.style.marginTop = `${Math.max(0, PD_PAGE_H - PD_FOOT_H - PD_SAFETY / 2 - p.used)}px`;
+  });
 }
 
 // Full report: every step and every gate counted as "Add to Plan" for this document only; saved decisions are not touched.
@@ -859,11 +908,12 @@ async function generatePlan(r, { full = false } = {}) {
         heading: `Verdict Report: ${r.vendor}`, detailsHeading: "Details", showSkipped: false,
         intro: "Every rule is listed, with every recommended step." })
     : planDocument(r, mine, generated);
+  document.body.classList.add("printing-plan");  // shows #print-root at page width, so its blocks can be measured
   await Promise.all([document.fonts.ready, ...[...root.querySelectorAll("img")].map((img) => img.decode().catch(() => {}))]);
+  layoutPlanPages(root.querySelector(".pd"));
   const title = document.title;
   // The browser uses the page title for the PDF's file name and its title field.
   document.title = full ? `Vettro Verdict Report, ${r.vendor}, ${isoDate(r.timestamp)}` : `Vettro Improvement Plan, ${r.vendor}, ${isoDate(r.timestamp)}`;
-  document.body.classList.add("printing-plan");
   window.addEventListener("afterprint", () => {
     document.title = title;
     document.body.classList.remove("printing-plan");
