@@ -61,12 +61,12 @@
 
   // Status chip for one rule row. Every status pairs an icon with text.
   // Rulebook v0.5 rows (status_rule "v0.5") carry their status from the run's evaluation: Partial and
-  // Gated are Incomplete, Not Retrieved and Not Collected are our search gaps, never shown as Not Met.
+  // Gated are Incomplete, Needs Page Check (not_retrieved) and Not Collected are our search gaps, never shown as Not Met.
   const V05_STATUS = {
     met: { key: "met", icon: "✓", label: "Met" },
     partial: { key: "partial", icon: "!", label: "Incomplete" },
     gated: { key: "partial", icon: "!", label: "Incomplete" },
-    not_retrieved: { key: "none", icon: "–", label: "Not Retrieved" },
+    not_retrieved: { key: "none", icon: "–", label: "Needs Page Check" },
     not_collected: { key: "none", icon: "–", label: "Not Collected" },
   };
   function ruleStatus(rule) {

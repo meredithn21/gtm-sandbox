@@ -219,6 +219,13 @@ function groupShell(kind, id, rules, inner, attrs = "") {
 const splitRules = (r) => ({ must: byGateOrder(r.rules.filter((x) => x.must_have)), nice: byGateOrder(r.rules.filter((x) => !x.must_have)) });
 
 // A rule's name split into its gate ID ("C1") and title ("Vertical Fit"); rules without a code keep the whole name.
+// A rule's name with its code demoted: "Access and Logging" then a quiet "C6" after it (HTML, escaped).
+function quietName(ruleId) {
+  const n = ruleName(ruleId);
+  const m = /^([A-Z]{1,3}\d+) (.+)$/.exec(n);
+  return m ? `${esc(m[2])} <span class="gate-code">${esc(m[1])}</span>` : esc(n);
+}
+
 function gateParts(x) {
   const name = ruleName(x.rule_id);
   return x.code && name.startsWith(`${x.code} `) ? { id: x.code, title: name.slice(x.code.length + 1) } : { id: "", title: name };
@@ -232,7 +239,7 @@ function groupBox(kind, title, rules, met, r, deciding, i, animate) {
     return `
       <li class="rule-card${x.rule_id === deciding ? " deciding" : ""}">
         ${x.rule_id === deciding ? decidingFlag : ""}
-        <a class="rule-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}">${p.id ? `<span class="gate-id">${esc(p.id)}</span>` : ""}<span class="gate-name">${esc(p.title)}</span></a>
+        <a class="rule-link" href="#report/${encodeURIComponent(r.run_id)}/${encodeURIComponent(x.rule_id)}" data-rule="${esc(x.rule_id)}"><span class="gate-name">${esc(p.title)}</span>${p.id ? `<span class="gate-id">${esc(p.id)}</span>` : ""}</a>
         ${statusChip(x)}
       </li>`;
   }).join("");
@@ -296,7 +303,7 @@ function pdfRuleGroups(r, linked = new Set()) {
     const isDeciding = deciding && deciding.rule_id === x.rule_id;
     const p = gateParts(x);
     const long = Math.max(...p.title.split(/\s+/).map((w) => w.length)) > 12;  // one long word steps the font down
-    const name = `${p.id ? `<span class="gate-id">${esc(p.id)}</span>` : ""}<span class="gate-name">${esc(p.title)}</span>`;
+    const name = `<span class="gate-name">${esc(p.title)}</span>${p.id ? `<span class="gate-id">${esc(p.id)}</span>` : ""}`;
     return `
       <article class="rule-card${isDeciding ? " deciding" : ""}${long ? " pd-long" : ""}">
         ${isDeciding ? decidingFlag : ""}
@@ -304,11 +311,20 @@ function pdfRuleGroups(r, linked = new Set()) {
         ${statusChip(x)}
       </article>`;
   }).join("");
+  // Dealbreakers (knockout gates) get their own group above the other Required gates, as on Methods.
   const g = splitRules(r);
+  const groups = [
+    ["dealbreak", "Dealbreakers", g.must.filter((x) => x.knockout)],
+    ["must", GROUP_LABELS.must, g.must.filter((x) => !x.knockout)],
+    ["nice", GROUP_LABELS.nice, g.nice],
+  ].filter(([, , rules]) => rules.length);
+  const shell = (kind, label, rules) => `
+      <section class="group group-${kind}" aria-labelledby="pd-g-${kind}">
+        <div class="group-head"><h3 id="pd-g-${kind}">${esc(label)}</h3><span class="group-count">${rules.filter((x) => x.met).length} of ${rules.length} met</span></div>
+        <div class="pd-cards">${cards(rules)}</div>
+      </section>`;
   return `
-    <div class="pd-rules">
-      ${["must", "nice"].filter((k) => g[k].length).map((k) => groupShell(k, `pd-g-${k}`, g[k],
-        `<div class="pd-cards">${cards(g[k])}</div>`)).join("")}
+    <div class="pd-rules">${groups.map(([kind, label, rules]) => shell(kind, label, rules)).join("")}
     </div>
     ${idLegend(r)}`;
 }
@@ -400,7 +416,7 @@ function whatToFix(r) {
       const added = stepDecision(mine[gateKey(x.rule_id)]).status === "In plan";
       return `
     <li class="gate-row" data-step="${esc(gateKey(x.rule_id))}">
-      <span class="gate-row-name">${esc(ruleName(x.rule_id))}${heldNote(x.rule_id)}</span>
+      <span class="gate-row-name">${quietName(x.rule_id)}${heldNote(x.rule_id)}</span>
       <span class="done-note">${evidenceChip(x)}${note}
         ${added ? `<button type="button" data-act="unplan" class="primary">Added to Plan · Remove</button>`
                 : `<button type="button" data-act="plan">Add to Plan</button>`}</span>
@@ -410,14 +426,14 @@ function whatToFix(r) {
     return `
     <li class="fix gate">
       <div class="fix-head">
-        <h4 class="gate-title">${esc(ruleName(g.rule_id))}</h4>
+        <h4 class="gate-title">${quietName(g.rule_id)}</h4>
         ${x.met ? "" : `<span class="tag tag-fail">Fix First</span>`}
         <span class="muted small">${count.decided} of ${count.total} decided</span>
         ${statusChip(x)}
       </div>
       <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, mine[st.id] || {})).join("")}</ol>
       ${heldNote(g.rule_id)}
-      <details class="why"><summary>Why the Buyer Agent Flagged It</summary><p><span class="label">Buyer's Note (Model Text)</span> ${esc(g.buyer_reason || "—")}</p></details>
+      <details class="why"><summary>Why the AI Buyer Flagged It</summary><p><span class="label">AI Buyer's Note</span> ${esc(g.buyer_reason || "—")}</p></details>
     </li>`;
   };
   const g = splitRules(r);
@@ -688,11 +704,11 @@ function planArea(r, mine) {
   const n = model.order.length + model.inPlan.filter((g) => g.kind === "line").length;
   const inPlan = model.inPlan.map((g) => g.kind === "line" ? `
     <li class="plan-gate plan-line" data-step="${esc(gateKey(g.rule_id))}">
-      <div class="fix-head"><h4>${esc(ruleName(g.rule_id))}</h4>${statusChip(row(g.rule_id))}</div>
+      <div class="fix-head"><h4>${quietName(g.rule_id)}</h4>${statusChip(row(g.rule_id))}</div>
       <div class="actions"><button type="button" data-act="unplan">Remove</button></div>
     </li>` : `
     <li class="plan-gate">
-      <div class="fix-head"><h4>${esc(ruleName(g.rule_id))}</h4>${statusChip(row(g.rule_id))}</div>
+      <div class="fix-head"><h4>${quietName(g.rule_id)}</h4>${statusChip(row(g.rule_id))}</div>
       <ol class="plan-steps">${g.steps.map((s) => `
         <li data-step="${esc(s.step_id)}">
           <p class="fix-text">${esc(s.text)}${s.edited ? ` <span class="tag">Edited</span>` : ""}</p>
@@ -704,7 +720,7 @@ function planArea(r, mine) {
     <li data-step="${esc(s.step_id)}">
       <div class="skip-item">
         <div>
-          <span class="muted small">${esc(ruleName(s.rule_id))}</span>
+          <span class="muted small">${quietName(s.rule_id)}</span>
           <p class="fix-text">${esc(s.text)}</p>
           ${chip("skipped", "skip", s.reason_label)}
           ${s.note ? `<p class="muted small">Note: ${esc(s.note)}</p>` : ""}
@@ -734,10 +750,12 @@ const isoDate = (iso) => {
 
 const pdfWhen = (iso) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
 const pdfDate = (iso) => new Date(iso).toLocaleDateString("en-US", { dateStyle: "medium" });
+// The Methods page, linked at the end of the PDFs (the site's own address, so it works on any deploy).
+const METHODS_URL = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}#methods`;
 const cssString = (s) => `"${String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 
 function planDocument(r, mine, generated, opts = {}) {
-  const { heading = `Improvement Plan for ${r.vendor}`, intro = "", showSkipped = true, detailsHeading = "In the Plan" } = opts;
+  const { heading = `Improvement Plan: ${r.vendor}`, intro = "", showSkipped = true, detailsHeading = "In the Plan" } = opts;
   const model = planModel(r, mine);
   const row = (id) => r.rules.find((x) => x.rule_id === id) || { rule_id: id };
   // Detail cards: Not Met first, then Incomplete, each group in ID order (the tiles stay in ID order).
@@ -753,13 +771,13 @@ function planDocument(r, mine, generated, opts = {}) {
         : `<ol class="pd-steps">${steps.map((s) => `<li><p>${esc(s.text)}</p>${stepNote(s)}</li>`).join("")}</ol>`}`;
     return `
     <section class="pd-gate" id="pd-${esc(g.rule_id)}">
-      <div class="pd-gate-head"><h3>${esc(ruleName(g.rule_id))}</h3>${statusChip(row(g.rule_id))}</div>
-      ${note ? `<p class="pd-label">Buyer's Note</p><p class="pd-reason">${esc(note)}</p>` : `<p class="pd-reason">No note for this rule.</p>`}
+      <div class="pd-gate-head"><h3>${quietName(g.rule_id)}</h3>${statusChip(row(g.rule_id))}</div>
+      ${note ? `<p class="pd-label">AI Buyer's Note</p><p class="pd-reason">${esc(note)}</p>` : `<p class="pd-reason">No note for this rule.</p>`}
       ${ask}
     </section>`;
   };
   const skipped = model.skipped.map((s) => `
-    <li><p><strong>${esc(ruleName(s.rule_id))}:</strong> ${esc(s.text)}</p>
+    <li><p><strong>${quietName(s.rule_id)}:</strong> ${esc(s.text)}</p>
       <p class="pd-note">Reason: ${esc(s.reason_label)}${s.note ? `. Reviewer's note: ${esc(s.note)}` : ""}</p></li>`).join("");
   return `
     <article class="pd">
@@ -770,25 +788,31 @@ function planDocument(r, mine, generated, opts = {}) {
         }
       </style>
       <header class="pd-head">
-        <img class="pd-logo" src="brand/logo-light.svg" alt="Vettro" width="144">
-        <h1>${esc(heading)}</h1>
+        <h1 class="pd-title"><img class="pd-logo" src="brand/logo-light.svg" alt="Vettro" width="453" height="100"><span>${esc(heading)}</span></h1>
         <p class="pd-meta">Run ${esc(pdfWhen(r.timestamp))}</p>
       </header>
-      <h2 class="pd-section">Summary</h2>
-      ${pdfRuleGroups(r, new Set(inPlan.map((g) => g.rule_id)))}
-      <h2 class="pd-section">Verdict</h2>
-      <div class="pd-verdict">${verdictResult(r, r.verdict.decision, "row")}</div>
+      <div class="pd-first">
+        <h2 class="pd-section">Verdict</h2>
+        <div class="pd-verdict">${verdictText(r.verdict.decision)}</div>
+        <h2 class="pd-section">Summary</h2>
+        ${pdfRuleGroups(r, new Set(inPlan.map((g) => g.rule_id)))}
+      </div>
       <section class="pd-details">
-        <h2 class="pd-section">${esc(detailsHeading)}</h2>
+        <h2 class="pd-section pd-details-head">${esc(detailsHeading)}</h2>
         ${intro ? `<p class="pd-intro">${intro}</p>` : ""}
         ${inPlan.map(card).join("") || `<p>Nothing was added.</p>`}
       </section>
       ${showSkipped ? `<h2 class="pd-section">Skipped</h2>
       ${skipped ? `<ul class="pd-skipped">${skipped}</ul>` : `<p>No steps were skipped.</p>`}` : ""}
+      <p class="pd-more">More on how Vettro's rules, testing and reporting work is on our Methods page: <a href="${esc(METHODS_URL)}">${esc(METHODS_URL.replace(/^https?:\/\//, ""))}</a></p>
       <footer class="pd-foot">
         <p>Simulated buyer and seller, text only. Steps are fixed text from the rulebook, with reviewer edits. Nothing here was published or scored. Confirm each change against the live site.</p>
-        <p>Buyer's notes are written by AI from the vendor's public pages.</p>
+        <p>AI buyer's notes are written by AI from the vendor's public pages, not by a person.</p>
         <p>Generated ${esc(generated.toLocaleDateString([], { dateStyle: "long" }))}.</p>
+        <div class="pd-sign">
+          <img src="brand/logo-light.svg" alt="Vettro" width="453" height="100">
+          <span>Can your buyer's AI confirm what your site claims?</span>
+        </div>
       </footer>
     </article>`;
 }
@@ -812,13 +836,13 @@ async function generatePlan(r, { full = false } = {}) {
   const root = document.getElementById("print-root");
   root.innerHTML = full
     ? planDocument(r, allStepsInPlan(r, mine), generated, {
-        heading: `${r.vendor} Report`, detailsHeading: "Details", showSkipped: false,
+        heading: `Verdict Report: ${r.vendor}`, detailsHeading: "Details", showSkipped: false,
         intro: "Every rule is listed, with every recommended step." })
     : planDocument(r, mine, generated);
   await Promise.all([document.fonts.ready, ...[...root.querySelectorAll("img")].map((img) => img.decode().catch(() => {}))]);
   const title = document.title;
   // The browser uses the page title for the PDF's file name and its title field.
-  document.title = full ? `Vettro Report on ${r.vendor} ${isoDate(r.timestamp)}` : `Vettro Improvement Plan, ${r.vendor}, ${isoDate(r.timestamp)}`;
+  document.title = full ? `Vettro Verdict Report, ${r.vendor}, ${isoDate(r.timestamp)}` : `Vettro Improvement Plan, ${r.vendor}, ${isoDate(r.timestamp)}`;
   document.body.classList.add("printing-plan");
   window.addEventListener("afterprint", () => {
     document.title = title;
@@ -833,7 +857,7 @@ async function generatePlan(r, { full = false } = {}) {
 
 // Why the seller had nothing to quote (src/status.py). Runs built before statuses existed say "not found".
 function noEvidenceText(rule) {
-  if (rule.status === "not_retrieved") return "Not retrieved: a collected page the seller wasn't given may hold this. It needs a page check before release.";
+  if (rule.status === "not_retrieved") return "Needs page check: a collected page the seller wasn't given may hold this. Check the page before release.";
   if (rule.status === "not_collected") return "Not collected: a page this rule needs wasn't saved for this run.";
   return "Not found in reviewed sources.";
 }
@@ -861,7 +885,7 @@ function evidenceSection(r) {
     <details class="card evidence-card${isDeciding ? " deciding" : ""}">
       <summary class="ev-head">
         <span class="status-dot dot-${s.key}" aria-hidden="true">${icon(STATUS_ICON[s.key])}</span>
-        <h4 id="ev-${esc(x.rule_id)}">${esc(ruleName(x.rule_id))}</h4>
+        <h4 id="ev-${esc(x.rule_id)}">${quietName(x.rule_id)}</h4>
         <span class="muted small">${x.quotes.length} ${x.quotes.length === 1 ? "quote" : "quotes"}</span>
         ${isDeciding ? decidingFlag : ""}
         <span class="push">${statusChip(x)}</span>
@@ -869,7 +893,7 @@ function evidenceSection(r) {
       </summary>
       <div class="ev-body">
         ${quoteItems(x)}
-        ${x.buyer_reason ? `<p class="buyer-note${isDeciding ? " pull" : ""}"><span class="label">Buyer's Note (Model Text)</span> ${esc(x.buyer_reason)}</p>` : ""}
+        ${x.buyer_reason ? `<p class="buyer-note${isDeciding ? " pull" : ""}"><span class="label">AI Buyer's Note</span> ${esc(x.buyer_reason)}</p>` : ""}
       </div>
     </details>`;
   };
@@ -942,7 +966,7 @@ function competitionSection() {
   const mine = INDEX.runs.find((x) => x.run_id === currentRunId)?.vendor_folder;  // the vendor this report is about
   const rules = byGateOrder(scope.rules, (rule) => rule.id);
   const practice = scope.vendors.filter((v) => v.role === "practice").map((v) => v.name);
-  const head = rules.map((rule) => `<th scope="col" class="gate-col">${esc(ruleName(rule.id))}</th>`).join("");
+  const head = rules.map((rule) => `<th scope="col" class="gate-col">${quietName(rule.id)}</th>`).join("");
   // Group row: one Required and one Preferred container over their gate columns.
   const span = (kind) => {
     const n = rules.filter((rule) => (kind === "must") === Boolean(rule.must_have)).length;
@@ -1495,10 +1519,10 @@ function liveRow(r) {
       ${head}
       <p class="live-chips">${statusChip(r)}<span class="muted small">${r.quotes_verified} of ${r.quotes_total} ${r.quotes_total === 1 ? "quote" : "quotes"} verified</span></p>
       ${r.buyer_pass_overruled ? `<p class="live-note"><strong>The buyer said pass, but no quote could be verified, so this is not Met.</strong></p>` : ""}
-      ${held ? `<p class="live-note"><strong>Not retrieved.</strong> A saved page the seller wasn't given may hold this. Check the page before telling a vendor to publish it.</p>` : ""}
+      ${held ? `<p class="live-note"><strong>Needs page check.</strong> A saved page the seller wasn't given may hold this. Check the page before telling a vendor to publish it.</p>` : ""}
       ${r.answer ? `<p><span class="label">Seller's Answer</span><br>${esc(r.answer)}</p>` : ""}
       ${r.quotes.map((q) => `<blockquote class="mono live-quote"><span class="muted small">${q.verified ? "Verified" : "Not verified: " + esc(q.reason)} · ${esc(pageName(q.source))}</span><br>${esc(q.text)}</blockquote>`).join("")}
-      ${r.buyer_reason ? `<p><span class="label">Buyer's Note</span><br>${esc(r.buyer_reason)}</p>` : ""}
+      ${r.buyer_reason ? `<p><span class="label">AI Buyer's Note</span><br>${esc(r.buyer_reason)}</p>` : ""}
     </article>`;
 }
 
@@ -1592,10 +1616,10 @@ function renderMethods() {
             <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The core evidence and enough supporting pieces were found on a public page, backed by verified quotes. A Met gate can still list a supporting piece worth adding.</td><td>Counts in full toward the required score.</td></tr>
             <tr><th scope="row">${chip("partial", "half", "Incomplete")}</th><td>Some of the evidence was found, but a core piece is missing, or a stated audit date is more than a year old.</td><td>Counts as half. The report names what's missing.</td></tr>
             <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>None of the evidence was found on the pages checked, or the quotes offered couldn't be verified on the page they cite.</td><td>Counts as zero.</td></tr>
-            <tr><th scope="row">${chip("none", "dash", "Not Retrieved")}</th><td>The page that likely holds the proof was collected, but our search didn't surface it. Not Collected means the page wasn't collected at all.</td><td>Left out of the score: it's a gap in our search, not in your site.</td></tr>
+            <tr><th scope="row">${chip("none", "dash", "Needs Page Check")}</th><td>The page that likely holds the proof was collected, but our search didn't surface it. Not Collected means the page wasn't collected at all.</td><td>Left out of the score: it's a gap in our search, not in your site.</td></tr>
           </tbody>
         </table></div></div>
-        <p class="muted small">For a Not Retrieved gate, the report holds the suggested fixes for a page check and shows that note instead of the steps. The required score is Met as 1 and Incomplete as half, over the dealbreakers and Required gates that have a result.</p>
+        <p class="muted small">For a gate that Needs Page Check, the report holds the suggested fixes for a page check and shows that note instead of the steps. The required score is Met as 1 and Incomplete as half, over the dealbreakers and Required gates that have a result.</p>
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Verdict</th><th scope="col">When</th><th scope="col">What It Means for the Shortlist</th></tr></thead>
           <tbody>
@@ -1615,7 +1639,7 @@ function renderMethods() {
           ["It's a simulation.", "Reports are marked simulated and text-only. They show whether the proof exists on your public pages, not what a particular buyer decided."],
           ["It reads public text.", "The agent works from the text of your public pages. A gate counts only when the proof is written there in plain words."],
           ["It's not a security audit.", "The report shows what your public pages say. It is not a security assessment, a compliance certification or legal advice."],
-          ["Model notes are labeled.", "Each gate may carry a short buyer's note written by a model. It sits apart from the quoted evidence and is marked as model text."],
+          ["Model notes are labeled.", "Each gate may carry a short AI buyer's note written by a model. It sits apart from the quoted evidence and is labeled as AI."],
         ])}
       </section>
     </div>`;
