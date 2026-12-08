@@ -377,7 +377,7 @@ class RulebookV03(unittest.TestCase):
              "verdict": "fail", "buyer_reason": "No BAA statement."}]}
         got = run_js(f"[D.decidingRule({json.dumps(report)}).rule_id, D.decidingSentence({json.dumps(report)})]")
         self.assertEqual(got[0], "h1_business_associate_agreement")
-        self.assertIn("a knockout gate", got[1])
+        self.assertIn("a dealbreaker gate", got[1])
 
     def test_with_gaps_sentence_names_the_gaps(self):
         report = {"verdict": {"decision": "shortlisted_with_gaps", "complete": True}, "rules": [

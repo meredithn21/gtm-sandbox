@@ -133,7 +133,7 @@ function rankPanel(r, animate) {
       <p class="rank-num">${big}</p>
       <p class="rank-of">${line}</p>
       <p class="rank-how">${rank.byScore
-        ? "Ranked by verdict, knockout gates cleared, then required score. Ties share a rank."
+        ? "Ranked by verdict, dealbreakers met, then required score. Ties share a rank."
         : "Ranked by required gates met, then rules met. Ties share a rank."}</p>
       ${me ? `<a class="dark-link" href="#sec-competition" data-jump="sec-competition">See the Comparison ↓</a>` : ""}
     </div>
@@ -210,13 +210,25 @@ function groupShell(kind, id, rules, inner, attrs = "") {
   const met = rules.filter((x) => x.met).length;
   return `
     <section class="group group-${kind}" aria-labelledby="${id}"${attrs}>
-      <div class="group-head"><h3 id="${id}">${GROUP_LABELS[kind]}</h3><span class="group-count">${met} of ${rules.length} met</span></div>
+      <div class="group-head"><h3 id="${id}">${groupLabel(kind)}</h3><span class="group-count">${met} of ${rules.length} met</span></div>
       ${inner}
     </section>`;
 }
 
 // The page's rules split into the two groups, each in the canonical gate order.
 const splitRules = (r) => ({ must: byGateOrder(r.rules.filter((x) => x.must_have)), nice: byGateOrder(r.rules.filter((x) => !x.must_have)) });
+// The groups as shown on the report and in the PDF: Dealbreakers (knockout gates) in their own box above
+// the other Required gates, as on Methods, then Preferred. Empty groups are left out.
+const DEALBREAK_LABEL = "Dealbreakers";
+const groupLabel = (kind) => (kind === "dealbreak" ? DEALBREAK_LABEL : GROUP_LABELS[kind]);
+function reportGroups(r) {
+  const g = splitRules(r);
+  return [
+    ["dealbreak", g.must.filter((x) => x.knockout)],
+    ["must", g.must.filter((x) => !x.knockout)],
+    ["nice", g.nice],
+  ].filter(([, rules]) => rules.length);
+}
 
 // A rule's name split into its gate ID ("C1") and title ("Vertical Fit"); rules without a code keep the whole name.
 // A rule's name with its code demoted: "Access and Logging" then a quiet "C6" after it (HTML, escaped).
@@ -256,11 +268,10 @@ function groupedRules(r, animate) {
   <section class="rules-section" id="sec-rules" aria-labelledby="h-rules">
     <h2 id="h-rules">Requirements</h2>
     <p class="sub">${r.verdict.required_score !== undefined
-      ? `A vendor is on the shortlist with no gaps when every knockout gate is met, no required gate is Not Met, and the required score is at least ${Math.round((r.verdict.passes_threshold || 0.75) * 100)}%. Incomplete counts as half.`
+      ? `A vendor is on the shortlist with no gaps when every dealbreaker gate is met, no required gate is Not Met, and the required score is at least ${Math.round((r.verdict.passes_threshold || 0.75) * 100)}%. Incomplete counts as half.`
       : "A vendor is on the shortlist with no gaps only when it meets every required gate."}</p>
     <div class="groups${animate ? " animate-groups" : ""}">
-      ${groupBox("must", GROUP_LABELS.must, g.must, g.mustMet, r, g.deciding, 2, animate)}
-      ${groupBox("nice", GROUP_LABELS.nice, g.nice, g.niceMet, r, g.deciding, 3, animate)}
+      ${reportGroups(r).map(([kind, rules], i) => groupBox(kind, groupLabel(kind), rules, rules.filter((x) => x.met).length, r, g.deciding, 2 + i, animate)).join("")}
     </div>
     <p class="next"><a class="text-link" href="#sec-evidence" data-jump="sec-evidence">See the Evidence ↓</a></p>
   </section>`;
@@ -312,12 +323,7 @@ function pdfRuleGroups(r, linked = new Set()) {
       </article>`;
   }).join("");
   // Dealbreakers (knockout gates) get their own group above the other Required gates, as on Methods.
-  const g = splitRules(r);
-  const groups = [
-    ["dealbreak", "Dealbreakers", g.must.filter((x) => x.knockout)],
-    ["must", GROUP_LABELS.must, g.must.filter((x) => !x.knockout)],
-    ["nice", GROUP_LABELS.nice, g.nice],
-  ].filter(([, , rules]) => rules.length);
+  const groups = reportGroups(r).map(([kind, rules]) => [kind, groupLabel(kind), rules]);
   const shell = (kind, label, rules) => `
       <section class="group group-${kind}" aria-labelledby="pd-g-${kind}">
         <div class="group-head"><h3 id="pd-g-${kind}">${esc(label)}</h3><span class="group-count">${rules.filter((x) => x.met).length} of ${rules.length} met</span></div>
@@ -331,21 +337,17 @@ function pdfRuleGroups(r, linked = new Set()) {
 
 // ---------- Improvement steps: Add to plan, or Skip with a reason ----------
 
-function decisionChip(entry) {
-  const d = stepDecision(entry);
-  if (d.status === "In plan") return `${chip("plan", "check", "Added to Plan")}`;
-  if (d.status === "Skipped") {
-    return chip("skipped", "skip", `Skipped · ${SKIP_REASONS[d.skip_reason]}`);
-  }
-  return chip("neutral", "circle", "To Review");
-}
+// The step's state lives in its action area: two buttons while undecided, then a quiet line with Undo.
+const inPlan = () => `<span class="decided-note in-plan">${icon("check")}In Plan</span>
+          <button type="button" data-act="unplan" class="quiet">Undo</button>`;
 
 function decisionButtons(entry) {
   const d = stepDecision(entry);
-  if (d.status === "In plan") return `<button type="button" data-act="unplan" class="primary">Added to Plan · Remove</button>`;
-  if (d.status === "Skipped") return `<button type="button" data-act="restore">Restore</button>`;
-  return `<button type="button" data-act="plan" class="primary">Add to Plan</button>
-          <button type="button" data-act="skip" aria-expanded="false">Skip</button>`;
+  if (d.status === "In plan") return inPlan();
+  if (d.status === "Skipped") return `<span class="decided-note">Skipped · ${esc(SKIP_REASONS[d.skip_reason])}</span>
+          <button type="button" data-act="restore" class="quiet">Restore</button>`;
+  return `<button type="button" data-act="plan" class="ink">Add to Plan</button>
+          <button type="button" data-act="skip" class="quiet" aria-expanded="false">Skip</button>`;
 }
 
 // Pick a reason, add an optional note, then confirm. A skip without a reason is never recorded.
@@ -367,20 +369,15 @@ function stepItem(step, n, s) {
   const text = s.edited_text || step.text;
   return `
       <li class="step" data-step="${esc(step.id)}">
-        <span class="step-num" aria-hidden="true">${n}</span>
         <div class="step-body">
-          <div class="step-head">
-            ${step.part_name ? `<span class="label">Missing: ${esc(titleCase(step.part_name))}</span>` : `<span class="label">Not Quotable Yet</span>`}
-            ${decisionChip(s)}
-          </div>
           <p class="fix-text">${esc(text)}</p>
           ${s.edited_text ? `<p class="muted small">Edited by reviewer. Original: ${esc(step.text)}</p>` : ""}
           ${s.note && stepDecision(s).status !== "To review" ? `<p class="muted small step-note">Note: ${esc(s.note)}</p>` : ""}
-          <div class="actions">
-            ${decisionButtons(s)}
-          </div>
-          ${stepDecision(s).status === "To review" ? skipRow(s) : ""}
         </div>
+        <div class="actions">
+          ${decisionButtons(s)}
+        </div>
+        ${stepDecision(s).status === "To review" ? skipRow(s) : ""}
       </li>`;
 }
 
@@ -396,6 +393,12 @@ function planButton(r, mine, where) {
     </div>`;
 }
 
+// A gate's short descriptor from its rulebook's Methods copy ("Where customer data is stored, exported and deleted.").
+function gateNote(r, ruleId) {
+  const rules = (INDEX.rulebooks || {})[r.rulebook?.path] || [];
+  return rules.find((x) => x.id === ruleId)?.methods?.note || "";
+}
+
 function whatToFix(r) {
   const mine = loadReviews()[r.run_id] || {};
   // A result chip that opens the rule's card in the Evidence section below.
@@ -405,7 +408,7 @@ function whatToFix(r) {
   // Steps held because the evidence may be on a page the seller wasn't given (never shown as fixes).
   const heldNote = (id) => {
     const n = (r.improvements.find((g) => g.rule_id === id)?.held_steps || []).length;
-    return n ? `<span class="muted small held-note">${n} ${n === 1 ? "step" : "steps"} held for a page check: the evidence may already be on a collected page the seller wasn't given.</span>` : "";
+    return n ? `<span class="muted small held-note">${n} more ${n === 1 ? "step is" : "steps are"} on hold until we check a page the AI seller wasn't given.</span>` : "";
   };
   // An unmet required gate gets its steps; every other gate gets one row with its result chip.
   const gateItem = (x) => {
@@ -414,36 +417,35 @@ function whatToFix(r) {
       // Only an agent error gets a note; a met gate shows just its chip.
       const note = x.verdict === null || x.verdict === undefined ? `<span class="muted small">No verdict: an agent error, so re-run this gate</span>` : "";
       const added = stepDecision(mine[gateKey(x.rule_id)]).status === "In plan";
+      // One sentence under every name: the held-step note when there is one, otherwise what the gate checks.
+      const line = heldNote(x.rule_id) || (gateNote(r, x.rule_id) ? `<span class="muted small held-note">${esc(gateNote(r, x.rule_id))}</span>` : "");
       return `
     <li class="gate-row" data-step="${esc(gateKey(x.rule_id))}">
-      <span class="gate-row-name">${quietName(x.rule_id)}${heldNote(x.rule_id)}</span>
+      <span class="gate-row-name">${quietName(x.rule_id)}${line}</span>
       <span class="done-note">${evidenceChip(x)}${note}
-        ${added ? `<button type="button" data-act="unplan" class="primary">Added to Plan · Remove</button>`
-                : `<button type="button" data-act="plan">Add to Plan</button>`}</span>
+        ${added ? inPlan() : `<button type="button" data-act="plan" class="ink">Add to Plan</button>`}</span>
     </li>`;
     }
-    const count = progress.gates.find((p) => p.rule_id === g.rule_id);
     return `
     <li class="fix gate">
       <div class="fix-head">
         <h4 class="gate-title">${quietName(g.rule_id)}</h4>
         ${x.met ? "" : `<span class="tag tag-fail">Fix First</span>`}
-        <span class="muted small">${count.decided} of ${count.total} decided</span>
         ${statusChip(x)}
       </div>
-      <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, mine[st.id] || {})).join("")}</ol>
       ${heldNote(g.rule_id)}
+      <ol class="steps">${g.steps.map((st, i) => stepItem(st, i + 1, mine[st.id] || {})).join("")}</ol>
       <details class="why"><summary>Why the AI Buyer Flagged It</summary><p><span class="label">AI Buyer's Note</span> ${esc(g.buyer_reason || "—")}</p></details>
     </li>`;
   };
   const g = splitRules(r);
   const anyFix = r.improvements.some((x) => x.steps.length);
-  const groups = ["must", "nice"].filter((k) => g[k].length)
-    .map((k) => groupShell(k, `fx-g-${k}`, g[k], `<ul class="gate-items">${g[k].map(gateItem).join("")}</ul>`)).join("");
+  const groups = reportGroups(r)
+    .map(([k, rules]) => groupShell(k, `fx-g-${k}`, rules, `<ul class="gate-items">${rules.map(gateItem).join("")}</ul>`)).join("");
   return `
   <section class="card" id="sec-fix" aria-labelledby="h-fix">
     <h2 id="h-fix">Insights</h2>
-    <p class="sub">For each required gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Add each step to your plan, or skip it with a reason.</p>
+    <p class="sub">For each required gate that isn't met: one step per missing part of the evidence standard, up to three. Steps are fixed text from the rulebook, so no model writes them. Select which items to include in a printable plan, ready to hand to your website manager, or generate the full report with the button on the left.</p>
     ${anyFix ? "" : `<p class="muted">Nothing to fix: every required gate was met.</p>`}
     <div class="group-stack">${groups}</div>
     ${planArea(r, mine)}
@@ -535,9 +537,8 @@ function wireSteps(r) {
         const open = act === "skip" && row.hidden;  // Skip toggles the row
         row.hidden = !open;
         skipBtn.setAttribute("aria-expanded", String(open));
-        // While skipping, Skip takes the primary color and Add to plan steps back.
-        skipBtn.classList.toggle("primary", open);
-        planBtn.classList.toggle("primary", !open);
+        // While the reasons are open, Add to Plan steps back.
+        planBtn.classList.toggle("ink", !open);
         (open ? row.querySelector(".reason") : skipBtn).focus();
         return;
       }
@@ -898,8 +899,8 @@ function evidenceSection(r) {
     </details>`;
   };
   const g = splitRules(r);
-  const cards = ["must", "nice"].filter((k) => g[k].length)
-    .map((k) => groupShell(k, `ev-g-${k}`, g[k], `<div class="ev-cards">${g[k].map(card).join("")}</div>`)).join("");
+  const cards = reportGroups(r)
+    .map(([k, rules]) => groupShell(k, `ev-g-${k}`, rules, `<div class="ev-cards">${rules.map(card).join("")}</div>`)).join("");
   const allOk = q.total > 0 && q.verified === q.total;
   return `
   <section class="evidence-section" id="sec-evidence" aria-labelledby="h-evidence">
@@ -992,7 +993,7 @@ function competitionSection() {
   <section class="competition-section" id="sec-competition" aria-labelledby="h-competition">
     <div class="page-head">
       <h2 id="h-competition">Competition</h2>
-      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by ${byScore ? "verdict, knockout gates cleared, then required score" : "verdict, then required gates met, then rules met"}; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."}${practice.length ? ` ${esc(practice.join(", "))} ${practice.length === 1 ? "is a practice vendor" : "are practice vendors"} and never ranked.` : ""}</p>
+      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by ${byScore ? "verdict, dealbreakers met, then required score" : "verdict, then required gates met, then rules met"}; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."}${practice.length ? ` ${esc(practice.join(", "))} ${practice.length === 1 ? "is a practice vendor" : "are practice vendors"} and never ranked.` : ""}</p>
     </div>
     <div class="card"><div class="scroll-frame"><div class="scroll"><div class="compare-wrap"><table class="compare">
       <thead>
@@ -1551,6 +1552,28 @@ function gateBody(g) {
 
 // Each gate is a native <details>, closed by default; the title is the toggle (keyboard and
 // screen-reader support come with the element), and the chevron turns when it opens.
+// Every collapsed gate card on Methods is the same height: each card's toggle gets the height of the
+// tallest one, measured again when the page width changes (names and descriptors wrap differently).
+let gateHeadObserver = null;
+function equalizeGateHeads() {
+  const heads = [...app.querySelectorAll(".methods .gate-acc-head")];
+  if (!heads.length) return;
+  heads.forEach((h) => { h.style.minHeight = ""; });
+  const tallest = Math.max(...heads.map((h) => h.getBoundingClientRect().height));
+  heads.forEach((h) => { h.style.minHeight = `${Math.ceil(tallest)}px`; });
+}
+function wireGateHeads() {
+  if (gateHeadObserver) gateHeadObserver.disconnect();
+  let width = 0;
+  gateHeadObserver = new ResizeObserver(([entry]) => {
+    const w = Math.round(entry.contentRect.width);
+    if (w !== width) { width = w; equalizeGateHeads(); }  // width only: opening a card doesn't re-measure
+  });
+  const page = app.querySelector(".methods");
+  if (page) gateHeadObserver.observe(page);
+  document.fonts.ready.then(equalizeGateHeads);
+}
+
 function gateAccordion(g) {
   return `
         <details class="rule-card gate-card gate-acc">
@@ -1601,7 +1624,7 @@ function renderMethods() {
           ["Fit, then trust, then commercial.", "The agent works the way a buying team does: do you serve organizations like theirs, do you clear their security and compliance bar, then price and availability."],
           ["Dealbreakers, Required and Preferred.", "Miss a dealbreaker and a buyer's AI may leave the vendor off the list. Miss another Required gate and you stay on it with a gap to fix. Preferred gates add detail and break ties."],
           ["Every finding quotes your own site.", "Proof counts only when it's on a public page an agent can read. Each quote is checked against the page it cites, and the report shows whether it was verified."],
-        ].map(([lead, text]) => `<li class="card tile"><strong>${esc(lead)}</strong> ${esc(text)}</li>`).join("")}</ul>
+        ].map(([lead, text]) => `<li class="card tile"><strong class="tile-lead">${esc(lead)}</strong>${esc(text)}</li>`).join("")}</ul>
       </section>
 
       ${methodsGroup("must", gates.must, "Miss a dealbreaker's key evidence and the vendor is Off the Shortlist. Miss any other Required gate and the vendor is On the Shortlist, With Gaps.")}
@@ -1609,17 +1632,6 @@ function renderMethods() {
 
       <section class="page-sec" aria-labelledby="m-ratings">
         <h2 id="m-ratings">What the Ratings Mean</h2>
-        <p class="sub">Each gate has an evidence standard made of pieces, such as a named audit report and its audit period. A gate is Met when its core pieces and enough of the others are found in quotes verified on the page they cite, and the buyer agent agrees.</p>
-        <div class="card"><div class="scroll"><table class="ratings">
-          <thead><tr><th scope="col">Rating</th><th scope="col">What It Means</th><th scope="col">Effect</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The core evidence and enough supporting pieces were found on a public page, backed by verified quotes. A Met gate can still list a supporting piece worth adding.</td><td>Counts in full toward the required score.</td></tr>
-            <tr><th scope="row">${chip("partial", "half", "Incomplete")}</th><td>Some of the evidence was found, but a core piece is missing, or a stated audit date is more than a year old.</td><td>Counts as half. The report names what's missing.</td></tr>
-            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>None of the evidence was found on the pages checked, or the quotes offered couldn't be verified on the page they cite.</td><td>Counts as zero.</td></tr>
-            <tr><th scope="row">${chip("none", "dash", "Needs Page Check")}</th><td>The page that likely holds the proof was collected, but our search didn't surface it. Not Collected means the page wasn't collected at all.</td><td>Left out of the score: it's a gap in our search, not in your site.</td></tr>
-          </tbody>
-        </table></div></div>
-        <p class="muted small">For a gate that Needs Page Check, the report holds the suggested fixes for a page check and shows that note instead of the steps. The required score is Met as 1 and Incomplete as half, over the dealbreakers and Required gates that have a result.</p>
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Verdict</th><th scope="col">When</th><th scope="col">What It Means for the Shortlist</th></tr></thead>
           <tbody>
@@ -1629,12 +1641,23 @@ function renderMethods() {
             <tr><th scope="row">${verdictText("pending_review")}</th><td>A dealbreaker's evidence wasn't retrieved or collected, or the buyer agent and the evidence check disagree on it.</td><td>No verdict yet. A person checks the page first.</td></tr>
           </tbody>
         </table></div></div>
-        <p class="muted small">The verdict is written in words, not a colored pill: on every page the colors mean one gate's result. Beside each verdict, the counts show how many gates are Met in each group: Dealbreakers, Other Required and Preferred.</p>
-        <p>For each gate, the report lists one step for each missing or out-of-date piece of evidence, up to three, even when the gate is Met. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
+        <p class="muted small">Beside each verdict, the counts show how many gates are Met in each group: Dealbreakers, Other Required and Preferred.</p>
+        <p class="sub">Each gate has an evidence standard made of elements, such as a named audit report and its audit period. A gate is Met when its core elements and enough of the others are found in quotes verified on the page they cite, and the buyer agent agrees.</p>
+        <div class="card"><div class="scroll"><table class="ratings">
+          <thead><tr><th scope="col">Rating</th><th scope="col">What It Means</th><th scope="col">Effect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The core evidence and enough supporting elements were found on a public page, backed by verified quotes. A Met gate can still list a supporting element worth adding.</td><td>Counts in full toward the required score.</td></tr>
+            <tr><th scope="row">${chip("partial", "half", "Incomplete")}</th><td>Some of the evidence was found, but a core element is missing, or a stated audit date is more than a year old.</td><td>Counts as half. The report names what's missing.</td></tr>
+            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>None of the evidence was found on the pages checked, or the quotes offered couldn't be verified on the page they cite.</td><td>Counts as zero.</td></tr>
+            <tr><th scope="row">${chip("none", "dash", "Needs Page Check")}</th><td>The page that likely holds the proof was collected, but our search didn't surface it. Not Collected means the page wasn't collected at all.</td><td>Not counted against you. We check the page and confirm the result before the report is released.</td></tr>
+          </tbody>
+        </table></div></div>
+        <p class="muted small">For a gate that Needs Page Check, the report holds the suggested fixes for a page check and shows that note instead of the steps. The required score is Met as 1 and Incomplete as half, over the dealbreakers and Required gates that have a result.</p>
+        <p>For each gate, the report lists one step for each missing or out-of-date element of evidence, up to three, even when the gate is Met. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="m-limits">
-        <h2 id="m-limits">What the Report Can and Can't Tell You</h2>
+        <h2 id="m-limits">Known Limitations</h2>
         ${leadList([
           ["It's a simulation.", "Reports are marked simulated and text-only. They show whether the proof exists on your public pages, not what a particular buyer decided."],
           ["It reads public text.", "The agent works from the text of your public pages. A gate counts only when the proof is written there in plain words."],
@@ -1643,6 +1666,7 @@ function renderMethods() {
         ])}
       </section>
     </div>`;
+  wireGateHeads();
 }
 
 // ---------- About Vettro (placeholder) ----------
@@ -1862,7 +1886,9 @@ async function render() {
   const route = parseRoute(decodeURIComponent(location.hash), VIEWS);
   if (route.runId && INDEX.runs.some((r) => r.run_id === route.runId)) currentRunId = route.runId;
   setNav(route.view);
+  app.classList.toggle("main-wide", route.view === "report");  // Vettro Verdict: the left pane sits at the window edge
   if (spy && route.view !== "report") { spy.disconnect(); spy = null; window.removeEventListener("scroll", spyAtBottom); }
+  if (gateHeadObserver && route.view !== "methods") { gateHeadObserver.disconnect(); gateHeadObserver = null; }
   if (route.view === "history") return renderHistory();
   if (route.view === "about") return renderAbout();
   if (route.view === "faq") return renderFaq();
