@@ -44,6 +44,7 @@ const ICON_PATHS = {
   chevronLeft: '<path d="M10 4l-4 4 4 4"/>',
   chevronRight: '<path d="M6 4l4 4-4 4"/>',
   clock: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>',
+  info: '<circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.8M8 5h.01"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`;
 const STATUS_ICON = { met: "check", partial: "half", "not-met": "x", none: "dash" };
@@ -1025,8 +1026,8 @@ function renderHome() {
       <section class="page-sec" aria-labelledby="h-how">
         <h2 id="h-how">How It Works</h2>
         <ol class="how-steps">${[
-          ["Two AIs work through each rule.", "A seller AI answers from three saved passages of your public pages. A buyer AI from a different model family rates the answer."],
-          ["Code checks every quote.", "Each one must match the page exactly. The same 15 rules apply to every vendor, so results are comparable."],
+          ["Two AIs work through each rule.", "A seller AI answers from up to nine saved passages of your public pages. A buyer AI from a different model family rates the answer."],
+          ["Code checks every quote.", "Each one must match the page exactly. Every vendor is checked against the same rulebook. Which rules apply depends on what they sell."],
           ["You get the verdict, the proof and the fixes.", "Then build your plan and send it to the people who can change the pages."],
         ].map(([lead, text], i) => `<li class="card how-step"><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
       </section>
@@ -1074,6 +1075,9 @@ function renderHome() {
 let demoSites = null;  // { product, slots: [4 raw inputs], comparisons: [filled ones] } from the last run, or null
 const COMPARISON_SLOTS = 4;
 
+// Get Started is a front-end demo, and both of its screens say so.
+const demoNote = (text) => `<p class="demo-note">${icon("info")}<span>${esc(text)}</span></p>`;
+
 const fieldTag = (required) => `<span class="field-tag${required ? " field-tag-required" : ""}">${required ? "Required" : "Optional"}</span>`;
 
 function renderGetStarted(sub) {
@@ -1093,6 +1097,7 @@ function renderGetStarted(sub) {
         <span class="plan-badge">Monitoring Plan</span>
         <h1>Compare Your Site Against Other Sites</h1>
         <p>Enter the websites to compare. Vettro reads each site's public pages the way a buyer's AI agent would, checks them against the same rulebook, and builds your Vettro Verdict and Competition ranking.</p>
+        ${demoNote("Demo only: this form doesn't send or check anything yet.")}
       </header>
       <div class="gs-cols">
         <form class="gs-form" id="gs-form" novalidate>
@@ -1118,7 +1123,7 @@ function renderGetStarted(sub) {
           <h2 id="gs-next-h">What Happens Next</h2>
           <ol class="next-steps">${[
             ["We read each site.", "Only public, text-based pages are collected."],
-            ["A simulated buyer checks the same 15 rules.", "The same rulebook for every site."],
+            ["A simulated buyer checks each site against our rulebook.", "Which rules apply depends on what each site sells."],
             ["You get your mini-score.", "It runs with no human review and shows the count of gaps found and one example gap."],
           ].map(([lead, text], i) => `<li><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
         </aside>
@@ -1150,6 +1155,7 @@ function renderRunning() {
       <header class="gs-head">
         <h1>Running Your Vettro Verdict Report</h1>
         <p>Each site is read, then checked against the same rulebook. Results open together when every site is done.</p>
+        ${demoNote("Demo only: this screen shows what a running report will look like. Nothing is being checked.")}
       </header>
       <div class="gs-run">
         <section class="dark-card gs-progress" aria-labelledby="gs-prog-h">
@@ -1399,7 +1405,7 @@ function aiPanel() {
             <li>Your keys are held in this tab's memory only. They are not saved in a cookie or in browser storage, and reloading or closing the tab clears them.</li>
             <li>Each live test sends the keys to Vettro's live-test function in request headers, over HTTPS. The function uses them for that request and does not store, log or return them.</li>
             <li>"Test &amp; Connect" makes one small request to each provider. Live tests then use those accounts' API allowance.</li>
-            <li>Each provider receives the rule text and up to three saved public page passages per rule. No personal or client data is sent.</li>
+            <li>Each provider receives the rule text and up to nine saved public page passages per rule. No personal or client data is sent.</li>
             <li>Disconnect clears the keys from this tab. They are never part of a report or a plan export.</li>
             <li>Use keys made for this demo, with a low spend limit, and delete them afterward.</li>
           </ul>
@@ -1567,26 +1573,28 @@ function renderMethods() {
 
       <section class="page-sec" aria-labelledby="m-ratings">
         <h2 id="m-ratings">What the Ratings Mean</h2>
-        <p class="sub">Incomplete is not a pass. Each gate has an evidence standard. A gate is Met only when the buyer agent finds the whole standard and at least one supporting quote is verified on the page it cites.</p>
+        <p class="sub">Each gate has an evidence standard made of pieces, such as a named audit report and its audit period. A gate is Met when its core pieces and enough of the others are found in quotes verified on the page they cite, and the buyer agent agrees.</p>
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Rating</th><th scope="col">What It Means</th><th scope="col">Effect</th></tr></thead>
           <tbody>
-            <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The whole evidence standard was found on a public page, backed by at least one verified quote.</td><td>Counts toward the verdict and the ranking.</td></tr>
-            <tr><th scope="row">${chip("partial", "half", "Incomplete")}</th><td>Some of the evidence was found, and at least part of the standard is missing.</td><td>Does not count. For a Required gate, the report names what's missing.</td></tr>
-            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>Not found on the pages checked, or the quotes offered couldn't be verified on the page they cite.</td><td>Does not count.</td></tr>
+            <tr><th scope="row">${chip("met", "check", "Met")}</th><td>The core evidence and enough supporting pieces were found on a public page, backed by verified quotes. A Met gate can still list a supporting piece worth adding.</td><td>Counts in full toward the required score.</td></tr>
+            <tr><th scope="row">${chip("partial", "half", "Incomplete")}</th><td>Some of the evidence was found, but a core piece is missing, or a stated audit date is more than a year old.</td><td>Counts as half. The report names what's missing.</td></tr>
+            <tr><th scope="row">${chip("not-met", "x", "Not Met")}</th><td>None of the evidence was found on the pages checked, or the quotes offered couldn't be verified on the page they cite.</td><td>Counts as zero.</td></tr>
+            <tr><th scope="row">${chip("none", "dash", "Not Retrieved")}</th><td>The page that likely holds the proof was collected, but our search didn't surface it. Not Collected means the page wasn't collected at all.</td><td>Left out of the score: it's a gap in our search, not in your site.</td></tr>
           </tbody>
         </table></div></div>
-        <p class="muted small">Where a page needed for a rule was collected but not retrieved, the report holds the suggested fixes for a page check and shows that note instead of the steps.</p>
+        <p class="muted small">For a Not Retrieved gate, the report holds the suggested fixes for a page check and shows that note instead of the steps. The required score is Met as 1 and Incomplete as half, over the dealbreakers and Required gates that have a result.</p>
         <div class="card"><div class="scroll"><table class="ratings">
           <thead><tr><th scope="col">Verdict</th><th scope="col">When</th><th scope="col">What It Means for the Shortlist</th></tr></thead>
           <tbody>
-            <tr><th scope="row">${verdictText("shortlisted")}</th><td>Every Required gate, dealbreakers included, is Met.</td><td>The agent can shortlist you on the evidence it found.</td></tr>
-            <tr><th scope="row">${verdictText("shortlisted_with_gaps")}</th><td>Every dealbreaker's key evidence is there, but at least one Required gate is Incomplete or Not Met.</td><td>You stay on the list, and the buyer will come back with questions. The counts show how many gaps remain.</td></tr>
+            <tr><th scope="row">${verdictText("shortlisted")}</th><td>Every dealbreaker is Met, no Required gate is Not Met, and the required score is at least 75%.</td><td>The agent can shortlist you on the evidence it found.</td></tr>
+            <tr><th scope="row">${verdictText("shortlisted_with_gaps")}</th><td>Every dealbreaker's key evidence is there, but the vendor falls short of the bar above.</td><td>You stay on the list, and the buyer will come back with questions. The counts show how many gaps remain.</td></tr>
             <tr><th scope="row">${verdictText("rejected")}</th><td>A dealbreaker's key evidence is missing.</td><td>A buyer's AI may leave you off the list on the evidence it found. The report names the deciding rule, the first gate to fix.</td></tr>
+            <tr><th scope="row">${verdictText("pending_review")}</th><td>A dealbreaker's evidence wasn't retrieved or collected, or the buyer agent and the evidence check disagree on it.</td><td>No verdict yet. A person checks the page first.</td></tr>
           </tbody>
         </table></div></div>
         <p class="muted small">The verdict is written in words, not a colored pill: on every page the colors mean one gate's result. Beside each verdict, the counts show how many gates are Met in each group: Dealbreakers, Other Required and Preferred.</p>
-        <p>When a Required gate falls short, the report lists one step for each missing part, up to three. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
+        <p>For each gate, the report lists one step for each missing or out-of-date piece of evidence, up to three, even when the gate is Met. The steps are fixed text from the rulebook, so the same gap always gets the same advice.</p>
       </section>
 
       <section class="page-sec" aria-labelledby="m-limits">

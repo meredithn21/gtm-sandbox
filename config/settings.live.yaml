@@ -12,5 +12,7 @@ seller:
 
 temperature: 0.0   # not sent: the API providers here don't send it, same as the CLIs
 max_rounds: 15     # picks the same rules a saved run would
-top_k: 3           # passages the seller sees per question
+top_k: 3           # passages per search; rulebook v0.5 searches once per evidence piece, up to 9 per rule
+# Same rulebook as the saved v0.5 runs, so a live result and the saved report use the same rules.
+rulebook: config/rulebooks/regulated_v0.5.yaml
 repeats: 3

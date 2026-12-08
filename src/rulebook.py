@@ -29,7 +29,7 @@ BASELINE = RULEBOOKS / "baseline_v0.1.yaml"
 REGULATED = RULEBOOKS / "regulated_v0.4.yaml"
 # Rulebook files that were renamed: runs keep the path they recorded; reading uses the new file.
 RENAMED = {"config/rulebooks/regulated_v0.4_draft.yaml": "config/rulebooks/regulated_v0.4.yaml"}
-METHODS = REGULATED  # the rulebook the website's Methods page explains
+METHODS = RULEBOOKS / "regulated_v0.5.yaml"  # the rulebook the website's Methods page explains (and the saved runs use)
 VENDORS_DIR = ROOT / "data" / "vendors"
 
 TIERS = ("knockout", "required", "preferred")

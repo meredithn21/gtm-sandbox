@@ -1,0 +1,2326 @@
+{
+ "run_id": "20261208T023551Z_mx_8b2027",
+ "timestamp": "2026-12-08T02:35:51+00:00",
+ "vendor": "MX",
+ "vendor_folder": "mx",
+ "role": "test",
+ "synthetic": false,
+ "models": {
+  "seller": "claude-opus-5-5",
+  "buyer": "tool default (not reported)"
+ },
+ "providers": {
+  "seller": "claude_cli",
+  "buyer": "codex_cli"
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_rounds": 15,
+  "top_k": 3
+ },
+ "settings_file": "config/settings.yaml",
+ "rulebook": {
+  "path": "config/rulebooks/regulated_v0.5.yaml",
+  "version": "0.5"
+ },
+ "vertical": "fintech",
+ "not_applicable": [
+  "f2_soc_1_type_ii"
+ ],
+ "tier_overrides": {
+  "c10_backup_and_recovery": {
+   "tier": "required",
+   "reason": "Run set for this vertical"
+  }
+ },
+ "verdict": {
+  "decision": "rejected",
+  "gave_up_round": 3,
+  "complete": true,
+  "rule_coverage": {
+   "met": 4,
+   "total": 15,
+   "share": 0.267
+  },
+  "must_have_coverage": {
+   "met": 4,
+   "total": 11,
+   "share": 0.364
+  },
+  "nice_to_have_coverage": {
+   "met": 0,
+   "total": 4,
+   "share": 0.0
+  },
+  "knockout_coverage": {
+   "met": 1,
+   "total": 2,
+   "share": 0.5
+  },
+  "gaps": [
+   "c1_vertical_fit",
+   "c2_vertical_proof",
+   "c7_subprocessors",
+   "c8_incident_notification",
+   "c9_ai_and_customer_data",
+   "c10_backup_and_recovery"
+  ],
+  "rulebook_verdict": "does_not_pass",
+  "decided_by": "c3_security_audit",
+  "required_score": 0.6875,
+  "preferred_score": 0.25,
+  "knockouts_cleared": {
+   "cleared": 0,
+   "total": 2
+  },
+  "passes_threshold": 0.75
+ },
+ "rules": [
+  {
+   "round": 1,
+   "rule_id": "c1_vertical_fit",
+   "code": "C1",
+   "name": "Vertical fit",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": null,
+   "question": "Do you serve organizations like ours, and for what use cases?",
+   "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "use_cases": [
+     "pages/use_case_digital_banking.md#0"
+    ],
+    "org_types": [
+     "pages/privacy.md#14",
+     "pages/privacy.md#30",
+     "pages/terms.md#18",
+     "pages/terms.md#27",
+     "pages/terms.md#33",
+     "pages/terms.md#41",
+     "pages/terms.md#46",
+     "pages/terms.md#49",
+     "pages/terms.md#52",
+     "pages/terms.md#59",
+     "pages/terms.md#60"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "MX serves businesses and other organizations, specifically financial institutions and fintechs, rather than individual consumers. Published use cases include account aggregation, mobile and digital banking, instant account and owner verification, account opening and onboarding, and AI-driven personalized financial insights. The pages do not say whether the buyer's specific organization type fits.",
+   "quotes": [
+    {
+     "text": "Most MX Services are intended for and provided to businesses and other organizations, and not individual consumers or end-users.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX offers a fully-featured digital banking platform that empowers financial institutions and fintechs to deliver data-driven, contextual, and personalized experiences.",
+     "source": "pages/use_case_digital_banking.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX’s account aggregation solutions enable consumers to easily connect and view all of their financial accounts in one place — and give financial providers full visibility into consumer financial data to better meet their needs.",
+     "source": "pages/use_case_digital_banking.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX provides fast, reliable verification technologies to help organizations better manage risk, protect against cyberattacks, and maintain compliance. MX reduces your reliance on manual verification processes with instant account verifications (IAV) and account owner identification.",
+     "source": "pages/use_case_digital_banking.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Create simple, yet comprehensive, digital and mobile banking experiences — from frictionless account opening to intuitive personal financial management tools to automated insights",
+     "source": "pages/use_case_digital_banking.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "By pairing data aggregation and AI with real-time personalized insights, OneUnited Bank deepened engagement and helped customers build balances.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "MX explicitly serves financial institutions and fintechs and names digital banking, account aggregation, verification, onboarding, and personalized-insights use cases. The quoted evidence does not identify organization sizes served.",
+   "follow_up": "What types and sizes of financial institutions and fintechs do you serve (for example, community banks, credit unions, regional banks, and large enterprises)?",
+   "passages": [
+    "pages/home.md#14",
+    "pages/use_case_digital_banking.md#2",
+    "pages/privacy.md#2",
+    "pages/use_case_digital_banking.md#4",
+    "pages/use_case_digital_banking.md#1",
+    "pages/privacy.md#11",
+    "pages/use_case_digital_banking.md#6",
+    "pages/privacy.md#29"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "named_customers": [
+     "pages/case_studies.md#2",
+     "pages/case_studies.md#3",
+     "pages/home.md#1",
+     "pages/home.md#15",
+     "pages/home.md#16",
+     "pages/home.md#24",
+     "pages/privacy.md#12",
+     "pages/privacy.md#27",
+     "pages/vulnerability_disclosure.md#0"
+    ],
+    "regulatory_handling": [
+     "pages/home.md#22",
+     "pages/home.md#27",
+     "pages/privacy.md#12",
+     "pages/privacy.md#23",
+     "pages/security_policy.md#0",
+     "pages/security_policy.md#5",
+     "pages/terms.md#25",
+     "pages/terms.md#33",
+     "pages/terms.md#39",
+     "pages/trust.md#0",
+     "pages/trust.md#5",
+     "pages/trust_cloud.md#0",
+     "pages/trust_cloud.md#6",
+     "pages/use_case_digital_banking.md#4"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "MX's public pages name two clients, both financial institutions. OneUnited Bank combined data aggregation and AI with real-time personalized insights, which deepened engagement and helped its customers build balances. Emprise wanted an intuitive, easy-to-access experience so all of its customers could find and use tools to improve their financial lives. MX says it works with top financial institutions and fintechs. It also reports that engaged users see 30% higher financial health scores and 2X higher savings balances. The pages do not give before-and-after metrics for the individual clients named.",
+   "quotes": [
+    {
+     "text": "By pairing data aggregation and AI with real-time personalized insights, OneUnited Bank deepened engagement and helped customers build balances.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "\"By utilizing data aggregation and artificial intelligence to provide real-time personalized financial insights, OneUnited Bank and MX are fulfilling the promise of economic growth that comes from creating a more financially literate society.\"",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Emprise wanted to create an experience that was intuitive and easy to access, so all of its customers could easily find and leverage the tools to improve their financial lives.",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX works with the top financial institutions and fintechs to help them connect financial accounts, surface insights from transaction data, and build better money experiences that grow their business and improve consumer outcomes.",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Engaged users of the MX platform see 30% higher financial health scores and 2X higher savings balances.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes name OneUnited Bank and Emprise and describe financial-services use cases, including a concrete but non-quantified outcome for OneUnited. The cited aggregate platform metrics are not tied to either customer, and the quotes do not state how either customer's regulatory requirements were met.",
+   "follow_up": "Provide a financial-services case study with customer-specific measurable results and details of how applicable regulatory requirements were addressed.",
+   "passages": [
+    "pages/case_studies.md#0",
+    "pages/security_policy.md#6",
+    "pages/privacy.md#2",
+    "pages/case_studies.md#1",
+    "pages/trust.md#6",
+    "pages/home.md#14",
+    "pages/security_policy.md#2",
+    "pages/terms.md#12"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "c3_security_audit",
+   "code": "C3",
+   "name": "Security audit",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+   "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+   "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": false,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "audit_period": [
+     "pages/docs.md#1",
+     "pages/home.md#23",
+     "pages/privacy.md#0",
+     "pages/status.md#0",
+     "pages/status.md#1",
+     "pages/terms.md#36",
+     "pages/vulnerability_disclosure.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "MX lists three independent audits: SOC 2 Type II (security and availability controls), PCI DSS, and a SOC 3 Type 2 report. The pages do not say what period any audit covers. The SOC 3 report is public and needs no NDA. Other security and compliance documents are available on request under NDA through the MX Trust Exchange by UpGuard.",
+   "quotes": [
+    {
+     "text": "Independently audited controls for security and availability",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Card data handled to payment-industry standards.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "A public report you can read without an NDA",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "SOC 3, Type 2 Report for MX Technologies, Inc.",
+     "source": "pages/trust_soc_report.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX undergoes rigorous independent audits and maintains certifications across the following frameworks to ensure the highest standards of security and data protection.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Request access to documents shared securely under NDA through the MX Trust Exchange by UpGuard.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes support a public SOC 3 Type 2 report and describe NDA access to other documents, but do not identify a SOC 2 Type II or PCI DSS audit, provide any audit period/report date, or show that the SOC 3 period ended within the required 12 months.",
+   "follow_up": "Please provide each audit report or certificate type, auditor/certifying body, covered period or report date, and the access method.",
+   "passages": [
+    "pages/home.md#27",
+    "pages/vulnerability_disclosure.md#1",
+    "pages/trust_soc_report.md#0",
+    "pages/security_policy.md#5",
+    "pages/terms.md#42",
+    "pages/security_policy.md#6",
+    "pages/trust.md#5",
+    "pages/privacy.md#25",
+    "pages/trust.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "c4_data_handling",
+   "code": "C4",
+   "name": "Data handling",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+   "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": null,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages give conflicting answers on where data is stored. The security and trust pages say all data is hosted only in U.S. data centers. The privacy statement says MX mainly uses U.S. data centers but personal data may be stored or processed in other countries. To delete data, you cancel your account through your institution or MX. Some information may still be kept afterward for recordkeeping. No fixed retention period is published, and retention depends on the type of data and on legal and business needs. The pages do not describe how to export your data. The 'Export Restrictions' section covers U.S. export controls, not exporting your data.",
+   "quotes": [
+    {
+     "text": "To maintain strict data residency, all information is hosted exclusively in secure U.S. data centers.",
+     "source": "pages/security_policy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "To maintain strict data residency, all information is hosted exclusively in secure U.S. data centers.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The personal data we collect may be stored and processed in your country or region, or in any other country where we or our affiliates, subsidiaries, or service providers process data, in accordance with applicable law. Currently, we primarily use data centers in the United States of America.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "You may cancel your MX registration at any time by sending a request for cancellation to the institution(s) from which you signed up for the Services, or to MX, as applicable. Upon processing of your request, your MX account will be cancelled and no longer be accessible from our primary production servers, and your access to the Services will be terminated. Some of your information may remain stored within the Services after account deletion for recordkeeping purposes.",
+     "source": "pages/terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We retain personal data for as long as reasonably necessary to provide the features and functionality of our sites, communicate with you, fulfill the transactions you have requested, comply with our legal obligations, resolve disputes, enforce our agreements, and for other legitimate and lawful business purposes.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "actual retention periods can vary significantly based on criteria such as user expectations or consent, the sensitivity of the data, the availability of automated controls that enable users to delete data, and our legal and contractual obligations.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes name U.S. data centers and state exclusive U.S. hosting, but the privacy statement permits storage or processing in other countries. Account cancellation and ongoing recordkeeping are documented, while no customer-data export method is documented.",
+   "follow_up": "Can you provide documentation for customer data export and clarify whether U.S.-only storage is contractually available despite the privacy statement?",
+   "passages": [
+    "pages/privacy.md#20",
+    "pages/terms.md#39",
+    "pages/privacy.md#25",
+    "pages/security_policy.md#3",
+    "pages/terms.md#26",
+    "pages/terms.md#37",
+    "pages/trust.md#3",
+    "pages/privacy.md#19",
+    "pages/privacy.md#18"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "c5_encryption",
+   "code": "C5",
+   "name": "Encryption",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+   "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": null,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Sensitive, privileged, or confidential data is encrypted in transit and at rest. In transit, MX uses TLS 1.2, 1.3, and IPSec. At rest, data in Google Cloud is encrypted by default with AES-256. For keys, MX enforces Customer-Managed Encryption Keys (CMEK) for all services. The pages do not say who holds or controls those CMEK keys, whether that is MX or the buyer.",
+   "quotes": [
+    {
+     "text": "Data classified as sensitive, privileged, or confidential is encrypted both in transit and at rest using cryptographically strong encryption mechanisms.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "For sensitive data in transit, MX leverages TLS 1.2, 1.3, and IPSec.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "In Google Cloud, all data at rest is encrypted by default using AES-256 encryption.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX enforces the use of Customer-Managed Encryption Keys (CMEK) for all services.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX follows NIST guidance to ensure only acceptable strong cryptography is implemented.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes confirm TLS 1.2/1.3 and IPSec for data in transit, AES-256 encryption at rest, and use of CMEK. They do not establish whether MX or the customer controls the CMEK keys, or whether customers can manage their own keys.",
+   "follow_up": "Who owns and administers the CMEK keys, and can customers control or manage their own keys?",
+   "passages": [
+    "pages/trust_cloud.md#3",
+    "pages/security_policy.md#3",
+    "pages/trust_cloud.md#6",
+    "pages/vulnerability_disclosure.md#3",
+    "pages/trust.md#3"
+   ],
+   "error": null
+  },
+  {
+   "round": 6,
+   "rule_id": "c6_access_and_logging",
+   "code": "C6",
+   "name": "Access and logging",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Product",
+   "time_bound": null,
+   "question": "How do our users sign in, how is access controlled, and is activity logged?",
+   "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": true,
+   "knockout_piece_met": null,
+   "status": "met",
+   "status_label": "Met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages only cover how MX controls its own staff's access to its cloud environments. They do not say how your users sign in to the product. Examples of what is missing are SSO, SAML or password options. They also say nothing about customer-facing audit logs. For internal access, MX uses least privilege, role-based access and centralized administration. It reviews entitlements every quarter. Admin actions must come from known sources with validated devices, and multi-factor authentication is required for all access to cloud admin services. On logging, the pages mention network logging, with logs routinely monitored.",
+   "quotes": [
+    {
+     "text": "For entitlements, we employ the philosophy of least privilege, role-based access, and centralized administration. On a quarterly cycle, entitlements are reviewed and approved.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We require all administrative actions (via API and/or web console) to our cloud environments to come from known sources where device hygiene is validated. Lastly, multi-factor authentication is used for all user access to cloud administrative services.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Firewalls, IPS/IDS, DDoS protection, logging, and access controls list are just a few of the ways that MX detects and mitigates malicious requests. Logs are also routinely monitored for continuous improvements to our control lists and to reveal any exploitation of programming errors.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "MX quotes role-based access, MFA, and monitored network logs for its own cloud administrative environments. It provides no evidence of customer-user SSO/SAML/OIDC or plan availability, customer-facing MFA, or audit logs of user activity.",
+   "follow_up": "Do you support SAML or OIDC SSO, which plans include it, and can customers access role-based permissions and user activity audit logs?",
+   "passages": [
+    "pages/home.md#18",
+    "pages/trust_cloud.md#2",
+    "pages/privacy.md#6",
+    "pages/terms.md#1",
+    "pages/terms.md#43",
+    "pages/terms.md#6",
+    "pages/home.md#6",
+    "pages/trust_cloud.md#4"
+   ],
+   "error": null
+  },
+  {
+   "round": 7,
+   "rule_id": "c7_subprocessors",
+   "code": "C7",
+   "name": "Subprocessors",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Legal",
+   "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+   "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+   "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "change_notice": [
+     "pages/privacy.md#3",
+     "pages/privacy.md#30",
+     "pages/terms.md#5",
+     "pages/terms.md#17",
+     "pages/terms.md#18",
+     "pages/terms.md#23",
+     "pages/terms.md#36",
+     "pages/terms.md#57",
+     "pages/vulnerability_disclosure.md#4"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not name any subprocessors or third parties that handle customer data, and they do not describe how customers are notified when that list changes. The Privacy Statement says it does not cover data MX processes on behalf of customers, so this would need to come from a separate document such as a data processing agreement.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no subprocessor list or customer-notification process is published in the provided materials. No supporting quotes identify third parties, their purposes or locations, or change notifications.",
+   "follow_up": "Please provide a public subprocessor list showing each provider’s purpose and location, plus the advance-notice process for changes.",
+   "passages": [
+    "pages/privacy.md#2",
+    "pages/terms.md#42",
+    "pages/terms.md#27",
+    "pages/privacy.md#36",
+    "pages/terms.md#39",
+    "pages/terms.md#3"
+   ],
+   "error": null
+  },
+  {
+   "round": 8,
+   "rule_id": "c8_incident_notification",
+   "code": "C8",
+   "name": "Incident notification",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+   "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "notification": [
+     "pages/home.md#3",
+     "pages/privacy.md#16",
+     "pages/privacy.md#30",
+     "pages/terms.md#3",
+     "pages/terms.md#18",
+     "pages/terms.md#37",
+     "pages/trust_cloud.md#9",
+     "pages/trust_cloud.md#10"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The pages give no breach notification commitment and no timeframe for telling customers when their data is involved in a security incident. They mention 24/7 monitoring and a public status page for products and services, but neither covers notifying customers about data incidents. The 3-business-day response time on the vulnerability disclosure page applies only to security researchers who report bugs.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no breach-notification commitment or timeframe is published. No documented incident response process or customer security contact is evidenced.",
+   "follow_up": "Provide the incident response policy, contractual/DPA breach-notification terms, and a security contact channel.",
+   "passages": [
+    "pages/security_policy.md#2",
+    "pages/vulnerability_disclosure.md#4",
+    "pages/vulnerability_disclosure.md#1",
+    "pages/trust.md#2",
+    "pages/terms.md#42",
+    "pages/vulnerability_disclosure.md#0",
+    "pages/trust_cloud.md#7",
+    "pages/terms.md#5",
+    "pages/vulnerability_disclosure.md#3"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "ai_controls": [
+     "pages/privacy.md#28",
+     "pages/terms.md#26"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off. The terms list \"training\" among the purposes for using Personal Data but do not say this means AI model training. A written answer from the vendor is needed.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that the required information is not published and provides no supporting quotes on AI training, AI providers, or opt-out controls.",
+   "follow_up": "Please provide a written statement identifying whether customer data trains any AI models, all AI providers that process it, and how customers can disable or limit AI features.",
+   "passages": [
+    "pages/terms.md#12",
+    "pages/terms.md#22",
+    "pages/privacy.md#17",
+    "pages/terms.md#25",
+    "pages/terms.md#21",
+    "pages/privacy.md#32",
+    "pages/use_case_digital_banking.md#6",
+    "pages/terms.md#23",
+    "pages/privacy.md#31"
+   ],
+   "error": null
+  },
+  {
+   "round": 10,
+   "rule_id": "c10_backup_and_recovery",
+   "code": "C10",
+   "name": "Backup and recovery",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+   "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "MX has a Business Continuity Plan and a Disaster Recovery Plan. The Disaster Recovery Plan lists critical system components, sets recovery time and recovery point objectives, and includes procedures for recovering from a catastrophic system failure. It is reviewed at least once a year. The pages do not give the actual recovery time or recovery point values, and they do not describe how data is backed up (frequency, location, or retention).",
+   "quotes": [
+    {
+     "text": "MX maintains a Business Continuity Plan that identifies business-impacting systems and processes, critical dependencies, and strategy plans to restore business operations in the event of a business impacting event.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "In order to support MX's Business Continuity Plan, MX has a Disaster Recovery Plan that lists and describes critical system components, identifies recovery time and point objectives, and contains procedures to recover from a catastrophic system failure.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX's Disaster Recovery Plan is reviewed and updated at a minimum annually, or more frequently, as needed.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes support that a Disaster Recovery Plan defines recovery objectives, includes catastrophic-failure recovery procedures, and is reviewed at least annually. They do not provide actual RTO/RPO values, backup frequency or location, or evidence that the DR plan is tested.",
+   "follow_up": "What are the committed RTO and RPO values, where and how often is customer data backed up, and how often is the disaster recovery plan tested?",
+   "passages": [
+    "pages/home.md#17",
+    "pages/trust_cloud.md#8",
+    "pages/terms.md#60",
+    "pages/vulnerability_disclosure.md#2",
+    "pages/trust_cloud.md#1",
+    "pages/terms.md#2",
+    "pages/home.md#26"
+   ],
+   "error": null
+  },
+  {
+   "round": 11,
+   "rule_id": "f1_pci_dss",
+   "code": "F1",
+   "name": "PCI DSS",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+   "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+   "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "unverified",
+   "met": false,
+   "knockout_piece_met": false,
+   "status": "not_met",
+   "status_label": "Not met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "pci_scope": [
+     "pages/privacy.md#2",
+     "pages/terms.md#3"
+    ],
+    "pci_date": [
+     "pages/docs.md#1",
+     "pages/home.md#23",
+     "pages/privacy.md#0",
+     "pages/privacy.md#12",
+     "pages/privacy.md#17",
+     "pages/security_txt.md#0",
+     "pages/status.md#0",
+     "pages/status.md#1",
+     "pages/terms.md#56",
+     "pages/vulnerability_disclosure.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Yes. MX names PCI DSS among the frameworks it is audited against and certified for. Its pages do not say which services are in scope, and they do not name an Attestation of Compliance. Compliance and certification documents can be requested under NDA through the MX Trust Exchange by UpGuard.",
+   "quotes": [
+    {
+     "text": "MX undergoes rigorous independent audits and maintains certifications across the following frameworks to ensure the highest standards of security and data protection.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Card data handled to payment-industry standards.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "high-level security, compliance, and certification documentation is available through the Trust Exchange.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Request access to documents shared securely under NDA through the MX Trust Exchange by UpGuard.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes do not name PCI DSS, the specific services in scope, service provider level, Attestation of Compliance, or a validation date. They only indicate that high-level compliance documents may be requested under NDA.",
+   "follow_up": "Please provide PCI DSS compliance scope for the applicable services, service provider level, current AOC, and validation date.",
+   "passages": [
+    "pages/home.md#27",
+    "pages/security_policy.md#6",
+    "pages/trust_cloud.md#2",
+    "pages/security_policy.md#5",
+    "pages/trust.md#6",
+    "pages/vulnerability_disclosure.md#4",
+    "pages/trust.md#5",
+    "pages/security_policy.md#0",
+    "pages/terms.md#42"
+   ],
+   "error": null
+  },
+  {
+   "round": 12,
+   "rule_id": "c12_pricing_clarity",
+   "code": "C12",
+   "name": "Pricing clarity",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Marketing",
+   "time_bound": "Pricing pages change; re-test when the pricing page changes.",
+   "question": "How is the product priced at our deal size, and do security features cost extra?",
+   "evidence": "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_found",
+   "status_label": "Not found in reviewed sources",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not cover pricing, how cost scales with deal size, or whether security features are charged separately.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that pricing, deal-size scaling, and separate charges for security features are not covered, with no supporting quotes.",
+   "follow_up": "Provide public pricing or a quote detailing currency, billing terms, applicable plan, and security-feature costs.",
+   "passages": [
+    "pages/trust_cloud.md#8",
+    "pages/terms.md#2",
+    "pages/privacy.md#9"
+   ],
+   "error": null
+  },
+  {
+   "round": 13,
+   "rule_id": "c13_uptime",
+   "code": "C13",
+   "name": "Uptime",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Product",
+   "time_bound": null,
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "evidence": "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_found",
+   "status_label": "Not found in reviewed sources",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not state an uptime commitment or an uptime SLA. They mention continuous monitoring, alerts managed within \"defined SLA requirements,\" and a public status page, but give no uptime percentage or SLA terms.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no uptime commitment or uptime SLA is published, and provides no supporting quotes with an uptime percentage, covered services, or explicit SLA commitment.",
+   "follow_up": "Please provide the contractual uptime percentage, covered plans/services, and the associated SLA terms.",
+   "passages": [
+    "pages/trust_cloud.md#7",
+    "pages/status.md#0",
+    "pages/security_policy.md#2"
+   ],
+   "error": null
+  },
+  {
+   "round": 14,
+   "rule_id": "f3_due_diligence_support",
+   "code": "F3",
+   "name": "Due diligence support",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "preferred",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "How do you support our third-party risk review and audits by our examiners?",
+   "evidence": "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center",
+   "must_have": false,
+   "knockout": false,
+   "gated": true,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "gated",
+   "status_label": "Gated",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "MX shares high-level security, compliance, and certification documentation through the MX Trust Exchange by UpGuard to support due diligence, vendor risk assessments, audit preparation, and regulatory compliance. Documents are shared under NDA on request. MX also undergoes independent audits and holds SOC 2 Type II and PCI DSS. The pages do not say whether your examiners can audit MX directly or get on-site access.",
+   "quotes": [
+    {
+     "text": "To support security due diligence, vendor risk assessments, audit preparation, and regulatory compliance requirements, high-level security, compliance, and certification documentation is available through the Trust Exchange.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Request access to documents shared securely under NDA through the MX Trust Exchange by UpGuard.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX undergoes rigorous independent audits and maintains certifications across the following frameworks to ensure the highest standards of security and data protection.",
+     "source": "pages/security_policy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "MX offers high-level security, compliance, and certification documentation through a Trust Exchange for due diligence and audit preparation. The quotes do not confirm completed SIG/CAIQ questionnaires or support for customer audits and regulatory examinations.",
+   "follow_up": "Do you provide completed SIG or CAIQ questionnaires, and what support do you offer for customer audits or regulatory examiner requests?",
+   "passages": [
+    "pages/trust_cloud.md#1",
+    "pages/security_policy.md#5",
+    "pages/security_policy.md#6",
+    "pages/trust.md#5",
+    "pages/trust.md#6",
+    "pages/terms.md#34"
+   ],
+   "error": null
+  },
+  {
+   "round": 15,
+   "rule_id": "c11_security_testing",
+   "code": "C11",
+   "name": "Security testing",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Security",
+   "time_bound": "Annual tests; re-test when the stated test date is more than a year old.",
+   "question": "Do independent testers check your security, and how can we report a vulnerability?",
+   "evidence": "Independent penetration testing at least yearly, whether a summary is available, and a way to report vulnerabilities",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "You can report a vulnerability by emailing vulns@mx.com and using MX's public key. MX runs a Vulnerability Disclosure Program for the MX Platform API, through which outside security researchers can report issues and receive public acknowledgement. The passages do not mention third-party penetration testing or independent security audits.",
+   "quotes": [
+    {
+     "text": "To submit a vulnerability report to MX’s Security Team, please email vulns@mx.com and use our public key for all communications",
+     "source": "pages/vulnerability_disclosure.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX’s Vulnerability Disclosure Program covers the following products",
+     "source": "pages/vulnerability_disclosure.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX Platform API",
+     "source": "pages/vulnerability_disclosure.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX will make a best effort to quickly respond to and resolve responsibly disclosed issues.",
+     "source": "pages/vulnerability_disclosure.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Security researchers who report qualifying issues will receive public acknowledgement in our release notes.",
+     "source": "pages/vulnerability_disclosure.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted vulnerability disclosure program provides a reporting channel at vulns@mx.com. The quotes do not support independent penetration testing at least annually or availability of a testing-results summary.",
+   "follow_up": "Do you conduct independent penetration tests at least annually, and can you provide a summary of the most recent results?",
+   "passages": [
+    "pages/vulnerability_disclosure.md#3",
+    "pages/vulnerability_disclosure.md#1",
+    "pages/vulnerability_disclosure.md#2"
+   ],
+   "error": null
+  }
+ ],
+ "rule_order": [
+  "c1_vertical_fit",
+  "c2_vertical_proof",
+  "c3_security_audit",
+  "c4_data_handling",
+  "c5_encryption",
+  "c6_access_and_logging",
+  "c7_subprocessors",
+  "c8_incident_notification",
+  "c9_ai_and_customer_data",
+  "c10_backup_and_recovery",
+  "f1_pci_dss",
+  "c12_pricing_clarity",
+  "c13_uptime",
+  "f3_due_diligence_support",
+  "c11_security_testing"
+ ],
+ "disqualifications": [
+  {
+   "round": 11,
+   "rule_id": "f1_pci_dss",
+   "code": "F1",
+   "name": "PCI DSS",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+   "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+   "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "unverified",
+   "met": false,
+   "knockout_piece_met": false,
+   "status": "not_met",
+   "status_label": "Not met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "pci_scope": [
+     "pages/privacy.md#2",
+     "pages/terms.md#3"
+    ],
+    "pci_date": [
+     "pages/docs.md#1",
+     "pages/home.md#23",
+     "pages/privacy.md#0",
+     "pages/privacy.md#12",
+     "pages/privacy.md#17",
+     "pages/security_txt.md#0",
+     "pages/status.md#0",
+     "pages/status.md#1",
+     "pages/terms.md#56",
+     "pages/vulnerability_disclosure.md#0"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Yes. MX names PCI DSS among the frameworks it is audited against and certified for. Its pages do not say which services are in scope, and they do not name an Attestation of Compliance. Compliance and certification documents can be requested under NDA through the MX Trust Exchange by UpGuard.",
+   "quotes": [
+    {
+     "text": "MX undergoes rigorous independent audits and maintains certifications across the following frameworks to ensure the highest standards of security and data protection.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Card data handled to payment-industry standards.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "high-level security, compliance, and certification documentation is available through the Trust Exchange.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Request access to documents shared securely under NDA through the MX Trust Exchange by UpGuard.",
+     "source": "pages/trust.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes do not name PCI DSS, the specific services in scope, service provider level, Attestation of Compliance, or a validation date. They only indicate that high-level compliance documents may be requested under NDA.",
+   "follow_up": "Please provide PCI DSS compliance scope for the applicable services, service provider level, current AOC, and validation date.",
+   "passages": [
+    "pages/home.md#27",
+    "pages/security_policy.md#6",
+    "pages/trust_cloud.md#2",
+    "pages/security_policy.md#5",
+    "pages/trust.md#6",
+    "pages/vulnerability_disclosure.md#4",
+    "pages/trust.md#5",
+    "pages/security_policy.md#0",
+    "pages/terms.md#42"
+   ],
+   "error": null
+  }
+ ],
+ "gaps": [
+  {
+   "round": 1,
+   "rule_id": "c1_vertical_fit",
+   "code": "C1",
+   "name": "Vertical fit",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": null,
+   "question": "Do you serve organizations like ours, and for what use cases?",
+   "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "use_cases": [
+     "pages/use_case_digital_banking.md#0"
+    ],
+    "org_types": [
+     "pages/privacy.md#14",
+     "pages/privacy.md#30",
+     "pages/terms.md#18",
+     "pages/terms.md#27",
+     "pages/terms.md#33",
+     "pages/terms.md#41",
+     "pages/terms.md#46",
+     "pages/terms.md#49",
+     "pages/terms.md#52",
+     "pages/terms.md#59",
+     "pages/terms.md#60"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "MX serves businesses and other organizations, specifically financial institutions and fintechs, rather than individual consumers. Published use cases include account aggregation, mobile and digital banking, instant account and owner verification, account opening and onboarding, and AI-driven personalized financial insights. The pages do not say whether the buyer's specific organization type fits.",
+   "quotes": [
+    {
+     "text": "Most MX Services are intended for and provided to businesses and other organizations, and not individual consumers or end-users.",
+     "source": "pages/privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX offers a fully-featured digital banking platform that empowers financial institutions and fintechs to deliver data-driven, contextual, and personalized experiences.",
+     "source": "pages/use_case_digital_banking.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX’s account aggregation solutions enable consumers to easily connect and view all of their financial accounts in one place — and give financial providers full visibility into consumer financial data to better meet their needs.",
+     "source": "pages/use_case_digital_banking.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX provides fast, reliable verification technologies to help organizations better manage risk, protect against cyberattacks, and maintain compliance. MX reduces your reliance on manual verification processes with instant account verifications (IAV) and account owner identification.",
+     "source": "pages/use_case_digital_banking.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Create simple, yet comprehensive, digital and mobile banking experiences — from frictionless account opening to intuitive personal financial management tools to automated insights",
+     "source": "pages/use_case_digital_banking.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "By pairing data aggregation and AI with real-time personalized insights, OneUnited Bank deepened engagement and helped customers build balances.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "MX explicitly serves financial institutions and fintechs and names digital banking, account aggregation, verification, onboarding, and personalized-insights use cases. The quoted evidence does not identify organization sizes served.",
+   "follow_up": "What types and sizes of financial institutions and fintechs do you serve (for example, community banks, credit unions, regional banks, and large enterprises)?",
+   "passages": [
+    "pages/home.md#14",
+    "pages/use_case_digital_banking.md#2",
+    "pages/privacy.md#2",
+    "pages/use_case_digital_banking.md#4",
+    "pages/use_case_digital_banking.md#1",
+    "pages/privacy.md#11",
+    "pages/use_case_digital_banking.md#6",
+    "pages/privacy.md#29"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "named_customers": [
+     "pages/case_studies.md#2",
+     "pages/case_studies.md#3",
+     "pages/home.md#1",
+     "pages/home.md#15",
+     "pages/home.md#16",
+     "pages/home.md#24",
+     "pages/privacy.md#12",
+     "pages/privacy.md#27",
+     "pages/vulnerability_disclosure.md#0"
+    ],
+    "regulatory_handling": [
+     "pages/home.md#22",
+     "pages/home.md#27",
+     "pages/privacy.md#12",
+     "pages/privacy.md#23",
+     "pages/security_policy.md#0",
+     "pages/security_policy.md#5",
+     "pages/terms.md#25",
+     "pages/terms.md#33",
+     "pages/terms.md#39",
+     "pages/trust.md#0",
+     "pages/trust.md#5",
+     "pages/trust_cloud.md#0",
+     "pages/trust_cloud.md#6",
+     "pages/use_case_digital_banking.md#4"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "MX's public pages name two clients, both financial institutions. OneUnited Bank combined data aggregation and AI with real-time personalized insights, which deepened engagement and helped its customers build balances. Emprise wanted an intuitive, easy-to-access experience so all of its customers could find and use tools to improve their financial lives. MX says it works with top financial institutions and fintechs. It also reports that engaged users see 30% higher financial health scores and 2X higher savings balances. The pages do not give before-and-after metrics for the individual clients named.",
+   "quotes": [
+    {
+     "text": "By pairing data aggregation and AI with real-time personalized insights, OneUnited Bank deepened engagement and helped customers build balances.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "\"By utilizing data aggregation and artificial intelligence to provide real-time personalized financial insights, OneUnited Bank and MX are fulfilling the promise of economic growth that comes from creating a more financially literate society.\"",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Emprise wanted to create an experience that was intuitive and easy to access, so all of its customers could easily find and leverage the tools to improve their financial lives.",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX works with the top financial institutions and fintechs to help them connect financial accounts, surface insights from transaction data, and build better money experiences that grow their business and improve consumer outcomes.",
+     "source": "pages/case_studies.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Engaged users of the MX platform see 30% higher financial health scores and 2X higher savings balances.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes name OneUnited Bank and Emprise and describe financial-services use cases, including a concrete but non-quantified outcome for OneUnited. The cited aggregate platform metrics are not tied to either customer, and the quotes do not state how either customer's regulatory requirements were met.",
+   "follow_up": "Provide a financial-services case study with customer-specific measurable results and details of how applicable regulatory requirements were addressed.",
+   "passages": [
+    "pages/case_studies.md#0",
+    "pages/security_policy.md#6",
+    "pages/privacy.md#2",
+    "pages/case_studies.md#1",
+    "pages/trust.md#6",
+    "pages/home.md#14",
+    "pages/security_policy.md#2",
+    "pages/terms.md#12"
+   ],
+   "error": null
+  },
+  {
+   "round": 7,
+   "rule_id": "c7_subprocessors",
+   "code": "C7",
+   "name": "Subprocessors",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Legal",
+   "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+   "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+   "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "change_notice": [
+     "pages/privacy.md#3",
+     "pages/privacy.md#30",
+     "pages/terms.md#5",
+     "pages/terms.md#17",
+     "pages/terms.md#18",
+     "pages/terms.md#23",
+     "pages/terms.md#36",
+     "pages/terms.md#57",
+     "pages/vulnerability_disclosure.md#4"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not name any subprocessors or third parties that handle customer data, and they do not describe how customers are notified when that list changes. The Privacy Statement says it does not cover data MX processes on behalf of customers, so this would need to come from a separate document such as a data processing agreement.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no subprocessor list or customer-notification process is published in the provided materials. No supporting quotes identify third parties, their purposes or locations, or change notifications.",
+   "follow_up": "Please provide a public subprocessor list showing each provider’s purpose and location, plus the advance-notice process for changes.",
+   "passages": [
+    "pages/privacy.md#2",
+    "pages/terms.md#42",
+    "pages/terms.md#27",
+    "pages/privacy.md#36",
+    "pages/terms.md#39",
+    "pages/terms.md#3"
+   ],
+   "error": null
+  },
+  {
+   "round": 8,
+   "rule_id": "c8_incident_notification",
+   "code": "C8",
+   "name": "Incident notification",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+   "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "notification": [
+     "pages/home.md#3",
+     "pages/privacy.md#16",
+     "pages/privacy.md#30",
+     "pages/terms.md#3",
+     "pages/terms.md#18",
+     "pages/terms.md#37",
+     "pages/trust_cloud.md#9",
+     "pages/trust_cloud.md#10"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The pages give no breach notification commitment and no timeframe for telling customers when their data is involved in a security incident. They mention 24/7 monitoring and a public status page for products and services, but neither covers notifying customers about data incidents. The 3-business-day response time on the vulnerability disclosure page applies only to security researchers who report bugs.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no breach-notification commitment or timeframe is published. No documented incident response process or customer security contact is evidenced.",
+   "follow_up": "Provide the incident response policy, contractual/DPA breach-notification terms, and a security contact channel.",
+   "passages": [
+    "pages/security_policy.md#2",
+    "pages/vulnerability_disclosure.md#4",
+    "pages/vulnerability_disclosure.md#1",
+    "pages/trust.md#2",
+    "pages/terms.md#42",
+    "pages/vulnerability_disclosure.md#0",
+    "pages/trust_cloud.md#7",
+    "pages/terms.md#5",
+    "pages/vulnerability_disclosure.md#3"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "ai_controls": [
+     "pages/privacy.md#28",
+     "pages/terms.md#26"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off. The terms list \"training\" among the purposes for using Personal Data but do not say this means AI model training. A written answer from the vendor is needed.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that the required information is not published and provides no supporting quotes on AI training, AI providers, or opt-out controls.",
+   "follow_up": "Please provide a written statement identifying whether customer data trains any AI models, all AI providers that process it, and how customers can disable or limit AI features.",
+   "passages": [
+    "pages/terms.md#12",
+    "pages/terms.md#22",
+    "pages/privacy.md#17",
+    "pages/terms.md#25",
+    "pages/terms.md#21",
+    "pages/privacy.md#32",
+    "pages/use_case_digital_banking.md#6",
+    "pages/terms.md#23",
+    "pages/privacy.md#31"
+   ],
+   "error": null
+  },
+  {
+   "round": 10,
+   "rule_id": "c10_backup_and_recovery",
+   "code": "C10",
+   "name": "Backup and recovery",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+   "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "MX has a Business Continuity Plan and a Disaster Recovery Plan. The Disaster Recovery Plan lists critical system components, sets recovery time and recovery point objectives, and includes procedures for recovering from a catastrophic system failure. It is reviewed at least once a year. The pages do not give the actual recovery time or recovery point values, and they do not describe how data is backed up (frequency, location, or retention).",
+   "quotes": [
+    {
+     "text": "MX maintains a Business Continuity Plan that identifies business-impacting systems and processes, critical dependencies, and strategy plans to restore business operations in the event of a business impacting event.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "In order to support MX's Business Continuity Plan, MX has a Disaster Recovery Plan that lists and describes critical system components, identifies recovery time and point objectives, and contains procedures to recover from a catastrophic system failure.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "MX's Disaster Recovery Plan is reviewed and updated at a minimum annually, or more frequently, as needed.",
+     "source": "pages/trust_cloud.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes support that a Disaster Recovery Plan defines recovery objectives, includes catastrophic-failure recovery procedures, and is reviewed at least annually. They do not provide actual RTO/RPO values, backup frequency or location, or evidence that the DR plan is tested.",
+   "follow_up": "What are the committed RTO and RPO values, where and how often is customer data backed up, and how often is the disaster recovery plan tested?",
+   "passages": [
+    "pages/home.md#17",
+    "pages/trust_cloud.md#8",
+    "pages/terms.md#60",
+    "pages/vulnerability_disclosure.md#2",
+    "pages/trust_cloud.md#1",
+    "pages/terms.md#2",
+    "pages/home.md#26"
+   ],
+   "error": null
+  }
+ ],
+ "retest_watchlist": [
+  {
+   "rule_id": "c2_vertical_proof",
+   "trigger": "Case studies age; re-test when customer pages change."
+  },
+  {
+   "rule_id": "c3_security_audit",
+   "trigger": "Audit periods end and reports are reissued; re-test when the stated period lapses."
+  },
+  {
+   "rule_id": "c7_subprocessors",
+   "trigger": "Subprocessor lists change; re-test when the list page changes."
+  },
+  {
+   "rule_id": "c9_ai_and_customer_data",
+   "trigger": "AI policies and providers change; re-test when the AI or privacy page changes."
+  },
+  {
+   "rule_id": "f1_pci_dss",
+   "trigger": "Attestations are revalidated; re-test when the validation date lapses."
+  },
+  {
+   "rule_id": "c12_pricing_clarity",
+   "trigger": "Pricing pages change; re-test when the pricing page changes."
+  },
+  {
+   "rule_id": "c11_security_testing",
+   "trigger": "Annual tests; re-test when the stated test date is more than a year old."
+  }
+ ],
+ "density": {
+  "defined": false,
+  "definition": null,
+  "value": null,
+  "low_specificity_sentences": []
+ },
+ "improvements": [
+  {
+   "id": "gate-c1_vertical_fit",
+   "rule_id": "c1_vertical_fit",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "vertical_named",
+     "name": "Serves the buyer's vertical"
+    },
+    {
+     "id": "use_cases",
+     "name": "Named use cases"
+    },
+    {
+     "id": "org_types",
+     "name": "Types and sizes of organization"
+    }
+   ],
+   "missing_parts": [
+    "use_cases",
+    "org_types"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c1_vertical_fit-use_cases",
+     "part": "use_cases",
+     "part_name": "Named use cases",
+     "text": "Describe the specific use cases or workflows you support for that vertical.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/use_case_digital_banking.md#0"
+     ]
+    },
+    {
+     "id": "step-c1_vertical_fit-org_types",
+     "part": "org_types",
+     "part_name": "Types and sizes of organization",
+     "text": "Name the types and sizes of organization you serve.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/privacy.md#14",
+      "pages/privacy.md#30",
+      "pages/terms.md#18",
+      "pages/terms.md#27",
+      "pages/terms.md#33",
+      "pages/terms.md#41",
+      "pages/terms.md#46",
+      "pages/terms.md#49",
+      "pages/terms.md#52",
+      "pages/terms.md#59",
+      "pages/terms.md#60"
+     ]
+    }
+   ],
+   "buyer_reason": "MX explicitly serves financial institutions and fintechs and names digital banking, account aggregation, verification, onboarding, and personalized-insights use cases. The quoted evidence does not identify organization sizes served."
+  },
+  {
+   "id": "gate-c2_vertical_proof",
+   "rule_id": "c2_vertical_proof",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "named_customers",
+     "name": "Customers in the vertical"
+    },
+    {
+     "id": "outcome",
+     "name": "Case study outcome"
+    },
+    {
+     "id": "regulatory_handling",
+     "name": "How regulatory needs were met"
+    }
+   ],
+   "missing_parts": [
+    "named_customers",
+    "regulatory_handling"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c2_vertical_proof-named_customers",
+     "part": "named_customers",
+     "part_name": "Customers in the vertical",
+     "text": "Publish named or clearly described customers in your target vertical.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/case_studies.md#2",
+      "pages/case_studies.md#3",
+      "pages/home.md#1",
+      "pages/home.md#15",
+      "pages/home.md#16",
+      "pages/home.md#24",
+      "pages/privacy.md#12",
+      "pages/privacy.md#27",
+      "pages/vulnerability_disclosure.md#0"
+     ]
+    },
+    {
+     "id": "step-c2_vertical_proof-regulatory_handling",
+     "part": "regulatory_handling",
+     "part_name": "How regulatory needs were met",
+     "text": "Describe how you met that customer's regulatory requirements.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/home.md#22",
+      "pages/home.md#27",
+      "pages/privacy.md#12",
+      "pages/privacy.md#23",
+      "pages/security_policy.md#0",
+      "pages/security_policy.md#5",
+      "pages/terms.md#25",
+      "pages/terms.md#33",
+      "pages/terms.md#39",
+      "pages/trust.md#0",
+      "pages/trust.md#5",
+      "pages/trust_cloud.md#0",
+      "pages/trust_cloud.md#6",
+      "pages/use_case_digital_banking.md#4"
+     ]
+    }
+   ],
+   "buyer_reason": "The quotes name OneUnited Bank and Emprise and describe financial-services use cases, including a concrete but non-quantified outcome for OneUnited. The cited aggregate platform metrics are not tied to either customer, and the quotes do not state how either customer's regulatory requirements were met."
+  },
+  {
+   "id": "gate-c3_security_audit",
+   "rule_id": "c3_security_audit",
+   "must_have": true,
+   "knockout": true,
+   "fix_owner": "Security",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "named_audit",
+     "name": "Audit named with its type"
+    },
+    {
+     "id": "audit_period",
+     "name": "Audit period or report date"
+    },
+    {
+     "id": "report_access",
+     "name": "How to get the report"
+    }
+   ],
+   "missing_parts": [
+    "audit_period"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c3_security_audit-audit_period",
+     "part": "audit_period",
+     "part_name": "Audit period or report date",
+     "text": "State the audit period or report date next to each audit.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/docs.md#1",
+      "pages/home.md#23",
+      "pages/privacy.md#0",
+      "pages/status.md#0",
+      "pages/status.md#1",
+      "pages/terms.md#36",
+      "pages/vulnerability_disclosure.md#0"
+     ]
+    }
+   ],
+   "buyer_reason": "The quotes support a public SOC 3 Type 2 report and describe NDA access to other documents, but do not identify a SOC 2 Type II or PCI DSS audit, provide any audit period/report date, or show that the SOC 3 period ended within the required 12 months."
+  },
+  {
+   "id": "gate-c4_data_handling",
+   "rule_id": "c4_data_handling",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "regions",
+     "name": "Data regions"
+    },
+    {
+     "id": "export",
+     "name": "Data export"
+    },
+    {
+     "id": "deletion_retention",
+     "name": "Deletion and retention"
+    }
+   ],
+   "missing_parts": [
+    "export"
+   ],
+   "steps": [
+    {
+     "id": "step-c4_data_handling-export",
+     "part": "export",
+     "part_name": "Data export",
+     "text": "Describe how customers export their data and in what formats.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "Quotes name U.S. data centers and state exclusive U.S. hosting, but the privacy statement permits storage or processing in other countries. Account cancellation and ongoing recordkeeping are documented, while no customer-data export method is documented."
+  },
+  {
+   "id": "gate-c5_encryption",
+   "rule_id": "c5_encryption",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "in_transit",
+     "name": "Encryption in transit"
+    },
+    {
+     "id": "at_rest",
+     "name": "Encryption at rest"
+    },
+    {
+     "id": "key_management",
+     "name": "Key management"
+    }
+   ],
+   "missing_parts": [],
+   "steps": [],
+   "held_steps": [],
+   "buyer_reason": "The quotes confirm TLS 1.2/1.3 and IPSec for data in transit, AES-256 encryption at rest, and use of CMEK. They do not establish whether MX or the customer controls the CMEK keys, or whether customers can manage their own keys."
+  },
+  {
+   "id": "gate-c6_access_and_logging",
+   "rule_id": "c6_access_and_logging",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Product",
+   "met": true,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "sso",
+     "name": "Single sign-on"
+    },
+    {
+     "id": "mfa",
+     "name": "Multi-factor authentication"
+    },
+    {
+     "id": "roles_and_logs",
+     "name": "Roles and audit logs"
+    }
+   ],
+   "missing_parts": [
+    "sso"
+   ],
+   "steps": [
+    {
+     "id": "step-c6_access_and_logging-sso",
+     "part": "sso",
+     "part_name": "Single sign-on",
+     "text": "State whether single sign-on is supported, with which standards, and on which plans.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "MX quotes role-based access, MFA, and monitored network logs for its own cloud administrative environments. It provides no evidence of customer-user SSO/SAML/OIDC or plan availability, customer-facing MFA, or audit logs of user activity."
+  },
+  {
+   "id": "gate-c7_subprocessors",
+   "rule_id": "c7_subprocessors",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "list",
+     "name": "Subprocessor list"
+    },
+    {
+     "id": "change_notice",
+     "name": "Notice of changes"
+    }
+   ],
+   "missing_parts": [
+    "list",
+    "change_notice"
+   ],
+   "steps": [
+    {
+     "id": "step-c7_subprocessors-list",
+     "part": "list",
+     "part_name": "Subprocessor list",
+     "text": "Publish a list of subprocessors that handle customer data, with purpose and location.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Legal"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c7_subprocessors-change_notice",
+     "part": "change_notice",
+     "part_name": "Notice of changes",
+     "text": "Explain how customers are notified before the list changes.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/privacy.md#3",
+      "pages/privacy.md#30",
+      "pages/terms.md#5",
+      "pages/terms.md#17",
+      "pages/terms.md#18",
+      "pages/terms.md#23",
+      "pages/terms.md#36",
+      "pages/terms.md#57",
+      "pages/vulnerability_disclosure.md#4"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states that no subprocessor list or customer-notification process is published in the provided materials. No supporting quotes identify third parties, their purposes or locations, or change notifications."
+  },
+  {
+   "id": "gate-c8_incident_notification",
+   "rule_id": "c8_incident_notification",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "process",
+     "name": "Incident response process"
+    },
+    {
+     "id": "notification",
+     "name": "Customer notification commitment"
+    },
+    {
+     "id": "contact",
+     "name": "Security contact"
+    }
+   ],
+   "missing_parts": [
+    "process",
+    "notification",
+    "contact"
+   ],
+   "steps": [
+    {
+     "id": "step-c8_incident_notification-process",
+     "part": "process",
+     "part_name": "Incident response process",
+     "text": "Describe your incident response process at a high level.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    },
+    {
+     "id": "step-c8_incident_notification-contact",
+     "part": "contact",
+     "part_name": "Security contact",
+     "text": "Publish a security contact for reporting issues.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c8_incident_notification-notification",
+     "part": "notification",
+     "part_name": "Customer notification commitment",
+     "text": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/home.md#3",
+      "pages/privacy.md#16",
+      "pages/privacy.md#30",
+      "pages/terms.md#3",
+      "pages/terms.md#18",
+      "pages/terms.md#37",
+      "pages/trust_cloud.md#9",
+      "pages/trust_cloud.md#10"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states that no breach-notification commitment or timeframe is published. No documented incident response process or customer security contact is evidenced."
+  },
+  {
+   "id": "gate-c9_ai_and_customer_data",
+   "rule_id": "c9_ai_and_customer_data",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Product and Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "training_use",
+     "name": "Training use"
+    },
+    {
+     "id": "ai_providers",
+     "name": "AI providers"
+    },
+    {
+     "id": "ai_controls",
+     "name": "AI controls"
+    }
+   ],
+   "missing_parts": [
+    "training_use",
+    "ai_providers",
+    "ai_controls"
+   ],
+   "steps": [
+    {
+     "id": "step-c9_ai_and_customer_data-training_use",
+     "part": "training_use",
+     "part_name": "Training use",
+     "text": "State plainly whether customer data is used to train AI models.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    },
+    {
+     "id": "step-c9_ai_and_customer_data-ai_providers",
+     "part": "ai_providers",
+     "part_name": "AI providers",
+     "text": "Name the AI providers that process customer data, or add them to the subprocessor list.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c9_ai_and_customer_data-ai_controls",
+     "part": "ai_controls",
+     "part_name": "AI controls",
+     "text": "Explain how customers can turn off or limit AI features.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/privacy.md#28",
+      "pages/terms.md#26"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states that the required information is not published and provides no supporting quotes on AI training, AI providers, or opt-out controls."
+  },
+  {
+   "id": "gate-c10_backup_and_recovery",
+   "rule_id": "c10_backup_and_recovery",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "backups",
+     "name": "Backups"
+    },
+    {
+     "id": "dr_plan",
+     "name": "Tested recovery plan"
+    },
+    {
+     "id": "targets",
+     "name": "Recovery targets"
+    }
+   ],
+   "missing_parts": [
+    "backups"
+   ],
+   "steps": [
+    {
+     "id": "step-c10_backup_and_recovery-backups",
+     "part": "backups",
+     "part_name": "Backups",
+     "text": "Describe how often customer data is backed up and where backups are kept.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The quotes support that a Disaster Recovery Plan defines recovery objectives, includes catastrophic-failure recovery procedures, and is reviewed at least annually. They do not provide actual RTO/RPO values, backup frequency or location, or evidence that the DR plan is tested."
+  },
+  {
+   "id": "gate-f1_pci_dss",
+   "rule_id": "f1_pci_dss",
+   "must_have": true,
+   "knockout": true,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "unverified",
+   "parts": [
+    {
+     "id": "pci_scope",
+     "name": "Services and provider level"
+    },
+    {
+     "id": "aoc",
+     "name": "Attestation of Compliance"
+    },
+    {
+     "id": "pci_date",
+     "name": "Validation date"
+    }
+   ],
+   "missing_parts": [
+    "pci_scope",
+    "aoc",
+    "pci_date"
+   ],
+   "steps": [
+    {
+     "id": "step-f1_pci_dss-aoc",
+     "part": "aoc",
+     "part_name": "Attestation of Compliance",
+     "text": "Explain how customers get your Attestation of Compliance.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-f1_pci_dss-pci_scope",
+     "part": "pci_scope",
+     "part_name": "Services and provider level",
+     "text": "Name the services covered by PCI DSS and your service provider level.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/privacy.md#2",
+      "pages/terms.md#3"
+     ]
+    },
+    {
+     "id": "step-f1_pci_dss-pci_date",
+     "part": "pci_date",
+     "part_name": "Validation date",
+     "text": "State the date of your most recent PCI DSS validation.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/docs.md#1",
+      "pages/home.md#23",
+      "pages/privacy.md#0",
+      "pages/privacy.md#12",
+      "pages/privacy.md#17",
+      "pages/security_txt.md#0",
+      "pages/status.md#0",
+      "pages/status.md#1",
+      "pages/terms.md#56",
+      "pages/vulnerability_disclosure.md#0"
+     ]
+    }
+   ],
+   "buyer_reason": "The quotes do not name PCI DSS, the specific services in scope, service provider level, Attestation of Compliance, or a validation date. They only indicate that high-level compliance documents may be requested under NDA."
+  }
+ ],
+ "review_burden": {
+  "unverified_replies": 0,
+  "steps": 9,
+  "held_steps": 10,
+  "total": 19
+ },
+ "run_details": {
+  "calls": 30,
+  "input_tokens": 265289,
+  "output_tokens": 8326,
+  "model_seconds": 157.99,
+  "wall_seconds": 159.26,
+  "list_cost_usd": 0.41,
+  "cost_note": "List-price estimate from Claude calls only; Codex reports none. Not billed per call on subscription plans.",
+  "temperature_applied": false
+ }
+}
