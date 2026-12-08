@@ -1083,7 +1083,7 @@ function renderHome() {
         <h2 id="h-how">How It Works</h2>
         <ol class="how-steps">${[
           ["Two AIs work through each rule.", "A seller AI answers from up to nine saved passages of your public pages. A buyer AI from a different model family rates the answer."],
-          ["Code checks every quote.", "Each one must match the page exactly. Every vendor is checked against the same rulebook. Which rules apply depends on what they sell."],
+          ["Tools check every quote.", "Each one must match the page exactly. Every vendor is checked against the same rulebook. Which rules apply depends on what they sell."],
           ["You get the verdict, the proof and the fixes.", "Then build your plan and send it to the people who can change the pages."],
         ].map(([lead, text], i) => `<li class="card how-step"><span class="step-num" aria-hidden="true">${i + 1}</span><p><strong>${esc(lead)}</strong> ${esc(text)}</p></li>`).join("")}</ol>
       </section>
