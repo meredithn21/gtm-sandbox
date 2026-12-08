@@ -90,6 +90,20 @@ def gate_steps(rule_id: str, met: bool, verdict: str | None, parts: list[dict], 
             for s in steps[:MAX_STEPS]]
 
 
+def v05_steps(rule_id: str, met: bool, verdict: str | None, parts: list[dict], verified_quotes: list[str],
+              stale: set[str]) -> list[dict]:
+    """Rulebook v0.5: one step per missing (or stale) piece, also on a Met gate; an unmet gate with no
+    missing piece gets the fallback. Never above MAX_STEPS."""
+    if verdict is None:
+        return []
+    missing = [p for p in parts if p in missing_parts(parts, verified_quotes) or p["id"] in stale]
+    steps = [{"part": p["id"], "part_name": p["name"], "text": p["step"]} for p in missing]
+    if not steps and not met:
+        steps = [{"part": None, "part_name": None, "text": FALLBACK_STEP}]
+    return [{"id": f"step-{rule_id}-{s['part'] or 'quotable'}", **s, "review_status": DRAFT}
+            for s in steps[:MAX_STEPS]]
+
+
 def verified_quotes(round_: dict) -> list[str]:
     return [q["text"] for q in (round_.get("quote_check") or {}).get("quotes", []) if q.get("verified")]
 
@@ -110,23 +124,30 @@ def build_steps(run: dict, parts: dict[str, list[dict]] | None = None, passages=
     Preferred rules get no steps. Each gate and step carries the rule's fix owner. Steps for parts
     that may not have been retrieved go in held_steps, not steps. passages: every passage of the
     vendor (loaded from the vendor folder when not given; without them nothing is held)."""
+    from src.evaluate import evaluate, uses_v05
     from src.score import is_knockout, rule_met
     from src.status import HOLD_REASON, load_passages_for
 
     parts = parts_for_run(run) if parts is None else parts
     passages = load_passages_for(run) if passages is None else passages
     rule_info = {r["id"]: r for r in run.get("rules") or [] if isinstance(r, dict) and r.get("id")}
+    # Rulebook v0.5: Met follows the rule's met_standard, and a Met gate still gets a step for each
+    # missing supporting piece (or stale date); without the vendor folder nothing is held.
+    v05 = {row["rule_id"]: row for row in evaluate(run)["rows"]} if uses_v05(run) else None
     gates = []
     for r in run["rounds"]:
         if not r["must_have"]:
             continue
         verified = verified_quotes(r)
-        met = rule_met(r)
+        met = v05[r["rule_id"]]["status"] == "met" if v05 else rule_met(r)
         rule_parts = parts.get(r["rule_id"], [])
         owner = rule_info.get(r["rule_id"], {}).get("fix_owner")
-        gaps = round_gaps(r, rule_parts, passages)
+        gaps = (v05[r["rule_id"]]["retrieval_gaps"] if passages else {}) if v05 else round_gaps(r, rule_parts, passages)
+        planned = (v05_steps(r["rule_id"], met, r.get("verdict"), rule_parts, verified,
+                             set(v05[r["rule_id"]]["stale_parts"])) if v05
+                   else gate_steps(r["rule_id"], met, r.get("verdict"), rule_parts, verified))
         steps, held = [], []
-        for step in gate_steps(r["rule_id"], met, r.get("verdict"), rule_parts, verified):
+        for step in planned:
             step["owner"] = owner
             if step["part"] in gaps:
                 held.append({**step, "hold_reason": HOLD_REASON, "passages": gaps[step["part"]]})
@@ -202,10 +223,13 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
         buyer = ((r.get("buyer") or {}).get("reply")) or {}
         check = r.get("quote_check") or {}
         info = rules[r["rule_id"]]
-        met = next(s["met"] for s in scores["rules"] if s["rule_id"] == r["rule_id"])
-        gaps = round_gaps(r, parts.get(r["rule_id"], []), passages)
+        scored = next(s for s in scores["rules"] if s["rule_id"] == r["rule_id"])
+        met = scored["met"]
+        gaps = ((scores.get("retrieval_gaps") or {}).get(r["rule_id"], {}) if "status" in scored
+                else round_gaps(r, parts.get(r["rule_id"], []), passages))
         uncollected = uncollected_pages(info, vendor_json, book.get("context_only") or [])
-        status = rule_status(r, met, gaps, uncollected)
+        # Rulebook v0.5 runs carry their status from src/evaluate.py; earlier runs use src/status.py.
+        status = scored["status"] if "status" in scored else rule_status(r, met, gaps, uncollected)
         rule_rows.append({
             "round": r["round"],
             "rule_id": r["rule_id"],
@@ -226,6 +250,9 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
             "knockout_piece_met": next(s.get("knockout_piece_met") for s in scores["rules"] if s["rule_id"] == r["rule_id"]),
             "status": status,
             "status_label": labels.get(status),
+            "status_rule": "v0.5" if "status" in scored else None,
+            "review_flag": scored.get("flag"),
+            "stale_parts": scored.get("stale_parts") or [],
             "retrieval_gaps": gaps,
             "uncollected_pages": uncollected,
             "published": seller.get("published"),
@@ -254,7 +281,10 @@ def build_report(run: dict, vendor_meta: dict) -> dict:
         "not_applicable": run.get("not_applicable", []),
         "tier_overrides": run.get("tier_overrides", {}),
         "verdict": {k: scores.get(k) for k in ("decision", "gave_up_round", "complete", "rule_coverage",
-                                               "must_have_coverage", "nice_to_have_coverage", "knockout_coverage", "gaps")},
+                                               "must_have_coverage", "nice_to_have_coverage", "knockout_coverage", "gaps",
+                                               "rulebook_verdict", "decided_by", "required_score", "preferred_score",
+                                               "knockouts_cleared", "passes_threshold")
+                    if k in scores},
         "rules": rule_rows,
         "rule_order": [row["rule_id"] for row in rule_rows],
         "disqualifications": [row for row in rule_rows if row["knockout"] and not row["met"]
@@ -296,9 +326,11 @@ def _prepare(run: dict, pages: dict[str, str]) -> dict:
     # decided by the current knockout rule; the agents' verdicts and quotes are never changed.
     current = {r["id"]: r for r in (_rulebook_file(run).get("rules") or [])}
     for rule in run.get("rules") or []:
-        for key in ("knockout_part", "knockout_keywords"):
+        for key in ("knockout_part", "knockout_keywords", "knockout_match", "met_standard", "parts"):
             if key in current.get(rule.get("id"), {}):
                 rule[key] = current[rule["id"]][key]
+    if run.get("evaluation") and _rulebook_file(run).get("evaluation"):
+        run["evaluation"] = _rulebook_file(run)["evaluation"]
     run["scores"] = score_run(run, pages)  # baseline runs (no knockout_part) score exactly as before
     return run
 
@@ -330,8 +362,12 @@ def build_dashboard_data(runs_dir: Path = ROOT / "runs", out_dir: Path = ROOT / 
                      "decision": report["verdict"]["decision"],
                      "gave_up_round": report["verdict"]["gave_up_round"],
                      "rulebook": report["rulebook"]["path"],
+                     **{k: report["verdict"][k] for k in ("decided_by", "required_score", "preferred_score",
+                                                          "knockouts_cleared") if k in report["verdict"]},
                      "rules": {row["rule_id"]: {"verdict": row["verdict"], "met": row["met"],
-                                                "must_have": row["must_have"], "knockout": row["knockout"]}
+                                                "must_have": row["must_have"], "knockout": row["knockout"],
+                                                **({"status": row["status"], "status_rule": row["status_rule"]}
+                                                   if row["status_rule"] else {})}
                                for row in report["rules"]}})
 
     from src.rulebook import BASELINE, METHODS

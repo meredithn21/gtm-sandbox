@@ -1,4 +1,4 @@
-// Reads saved runs from data/ and renders the Friction Report, a Vettro feature. No build step, no framework.
+// Reads saved runs from data/ and renders the Vettro Verdict Report, a Vettro feature. No build step, no framework.
 // Review decisions are kept in this browser (localStorage).
 // Display helpers (rule names, status chips, the deciding rule) live in helpers.js.
 
@@ -133,7 +133,9 @@ function rankPanel(r, animate) {
     <div class="dark-box rank-box${animate ? " vt-reveal" : ""}" style="--i:1">
       <p class="rank-num">${big}</p>
       <p class="rank-of">${line}</p>
-      <p class="rank-how">Ranked by required gates met, then rules met. Ties share a rank.</p>
+      <p class="rank-how">${rank.byScore
+        ? "Ranked by verdict, knockout gates cleared, then required score. Ties share a rank."
+        : "Ranked by required gates met, then rules met. Ties share a rank."}</p>
       ${me ? `<a class="dark-link" href="#sec-competition" data-jump="sec-competition">See the Comparison ↓</a>` : ""}
     </div>
   </section>`;
@@ -153,7 +155,9 @@ function verdictPanel(r, animate) {
       <div id="why-text" class="why-text" hidden><p>${esc(decidingSentence(r))}</p></div>
       <ul class="scoreboard">
         <li><span class="num">${v.must_have_coverage.met} of ${v.must_have_coverage.total}</span><span class="lbl">Required Met</span></li>
-        <li><span class="num">${v.rule_coverage.met} of ${v.rule_coverage.total}</span><span class="lbl">Rules Met</span></li>
+        ${v.required_score !== undefined && v.required_score !== null
+          ? `<li><span class="num">${Math.round(v.required_score * 100)}%</span><span class="lbl">Required Score</span></li>`
+          : `<li><span class="num">${v.rule_coverage.met} of ${v.rule_coverage.total}</span><span class="lbl">Rules Met</span></li>`}
         <li><span class="num">${q.verified}/${q.total}</span><span class="lbl">Quotes Verified</span></li>
       </ul>
     </div>
@@ -245,7 +249,9 @@ function groupedRules(r, animate) {
   return `
   <section class="rules-section" id="sec-rules" aria-labelledby="h-rules">
     <h2 id="h-rules">Requirements</h2>
-    <p class="sub">A vendor is on the shortlist with no gaps only when it meets every required gate.</p>
+    <p class="sub">${r.verdict.required_score !== undefined
+      ? `A vendor is on the shortlist with no gaps when every knockout gate is met, no required gate is Not Met, and the required score is at least ${Math.round((r.verdict.passes_threshold || 0.75) * 100)}%. Incomplete counts as half.`
+      : "A vendor is on the shortlist with no gaps only when it meets every required gate."}</p>
     <div class="groups${animate ? " animate-groups" : ""}">
       ${groupBox("must", GROUP_LABELS.must, g.must, g.mustMet, r, g.deciding, 2, animate)}
       ${groupBox("nice", GROUP_LABELS.nice, g.nice, g.niceMet, r, g.deciding, 3, animate)}
@@ -406,7 +412,7 @@ function whatToFix(r) {
     <li class="fix gate">
       <div class="fix-head">
         <h4 class="gate-title">${esc(ruleName(g.rule_id))}</h4>
-        <span class="tag tag-fail">Fix First</span>
+        ${x.met ? "" : `<span class="tag tag-fail">Fix First</span>`}
         <span class="muted small">${count.decided} of ${count.total} decided</span>
         ${statusChip(x)}
       </div>
@@ -921,6 +927,7 @@ function competitionSection() {
   const scope = scopedIndex(currentRunId);
   const rows = standings(scope);
   const ranked = rows.some((x) => x.rank !== null);
+  const byScore = rankVendors(scope).byScore;
   const mine = INDEX.runs.find((x) => x.run_id === currentRunId)?.vendor_folder;  // the vendor this report is about
   const rules = byGateOrder(scope.rules, (rule) => rule.id);
   const practice = scope.vendors.filter((v) => v.role === "practice").map((v) => v.name);
@@ -950,7 +957,7 @@ function competitionSection() {
   <section class="competition-section" id="sec-competition" aria-labelledby="h-competition">
     <div class="page-head">
       <h2 id="h-competition">Competition</h2>
-      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by verdict, then required gates met, then rules met; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."}${practice.length ? ` ${esc(practice.join(", "))} ${practice.length === 1 ? "is a practice vendor" : "are practice vendors"} and never ranked.` : ""}</p>
+      <p class="sub">Each vendor's latest run against the same buyer rulebook, ranked by ${byScore ? "verdict, knockout gates cleared, then required score" : "verdict, then required gates met, then rules met"}; ties share a rank.${ranked ? "" : " Ranks appear once at least 2 vendors have complete runs."}${practice.length ? ` ${esc(practice.join(", "))} ${practice.length === 1 ? "is a practice vendor" : "are practice vendors"} and never ranked.` : ""}</p>
     </div>
     <div class="card"><div class="scroll-frame"><div class="scroll"><div class="compare-wrap"><table class="compare">
       <thead>
@@ -1008,7 +1015,7 @@ function renderHome() {
       </section>
 
       <section class="page-sec" aria-labelledby="h-tells">
-        <h2 id="h-tells">What Vettro's Friction Report Tells You</h2>
+        <h2 id="h-tells">What the Vettro Verdict Report Tells You</h2>
         <ul class="tile-grid tile-grid-4">${tiles([
           ["A verdict and the rule behind it.", "Know whether a buyer's AI can shortlist you and what to fix first."],
           ["Fixes you can act on.", "Up to three steps for each Required rule that falls short."],
@@ -1053,7 +1060,7 @@ function renderHome() {
 
       <section class="hero closing" aria-labelledby="h-close">
         <h2 id="h-close">See What Your Buyer's AI Can't Confirm.</h2>
-        <p class="hero-sub">Get your Friction Report and close the first gap.</p>
+        <p class="hero-sub">Get your Vettro Verdict Report and close the first gap.</p>
         <div class="hero-actions">
           ${getStartedButton(`Book My Audit: ${PRICES.oneTime}`)}
           ${getStartedButton("Join the Monitoring Waitlist", true)}
@@ -1143,7 +1150,7 @@ function renderRunning() {
   app.innerHTML = `
     <div class="gs">
       <header class="gs-head">
-        <h1>Running Your Friction Report</h1>
+        <h1>Running Your Vettro Verdict Report</h1>
         <p>Each site is read, then checked against the same rulebook. Results open together when every site is done.</p>
       </header>
       <div class="gs-run">
@@ -1203,9 +1210,9 @@ function renderSample() {
         <h1>Sample Report</h1>
         <a class="button button-secondary" href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the PDF</a>
       </div>
-      <p class="sub">A Friction Report for Asana, from a simulated, text-only run.</p>
+      <p class="sub">A Vettro Verdict Report for Asana, from a simulated, text-only run.</p>
       <p class="muted small">Run on placeholder rules with a practice-stage setup (Asana). Not the current rulebook.</p>
-      <object class="sample-pdf card" data="${SAMPLE_PDF}" type="application/pdf" aria-label="Sample Friction Report for Asana (PDF)">
+      <object class="sample-pdf card" data="${SAMPLE_PDF}" type="application/pdf" aria-label="Sample Vettro Verdict Report for Asana (PDF)">
         <p>Your browser can't show the PDF here. <a href="${SAMPLE_PDF}" target="_blank" rel="noopener">Open the sample report</a>.</p>
       </object>
     </div>`;
@@ -1624,7 +1631,7 @@ function renderAbout() {
       <section class="card" aria-labelledby="h-pitch">
         <span class="label">The Pitch</span>
         <h2 id="h-pitch" class="sr-only">Elevator Pitch</h2>
-        <p class="pull">Buyers in regulated markets increasingly use AI tools to research vendors, and they must confirm specific facts before they sign. Our Friction Report shows whether your public website states those facts clearly enough for a buyer's AI to confirm them, how you compare with your competition, and what to publish where it can't. With Vettro, make sure the facts your buyers need are easy to confirm.</p>
+        <p class="pull">Buyers in regulated markets increasingly use AI tools to research vendors, and they must confirm specific facts before they sign. Our Vettro Verdict Report shows whether your public website states those facts clearly enough for a buyer's AI to confirm them, how you compare with your competition, and what to publish where it can't. With Vettro, make sure the facts your buyers need are easy to confirm.</p>
       </section>
       <section class="card" aria-labelledby="h-team">
         <h2 id="h-team">Who Built It</h2>

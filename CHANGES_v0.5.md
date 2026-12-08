@@ -95,7 +95,13 @@ Truv and Teller, both "0 of 11" under v0.4, now read 23% and 5%.
 - **Argyle could move to Does Not Pass.** Its F1 is Partial and it cleared the Knockout under the old keyword test. If the quote that cleared it does not also say "PCI", the tighter test fails it. Check Argyle's F1 quote before using it as an example.
 - No vendor will reach Passes while it has any Required rule Not met; most have three or more.
 
-## Engine work (not done; the YAML alone changes nothing)
+## Engine status (Dec 6 2026, branch `v05-runs`)
+
+Done for runs made with `--rulebook config/rulebooks/regulated_v0.5.yaml` (items 2 to 6): per-piece search in `src/simulate.py` (`search()`); status, review flags, stale-date cap, `knockout_match`, scores and the verdict in `src/evaluate.py` (ported from `tools/v05_reference.py`; tests in `tests/test_evaluate_v05.py`); `src/score.py` and `src/report.py` use it for any run whose file records the v0.5 `evaluation` block. The dashboard shows v0.5 statuses (Not Retrieved and Not Collected as a gray chip, never Not Met), Pending Review, the Required Score in the scoreboard, and ranks v0.5 runs by verdict, knockouts cleared, then required score. v0.4 runs score exactly as before.
+
+Not done: item 1 (the default rulebook is still v0.4, so the live test, Methods page and other vendors stay on v0.4), item 7 beyond the Requirements intro line, item 8, and the applicability note (section 6). Re-run on v0.5 so far: Akoya, Quiltt, Argyle, Truv.
+
+## Engine work (as planned; see Engine status above)
 
 | # | Work | Where | Suggested owner |
 |---|---|---|---|

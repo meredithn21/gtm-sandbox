@@ -89,6 +89,9 @@
    "knockout_piece_met": null,
    "status": "met",
    "status_label": "Met",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -139,6 +142,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "named_customers": [
      "pages/case_studies.md#0",
@@ -211,6 +217,9 @@
    "knockout_piece_met": false,
    "status": "gated",
    "status_label": "Gated",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "audit_period": [
      "pages/home.md#2",
@@ -287,6 +296,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "export": [
      "pages/home.md#5",
@@ -356,6 +368,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -427,6 +442,9 @@
    "knockout_piece_met": null,
    "status": "not_met",
    "status_label": "Not met",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "roles_and_logs": [
      "pages/trust_controls.md#6"
@@ -481,6 +499,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "list": [
      "pages/trust_center.md#3",
@@ -547,6 +568,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "notification": [
      "pages/privacy.md#7",
@@ -606,6 +630,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "training_use": [
      "pages/terms.md#6"
@@ -653,6 +680,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "backups": [
      "pages/privacy.md#19",
@@ -708,6 +738,9 @@
    "knockout_piece_met": false,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "pci_scope": [
      "pages/privacy.md#10"
@@ -756,6 +789,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -820,6 +856,9 @@
    "knockout_piece_met": null,
    "status": "not_found",
    "status_label": "Not found in reviewed sources",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": false,
@@ -855,6 +894,9 @@
    "knockout_piece_met": null,
    "status": "gated",
    "status_label": "Gated",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -905,6 +947,9 @@
    "knockout_piece_met": null,
    "status": "gated",
    "status_label": "Gated",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -981,6 +1026,9 @@
    "knockout_piece_met": false,
    "status": "gated",
    "status_label": "Gated",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "audit_period": [
      "pages/home.md#2",
@@ -1057,6 +1105,9 @@
    "knockout_piece_met": false,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "pci_scope": [
      "pages/privacy.md#10"
@@ -1107,6 +1158,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "named_customers": [
      "pages/case_studies.md#0",
@@ -1179,6 +1233,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "export": [
      "pages/home.md#5",
@@ -1248,6 +1305,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {},
    "uncollected_pages": [],
    "published": true,
@@ -1319,6 +1379,9 @@
    "knockout_piece_met": null,
    "status": "not_met",
    "status_label": "Not met",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "roles_and_logs": [
      "pages/trust_controls.md#6"
@@ -1373,6 +1436,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "list": [
      "pages/trust_center.md#3",
@@ -1439,6 +1505,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "notification": [
      "pages/privacy.md#7",
@@ -1498,6 +1567,9 @@
    "knockout_piece_met": null,
    "status": "not_retrieved",
    "status_label": "Not retrieved",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "training_use": [
      "pages/terms.md#6"
@@ -1545,6 +1617,9 @@
    "knockout_piece_met": null,
    "status": "partial",
    "status_label": "Partial",
+   "status_rule": null,
+   "review_flag": null,
+   "stale_parts": [],
    "retrieval_gaps": {
     "backups": [
      "pages/privacy.md#19",

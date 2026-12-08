@@ -1,4 +1,4 @@
-/* Friction Report styles. Every color, font, radius and duration comes from tokens.css (BRAND.md). */
+/* Vettro Verdict Report styles. Every color, font, radius and duration comes from tokens.css (BRAND.md). */
 :root {
   --dark-line: #2B2838;      /* BRAND.md section 10: dividers on Midnight Ink */
   --radius-inner: 12px;      /* BRAND.md section 8: inner cards */

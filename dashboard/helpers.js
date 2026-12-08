@@ -60,8 +60,18 @@
   }
 
   // Status chip for one rule row. Every status pairs an icon with text.
+  // Rulebook v0.5 rows (status_rule "v0.5") carry their status from the run's evaluation: Partial and
+  // Gated are Incomplete, Not Retrieved and Not Collected are our search gaps, never shown as Not Met.
+  const V05_STATUS = {
+    met: { key: "met", icon: "✓", label: "Met" },
+    partial: { key: "partial", icon: "!", label: "Incomplete" },
+    gated: { key: "partial", icon: "!", label: "Incomplete" },
+    not_retrieved: { key: "none", icon: "–", label: "Not Retrieved" },
+    not_collected: { key: "none", icon: "–", label: "Not Collected" },
+  };
   function ruleStatus(rule) {
     if (rule.verdict === null || rule.verdict === undefined) return { key: "none", icon: "–", label: "No Verdict" };
+    if (rule.status_rule) return V05_STATUS[rule.status] || { key: "not-met", icon: "✕", label: "Not Met" };
     if (rule.met) return { key: "met", icon: "✓", label: "Met" };
     if (rule.verdict === "partial") return { key: "partial", icon: "!", label: "Incomplete" };
     return { key: "not-met", icon: "✕", label: "Not Met" };
@@ -73,8 +83,10 @@
 
   // The gate that decided a rejection: the first knockout whose Knockout piece isn't met, in run
   // order. Rows without knockout_piece_met (older runs) count the whole rule, as before.
+  // Rulebook v0.5 runs name it (verdict.decided_by).
   function decidingRule(report) {
     if (report.verdict.decision !== "rejected") return null;
+    if (report.verdict.decided_by) return report.rules.find((r) => r.rule_id === report.verdict.decided_by) || null;
     return report.rules.find((r) => isKnockout(r) && !r.met && r.knockout_piece_met !== true) || null;
   }
 
@@ -84,6 +96,7 @@
   function verdictLabel(decision) {
     if (decision === "shortlisted") return "On the Shortlist";
     if (decision === "shortlisted_with_gaps") return "On the Shortlist, With Gaps";
+    if (decision === "pending_review") return "Pending Review";  // rulebook v0.5: a dealbreaker needs a person
     return "Off the Shortlist";
   }
 
@@ -130,9 +143,19 @@
       return "The run is incomplete: an agent reply was missing, so the vendor can't pass.";
     }
     const rule = decidingRule(report);
+    if (report.verdict.decision === "pending_review") {
+      const held = report.rules.find((r) => r.rule_id === report.verdict.decided_by);
+      return `${held ? ruleName(held.rule_id) : "A knockout gate"} needs a person to check the evidence before there is a verdict.`;
+    }
+    if (rule && report.verdict.decided_by) {
+      return `No verified quote clears ${ruleName(rule.rule_id).toLowerCase()}, a knockout gate. The buyer's note: ${rule.buyer_reason || rule.error || "none recorded."}`;
+    }
     if (!rule && report.verdict.decision === "shortlisted_with_gaps") {
       const ids = report.verdict.gaps || report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met).map((r) => r.rule_id);
       return `The buyer found the key evidence for every knockout gate, but ${ids.length} required ${ids.length === 1 ? "gate is" : "gates are"} not fully met: ${ids.map((id) => ruleName(id)).join(", ")}.`;
+    }
+    if (!rule && report.verdict.required_score !== undefined) {
+      return "Every knockout gate is met, no required gate is Not Met, and the required score reaches the bar.";
     }
     if (!rule) return "The buyer found every required gate met, each backed by a quote verified on the vendor's page.";
     const name = ruleName(rule.rule_id).toLowerCase();
@@ -187,10 +210,16 @@
       return { chip: { key: "not-met", label: "Run Incomplete" }, sentence: decidingSentence(report) };
     }
     const rule = decidingRule(report);
+    if (report.verdict.decision === "pending_review") {
+      return { chip: { key: "partial", label: "Pending Review" }, sentence: decidingSentence(report) };
+    }
     if (!rule && report.verdict.decision === "shortlisted_with_gaps") {
       const gaps = (report.verdict.gaps || report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met).map((r) => r.rule_id)).map(ruleName);
       return { chip: { key: "partial", label: "Every Knockout Gate Met" },
                sentence: `Gaps to fix: ${gaps.join(", ")}.` };
+    }
+    if (!rule && report.verdict.required_score !== undefined) {
+      return { chip: { key: "met", label: "Every Knockout Gate Met" }, sentence: decidingSentence(report) };
     }
     if (!rule) return { chip: { key: "met", label: "Every Required Gate Met" }, sentence: "Each required gate is backed by a verified quote." };
     return { chip: { key: "not-met", label: "Failed a Required Gate" }, sentence: `Deciding rule: ${ruleName(rule.rule_id)}.` };
@@ -222,18 +251,25 @@
       .filter((run) => Object.values(run.rules || {}).every((r) => r.verdict !== null && r.verdict !== undefined))
       .map((run) => {
         const c = runCounts(run);
+        const ko = run.knockouts_cleared;
         return { vendor: run.vendor, folder: run.vendor_folder, run_id: run.run_id,
                  passes: run.decision === "shortlisted", mustMet: c.mustMet, met: c.met,
-                 standing: run.decision === "shortlisted" ? 2 : run.decision === "shortlisted_with_gaps" ? 1 : 0 };
+                 standing: run.decision === "shortlisted" ? 3 : run.decision === "shortlisted_with_gaps" ? 2
+                   : run.decision === "pending_review" ? 1 : 0,
+                 koShare: ko && ko.total ? ko.cleared / ko.total : 0,
+                 requiredScore: run.required_score ?? null, preferredScore: run.preferred_score ?? null };
       });
-    const key = (e) => [e.standing, e.mustMet, e.met];
-    const better = (a, b) => { const ka = key(a), kb = key(b); for (let i = 0; i < 3; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i]; return 0; };
+    // Rulebook v0.5 runs rank by verdict, share of knockouts cleared, required score, then preferred score;
+    // earlier runs by verdict, required gates met, then rules met. Runs of different rulebooks are never compared.
+    const v05 = entries.length > 0 && entries.every((e) => e.requiredScore !== null);
+    const key = (e) => (v05 ? [e.standing, e.koShare, e.requiredScore ?? 0, e.preferredScore ?? 0] : [e.standing, e.mustMet, e.met, 0]);
+    const better = (a, b) => { const ka = key(a), kb = key(b); for (let i = 0; i < 4; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i]; return 0; };
     entries.sort(better);
     entries.forEach((e, i) => {
       e.rank = i && better(entries[i - 1], e) === 0 ? entries[i - 1].rank : i + 1;
     });
     entries.forEach((e) => { e.tied = entries.filter((x) => x.rank === e.rank).length > 1; });
-    return { ranked: entries.length >= 2, total: entries.length, entries };
+    return { ranked: entries.length >= 2, total: entries.length, entries, byScore: v05 };
   }
 
   // Vendors are only compared on the same rulebook. This narrows index.json to one rulebook:
