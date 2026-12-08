@@ -162,8 +162,8 @@ Where each appears in the report:
 | Rule met | green chip "Met" |
 | Rule partially met | amber chip "Incomplete" (never "Incomplete · Not Met") |
 | Verdict box | the verdict words ("Off the Shortlist") in the display face, off-white, **no chip** |
-| Competition result, Run History, PDF verdict banner | the verdict words in Ink text, no chip, with the group counts ("Dealbreakers 0 of 1 · Other Required 0 of 10 · Preferred 0 of 4") |
-| Run switcher, Methods verdict table | the verdict words in Ink text, no chip |
+| Competition result | the verdict words in Ink text, no chip, with the group counts ("Dealbreakers 0 of 1 · Other Required 0 of 10 · Preferred 0 of 4") |
+| Run History, PDF verdict banner, run switcher, Methods verdict table | the verdict words in Ink text, no chip (the PDF's Summary groups carry the counts) |
 | Deciding factor | red tag "Deciding Factor" plus 2px `#D92D20` card border |
 | Fix first | red tag "Fix First" |
 | Draft fix | amber tag "Draft · Needs Marketer Approval" |
