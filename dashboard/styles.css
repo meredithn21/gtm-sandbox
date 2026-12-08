@@ -598,7 +598,9 @@ body.printing-plan #print-root { display: block; width: 7in; margin: 0 auto; }
   .pd h1 { font: 700 24pt/1.2 var(--vt-font-display); }
   /* Title: the logo set inline like a word, then "Verdict Report: {Vendor}" on the same baseline */
   .pd-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.3em; margin: 0; }
-  .pd-logo { height: 0.86em; width: auto; flex: none; position: relative; top: 0.04em; }
+  /* The wordmark's letters fill about 57% of the logo's height: at 1.23em they match the title's capitals, and the
+     small drop puts their baseline on the title's (the logo's bottom edge sits a little below its letters). */
+  .pd-logo { height: 1.23em; width: auto; flex: none; position: relative; top: 0.065em; }
   .pd h2 { font: 600 14pt/1.3 var(--vt-font-text); margin: 14pt 0 6pt; }
   .pd h2, .pd-head { break-after: avoid; page-break-after: avoid; }   /* a heading never ends a page alone */
   .pd h3 { font: 600 12pt/1.3 var(--vt-font-text); }
@@ -646,7 +648,7 @@ body.printing-plan #print-root { display: block; width: 7in; margin: 0 auto; }
   /* Closing block: the Methods note, then the footer notes and the signature, at the bottom of the last page. */
   .pd-end { padding: 14pt 0 10pt; break-inside: avoid; page-break-inside: avoid; }
   .pd-more { margin: 0; font-size: 10pt; color: var(--vt-ink); }
-  .pd-more a { color: var(--vt-deep-teal); }
+  .pd-more a { display: block; width: fit-content; color: var(--vt-deep-teal); }   /* the address on its own line */
   .pd-sign { display: flex; align-items: center; gap: 10pt; margin-top: 10pt; }
   .pd-sign img { width: 72px; height: auto; }
   /* The tagline matches the wordmark's letters: Midnight Ink, and the heaviest text weight allowed (600). */
