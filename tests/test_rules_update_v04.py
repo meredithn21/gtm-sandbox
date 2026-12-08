@@ -100,7 +100,8 @@ class DraftRulebook(unittest.TestCase):
     def test_the_draft_is_the_default_regulated_rulebook(self):
         from src.rulebook import METHODS, REGULATED
         self.assertEqual(REGULATED, DRAFT)
-        self.assertEqual(METHODS, DRAFT)
+        # The Methods page explains v0.5, the rulebook the saved runs and the live test use (Dec 7 2026).
+        self.assertEqual(METHODS, RULEBOOKS / "regulated_v0.5.yaml")
 
     def test_v04_is_frozen(self):
         # Frozen Nov 13 2026. A change needs a new version file, not an edit (rulebook Section 9.6).

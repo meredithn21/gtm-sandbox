@@ -21,6 +21,10 @@ import src.llm as llm
 from src.llm import LLMResult
 
 VENDOR, RULE = "truv", "c3_security_audit"
+# Rulebook v0.5 needs the rule's evidence pieces for Met, so the Met cases quote Truv's encryption line.
+MET_RULE = "c5_encryption"
+MET_QUOTE = ("pages/consumer_lending.md", "All borrower data is encrypted using industry-leading protocols including "
+             "Advanced Encryption Standard (AES-256) and Transport Layer Security (TLS).")
 
 
 def _result(text):
@@ -50,12 +54,21 @@ def fake_llm(quote_text, source, buyer_verdict="pass"):
 
 class RunLiveTests(unittest.TestCase):
     def test_met_needs_a_verified_quote(self):
+        source, quote = MET_QUOTE
+        with mock.patch.object(agents, "call_llm", fake_llm(quote, source)):
+            out = run_live(VENDOR, [MET_RULE])
+        row = out["rules"][0]
+        self.assertEqual((row["state"], row["verdict"], row["met"], row["status"]), ("done", "pass", True, "met"))
+        self.assertEqual((row["quotes_verified"], row["quotes_total"]), (1, 1))
+
+    def test_uses_rulebook_v05_like_the_saved_runs(self):
+        # A verified quote with none of the rule's evidence pieces is not Met under v0.5, even on a buyer pass.
         source, quote = _page_quote()
         with mock.patch.object(agents, "call_llm", fake_llm(quote, source)):
             out = run_live(VENDOR, [RULE])
+        self.assertEqual(out["rulebook"]["path"], "config/rulebooks/regulated_v0.5.yaml")
         row = out["rules"][0]
-        self.assertEqual((row["state"], row["verdict"], row["met"]), ("done", "pass", True))
-        self.assertEqual((row["quotes_verified"], row["quotes_total"]), (1, 1))
+        self.assertEqual((row["quotes_verified"], row["met"], row["status_rule"]), (1, False, "v0.5"))
 
     def test_buyer_pass_with_invented_quote_is_not_met(self):
         # The harmful-error case (X7): the seller "recalls" a certification the page never states.
@@ -139,10 +152,10 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(status, 400)
 
     def test_a_good_request_returns_rows(self):
-        source, quote = _page_quote()
+        source, quote = MET_QUOTE
         with mock.patch.dict(os.environ, {"LIVE_ENABLED": "1", "LIVE_DEMO_CODE": "right"}, clear=True), \
                 mock.patch.object(agents, "call_llm", fake_llm(quote, source)):
-            status, data = self.call(body={"vendor": VENDOR, "rules": [RULE]}, code="right")
+            status, data = self.call(body={"vendor": VENDOR, "rules": [MET_RULE]}, code="right")
         self.assertEqual(status, 200)
         self.assertEqual(data["rules"][0]["met"], True)
 
@@ -201,10 +214,10 @@ class PastedKeyTests(unittest.TestCase):
         return mock.patch.dict(os.environ, {"LIVE_ENABLED": "1", **extra}, clear=True)
 
     def test_pasted_keys_run_a_test_without_a_demo_code_and_are_not_stored_or_returned(self):
-        source, quote = _page_quote()
+        source, quote = MET_QUOTE
         seen = []
         with self.env(), mock.patch.object(llm, "_post_json", provider_fake(quote, source, seen)):
-            status, text = self.post({"vendor": VENDOR, "rules": [RULE]})
+            status, text = self.post({"vendor": VENDOR, "rules": [MET_RULE]})
             self.assertNotIn("ANTHROPIC_API_KEY", os.environ)
             self.assertNotIn("OPENAI_API_KEY", os.environ)
         self.assertEqual(status, 200)

@@ -32,6 +32,7 @@ from src.ingest import VENDORS_DIR, load_passages
 from src.llm import call_llm, request_keys
 from src.report import _rulebook_file, _vendor_json, parts_for_run, round_gaps
 from src.retrieve import Retriever
+from src.evaluate import evaluate
 from src.rulebook import rules_for_vendor
 from src.score import rule_met
 from src.simulate import run_round
@@ -63,9 +64,14 @@ def allowed_vendors() -> list[str]:
     return [v for v in folders if _vendor_json({"vendor_folder": v}).get("role") != "practice"]
 
 
+def _rulebook(settings: dict) -> Path | None:
+    """The rulebook named in the live settings (v0.5), so a live result matches the saved v0.5 runs."""
+    return ROOT / settings["rulebook"] if settings.get("rulebook") else None
+
+
 def _book(vendor: str, settings: dict) -> tuple[dict, dict]:
     loaded, _ = load_passages(vendor)
-    return loaded, rules_for_vendor(vendor, loaded["meta"], settings)
+    return loaded, rules_for_vendor(vendor, loaded["meta"], settings, _rulebook(settings))
 
 
 def live_options(settings: dict | None = None) -> dict:
@@ -127,7 +133,7 @@ def run_live(vendor: str, rule_ids: list[str], settings: dict | None = None, rou
         raise LiveRequestError(f"Choose at most {max_rules()} rules.")
 
     loaded, passages = load_passages(vendor)
-    book = rules_for_vendor(vendor, loaded["meta"], settings)
+    book = rules_for_vendor(vendor, loaded["meta"], settings, _rulebook(settings))
     by_id = {r["id"]: r for r in book["rules"]}
     unknown = [r for r in rule_ids if r not in by_id]
     if unknown:
@@ -135,6 +141,7 @@ def run_live(vendor: str, rule_ids: list[str], settings: dict | None = None, rou
 
     rules = [by_id[r] for r in rule_ids]
     profile = book["buyer_profile"] if book["vertical"] else None
+    retrieval = (book.get("evaluation") or {}).get("retrieval")  # v0.5: one search per evidence piece
     retriever = Retriever(passages)
     budget = float(os.environ.get("LIVE_BUDGET_SECONDS", "50")) if budget is None else budget
 
@@ -145,12 +152,13 @@ def run_live(vendor: str, rule_ids: list[str], settings: dict | None = None, rou
 
     started = time.monotonic()
     pool = futures.ThreadPoolExecutor(max_workers=len(rules))
-    jobs = {pool.submit(keyed_round, n, rule, retriever, loaded, settings, profile): rule
+    jobs = {pool.submit(keyed_round, n, rule, retriever, loaded, settings, profile, retrieval): rule
             for n, rule in enumerate(rules, start=1)}
     done, pending = futures.wait(jobs, timeout=budget)
     pool.shutdown(wait=False, cancel_futures=True)  # a stuck model call must not hold the response
 
-    run_like = {"rulebook": {"path": book["path"]}, "vendor_folder": vendor, "vertical": book["vertical"], "rules": rules}
+    run_like = {"rulebook": {"path": book["path"]}, "vendor_folder": vendor, "vertical": book["vertical"], "rules": rules,
+                "evaluation": book.get("evaluation")}
     parts = parts_for_run(run_like)
     book_file, vendor_json = _rulebook_file(run_like), _vendor_json(run_like)
     labels = labels_for(book_file)
@@ -170,6 +178,16 @@ def run_live(vendor: str, rule_ids: list[str], settings: dict | None = None, rou
         gaps = round_gaps(round_, parts.get(rule["id"], []), passages)
         uncollected = uncollected_pages(rule, vendor_json, book_file.get("context_only") or [])
         rows.append(_row(rule, round_, rule_met(round_), gaps, uncollected, labels, "done", None))
+
+    if book.get("evaluation") and rounds:
+        # v0.5: the same status rules as the saved v0.5 runs (src/evaluate.py). No verdict: a live test covers some rules.
+        judged = {x["rule_id"]: x for x in evaluate({**run_like, "rounds": list(rounds.values()),
+                                                     "rules": [r for r in rules if r["id"] in rounds]})["rows"]}
+        for row in rows:
+            x = judged.get(row["rule_id"])
+            if x and x["status"] and row["state"] == "done":
+                row.update(status=x["status"], status_label=labels.get(x["status"]), met=x["status"] == "met",
+                           review_flag=x["flag"], status_rule="v0.5")
 
     calls = [c for r in rounds.values() for role in ("seller", "buyer") if r.get(role) for c in r[role]["calls"]]
     model_of = lambda role: next((c["model"] for r in rounds.values() for c in ((r.get(role) or {}).get("calls") or [])

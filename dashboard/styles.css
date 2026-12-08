@@ -767,6 +767,11 @@ table.ratings td { min-width: 180px; }
   display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px;
   background: var(--vt-mist); color: var(--vt-deep-teal); border: 1px solid var(--vt-deep-teal); font: 600 13px/18px var(--vt-font-text);
 }
+.demo-note {
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 14px; border-radius: 12px;
+  background: var(--vt-mist); color: var(--vt-ink); font: 400 15px/23px var(--vt-font-text);
+}
+.demo-note .ico { flex: none; width: 16px; height: 16px; margin-top: 3px; color: var(--vt-deep-teal); }
 .gs-cols { display: grid; gap: 24px; align-items: start; }
 .gs-form { display: grid; gap: 24px; min-width: 0; }
 .gs-card { background: var(--vt-white); border: 1px solid var(--vt-line); border-radius: var(--vt-radius-card); padding: 28px; min-width: 0; }

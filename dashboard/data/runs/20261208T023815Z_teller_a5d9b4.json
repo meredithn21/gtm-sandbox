@@ -1,0 +1,2380 @@
+{
+ "run_id": "20261208T023815Z_teller_a5d9b4",
+ "timestamp": "2026-12-08T02:38:15+00:00",
+ "vendor": "Teller",
+ "vendor_folder": "teller",
+ "role": "test",
+ "synthetic": false,
+ "models": {
+  "seller": "claude-opus-5-5",
+  "buyer": "tool default (not reported)"
+ },
+ "providers": {
+  "seller": "claude_cli",
+  "buyer": "codex_cli"
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_rounds": 15,
+  "top_k": 3
+ },
+ "settings_file": "config/settings.yaml",
+ "rulebook": {
+  "path": "config/rulebooks/regulated_v0.5.yaml",
+  "version": "0.5"
+ },
+ "vertical": "fintech",
+ "not_applicable": [
+  "f2_soc_1_type_ii"
+ ],
+ "tier_overrides": {
+  "c10_backup_and_recovery": {
+   "tier": "required",
+   "reason": "Run set for this vertical"
+  }
+ },
+ "verdict": {
+  "decision": "pending_review",
+  "gave_up_round": null,
+  "complete": true,
+  "rule_coverage": {
+   "met": 0,
+   "total": 15,
+   "share": 0.0
+  },
+  "must_have_coverage": {
+   "met": 0,
+   "total": 11,
+   "share": 0.0
+  },
+  "nice_to_have_coverage": {
+   "met": 0,
+   "total": 4,
+   "share": 0.0
+  },
+  "knockout_coverage": {
+   "met": 0,
+   "total": 2,
+   "share": 0.0
+  },
+  "gaps": [
+   "c1_vertical_fit",
+   "c2_vertical_proof",
+   "c3_security_audit",
+   "c4_data_handling",
+   "c5_encryption",
+   "c6_access_and_logging",
+   "c7_subprocessors",
+   "c8_incident_notification",
+   "c9_ai_and_customer_data",
+   "c10_backup_and_recovery"
+  ],
+  "rulebook_verdict": "pending_review",
+  "decided_by": "f1_pci_dss",
+  "required_score": 0.3571,
+  "preferred_score": 0.375,
+  "knockouts_cleared": {
+   "cleared": 1,
+   "total": 2
+  },
+  "passes_threshold": 0.75
+ },
+ "rules": [
+  {
+   "round": 1,
+   "rule_id": "c1_vertical_fit",
+   "code": "C1",
+   "name": "Vertical fit",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": null,
+   "question": "Do you serve organizations like ours, and for what use cases?",
+   "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "unverified",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "org_types": [
+     "pages/developer_privacy.md#0",
+     "pages/developer_privacy.md#1",
+     "pages/developer_privacy.md#19",
+     "pages/developer_privacy.md#20",
+     "pages/developer_terms.md#3",
+     "pages/developer_terms.md#16",
+     "pages/user_privacy.md#0",
+     "pages/user_privacy.md#1",
+     "pages/user_privacy.md#2",
+     "pages/user_privacy.md#22",
+     "pages/user_privacy.md#23"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages do not name specific industries or customer types. They describe Teller as an API for developers whose apps let users connect their bank accounts. Use cases are verifying account ownership and ACH details, and pulling balances and transactions. Teller connects to more than 7,000 financial institutions and falls back to same-day ACH microdeposit verification for other institutions. It also offers a migration path from Plaid.",
+   "quotes": [
+    {
+     "text": "Teller - The API for your bank account",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The easiest way users connect their bank accounts to your app.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Teller lets users connect their accounts in seconds, and you verify account ownership, ACH details, balances, and transactions with ease.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Connect instantly with more than 7,000 financial institutions and fall back to same-day ACH microdeposit verification for everyone else.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "With Sidecar switching to Teller is reduced to a one-line config change with no other updates required to your application.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes name bank-account connection workflows but do not state that Teller serves healthcare or financial-services organizations as customers. They also provide no types or sizes of organizations served.",
+   "follow_up": "Which healthcare or financial-services customer segments do you serve, what vertical-specific use cases do you support, and what organization sizes do you target?",
+   "passages": [
+    "pages/home.md#0",
+    "pages/user_privacy.md#4",
+    "pages/user_privacy.md#6",
+    "pages/home.md#4",
+    "pages/developer_terms.md#12",
+    "pages/user_privacy.md#26",
+    "pages/user_privacy.md#5",
+    "pages/developer_terms.md#15"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "named_customers": [
+     "pages/home.md#2"
+    ],
+    "outcome": [
+     "pages/developer_privacy.md#4",
+     "pages/developer_terms.md#13",
+     "pages/user_privacy.md#8"
+    ],
+    "regulatory_handling": [
+     "pages/developer_terms.md#11"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not name any customer organizations or describe their results. The bank names on the home page (Chase, Bank of America, and others) are financial institutions Teller connects to, not customers. The page says their use does not imply affiliation or endorsement.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no customer organizations or results are published, and provides no supporting quotes. No vertical case study, concrete outcome, or regulatory-handling evidence is available.",
+   "follow_up": "Provide a healthcare or financial-services customer case study naming or clearly describing the customer, measurable outcomes, and how regulatory requirements were handled.",
+   "passages": [
+    "pages/developer_privacy.md#12",
+    "pages/developer_terms.md#15",
+    "pages/developer_terms.md#9",
+    "pages/home.md#1",
+    "pages/home.md#4",
+    "pages/home.md#3",
+    "pages/legal.md#1",
+    "pages/developer_privacy.md#18"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "c3_security_audit",
+   "code": "C3",
+   "name": "Security audit",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+   "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+   "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": true,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "report_access": [
+     "pages/developer_privacy.md#15",
+     "pages/developer_privacy.md#20",
+     "pages/developer_terms.md#1",
+     "pages/user_privacy.md#8",
+     "pages/user_privacy.md#18",
+     "pages/user_privacy.md#23"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The vendor's pages list SOC 2 Type 2 certification. They do not say what period the audit covers or how to request the report.",
+   "quotes": [
+    {
+     "text": "SOC 2 Type 2 certification",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quote identifies SOC 2 Type 2, which is an acceptable audit type. It provides neither an audit period/report date nor a way for a buyer to obtain the report.",
+   "follow_up": "What audit period or report date does the SOC 2 Type II cover, and where can buyers obtain the report?",
+   "passages": [
+    "pages/home.md#6",
+    "pages/developer_terms.md#24",
+    "pages/developer_terms.md#33",
+    "pages/developer_privacy.md#5",
+    "pages/developer_terms.md#15",
+    "pages/user_privacy.md#26",
+    "pages/user_privacy.md#9",
+    "pages/home.md#2"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "c4_data_handling",
+   "code": "C4",
+   "name": "Data handling",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+   "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages answer only part of this question. They do not say where data is stored or whether it can stay in the U.S. They say only that hosting providers may process or store Personal Data. The export-related text covers U.S. export-control law, not exporting your data, and no data export method is described. On deletion, the pages say your content may be permanently deleted when your account is terminated or deactivated, at the vendor's sole discretion. On retention, the vendor may keep information after termination for as long as necessary for the purposes in its agreements or privacy policies, or longer if the law requires or permits it. No specific retention periods are given.",
+   "quotes": [
+    {
+     "text": "we may share Personal Data with vendors and service providers, including providers of hosting services, customer relationship management and customer support services, payment processors, and web analytics services. Pursuant to our instructions, these parties will access, process, or store Personal Data in the course of performing their duties to us;",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "All of Your Content on the Service (if any) may be permanently deleted by us upon any termination or deactivation of your account in our sole discretion.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Even after any termination or deactivation of your account, we may still retain any information we collected about you for as long as necessary to fulfill the purposes outlined in our Agreements with you or our Privacy Policies, or for a longer retention period if required or permitted under applicable law.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted terms document that content may be permanently deleted upon account termination or deactivation, and describe indefinite purpose- or law-based post-termination retention. They do not name storage regions, confirm U.S.-only storage, or document a customer data-export method.",
+   "follow_up": "Please provide documentation of data residency options (including U.S.-only), customer data export procedures, and deletion-on-request commitments.",
+   "passages": [
+    "pages/developer_privacy.md#12",
+    "pages/developer_terms.md#30",
+    "pages/developer_terms.md#24",
+    "pages/user_privacy.md#15",
+    "pages/developer_terms.md#5",
+    "pages/developer_privacy.md#16",
+    "pages/developer_terms.md#29",
+    "pages/developer_terms.md#1",
+    "pages/user_privacy.md#19"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "c5_encryption",
+   "code": "C5",
+   "name": "Encryption",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+   "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "in_transit": [
+     "pages/user_privacy.md#11"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not describe how data is encrypted in transit or at rest, or who manages the encryption keys.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that encryption in transit, encryption at rest, and encryption-key management are not described in the provided pages.",
+   "follow_up": "Provide documentation specifying the in-transit protocol, at-rest encryption, and key-management ownership/customer-managed-key options.",
+   "passages": [
+    "pages/home.md#2",
+    "pages/developer_privacy.md#0",
+    "pages/docs.md#0",
+    "pages/developer_privacy.md#13",
+    "pages/developer_privacy.md#1",
+    "pages/developer_privacy.md#12",
+    "pages/user_privacy.md#15",
+    "pages/developer_privacy.md#2",
+    "pages/home.md#5"
+   ],
+   "error": null
+  },
+  {
+   "round": 6,
+   "rule_id": "c6_access_and_logging",
+   "code": "C6",
+   "name": "Access and logging",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Product",
+   "time_bound": null,
+   "question": "How do our users sign in, how is access controlled, and is activity logged?",
+   "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_met",
+   "status_label": "Not met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "roles_and_logs": [
+     "pages/developer_terms.md#18"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Partly answered. The pages do not say how users sign in or how access is controlled: there is nothing on SSO, MFA, roles or permissions. On logging, Teller says it automatically logs usage data in its systems. This includes IP address, browser type and settings, the date and time of each request, and how the user interacted with the Services. Teller says it uses this data partly to prevent misuse and to secure its systems. The pages do not say whether customers can see these logs or how long they are kept.",
+   "quotes": [
+    {
+     "text": "In particular, the following information is created and automatically logged in our systems:",
+     "source": "pages/user_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Log Data includes your Internet Protocol address, browser type and settings, the date and time of your request, and how you interacted with the Services;",
+     "source": "pages/user_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Usage Information: We collect information about how you use our Services, such as the types of content that you view or engage with, the features you use, the actions you take, and the time, frequency, and duration of your activities.",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "To prevent fraud, criminal activity, or misuses of our Services, and to ensure the security of our IT systems, architecture, and networks; and",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller quotes automatic logging of IP address, request time, and service interactions, but provides no evidence of SSO or eligible plans, MFA, or role-based permissions. The quotes also do not establish customer-accessible audit logs.",
+   "follow_up": "Do you support SAML or OIDC SSO (and on which plans), MFA, role-based permissions, and customer-accessible audit logs of user activity?",
+   "passages": [
+    "pages/user_privacy.md#6",
+    "pages/home.md#5",
+    "pages/developer_privacy.md#5",
+    "pages/developer_terms.md#11",
+    "pages/developer_privacy.md#0",
+    "pages/user_privacy.md#8",
+    "pages/developer_terms.md#24",
+    "pages/developer_privacy.md#1",
+    "pages/developer_privacy.md#9"
+   ],
+   "error": null
+  },
+  {
+   "round": 7,
+   "rule_id": "c7_subprocessors",
+   "code": "C7",
+   "name": "Subprocessors",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Legal",
+   "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+   "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+   "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages do not name specific subprocessors. They list only categories of vendors and service providers: hosting, customer relationship management and customer support, payment processors, and web analytics. There is no separate notice process for changes to subprocessors. The policy says data may be shared with these third parties without further notice. Changes to the Privacy Policy itself are posted as an updated version on the policy page, unless the law requires another type of notice.",
+   "quotes": [
+    {
+     "text": "In certain circumstances we may share your Personal Data with third parties without further notice to you, unless required by the law, with the categories of third parties set forth below:",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "we may share Personal Data with vendors and service providers, including providers of hosting services, customer relationship management and customer support services, payment processors, and web analytics services.",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "As a result we may change this Privacy Policy at any time. When we do we will post an updated version on this page, unless another type of notice is required by the applicable law.",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller states that no specific subprocessors are named, only categories of providers, so there is no public list with each party’s purpose and location. It also says data may be shared without further notice; privacy-policy updates are merely posted unless law requires otherwise.",
+   "follow_up": "Provide a public subprocessor list naming each provider, its purpose and processing location, plus the advance customer-notice process for changes.",
+   "passages": [
+    "pages/developer_privacy.md#12",
+    "pages/user_privacy.md#27",
+    "pages/developer_privacy.md#11",
+    "pages/developer_privacy.md#19",
+    "pages/user_privacy.md#26",
+    "pages/user_privacy.md#23"
+   ],
+   "error": null
+  },
+  {
+   "round": 8,
+   "rule_id": "c8_incident_notification",
+   "code": "C8",
+   "name": "Incident notification",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+   "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "notification": [
+     "pages/developer_privacy.md#19",
+     "pages/developer_terms.md#15",
+     "pages/user_privacy.md#22"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say how or how fast Teller will notify customers of a security incident involving their data. They describe only general security measures and require the developer to notify Teller of breaches it learns about.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that notification timing and method are not published, and provides no evidence of a documented incident response process, customer notification commitment, or security contact.",
+   "follow_up": "Provide the incident response policy, contractual/DPA breach-notification commitment, and security reporting contact.",
+   "passages": [
+    "pages/developer_privacy.md#9",
+    "pages/developer_privacy.md#12",
+    "pages/developer_privacy.md#17",
+    "pages/developer_terms.md#28",
+    "pages/user_privacy.md#20",
+    "pages/user_privacy.md#13",
+    "pages/developer_terms.md#5",
+    "pages/user_privacy.md#28"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_found",
+   "status_label": "Not found in reviewed sources",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that this information is not published. No evidence addresses AI training use, AI providers, or controls to disable AI features.",
+   "follow_up": "Provide documentation confirming whether customer data trains vendor or provider AI models, identify all AI providers that process it, and describe AI opt-out or disablement controls.",
+   "passages": [
+    "pages/legal.md#0",
+    "pages/user_privacy.md#15",
+    "pages/developer_privacy.md#11",
+    "pages/developer_terms.md#10",
+    "pages/developer_privacy.md#12",
+    "pages/user_privacy.md#30",
+    "pages/legal.md#1",
+    "pages/developer_privacy.md#8",
+    "pages/developer_terms.md#16"
+   ],
+   "error": null
+  },
+  {
+   "round": 10,
+   "rule_id": "c10_backup_and_recovery",
+   "code": "C10",
+   "name": "Backup and recovery",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+   "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The published pages do not describe backup procedures, outage recovery, or any recovery time or recovery point targets. The Developer Terms instead say the customer is solely responsible for backing up its own content, and Teller disclaims liability for loss or corruption of that content.",
+   "quotes": [
+    {
+     "text": "Accordingly, you acknowledge that you bear sole responsibility for adequate security, protection and backup of Your Content.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We will have no liability to you for any unauthorized access or use of any of Your Content, or any corruption, deletion, destruction or loss of any of Your Content.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted terms place responsibility for content backup on the customer and disclaim liability for content loss. No backup frequency or location, tested disaster-recovery plan, RTO, or RPO is provided.",
+   "follow_up": "Provide documented backup frequency and locations, disaster-recovery testing cadence, and committed RTO/RPO targets.",
+   "passages": [
+    "pages/developer_terms.md#7",
+    "pages/developer_terms.md#15",
+    "pages/developer_privacy.md#19",
+    "pages/home.md#4",
+    "pages/user_privacy.md#5",
+    "pages/user_privacy.md#22",
+    "pages/developer_terms.md#12",
+    "pages/user_privacy.md#26"
+   ],
+   "error": null
+  },
+  {
+   "round": 11,
+   "rule_id": "f1_pci_dss",
+   "code": "F1",
+   "name": "PCI DSS",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+   "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+   "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": false,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "pci_date": [
+     "pages/developer_terms.md#24"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The vendor's public pages do not say whether it is PCI DSS compliant, and they do not mention an Attestation of Compliance. The pages only mention that the vendor may share data with payment processors and may collect card details for paid plans. Neither statement answers the compliance question. The buyer should ask the vendor for this directly.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that PCI DSS compliance and an Attestation of Compliance are not published. No specific services, service-provider level, AOC access method, or validation date is provided.",
+   "follow_up": "Can you provide current PCI DSS compliance details for the applicable services, including service-provider level, validation date, and how to obtain the AOC?",
+   "passages": [
+    "pages/user_privacy.md#15",
+    "pages/developer_terms.md#9",
+    "pages/developer_terms.md#15",
+    "pages/developer_privacy.md#12",
+    "pages/developer_terms.md#11",
+    "pages/user_privacy.md#5",
+    "pages/developer_terms.md#1",
+    "pages/developer_privacy.md#0",
+    "pages/developer_privacy.md#6"
+   ],
+   "error": null
+  },
+  {
+   "round": 12,
+   "rule_id": "c12_pricing_clarity",
+   "code": "C12",
+   "name": "Pricing clarity",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Marketing",
+   "time_bound": "Pricing pages change; re-test when the pricing page changes.",
+   "question": "How is the product priced at our deal size, and do security features cost extra?",
+   "evidence": "The pricing model with currency, billing terms, which plan fits the buyer's deal size, and whether security features need a higher plan. Contact-sales-only pricing is partial when the pricing model and plan structure are public.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Pricing depends on usage. A free developer tier covers up to 100 live connections. Production is billed per use: Verify is $1.50 per account, Balance is $0.10 per API call, Transactions is $0.30 per enrollment per month, and Identity is $1.75 per API call. Large customers can get custom, volume-based Enterprise pricing, so pricing at your deal size would be set through that route. The pages do not say whether security features cost extra. They only say that some additional features, updates or new versions may be offered for payment.",
+   "quotes": [
+    {
+     "text": "Teller is free for independent developers and teams prototyping ideas. Our developer tier includes 100 live connections. Provided that you never need more than that you won't owe us a penny.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "$1.50",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Per account",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "$0.10",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Per API call",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "$0.30",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Per enrollment, per month",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "$1.75",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We offer a number of product customizations to support the unique requirements of large customers",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Custom and volume-based pricing",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Certain versions or functionalities of the Technology may currently be free of charge, but we reserve the right to make certain additional features, updates or new versions/releases available only for payment.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We reserve the right to change our prices. If we do change prices, we will provide notice of the change on our website or in email to you, at our option, at least 30 days before the change is to take effect.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "Quotes publish usage-based prices and a 100-connection free tier, including one per-month charge, plus custom volume-based pricing for large customers. They do not state currency, full billing terms, the applicable enterprise plan at the buyer's size, or whether SSO, audit logs, or a BAA cost extra.",
+   "follow_up": "What currency, billing commitment/minimums, enterprise plan, and security-feature pricing apply at our anticipated volume?",
+   "passages": [
+    "pages/developer_terms.md#15",
+    "pages/user_privacy.md#6",
+    "pages/home.md#5"
+   ],
+   "error": null
+  },
+  {
+   "round": 13,
+   "rule_id": "c13_uptime",
+   "code": "C13",
+   "name": "Uptime",
+   "stage": "commercial",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Product",
+   "time_bound": null,
+   "question": "What uptime do you commit to, and is it backed by an SLA?",
+   "evidence": "A stated uptime percentage, which plans or services it covers, and an explicit SLA commitment. A status page alone does not satisfy the SLA requirement.",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages state no uptime figure and no SLA. The developer terms say the service is provided as is and as available, and that Teller does not warrant it will be uninterrupted. They also say the service may be down for scheduled or emergency maintenance.",
+   "quotes": [
+    {
+     "text": "The Services may be temporarily unavailable for scheduled maintenance or for unscheduled emergency maintenance, either by us or by third-party providers, or because of other causes beyond our reasonable control.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "THE SERVICE, INCLUDING THE PLATFORM AND TECHNOLOGY ARE PROVIDED ON AN “AS IS” AND “AS AVAILABLE” BASIS WITHOUT ANY WARRANTIES OF ANY KIND",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "YOU ACKNOWLEDGE THAT WE DO NOT WARRANT THAT THE SERVICES (INCLUDING THE TECHNOLOGY) WILL BE UNINTERRUPTED, TIMELY, SECURE, ERROR-FREE OR VIRUS-FREE",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted terms provide no uptime percentage, covered plans/services, or explicit SLA commitment. They expressly state the service is provided “as is” and “as available” and is not warranted to be uninterrupted.",
+   "follow_up": "Do you offer a contractual uptime SLA with a percentage commitment and defined service coverage?",
+   "passages": [
+    "pages/user_privacy.md#5",
+    "pages/developer_terms.md#20",
+    "pages/developer_terms.md#15"
+   ],
+   "error": null
+  },
+  {
+   "round": 14,
+   "rule_id": "f3_due_diligence_support",
+   "code": "F3",
+   "name": "Due diligence support",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "preferred",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "How do you support our third-party risk review and audits by our examiners?",
+   "evidence": "Completed standard questionnaires (SIG or CAIQ), support for customer audits and regulatory examinations, and a due diligence package or trust center",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Teller says it has SOC 2 Type 2 certification and supports bespoke due diligence requirements. The pages do not say anything about audits by your examiners or regulators, such as audit rights or examiner access.",
+   "quotes": [
+    {
+     "text": "SOC 2 Type 2 certification",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Bespoke due diligence requirements",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted “Bespoke due diligence requirements” supports some due-diligence assistance. The quotes do not show completed SIG/CAIQ questionnaires, support for customer or regulatory examinations, or a due-diligence package/trust center.",
+   "follow_up": "Do you provide completed SIG or CAIQ questionnaires, support customer audits and regulatory examinations, and maintain a due-diligence package or trust center?",
+   "passages": [
+    "pages/developer_terms.md#8",
+    "pages/developer_terms.md#6",
+    "pages/home.md#6",
+    "pages/developer_privacy.md#0",
+    "pages/user_privacy.md#29",
+    "pages/developer_privacy.md#13",
+    "pages/developer_privacy.md#1",
+    "pages/developer_privacy.md#15",
+    "pages/user_privacy.md#15"
+   ],
+   "error": null
+  },
+  {
+   "round": 15,
+   "rule_id": "c11_security_testing",
+   "code": "C11",
+   "name": "Security testing",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "preferred",
+   "fix_owner": "Security",
+   "time_bound": "Annual tests; re-test when the stated test date is more than a year old.",
+   "question": "Do independent testers check your security, and how can we report a vulnerability?",
+   "evidence": "Independent penetration testing at least yearly, whether a summary is available, and a way to report vulnerabilities",
+   "must_have": false,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_found",
+   "status_label": "Not found in reviewed sources",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say whether independent testers check the vendor's security or how to report a vulnerability. The only contact instruction covers reporting violations of the Developer Terms, not security issues.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that the requested information is not published and provides no quotes evidencing annual independent penetration testing, a results summary, or a vulnerability-reporting channel.",
+   "follow_up": "Please provide evidence of at least annual independent penetration testing, whether a summary is available, and your vulnerability disclosure policy or security.txt.",
+   "passages": [
+    "pages/developer_terms.md#33",
+    "pages/user_privacy.md#26",
+    "pages/developer_terms.md#7"
+   ],
+   "error": null
+  }
+ ],
+ "rule_order": [
+  "c1_vertical_fit",
+  "c2_vertical_proof",
+  "c3_security_audit",
+  "c4_data_handling",
+  "c5_encryption",
+  "c6_access_and_logging",
+  "c7_subprocessors",
+  "c8_incident_notification",
+  "c9_ai_and_customer_data",
+  "c10_backup_and_recovery",
+  "f1_pci_dss",
+  "c12_pricing_clarity",
+  "c13_uptime",
+  "f3_due_diligence_support",
+  "c11_security_testing"
+ ],
+ "disqualifications": [
+  {
+   "round": 11,
+   "rule_id": "f1_pci_dss",
+   "code": "F1",
+   "name": "PCI DSS",
+   "stage": "trust",
+   "pack": "fintech",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Attestations are revalidated; re-test when the validation date lapses.",
+   "question": "Are you PCI DSS compliant for the services we would use, and can we get your Attestation of Compliance?",
+   "evidence": "PCI DSS compliance named for specific services with the service provider level, how to get the Attestation of Compliance, and the validation date",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": false,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "pci_date": [
+     "pages/developer_terms.md#24"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The vendor's public pages do not say whether it is PCI DSS compliant, and they do not mention an Attestation of Compliance. The pages only mention that the vendor may share data with payment processors and may collect card details for paid plans. Neither statement answers the compliance question. The buyer should ask the vendor for this directly.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that PCI DSS compliance and an Attestation of Compliance are not published. No specific services, service-provider level, AOC access method, or validation date is provided.",
+   "follow_up": "Can you provide current PCI DSS compliance details for the applicable services, including service-provider level, validation date, and how to obtain the AOC?",
+   "passages": [
+    "pages/user_privacy.md#15",
+    "pages/developer_terms.md#9",
+    "pages/developer_terms.md#15",
+    "pages/developer_privacy.md#12",
+    "pages/developer_terms.md#11",
+    "pages/user_privacy.md#5",
+    "pages/developer_terms.md#1",
+    "pages/developer_privacy.md#0",
+    "pages/developer_privacy.md#6"
+   ],
+   "error": null
+  }
+ ],
+ "gaps": [
+  {
+   "round": 1,
+   "rule_id": "c1_vertical_fit",
+   "code": "C1",
+   "name": "Vertical fit",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": null,
+   "question": "Do you serve organizations like ours, and for what use cases?",
+   "evidence": "A plain statement that the vendor serves the buyer's industry, named use cases, and the types and sizes of organization served",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "unverified",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "org_types": [
+     "pages/developer_privacy.md#0",
+     "pages/developer_privacy.md#1",
+     "pages/developer_privacy.md#19",
+     "pages/developer_privacy.md#20",
+     "pages/developer_terms.md#3",
+     "pages/developer_terms.md#16",
+     "pages/user_privacy.md#0",
+     "pages/user_privacy.md#1",
+     "pages/user_privacy.md#2",
+     "pages/user_privacy.md#22",
+     "pages/user_privacy.md#23"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages do not name specific industries or customer types. They describe Teller as an API for developers whose apps let users connect their bank accounts. Use cases are verifying account ownership and ACH details, and pulling balances and transactions. Teller connects to more than 7,000 financial institutions and falls back to same-day ACH microdeposit verification for other institutions. It also offers a migration path from Plaid.",
+   "quotes": [
+    {
+     "text": "Teller - The API for your bank account",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "The easiest way users connect their bank accounts to your app.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Teller lets users connect their accounts in seconds, and you verify account ownership, ACH details, balances, and transactions with ease.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Connect instantly with more than 7,000 financial institutions and fall back to same-day ACH microdeposit verification for everyone else.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "With Sidecar switching to Teller is reduced to a one-line config change with no other updates required to your application.",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quotes name bank-account connection workflows but do not state that Teller serves healthcare or financial-services organizations as customers. They also provide no types or sizes of organizations served.",
+   "follow_up": "Which healthcare or financial-services customer segments do you serve, what vertical-specific use cases do you support, and what organization sizes do you target?",
+   "passages": [
+    "pages/home.md#0",
+    "pages/user_privacy.md#4",
+    "pages/user_privacy.md#6",
+    "pages/home.md#4",
+    "pages/developer_terms.md#12",
+    "pages/user_privacy.md#26",
+    "pages/user_privacy.md#5",
+    "pages/developer_terms.md#15"
+   ],
+   "error": null
+  },
+  {
+   "round": 2,
+   "rule_id": "c2_vertical_proof",
+   "code": "C2",
+   "name": "In-vertical proof",
+   "stage": "fit",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Marketing",
+   "time_bound": "Case studies age; re-test when customer pages change.",
+   "question": "Which organizations like ours use you, and what changed for them?",
+   "evidence": "Named or clearly described customers in the buyer's industry, a case study with a concrete outcome, and how their regulatory needs were met",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "named_customers": [
+     "pages/home.md#2"
+    ],
+    "outcome": [
+     "pages/developer_privacy.md#4",
+     "pages/developer_terms.md#13",
+     "pages/user_privacy.md#8"
+    ],
+    "regulatory_handling": [
+     "pages/developer_terms.md#11"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not name any customer organizations or describe their results. The bank names on the home page (Chase, Bank of America, and others) are financial institutions Teller connects to, not customers. The page says their use does not imply affiliation or endorsement.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that no customer organizations or results are published, and provides no supporting quotes. No vertical case study, concrete outcome, or regulatory-handling evidence is available.",
+   "follow_up": "Provide a healthcare or financial-services customer case study naming or clearly describing the customer, measurable outcomes, and how regulatory requirements were handled.",
+   "passages": [
+    "pages/developer_privacy.md#12",
+    "pages/developer_terms.md#15",
+    "pages/developer_terms.md#9",
+    "pages/home.md#1",
+    "pages/home.md#4",
+    "pages/home.md#3",
+    "pages/legal.md#1",
+    "pages/developer_privacy.md#18"
+   ],
+   "error": null
+  },
+  {
+   "round": 3,
+   "rule_id": "c3_security_audit",
+   "code": "C3",
+   "name": "Security audit",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "knockout",
+   "fix_owner": "Security",
+   "time_bound": "Audit periods end and reports are reissued; re-test when the stated period lapses.",
+   "question": "Which independent security audits do you hold, what period do they cover, and how do we get the report?",
+   "evidence": "Each independent audit named with its type (for example SOC 2 Type II or ISO/IEC 27001), the audit period or report date, and how a buyer gets the report",
+   "must_have": true,
+   "knockout": true,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": true,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "report_access": [
+     "pages/developer_privacy.md#15",
+     "pages/developer_privacy.md#20",
+     "pages/developer_terms.md#1",
+     "pages/user_privacy.md#8",
+     "pages/user_privacy.md#18",
+     "pages/user_privacy.md#23"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The vendor's pages list SOC 2 Type 2 certification. They do not say what period the audit covers or how to request the report.",
+   "quotes": [
+    {
+     "text": "SOC 2 Type 2 certification",
+     "source": "pages/home.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quote identifies SOC 2 Type 2, which is an acceptable audit type. It provides neither an audit period/report date nor a way for a buyer to obtain the report.",
+   "follow_up": "What audit period or report date does the SOC 2 Type II cover, and where can buyers obtain the report?",
+   "passages": [
+    "pages/home.md#6",
+    "pages/developer_terms.md#24",
+    "pages/developer_terms.md#33",
+    "pages/developer_privacy.md#5",
+    "pages/developer_terms.md#15",
+    "pages/user_privacy.md#26",
+    "pages/user_privacy.md#9",
+    "pages/home.md#2"
+   ],
+   "error": null
+  },
+  {
+   "round": 4,
+   "rule_id": "c4_data_handling",
+   "code": "C4",
+   "name": "Data handling",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "Where is our data stored, can it stay in the U.S., and how do we export it, delete it and know how long you keep it?",
+   "evidence": "Named data regions (and whether U.S.-only storage is available), documented export, and documented deletion and what happens to data after the contract ends",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages answer only part of this question. They do not say where data is stored or whether it can stay in the U.S. They say only that hosting providers may process or store Personal Data. The export-related text covers U.S. export-control law, not exporting your data, and no data export method is described. On deletion, the pages say your content may be permanently deleted when your account is terminated or deactivated, at the vendor's sole discretion. On retention, the vendor may keep information after termination for as long as necessary for the purposes in its agreements or privacy policies, or longer if the law requires or permits it. No specific retention periods are given.",
+   "quotes": [
+    {
+     "text": "we may share Personal Data with vendors and service providers, including providers of hosting services, customer relationship management and customer support services, payment processors, and web analytics services. Pursuant to our instructions, these parties will access, process, or store Personal Data in the course of performing their duties to us;",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "All of Your Content on the Service (if any) may be permanently deleted by us upon any termination or deactivation of your account in our sole discretion.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Even after any termination or deactivation of your account, we may still retain any information we collected about you for as long as necessary to fulfill the purposes outlined in our Agreements with you or our Privacy Policies, or for a longer retention period if required or permitted under applicable law.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted terms document that content may be permanently deleted upon account termination or deactivation, and describe indefinite purpose- or law-based post-termination retention. They do not name storage regions, confirm U.S.-only storage, or document a customer data-export method.",
+   "follow_up": "Please provide documentation of data residency options (including U.S.-only), customer data export procedures, and deletion-on-request commitments.",
+   "passages": [
+    "pages/developer_privacy.md#12",
+    "pages/developer_terms.md#30",
+    "pages/developer_terms.md#24",
+    "pages/user_privacy.md#15",
+    "pages/developer_terms.md#5",
+    "pages/developer_privacy.md#16",
+    "pages/developer_terms.md#29",
+    "pages/developer_terms.md#1",
+    "pages/user_privacy.md#19"
+   ],
+   "error": null
+  },
+  {
+   "round": 5,
+   "rule_id": "c5_encryption",
+   "code": "C5",
+   "name": "Encryption",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How is our data encrypted in transit and at rest, and who manages the keys?",
+   "evidence": "Encryption in transit with the protocol named, encryption at rest, and who manages the encryption keys",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "in_transit": [
+     "pages/user_privacy.md#11"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not describe how data is encrypted in transit or at rest, or who manages the encryption keys.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that encryption in transit, encryption at rest, and encryption-key management are not described in the provided pages.",
+   "follow_up": "Provide documentation specifying the in-transit protocol, at-rest encryption, and key-management ownership/customer-managed-key options.",
+   "passages": [
+    "pages/home.md#2",
+    "pages/developer_privacy.md#0",
+    "pages/docs.md#0",
+    "pages/developer_privacy.md#13",
+    "pages/developer_privacy.md#1",
+    "pages/developer_privacy.md#12",
+    "pages/user_privacy.md#15",
+    "pages/developer_privacy.md#2",
+    "pages/home.md#5"
+   ],
+   "error": null
+  },
+  {
+   "round": 6,
+   "rule_id": "c6_access_and_logging",
+   "code": "C6",
+   "name": "Access and logging",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Product",
+   "time_bound": null,
+   "question": "How do our users sign in, how is access controlled, and is activity logged?",
+   "evidence": "Single sign-on and which plans include it, multi-factor authentication, and role-based permissions with audit logs",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "partial",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_met",
+   "status_label": "Not met",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "roles_and_logs": [
+     "pages/developer_terms.md#18"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "Partly answered. The pages do not say how users sign in or how access is controlled: there is nothing on SSO, MFA, roles or permissions. On logging, Teller says it automatically logs usage data in its systems. This includes IP address, browser type and settings, the date and time of each request, and how the user interacted with the Services. Teller says it uses this data partly to prevent misuse and to secure its systems. The pages do not say whether customers can see these logs or how long they are kept.",
+   "quotes": [
+    {
+     "text": "In particular, the following information is created and automatically logged in our systems:",
+     "source": "pages/user_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Log Data includes your Internet Protocol address, browser type and settings, the date and time of your request, and how you interacted with the Services;",
+     "source": "pages/user_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "Usage Information: We collect information about how you use our Services, such as the types of content that you view or engage with, the features you use, the actions you take, and the time, frequency, and duration of your activities.",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "To prevent fraud, criminal activity, or misuses of our Services, and to ensure the security of our IT systems, architecture, and networks; and",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller quotes automatic logging of IP address, request time, and service interactions, but provides no evidence of SSO or eligible plans, MFA, or role-based permissions. The quotes also do not establish customer-accessible audit logs.",
+   "follow_up": "Do you support SAML or OIDC SSO (and on which plans), MFA, role-based permissions, and customer-accessible audit logs of user activity?",
+   "passages": [
+    "pages/user_privacy.md#6",
+    "pages/home.md#5",
+    "pages/developer_privacy.md#5",
+    "pages/developer_terms.md#11",
+    "pages/developer_privacy.md#0",
+    "pages/user_privacy.md#8",
+    "pages/developer_terms.md#24",
+    "pages/developer_privacy.md#1",
+    "pages/developer_privacy.md#9"
+   ],
+   "error": null
+  },
+  {
+   "round": 7,
+   "rule_id": "c7_subprocessors",
+   "code": "C7",
+   "name": "Subprocessors",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Legal",
+   "time_bound": "Subprocessor lists change; re-test when the list page changes.",
+   "question": "Which third parties handle our data, and how will you tell us when that list changes?",
+   "evidence": "A public list of subprocessors with purpose and location, and how customers are notified of changes",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The pages do not name specific subprocessors. They list only categories of vendors and service providers: hosting, customer relationship management and customer support, payment processors, and web analytics. There is no separate notice process for changes to subprocessors. The policy says data may be shared with these third parties without further notice. Changes to the Privacy Policy itself are posted as an updated version on the policy page, unless the law requires another type of notice.",
+   "quotes": [
+    {
+     "text": "In certain circumstances we may share your Personal Data with third parties without further notice to you, unless required by the law, with the categories of third parties set forth below:",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "we may share Personal Data with vendors and service providers, including providers of hosting services, customer relationship management and customer support services, payment processors, and web analytics services.",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "As a result we may change this Privacy Policy at any time. When we do we will post an updated version on this page, unless another type of notice is required by the applicable law.",
+     "source": "pages/developer_privacy.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The seller states that no specific subprocessors are named, only categories of providers, so there is no public list with each party’s purpose and location. It also says data may be shared without further notice; privacy-policy updates are merely posted unless law requires otherwise.",
+   "follow_up": "Provide a public subprocessor list naming each provider, its purpose and processing location, plus the advance customer-notice process for changes.",
+   "passages": [
+    "pages/developer_privacy.md#12",
+    "pages/user_privacy.md#27",
+    "pages/developer_privacy.md#11",
+    "pages/developer_privacy.md#19",
+    "pages/user_privacy.md#26",
+    "pages/user_privacy.md#23"
+   ],
+   "error": null
+  },
+  {
+   "round": 8,
+   "rule_id": "c8_incident_notification",
+   "code": "C8",
+   "name": "Incident notification",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security and Legal",
+   "time_bound": null,
+   "question": "If our data is involved in a security incident, how and how fast will you tell us?",
+   "evidence": "A documented incident response process, a customer notification commitment with a timeframe or where it is set out, and a security contact",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_retrieved",
+   "status_label": "Not retrieved",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {
+    "notification": [
+     "pages/developer_privacy.md#19",
+     "pages/developer_terms.md#15",
+     "pages/user_privacy.md#22"
+    ]
+   },
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say how or how fast Teller will notify customers of a security incident involving their data. They describe only general security measures and require the developer to notify Teller of breaches it learns about.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The seller states that notification timing and method are not published, and provides no evidence of a documented incident response process, customer notification commitment, or security contact.",
+   "follow_up": "Provide the incident response policy, contractual/DPA breach-notification commitment, and security reporting contact.",
+   "passages": [
+    "pages/developer_privacy.md#9",
+    "pages/developer_privacy.md#12",
+    "pages/developer_privacy.md#17",
+    "pages/developer_terms.md#28",
+    "pages/user_privacy.md#20",
+    "pages/user_privacy.md#13",
+    "pages/developer_terms.md#5",
+    "pages/user_privacy.md#28"
+   ],
+   "error": null
+  },
+  {
+   "round": 9,
+   "rule_id": "c9_ai_and_customer_data",
+   "code": "C9",
+   "name": "AI and customer data",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Product and Legal",
+   "time_bound": "AI policies and providers change; re-test when the AI or privacy page changes.",
+   "question": "Do you use our data to train AI models, which AI providers handle it, and can we turn AI features off?",
+   "evidence": "Whether customer data trains AI models, which AI providers process it, and controls to turn AI features off",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "not_found",
+   "status_label": "Not found in reviewed sources",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": false,
+   "answer": "The provided pages do not say whether customer data is used to train AI models, which AI providers handle it, or whether AI features can be turned off.",
+   "quotes": [],
+   "quote_status": "not_published",
+   "buyer_reason": "The vendor states that this information is not published. No evidence addresses AI training use, AI providers, or controls to disable AI features.",
+   "follow_up": "Provide documentation confirming whether customer data trains vendor or provider AI models, identify all AI providers that process it, and describe AI opt-out or disablement controls.",
+   "passages": [
+    "pages/legal.md#0",
+    "pages/user_privacy.md#15",
+    "pages/developer_privacy.md#11",
+    "pages/developer_terms.md#10",
+    "pages/developer_privacy.md#12",
+    "pages/user_privacy.md#30",
+    "pages/legal.md#1",
+    "pages/developer_privacy.md#8",
+    "pages/developer_terms.md#16"
+   ],
+   "error": null
+  },
+  {
+   "round": 10,
+   "rule_id": "c10_backup_and_recovery",
+   "code": "C10",
+   "name": "Backup and recovery",
+   "stage": "trust",
+   "pack": "core",
+   "tier": "required",
+   "fix_owner": "Security",
+   "time_bound": null,
+   "question": "How do you back up our data and recover from an outage, and what recovery targets do you commit to?",
+   "evidence": "Backup frequency and location, a tested disaster recovery plan, and recovery time and recovery point targets",
+   "must_have": true,
+   "knockout": false,
+   "gated": false,
+   "verdict": "fail",
+   "met": false,
+   "knockout_piece_met": null,
+   "status": "partial",
+   "status_label": "Partial",
+   "status_rule": "v0.5",
+   "review_flag": null,
+   "stale_parts": [],
+   "retrieval_gaps": {},
+   "uncollected_pages": [],
+   "published": true,
+   "answer": "The published pages do not describe backup procedures, outage recovery, or any recovery time or recovery point targets. The Developer Terms instead say the customer is solely responsible for backing up its own content, and Teller disclaims liability for loss or corruption of that content.",
+   "quotes": [
+    {
+     "text": "Accordingly, you acknowledge that you bear sole responsibility for adequate security, protection and backup of Your Content.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    },
+    {
+     "text": "We will have no liability to you for any unauthorized access or use of any of Your Content, or any corruption, deletion, destruction or loss of any of Your Content.",
+     "source": "pages/developer_terms.md",
+     "verified": true,
+     "reason": "found on cited page",
+     "found_on": null
+    }
+   ],
+   "quote_status": "supported",
+   "buyer_reason": "The quoted terms place responsibility for content backup on the customer and disclaim liability for content loss. No backup frequency or location, tested disaster-recovery plan, RTO, or RPO is provided.",
+   "follow_up": "Provide documented backup frequency and locations, disaster-recovery testing cadence, and committed RTO/RPO targets.",
+   "passages": [
+    "pages/developer_terms.md#7",
+    "pages/developer_terms.md#15",
+    "pages/developer_privacy.md#19",
+    "pages/home.md#4",
+    "pages/user_privacy.md#5",
+    "pages/user_privacy.md#22",
+    "pages/developer_terms.md#12",
+    "pages/user_privacy.md#26"
+   ],
+   "error": null
+  }
+ ],
+ "retest_watchlist": [
+  {
+   "rule_id": "c2_vertical_proof",
+   "trigger": "Case studies age; re-test when customer pages change."
+  },
+  {
+   "rule_id": "c3_security_audit",
+   "trigger": "Audit periods end and reports are reissued; re-test when the stated period lapses."
+  },
+  {
+   "rule_id": "c7_subprocessors",
+   "trigger": "Subprocessor lists change; re-test when the list page changes."
+  },
+  {
+   "rule_id": "c9_ai_and_customer_data",
+   "trigger": "AI policies and providers change; re-test when the AI or privacy page changes."
+  },
+  {
+   "rule_id": "f1_pci_dss",
+   "trigger": "Attestations are revalidated; re-test when the validation date lapses."
+  },
+  {
+   "rule_id": "c12_pricing_clarity",
+   "trigger": "Pricing pages change; re-test when the pricing page changes."
+  },
+  {
+   "rule_id": "c11_security_testing",
+   "trigger": "Annual tests; re-test when the stated test date is more than a year old."
+  }
+ ],
+ "density": {
+  "defined": false,
+  "definition": null,
+  "value": null,
+  "low_specificity_sentences": []
+ },
+ "improvements": [
+  {
+   "id": "gate-c1_vertical_fit",
+   "rule_id": "c1_vertical_fit",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": false,
+   "verdict": "unverified",
+   "parts": [
+    {
+     "id": "vertical_named",
+     "name": "Serves the buyer's vertical"
+    },
+    {
+     "id": "use_cases",
+     "name": "Named use cases"
+    },
+    {
+     "id": "org_types",
+     "name": "Types and sizes of organization"
+    }
+   ],
+   "missing_parts": [
+    "use_cases",
+    "org_types"
+   ],
+   "steps": [
+    {
+     "id": "step-c1_vertical_fit-use_cases",
+     "part": "use_cases",
+     "part_name": "Named use cases",
+     "text": "Describe the specific use cases or workflows you support for that vertical.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c1_vertical_fit-org_types",
+     "part": "org_types",
+     "part_name": "Types and sizes of organization",
+     "text": "Name the types and sizes of organization you serve.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/developer_privacy.md#0",
+      "pages/developer_privacy.md#1",
+      "pages/developer_privacy.md#19",
+      "pages/developer_privacy.md#20",
+      "pages/developer_terms.md#3",
+      "pages/developer_terms.md#16",
+      "pages/user_privacy.md#0",
+      "pages/user_privacy.md#1",
+      "pages/user_privacy.md#2",
+      "pages/user_privacy.md#22",
+      "pages/user_privacy.md#23"
+     ]
+    }
+   ],
+   "buyer_reason": "The quotes name bank-account connection workflows but do not state that Teller serves healthcare or financial-services organizations as customers. They also provide no types or sizes of organizations served."
+  },
+  {
+   "id": "gate-c2_vertical_proof",
+   "rule_id": "c2_vertical_proof",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Marketing",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "named_customers",
+     "name": "Customers in the vertical"
+    },
+    {
+     "id": "outcome",
+     "name": "Case study outcome"
+    },
+    {
+     "id": "regulatory_handling",
+     "name": "How regulatory needs were met"
+    }
+   ],
+   "missing_parts": [
+    "named_customers",
+    "outcome",
+    "regulatory_handling"
+   ],
+   "steps": [],
+   "held_steps": [
+    {
+     "id": "step-c2_vertical_proof-named_customers",
+     "part": "named_customers",
+     "part_name": "Customers in the vertical",
+     "text": "Publish named or clearly described customers in your target vertical.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/home.md#2"
+     ]
+    },
+    {
+     "id": "step-c2_vertical_proof-outcome",
+     "part": "outcome",
+     "part_name": "Case study outcome",
+     "text": "Publish at least one case study from that vertical with a concrete outcome.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/developer_privacy.md#4",
+      "pages/developer_terms.md#13",
+      "pages/user_privacy.md#8"
+     ]
+    },
+    {
+     "id": "step-c2_vertical_proof-regulatory_handling",
+     "part": "regulatory_handling",
+     "part_name": "How regulatory needs were met",
+     "text": "Describe how you met that customer's regulatory requirements.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Marketing",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/developer_terms.md#11"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states that no customer organizations or results are published, and provides no supporting quotes. No vertical case study, concrete outcome, or regulatory-handling evidence is available."
+  },
+  {
+   "id": "gate-c3_security_audit",
+   "rule_id": "c3_security_audit",
+   "must_have": true,
+   "knockout": true,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "named_audit",
+     "name": "Audit named with its type"
+    },
+    {
+     "id": "audit_period",
+     "name": "Audit period or report date"
+    },
+    {
+     "id": "report_access",
+     "name": "How to get the report"
+    }
+   ],
+   "missing_parts": [
+    "audit_period",
+    "report_access"
+   ],
+   "steps": [
+    {
+     "id": "step-c3_security_audit-audit_period",
+     "part": "audit_period",
+     "part_name": "Audit period or report date",
+     "text": "State the audit period or report date next to each audit.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c3_security_audit-report_access",
+     "part": "report_access",
+     "part_name": "How to get the report",
+     "text": "Explain how a buyer gets the report, including any NDA step.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/developer_privacy.md#15",
+      "pages/developer_privacy.md#20",
+      "pages/developer_terms.md#1",
+      "pages/user_privacy.md#8",
+      "pages/user_privacy.md#18",
+      "pages/user_privacy.md#23"
+     ]
+    }
+   ],
+   "buyer_reason": "The quote identifies SOC 2 Type 2, which is an acceptable audit type. It provides neither an audit period/report date nor a way for a buyer to obtain the report."
+  },
+  {
+   "id": "gate-c4_data_handling",
+   "rule_id": "c4_data_handling",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "regions",
+     "name": "Data regions"
+    },
+    {
+     "id": "export",
+     "name": "Data export"
+    },
+    {
+     "id": "deletion_retention",
+     "name": "Deletion and retention"
+    }
+   ],
+   "missing_parts": [
+    "regions",
+    "export"
+   ],
+   "steps": [
+    {
+     "id": "step-c4_data_handling-regions",
+     "part": "regions",
+     "part_name": "Data regions",
+     "text": "Name the regions or countries where customer data is stored, in plain text on a public page.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    },
+    {
+     "id": "step-c4_data_handling-export",
+     "part": "export",
+     "part_name": "Data export",
+     "text": "Describe how customers export their data and in what formats.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The quoted terms document that content may be permanently deleted upon account termination or deactivation, and describe indefinite purpose- or law-based post-termination retention. They do not name storage regions, confirm U.S.-only storage, or document a customer data-export method."
+  },
+  {
+   "id": "gate-c5_encryption",
+   "rule_id": "c5_encryption",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "in_transit",
+     "name": "Encryption in transit"
+    },
+    {
+     "id": "at_rest",
+     "name": "Encryption at rest"
+    },
+    {
+     "id": "key_management",
+     "name": "Key management"
+    }
+   ],
+   "missing_parts": [
+    "in_transit",
+    "at_rest",
+    "key_management"
+   ],
+   "steps": [
+    {
+     "id": "step-c5_encryption-at_rest",
+     "part": "at_rest",
+     "part_name": "Encryption at rest",
+     "text": "State that customer data is encrypted at rest.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    },
+    {
+     "id": "step-c5_encryption-key_management",
+     "part": "key_management",
+     "part_name": "Key management",
+     "text": "Explain who manages encryption keys and whether customers can manage their own.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c5_encryption-in_transit",
+     "part": "in_transit",
+     "part_name": "Encryption in transit",
+     "text": "State that customer data is encrypted in transit and name the protocol.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/user_privacy.md#11"
+     ]
+    }
+   ],
+   "buyer_reason": "The vendor states that encryption in transit, encryption at rest, and encryption-key management are not described in the provided pages."
+  },
+  {
+   "id": "gate-c6_access_and_logging",
+   "rule_id": "c6_access_and_logging",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Product",
+   "met": false,
+   "verdict": "partial",
+   "parts": [
+    {
+     "id": "sso",
+     "name": "Single sign-on"
+    },
+    {
+     "id": "mfa",
+     "name": "Multi-factor authentication"
+    },
+    {
+     "id": "roles_and_logs",
+     "name": "Roles and audit logs"
+    }
+   ],
+   "missing_parts": [
+    "sso",
+    "mfa",
+    "roles_and_logs"
+   ],
+   "steps": [
+    {
+     "id": "step-c6_access_and_logging-sso",
+     "part": "sso",
+     "part_name": "Single sign-on",
+     "text": "State whether single sign-on is supported, with which standards, and on which plans.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product"
+    },
+    {
+     "id": "step-c6_access_and_logging-mfa",
+     "part": "mfa",
+     "part_name": "Multi-factor authentication",
+     "text": "State whether multi-factor authentication is available or required.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c6_access_and_logging-roles_and_logs",
+     "part": "roles_and_logs",
+     "part_name": "Roles and audit logs",
+     "text": "Describe user roles and the activity logs customers can see or export.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Product",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/developer_terms.md#18"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller quotes automatic logging of IP address, request time, and service interactions, but provides no evidence of SSO or eligible plans, MFA, or role-based permissions. The quotes also do not establish customer-accessible audit logs."
+  },
+  {
+   "id": "gate-c7_subprocessors",
+   "rule_id": "c7_subprocessors",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "list",
+     "name": "Subprocessor list"
+    },
+    {
+     "id": "change_notice",
+     "name": "Notice of changes"
+    }
+   ],
+   "missing_parts": [
+    "list"
+   ],
+   "steps": [
+    {
+     "id": "step-c7_subprocessors-list",
+     "part": "list",
+     "part_name": "Subprocessor list",
+     "text": "Publish a list of subprocessors that handle customer data, with purpose and location.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Legal"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The seller states that no specific subprocessors are named, only categories of providers, so there is no public list with each party’s purpose and location. It also says data may be shared without further notice; privacy-policy updates are merely posted unless law requires otherwise."
+  },
+  {
+   "id": "gate-c8_incident_notification",
+   "rule_id": "c8_incident_notification",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security and Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "process",
+     "name": "Incident response process"
+    },
+    {
+     "id": "notification",
+     "name": "Customer notification commitment"
+    },
+    {
+     "id": "contact",
+     "name": "Security contact"
+    }
+   ],
+   "missing_parts": [
+    "process",
+    "notification",
+    "contact"
+   ],
+   "steps": [
+    {
+     "id": "step-c8_incident_notification-process",
+     "part": "process",
+     "part_name": "Incident response process",
+     "text": "Describe your incident response process at a high level.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    },
+    {
+     "id": "step-c8_incident_notification-contact",
+     "part": "contact",
+     "part_name": "Security contact",
+     "text": "Publish a security contact for reporting issues.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-c8_incident_notification-notification",
+     "part": "notification",
+     "part_name": "Customer notification commitment",
+     "text": "State how quickly customers are notified of incidents that affect their data, or where that commitment is set out.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security and Legal",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/developer_privacy.md#19",
+      "pages/developer_terms.md#15",
+      "pages/user_privacy.md#22"
+     ]
+    }
+   ],
+   "buyer_reason": "The seller states that notification timing and method are not published, and provides no evidence of a documented incident response process, customer notification commitment, or security contact."
+  },
+  {
+   "id": "gate-c9_ai_and_customer_data",
+   "rule_id": "c9_ai_and_customer_data",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Product and Legal",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "training_use",
+     "name": "Training use"
+    },
+    {
+     "id": "ai_providers",
+     "name": "AI providers"
+    },
+    {
+     "id": "ai_controls",
+     "name": "AI controls"
+    }
+   ],
+   "missing_parts": [
+    "training_use",
+    "ai_providers",
+    "ai_controls"
+   ],
+   "steps": [
+    {
+     "id": "step-c9_ai_and_customer_data-training_use",
+     "part": "training_use",
+     "part_name": "Training use",
+     "text": "State plainly whether customer data is used to train AI models.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    },
+    {
+     "id": "step-c9_ai_and_customer_data-ai_providers",
+     "part": "ai_providers",
+     "part_name": "AI providers",
+     "text": "Name the AI providers that process customer data, or add them to the subprocessor list.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    },
+    {
+     "id": "step-c9_ai_and_customer_data-ai_controls",
+     "part": "ai_controls",
+     "part_name": "AI controls",
+     "text": "Explain how customers can turn off or limit AI features.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Product and Legal"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The vendor states that this information is not published. No evidence addresses AI training use, AI providers, or controls to disable AI features."
+  },
+  {
+   "id": "gate-c10_backup_and_recovery",
+   "rule_id": "c10_backup_and_recovery",
+   "must_have": true,
+   "knockout": false,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "backups",
+     "name": "Backups"
+    },
+    {
+     "id": "dr_plan",
+     "name": "Tested recovery plan"
+    },
+    {
+     "id": "targets",
+     "name": "Recovery targets"
+    }
+   ],
+   "missing_parts": [
+    "dr_plan",
+    "targets"
+   ],
+   "steps": [
+    {
+     "id": "step-c10_backup_and_recovery-dr_plan",
+     "part": "dr_plan",
+     "part_name": "Tested recovery plan",
+     "text": "State that a disaster recovery plan exists and how often it is tested.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    },
+    {
+     "id": "step-c10_backup_and_recovery-targets",
+     "part": "targets",
+     "part_name": "Recovery targets",
+     "text": "Publish recovery time and recovery point targets.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [],
+   "buyer_reason": "The quoted terms place responsibility for content backup on the customer and disclaim liability for content loss. No backup frequency or location, tested disaster-recovery plan, RTO, or RPO is provided."
+  },
+  {
+   "id": "gate-f1_pci_dss",
+   "rule_id": "f1_pci_dss",
+   "must_have": true,
+   "knockout": true,
+   "fix_owner": "Security",
+   "met": false,
+   "verdict": "fail",
+   "parts": [
+    {
+     "id": "pci_scope",
+     "name": "Services and provider level"
+    },
+    {
+     "id": "aoc",
+     "name": "Attestation of Compliance"
+    },
+    {
+     "id": "pci_date",
+     "name": "Validation date"
+    }
+   ],
+   "missing_parts": [
+    "pci_scope",
+    "aoc",
+    "pci_date"
+   ],
+   "steps": [
+    {
+     "id": "step-f1_pci_dss-pci_scope",
+     "part": "pci_scope",
+     "part_name": "Services and provider level",
+     "text": "Name the services covered by PCI DSS and your service provider level.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    },
+    {
+     "id": "step-f1_pci_dss-aoc",
+     "part": "aoc",
+     "part_name": "Attestation of Compliance",
+     "text": "Explain how customers get your Attestation of Compliance.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security"
+    }
+   ],
+   "held_steps": [
+    {
+     "id": "step-f1_pci_dss-pci_date",
+     "part": "pci_date",
+     "part_name": "Validation date",
+     "text": "State the date of your most recent PCI DSS validation.",
+     "review_status": "Draft, needs marketer approval",
+     "owner": "Security",
+     "hold_reason": "Not retrieved: a collected page the seller wasn't given may hold this. Check the page before release.",
+     "passages": [
+      "pages/developer_terms.md#24"
+     ]
+    }
+   ],
+   "buyer_reason": "The vendor states that PCI DSS compliance and an Attestation of Compliance are not published. No specific services, service-provider level, AOC access method, or validation date is provided."
+  }
+ ],
+ "review_burden": {
+  "unverified_replies": 0,
+  "steps": 18,
+  "held_steps": 9,
+  "total": 27
+ },
+ "run_details": {
+  "calls": 30,
+  "input_tokens": 270391,
+  "output_tokens": 7082,
+  "model_seconds": 142.1,
+  "wall_seconds": 143.14,
+  "list_cost_usd": 0.4456,
+  "cost_note": "List-price estimate from Claude calls only; Codex reports none. Not billed per call on subscription plans.",
+  "temperature_applied": false
+ }
+}

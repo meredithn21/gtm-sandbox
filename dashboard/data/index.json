@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T02:49:02+00:00",
+ "generated": "2026-12-08T02:48:32+00:00",
  "rules": [
   {
    "id": "security_cert",
@@ -1335,7 +1335,7 @@
    }
   ]
  },
- "methods_rulebook": "config/rulebooks/regulated_v0.4.yaml",
+ "methods_rulebook": "config/rulebooks/regulated_v0.5.yaml",
  "vendors": [
   {
    "folder": "akoya",
@@ -1419,6 +1419,840 @@
   }
  ],
  "runs": [
+  {
+   "run_id": "20261208T024751Z_rutter_da0b58",
+   "file": "runs/20261208T024751Z_rutter_da0b58.json",
+   "vendor": "Rutter",
+   "vendor_folder": "rutter",
+   "timestamp": "2026-12-08T02:47:51+00:00",
+   "decision": "shortlisted_with_gaps",
+   "gave_up_round": null,
+   "rulebook": "config/rulebooks/regulated_v0.5.yaml",
+   "decided_by": "c6_access_and_logging",
+   "required_score": 0.6429,
+   "preferred_score": 0.3333,
+   "knockouts_cleared": {
+    "cleared": 1,
+    "total": 1
+   },
+   "rules": {
+    "c1_vertical_fit": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c2_vertical_proof": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c3_security_audit": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": true,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c4_data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c5_encryption": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c6_access_and_logging": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_met",
+     "status_rule": "v0.5"
+    },
+    "c7_subprocessors": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_collected",
+     "status_rule": "v0.5"
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "f2_soc_1_type_ii": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c12_pricing_clarity": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "c13_uptime": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "f3_due_diligence_support": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c11_security_testing": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    }
+   }
+  },
+  {
+   "run_id": "20261208T024520Z_pinwheel_318637",
+   "file": "runs/20261208T024520Z_pinwheel_318637.json",
+   "vendor": "Pinwheel",
+   "vendor_folder": "pinwheel",
+   "timestamp": "2026-12-08T02:45:20+00:00",
+   "decision": "shortlisted",
+   "gave_up_round": null,
+   "rulebook": "config/rulebooks/regulated_v0.5.yaml",
+   "decided_by": null,
+   "required_score": 0.7778,
+   "preferred_score": 0.3333,
+   "knockouts_cleared": {
+    "cleared": 2,
+    "total": 2
+   },
+   "rules": {
+    "c1_vertical_fit": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c2_vertical_proof": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c3_security_audit": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": true,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c4_data_handling": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c5_encryption": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c6_access_and_logging": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c7_subprocessors": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "f1_pci_dss": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": true,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "f2_soc_1_type_ii": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c12_pricing_clarity": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "c13_uptime": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "f3_due_diligence_support": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "gated",
+     "status_rule": "v0.5"
+    }
+   }
+  },
+  {
+   "run_id": "20261208T024250Z_atomic_ac2348",
+   "file": "runs/20261208T024250Z_atomic_ac2348.json",
+   "vendor": "Atomic",
+   "vendor_folder": "atomic",
+   "timestamp": "2026-12-08T02:42:50+00:00",
+   "decision": "pending_review",
+   "gave_up_round": null,
+   "rulebook": "config/rulebooks/regulated_v0.5.yaml",
+   "decided_by": "f1_pci_dss",
+   "required_score": 0.7143,
+   "preferred_score": 0.0,
+   "knockouts_cleared": {
+    "cleared": 1,
+    "total": 2
+   },
+   "rules": {
+    "c1_vertical_fit": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c2_vertical_proof": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c3_security_audit": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": true,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c4_data_handling": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c5_encryption": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c6_access_and_logging": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c7_subprocessors": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "f1_pci_dss": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": true,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "f2_soc_1_type_ii": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c12_pricing_clarity": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "c13_uptime": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "f3_due_diligence_support": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    }
+   }
+  },
+  {
+   "run_id": "20261208T024036Z_method_4c3c6e",
+   "file": "runs/20261208T024036Z_method_4c3c6e.json",
+   "vendor": "Method",
+   "vendor_folder": "method",
+   "timestamp": "2026-12-08T02:40:36+00:00",
+   "decision": "pending_review",
+   "gave_up_round": null,
+   "rulebook": "config/rulebooks/regulated_v0.5.yaml",
+   "decided_by": "c3_security_audit",
+   "required_score": 0.375,
+   "preferred_score": 0.0,
+   "knockouts_cleared": {
+    "cleared": 0,
+    "total": 2
+   },
+   "rules": {
+    "c1_vertical_fit": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c2_vertical_proof": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c3_security_audit": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": true,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c4_data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_met",
+     "status_rule": "v0.5"
+    },
+    "c5_encryption": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c6_access_and_logging": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c7_subprocessors": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "f1_pci_dss": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": true,
+     "status": "not_met",
+     "status_rule": "v0.5"
+    },
+    "f2_soc_1_type_ii": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c12_pricing_clarity": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "c13_uptime": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "f3_due_diligence_support": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    }
+   }
+  },
+  {
+   "run_id": "20261208T023815Z_teller_a5d9b4",
+   "file": "runs/20261208T023815Z_teller_a5d9b4.json",
+   "vendor": "Teller",
+   "vendor_folder": "teller",
+   "timestamp": "2026-12-08T02:38:15+00:00",
+   "decision": "pending_review",
+   "gave_up_round": null,
+   "rulebook": "config/rulebooks/regulated_v0.5.yaml",
+   "decided_by": "f1_pci_dss",
+   "required_score": 0.3571,
+   "preferred_score": 0.375,
+   "knockouts_cleared": {
+    "cleared": 1,
+    "total": 2
+   },
+   "rules": {
+    "c1_vertical_fit": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c2_vertical_proof": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c3_security_audit": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": true,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c4_data_handling": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c5_encryption": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c6_access_and_logging": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_met",
+     "status_rule": "v0.5"
+    },
+    "c7_subprocessors": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "f1_pci_dss": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": true,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c12_pricing_clarity": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c13_uptime": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "f3_due_diligence_support": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c11_security_testing": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    }
+   }
+  },
+  {
+   "run_id": "20261208T023551Z_mx_8b2027",
+   "file": "runs/20261208T023551Z_mx_8b2027.json",
+   "vendor": "MX",
+   "vendor_folder": "mx",
+   "timestamp": "2026-12-08T02:35:51+00:00",
+   "decision": "rejected",
+   "gave_up_round": 3,
+   "rulebook": "config/rulebooks/regulated_v0.5.yaml",
+   "decided_by": "c3_security_audit",
+   "required_score": 0.6875,
+   "preferred_score": 0.25,
+   "knockouts_cleared": {
+    "cleared": 0,
+    "total": 2
+   },
+   "rules": {
+    "c1_vertical_fit": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c2_vertical_proof": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "c3_security_audit": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": true,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c4_data_handling": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c5_encryption": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c6_access_and_logging": {
+     "verdict": "partial",
+     "met": true,
+     "must_have": true,
+     "knockout": false,
+     "status": "met",
+     "status_rule": "v0.5"
+    },
+    "c7_subprocessors": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c8_incident_notification": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c9_ai_and_customer_data": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "not_retrieved",
+     "status_rule": "v0.5"
+    },
+    "c10_backup_and_recovery": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": true,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    },
+    "f1_pci_dss": {
+     "verdict": "unverified",
+     "met": false,
+     "must_have": true,
+     "knockout": true,
+     "status": "not_met",
+     "status_rule": "v0.5"
+    },
+    "c12_pricing_clarity": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "c13_uptime": {
+     "verdict": "fail",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "not_found",
+     "status_rule": "v0.5"
+    },
+    "f3_due_diligence_support": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "gated",
+     "status_rule": "v0.5"
+    },
+    "c11_security_testing": {
+     "verdict": "partial",
+     "met": false,
+     "must_have": false,
+     "knockout": false,
+     "status": "partial",
+     "status_rule": "v0.5"
+    }
+   }
+  },
   {
    "run_id": "20261207T024827Z_truv_ed79f1",
    "file": "runs/20261207T024827Z_truv_ed79f1.json",
