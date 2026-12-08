@@ -370,6 +370,10 @@ def build_dashboard_data(runs_dir: Path = ROOT / "runs", out_dir: Path = ROOT / 
                                                    if row["status_rule"] else {})}
                                for row in report["rules"]}})
 
+    archived = archived_run_ids(runs)
+    for r in runs:
+        r["archived"] = r["run_id"] in archived
+
     from src.rulebook import BASELINE, METHODS
 
     index = {
@@ -382,6 +386,24 @@ def build_dashboard_data(runs_dir: Path = ROOT / "runs", out_dir: Path = ROOT / 
     }
     (out_dir / "index.json").write_text(json.dumps(index, indent=1, ensure_ascii=False))
     return index
+
+
+def archived_run_ids(runs: list[dict], path: Path = ROOT / "config" / "archived_runs.yaml") -> set[str]:
+    """Run ids that Run History shows in its Archive: runs before archive_before, plus archive_runs.
+
+    Display only; scoring, ranking and the reports are unchanged.
+    """
+    import yaml
+
+    if not path.exists():
+        return set()
+    cfg = yaml.safe_load(path.read_text()) or {}
+    before = cfg.get("archive_before")
+    ids = set(cfg.get("archive_runs") or [])
+    if before:
+        cutoff = str(before)  # YYYY-MM-DD; run timestamps are ISO 8601 in UTC, so they compare as text
+        ids |= {r["run_id"] for r in runs if r["timestamp"][:10] < cutoff}
+    return ids
 
 
 def yaml_rules(path: Path) -> list[dict]:

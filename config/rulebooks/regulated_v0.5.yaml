@@ -198,6 +198,7 @@ rules:
     applies_when: Always
     fix_owner: Marketing
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "Shows that you serve the buyer's industry, and how."
       headline: "Does the agent see that you serve its industry?"
       looks:
         - "A plain statement that you serve healthcare or financial services organizations."
@@ -240,6 +241,7 @@ rules:
     applies_when: Always
     fix_owner: Marketing
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "Customer stories from the buyer's industry, with results."
       headline: "Can the agent find customers like its buyer?"
       looks:
         - "Customers in the buyer's industry, named or clearly described."
@@ -284,6 +286,7 @@ rules:
     applies_when: Always
     fix_owner: Security
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "Independent audits, named and dated, and how to get them."
       headline: "Is there independent proof that you're secure?"
       looks:
         - "Each independent audit named with its type, such as SOC 2 Type II or ISO 27001."
@@ -333,6 +336,7 @@ rules:
     applies_when: Always
     fix_owner: Security and Legal
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "Where customer data is stored, exported and deleted."
       headline: "Can a buyer tell what happens to their data?"
       looks:
         - "Where customer data is stored, and whether it can stay in the U.S."
@@ -378,6 +382,7 @@ rules:
     applies_when: Always
     fix_owner: Security
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "How data is protected in transit and at rest."
       headline: "Is the buyer's data protected in transit and at rest?"
       looks:
         - "Encryption in transit, with the protocol named."
@@ -420,6 +425,7 @@ rules:
     applies_when: Always
     fix_owner: Security and Product
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "Single sign-on, multi-factor sign-in, roles and logs."
       headline: "Can the buyer control who gets in and see what they did?"
       looks:
         - "Single sign-on, and which plans include it."
@@ -464,6 +470,7 @@ rules:
     applies_when: Always
     fix_owner: Legal
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "A public list of who else handles customer data."
       headline: "Who else touches the buyer's data?"
       looks:
         - "A public list of the third parties that handle customer data, with what each does."
@@ -501,6 +508,7 @@ rules:
     applies_when: Always
     fix_owner: Security and Legal
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "How and when customers hear about a security incident."
       headline: "If something goes wrong, will the buyer hear about it in time?"
       looks:
         - "How you respond to security incidents."
@@ -636,6 +644,7 @@ rules:
     applies_when: Always
     fix_owner: Security
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "Outside penetration tests, and a way to report flaws."
       headline: "Do outside experts test your defenses?"
       looks:
         - "Independent penetration testing at least once a year."
@@ -665,6 +674,7 @@ rules:
     applies_when: Always
     fix_owner: Marketing
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "How you price, and what each plan includes."
       headline: "Can a buyer place you in their budget?"
       looks:
         - "How you price: per user, by usage or a platform fee."
@@ -696,6 +706,7 @@ rules:
     applies_when: Always
     fix_owner: Product
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "A stated uptime commitment, backed by an SLA."
       headline: "Will the product be available when the buyer needs it?"
       looks:
         - "A stated uptime percentage."
@@ -719,6 +730,7 @@ rules:
     applies_when: Always
     fix_owner: Product
     methods:   # front-facing copy for the Methods page; marketing wording, sentence case
+      note: "Public, step-by-step docs or an API reference."
       headline: "Can a technical buyer see how this fits their stack?"
       looks:
         - "Public documentation with specific, step-by-step instructions, or an API reference."

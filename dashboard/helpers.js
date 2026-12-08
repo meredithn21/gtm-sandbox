@@ -61,12 +61,12 @@
 
   // Status chip for one rule row. Every status pairs an icon with text.
   // Rulebook v0.5 rows (status_rule "v0.5") carry their status from the run's evaluation: Partial and
-  // Gated are Incomplete, Not Retrieved and Not Collected are our search gaps, never shown as Not Met.
+  // Gated are Incomplete, Needs Page Check (not_retrieved) and Not Collected are our search gaps, never shown as Not Met.
   const V05_STATUS = {
     met: { key: "met", icon: "✓", label: "Met" },
     partial: { key: "partial", icon: "!", label: "Incomplete" },
     gated: { key: "partial", icon: "!", label: "Incomplete" },
-    not_retrieved: { key: "none", icon: "–", label: "Not Retrieved" },
+    not_retrieved: { key: "none", icon: "–", label: "Needs Page Check" },
     not_collected: { key: "none", icon: "–", label: "Not Collected" },
   };
   function ruleStatus(rule) {
@@ -145,24 +145,24 @@
     const rule = decidingRule(report);
     if (report.verdict.decision === "pending_review") {
       const held = report.rules.find((r) => r.rule_id === report.verdict.decided_by);
-      return `${held ? ruleName(held.rule_id) : "A knockout gate"} needs a person to check the evidence before there is a verdict.`;
+      return `${held ? ruleName(held.rule_id) : "A dealbreaker gate"} needs a person to check the evidence before there is a verdict.`;
     }
     if (rule && report.verdict.decided_by) {
-      return `No verified quote clears ${ruleName(rule.rule_id).toLowerCase()}, a knockout gate. The buyer's note: ${rule.buyer_reason || rule.error || "none recorded."}`;
+      return `No verified quote clears ${ruleName(rule.rule_id).toLowerCase()}, a dealbreaker gate. The buyer's note: ${rule.buyer_reason || rule.error || "none recorded."}`;
     }
     if (!rule && report.verdict.decision === "shortlisted_with_gaps") {
       const ids = report.verdict.gaps || report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met).map((r) => r.rule_id);
-      return `The buyer found the key evidence for every knockout gate, but ${ids.length} required ${ids.length === 1 ? "gate is" : "gates are"} not fully met: ${ids.map((id) => ruleName(id)).join(", ")}.`;
+      return `The buyer found the key evidence for every dealbreaker gate, but ${ids.length} required ${ids.length === 1 ? "gate is" : "gates are"} not fully met: ${ids.map((id) => ruleName(id)).join(", ")}.`;
     }
     if (!rule && report.verdict.required_score !== undefined) {
-      return "Every knockout gate is met, no required gate is Not Met, and the required score reaches the bar.";
+      return "Every dealbreaker gate is met, no required gate is Not Met, and the required score reaches the bar.";
     }
     if (!rule) return "The buyer found every required gate met, each backed by a quote verified on the vendor's page.";
     const name = ruleName(rule.rule_id).toLowerCase();
     const why = rule.verdict === "pass"
       ? "the buyer accepted it, but none of the seller's quotes could be found on the cited page."
       : (rule.buyer_reason || rule.error || "no reason was recorded.");
-    const kind = rule.knockout === undefined ? "a required gate" : "a knockout gate";
+    const kind = rule.knockout === undefined ? "a required gate" : "a dealbreaker gate";
     return `The buyer rejected this vendor on ${name}, ${kind}: ${why}`;
   }
 
@@ -215,11 +215,11 @@
     }
     if (!rule && report.verdict.decision === "shortlisted_with_gaps") {
       const gaps = (report.verdict.gaps || report.rules.filter((r) => r.must_have && !isKnockout(r) && !r.met).map((r) => r.rule_id)).map(ruleName);
-      return { chip: { key: "partial", label: "Every Knockout Gate Met" },
+      return { chip: { key: "partial", label: "Every Dealbreaker Met" },
                sentence: `Gaps to fix: ${gaps.join(", ")}.` };
     }
     if (!rule && report.verdict.required_score !== undefined) {
-      return { chip: { key: "met", label: "Every Knockout Gate Met" }, sentence: decidingSentence(report) };
+      return { chip: { key: "met", label: "Every Dealbreaker Met" }, sentence: decidingSentence(report) };
     }
     if (!rule) return { chip: { key: "met", label: "Every Required Gate Met" }, sentence: "Each required gate is backed by a verified quote." };
     return { chip: { key: "not-met", label: "Failed a Required Gate" }, sentence: `Deciding rule: ${ruleName(rule.rule_id)}.` };

@@ -37,7 +37,7 @@ class RulebookV05(unittest.TestCase):
             self.assertEqual(self.old[key], self.new[key], key)
 
     def test_only_intended_rule_fields_changed(self):
-        allowed = {"knockout_keywords"}
+        allowed = {"knockout_keywords", "methods"}  # methods: Methods-page copy, not rule logic
         for a, b in zip(self.old["rules"], self.new["rules"]):
             for key in a:
                 if key in allowed or (a["id"] == "c3_security_audit" and key == "not_enough"):

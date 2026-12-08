@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T02:48:32+00:00",
+ "generated": "2026-12-08T03:45:16+00:00",
  "rules": [
   {
    "id": "security_cert",
@@ -943,6 +943,7 @@
     "stage": "fit",
     "pack": "core",
     "methods": {
+     "note": "Shows that you serve the buyer's industry, and how.",
      "headline": "Does the agent see that you serve its industry?",
      "looks": [
       "A plain statement that you serve healthcare or financial services organizations.",
@@ -963,6 +964,7 @@
     "stage": "fit",
     "pack": "core",
     "methods": {
+     "note": "Customer stories from the buyer's industry, with results.",
      "headline": "Can the agent find customers like its buyer?",
      "looks": [
       "Customers in the buyer's industry, named or clearly described.",
@@ -983,6 +985,7 @@
     "stage": "trust",
     "pack": "core",
     "methods": {
+     "note": "Independent audits, named and dated, and how to get them.",
      "headline": "Is there independent proof that you're secure?",
      "looks": [
       "Each independent audit named with its type, such as SOC 2 Type II or ISO 27001.",
@@ -1003,6 +1006,7 @@
     "stage": "trust",
     "pack": "core",
     "methods": {
+     "note": "Where customer data is stored, exported and deleted.",
      "headline": "Can a buyer tell what happens to their data?",
      "looks": [
       "Where customer data is stored, and whether it can stay in the U.S.",
@@ -1023,6 +1027,7 @@
     "stage": "trust",
     "pack": "core",
     "methods": {
+     "note": "How data is protected in transit and at rest.",
      "headline": "Is the buyer's data protected in transit and at rest?",
      "looks": [
       "Encryption in transit, with the protocol named.",
@@ -1043,6 +1048,7 @@
     "stage": "trust",
     "pack": "core",
     "methods": {
+     "note": "Single sign-on, multi-factor sign-in, roles and logs.",
      "headline": "Can the buyer control who gets in and see what they did?",
      "looks": [
       "Single sign-on, and which plans include it.",
@@ -1063,6 +1069,7 @@
     "stage": "trust",
     "pack": "core",
     "methods": {
+     "note": "A public list of who else handles customer data.",
      "headline": "Who else touches the buyer's data?",
      "looks": [
       "A public list of the third parties that handle customer data, with what each does.",
@@ -1082,6 +1089,7 @@
     "stage": "trust",
     "pack": "core",
     "methods": {
+     "note": "How and when customers hear about a security incident.",
      "headline": "If something goes wrong, will the buyer hear about it in time?",
      "looks": [
       "How you respond to security incidents.",
@@ -1144,6 +1152,7 @@
     "stage": "trust",
     "pack": "core",
     "methods": {
+     "note": "Outside penetration tests, and a way to report flaws.",
      "headline": "Do outside experts test your defenses?",
      "looks": [
       "Independent penetration testing at least once a year.",
@@ -1164,6 +1173,7 @@
     "stage": "commercial",
     "pack": "core",
     "methods": {
+     "note": "How you price, and what each plan includes.",
      "headline": "Can a buyer place you in their budget?",
      "looks": [
       "How you price: per user, by usage or a platform fee.",
@@ -1184,6 +1194,7 @@
     "stage": "commercial",
     "pack": "core",
     "methods": {
+     "note": "A stated uptime commitment, backed by an SLA.",
      "headline": "Will the product be available when the buyer needs it?",
      "looks": [
       "A stated uptime percentage.",
@@ -1204,6 +1215,7 @@
     "stage": "commercial",
     "pack": "core",
     "methods": {
+     "note": "Public, step-by-step docs or an API reference.",
      "headline": "Can a technical buyer see how this fits their stack?",
      "looks": [
       "Public documentation with specific, step-by-step instructions, or an API reference."
@@ -1556,7 +1568,8 @@
      "status": "partial",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261208T024520Z_pinwheel_318637",
@@ -1695,7 +1708,8 @@
      "status": "gated",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261208T024250Z_atomic_ac2348",
@@ -1834,7 +1848,8 @@
      "status": "not_found",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261208T024036Z_method_4c3c6e",
@@ -1973,7 +1988,8 @@
      "status": "not_found",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261208T023815Z_teller_a5d9b4",
@@ -2112,7 +2128,8 @@
      "status": "not_found",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261208T023551Z_mx_8b2027",
@@ -2251,7 +2268,8 @@
      "status": "partial",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261207T024827Z_truv_ed79f1",
@@ -2390,7 +2408,8 @@
      "status": "partial",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261207T024521Z_argyle_416522",
@@ -2529,7 +2548,8 @@
      "status": "partial",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261207T024208Z_quiltt_ac0b72",
@@ -2668,7 +2688,8 @@
      "status": "gated",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261207T023924Z_akoya_344264",
@@ -2807,7 +2828,8 @@
      "status": "met",
      "status_rule": "v0.5"
     }
-   }
+   },
+   "archived": false
   },
   {
    "run_id": "20261206T191426Z_truv_5d576e",
@@ -2909,7 +2931,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261114T011317Z_truv_2e562c",
@@ -3011,7 +3034,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261114T011028Z_rutter_302f5b",
@@ -3113,7 +3137,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261114T010733Z_pinwheel_0a58fb",
@@ -3215,7 +3240,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261114T010437Z_atomic_a03f44",
@@ -3317,7 +3343,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261114T010207Z_akoya_435634",
@@ -3419,7 +3446,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261113T235137Z_teller_6f6e80",
@@ -3521,7 +3549,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261113T234859Z_quiltt_beec2c",
@@ -3623,7 +3652,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261113T234618Z_mx_0f7bfd",
@@ -3725,7 +3755,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261113T234325Z_method_8b975a",
@@ -3827,7 +3858,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   },
   {
    "run_id": "20261113T234046Z_argyle_6c2640",
@@ -3929,7 +3961,8 @@
      "must_have": false,
      "knockout": false
     }
-   }
+   },
+   "archived": true
   }
  ]
 }
