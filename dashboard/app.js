@@ -206,6 +206,24 @@ function wireSectionIndex() {
 }
 
 // A Required (teal) or Preferred (mint) container: its label, "{x} of {y} met", then white cards inside.
+// Dealbreakers in the rulebook that weren't checked for this vendor: a pack for another industry (healthcare
+// for a fintech vendor), or a gate the run marked as not applying. Each reason is the gate's Methods note.
+function dealbreakNote(r) {
+  const book = (INDEX.rulebooks || {})[r.rulebook?.path] || [];
+  const checked = new Set(r.rules.map((x) => x.rule_id));
+  const skipped = book.filter((x) => x.knockout && !checked.has(x.id));
+  if (!skipped.length) return "";
+  const why = (x) => {
+    const note = (x.methods?.note || "").replace(/^Applies to /, "").replace(/\.$/, "");
+    return note ? ` (only for ${esc(note)})` : "";
+  };
+  const items = skipped.map((x) => `${esc(titleCase(x.name))}${why(x)}`);
+  const list = items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}` : items[0];
+  const n = skipped.length;
+  return `<p class="group-foot">${n} more ${n === 1 ? "dealbreaker doesn't" : "dealbreakers don't"} apply to ${esc(r.vendor)}: ${list}.</p>`;
+}
+const withFoot = (kind, r) => (kind === "dealbreak" ? dealbreakNote(r) : "");
+
 function groupShell(kind, id, rules, inner, attrs = "") {
   const met = rules.filter((x) => x.met).length;
   return `
@@ -259,6 +277,7 @@ function groupBox(kind, title, rules, met, r, deciding, i, animate) {
     <section class="group group-${kind}${animate ? " vt-reveal" : ""}" aria-labelledby="g-${kind}" style="--i:${i}">
       <div class="group-head"><h3 id="g-${kind}">${title}</h3><span class="group-count">${met} of ${rules.length} met</span></div>
       <ul class="group-cards">${cards}</ul>
+      ${withFoot(kind, r)}
     </section>`;
 }
 
@@ -346,7 +365,7 @@ function decisionButtons(entry) {
   if (d.status === "In plan") return inPlan();
   if (d.status === "Skipped") return `<span class="decided-note">Skipped · ${esc(SKIP_REASONS[d.skip_reason])}</span>
           <button type="button" data-act="restore" class="quiet">Restore</button>`;
-  return `<button type="button" data-act="plan" class="ink">Add to Plan</button>
+  return `<button type="button" data-act="plan" class="outline">Add to Plan</button>
           <button type="button" data-act="skip" class="quiet" aria-expanded="false">Skip</button>`;
 }
 
@@ -423,7 +442,7 @@ function whatToFix(r) {
     <li class="gate-row" data-step="${esc(gateKey(x.rule_id))}">
       <span class="gate-row-name">${quietName(x.rule_id)}${line}</span>
       <span class="done-note">${evidenceChip(x)}${note}
-        ${added ? inPlan() : `<button type="button" data-act="plan" class="ink">Add to Plan</button>`}</span>
+        ${added ? inPlan() : `<button type="button" data-act="plan" class="outline">Add to Plan</button>`}</span>
     </li>`;
     }
     return `
@@ -441,7 +460,7 @@ function whatToFix(r) {
   const g = splitRules(r);
   const anyFix = r.improvements.some((x) => x.steps.length);
   const groups = reportGroups(r)
-    .map(([k, rules]) => groupShell(k, `fx-g-${k}`, rules, `<ul class="gate-items">${rules.map(gateItem).join("")}</ul>`)).join("");
+    .map(([k, rules]) => groupShell(k, `fx-g-${k}`, rules, `<ul class="gate-items">${rules.map(gateItem).join("")}</ul>${withFoot(k, r)}`)).join("");
   return `
   <section class="card" id="sec-fix" aria-labelledby="h-fix">
     <h2 id="h-fix">Insights</h2>
@@ -538,7 +557,7 @@ function wireSteps(r) {
         row.hidden = !open;
         skipBtn.setAttribute("aria-expanded", String(open));
         // While the reasons are open, Add to Plan steps back.
-        planBtn.classList.toggle("ink", !open);
+        planBtn.classList.toggle("outline", !open);
         (open ? row.querySelector(".reason") : skipBtn).focus();
         return;
       }
@@ -900,7 +919,7 @@ function evidenceSection(r) {
   };
   const g = splitRules(r);
   const cards = reportGroups(r)
-    .map(([k, rules]) => groupShell(k, `ev-g-${k}`, rules, `<div class="ev-cards">${rules.map(card).join("")}</div>`)).join("");
+    .map(([k, rules]) => groupShell(k, `ev-g-${k}`, rules, `<div class="ev-cards">${rules.map(card).join("")}</div>${withFoot(k, r)}`)).join("");
   const allOk = q.total > 0 && q.verified === q.total;
   return `
   <section class="evidence-section" id="sec-evidence" aria-labelledby="h-evidence">

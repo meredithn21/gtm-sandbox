@@ -224,7 +224,8 @@ Rules:
 
 - **Primary button:** Teal fill, Midnight Ink label (Inter 600 15/20), 10px radius, 44px minimum height, 0 22px padding. Stays teal on dark pages.
 - **Secondary button:** White fill, 1px `--vt-line-strong` border, Ink label.
-- **Dark button:** Midnight Ink fill, Bright Mint label (Mint on Ink, 12.8:1), same size and radius as the primary button. For actions that sit on or inside a teal container, where a teal button would blend in: Add to Plan in Insights and Request My Free Mini-Score on Get Started. Paired actions beside it (Skip, Undo, Restore) are quiet text buttons in Slate with no fill or border, still 44 px tall.
+- **Dark button:** Midnight Ink fill, Bright Mint label (Mint on Ink, 12.8:1), same size and radius as the primary button. Used for Request My Free Mini-Score on Get Started.
+- **Outline button:** White fill, 2px Deep Teal border, Deep Teal label (6.5:1), same size and radius as the primary button. For repeated actions inside cards on a teal container, where a filled button would be too loud: Add to Plan in Insights. Never a Vettro Teal border or label: teal text on white is 2.1:1, and a teal border disappears on the teal container. Paired actions beside it (Skip, Undo, Restore) are quiet text buttons in Slate with no fill or border, still 44 px tall.
 - **Link:** Deep Teal on light, Bright Mint on dark, underline on hover. A link is never green.
 - **Card:** White, 1px `--vt-line` border, 16px radius. Panels on Paper use Mist or `--vt-cloud` for contrast.
 - **Navigation band:** Vettro Teal, pinned under the logo, Ink text (Inter 500 15/20; 600 for the current page with a 3px Ink underline). On phones a Menu button on the band opens a white dropdown.
